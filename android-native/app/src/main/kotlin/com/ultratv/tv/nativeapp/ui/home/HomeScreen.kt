@@ -841,7 +841,9 @@ internal fun ResumeCard(c: ResumeCardUi, modifier: Modifier = Modifier.width(340
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.Card, focusedBg = Ux.Card, focusedScale = 1.04f, ringWidth = 5.design, modifier = modifier) {
         Box(Modifier.fillMaxSize()) {
             val size = DpSize(340.design, 192.design)
-            if (live) LogoBox(e.poster, e.title, Modifier.fillMaxSize(), radius = 20, pad = 44, bg = Ux.Tile, decodeSize = size)
+            // Sem imagem: fundo liso (as iniciais ficariam embaixo do título).
+            if (e.poster.isNullOrBlank()) Box(Modifier.fillMaxSize().background(Ux.Tile))
+            else if (live) LogoBox(e.poster, e.title, Modifier.fillMaxSize(), radius = 20, pad = 44, bg = Ux.Tile, decodeSize = size)
             else ThumbImage(e.poster, e.title, Modifier.fillMaxSize(), radius = 20, decodeSize = size)
             Box(Modifier.fillMaxSize().background(ResumeScrim))
             Column(Modifier.align(Alignment.BottomStart).padding(start = 18.design, end = 18.design, bottom = 18.design), verticalArrangement = Arrangement.spacedBy(2.design)) {

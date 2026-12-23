@@ -49,6 +49,7 @@ import com.ultratv.tv.nativeapp.data.repo.CatalogRepository
 import com.ultratv.tv.nativeapp.data.repo.ProviderRepository
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.i18n.tuttoKindChannel
 import com.ultratv.tv.nativeapp.i18n.tuttoKindMovie
 import com.ultratv.tv.nativeapp.i18n.tuttoKindSeries
@@ -168,11 +169,12 @@ internal fun MySpaceContent(counts: SpaceCounts, favorites: List<SpaceFavorite>,
     var focused by remember { mutableStateOf(false) }
     if (!focusDone) RequestInitialFocus(first, hasFocus = { focused })
     Column(
-        Modifier.fillMaxSize().background(Ux.Bg).verticalScroll(rememberScrollState()).padding(start = 56.design, end = 72.design, top = 44.design, bottom = 48.design),
+        Modifier.fillMaxSize().background(Ux.Bg).verticalScroll(rememberScrollState()).padding(start = 56.design, top = 44.design, bottom = 48.design),
         verticalArrangement = Arrangement.spacedBy(32.design),
     ) {
-        SpaceHeader(D.tuttoSpace, clock)
-        Row(Modifier.fillMaxWidth().focusGroup(), horizontalArrangement = Arrangement.spacedBy(28.design)) {
+        // A fileira de favoritos vai até a borda da tela; o resto guarda a margem.
+        SpaceHeader(D.tuttoSpace, clock, Modifier.padding(end = 72.design))
+        Row(Modifier.fillMaxWidth().padding(end = 72.design).focusGroup(), horizontalArrangement = Arrangement.spacedBy(28.design)) {
             val favSub = if (counts.favorites > 0) D.tuttoSpaceItems(counts.favorites) else D.tuttoSpaceEmpty
             val recSub = if (counts.recordingNow) D.tuttoSpaceRecordingNow else if (counts.recorded > 0) D.tuttoSpaceReady(counts.recorded) else D.tuttoSpaceEmpty
             val downSub = if (counts.downloads > 0) D.tuttoSpaceItems(counts.downloads) else D.tuttoSpaceEmpty
@@ -194,8 +196,8 @@ internal fun MySpaceContent(counts: SpaceCounts, favorites: List<SpaceFavorite>,
 }
 
 @Composable
-private fun SpaceHeader(title: String, clock: State<Long>) {
-    Row(Modifier.fillMaxWidth().height(56.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+private fun SpaceHeader(title: String, clock: State<Long>, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().height(56.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 44.spx, maxLines = 1)
         Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 38.spx, maxLines = 1, softWrap = false)
     }
@@ -216,11 +218,11 @@ private fun SpaceTile(icon: String, title: String, sub: String, modifier: Modifi
 
 @Composable
 private fun FavoriteCard(f: SpaceFavorite, D: DesignStrings) {
-    FocusSurface(onClick = f.open, shape = RoundedCornerShape(22.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(300.design)) { focused ->
+    FocusSurface(onClick = f.open, shape = RoundedCornerShape(22.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(352.design)) { focused ->
         Column {
-            val size = DpSize(300.design, 168.design)
-            val box = Modifier.fillMaxWidth().height(168.design)
-            if (f.kind == SpaceFavorite.Kind.CHANNEL) LogoBox(f.image, f.title, box, radius = 22, pad = 32, bg = Ux.Tile, decodeSize = size)
+            val size = DpSize(352.design, 198.design)
+            val box = Modifier.fillMaxWidth().height(198.design)
+            if (f.kind == SpaceFavorite.Kind.CHANNEL) LogoBox(f.image, f.title, box, radius = 22, pad = 36, bg = Ux.Tile, decodeSize = size, initialsSize = 40)
             else ThumbImage(f.image, f.title, box, radius = 22, decodeSize = size)
             Column(Modifier.padding(horizontal = 20.design, vertical = 14.design), verticalArrangement = Arrangement.spacedBy(2.design)) {
                 Text(f.title, color = if (focused) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -236,7 +238,7 @@ private fun FavoriteCard(f: SpaceFavorite, D: DesignStrings) {
 private fun SubscriptionBar(st: AccountState, D: DesignStrings, onClick: () -> Unit) {
     val s = remember(D) { AccountStrings(D.lang) }
     val active = st.account?.status.equals("Active", ignoreCase = true)
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(26.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 5.design, modifier = Modifier.fillMaxWidth().height(124.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(26.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 5.design, modifier = Modifier.padding(end = 72.design).fillMaxWidth().height(124.design)) { f ->
         val ink = if (f) Ux.TextOnLight else Ux.Text
         Row(Modifier.fillMaxSize().padding(horizontal = 36.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             DIcon(Icons.Account, 44.design, if (f) Ux.TextOnLight else Ux.Accent, strokeWidth = 2f)
@@ -258,7 +260,7 @@ internal fun subscriptionLine(st: AccountState, D: DesignStrings, s: AccountStri
     return when {
         a == null -> when { st.loading -> s.loading; st.sourceName == null -> s.noSource; !st.xtream -> s.noXtream; else -> s.offline }
         else -> {
-            val until = a.expiresAt?.let { D.tuttoSubUntil(DateFormat.getDateInstance(DateFormat.LONG, com.ultratv.tv.nativeapp.i18n.DisplayLocale.current()).format(Date(it))) } ?: s.never
+            val until = a.expiresAt?.let { D.tuttoSubUntil(DateFormat.getDateInstance(DateFormat.LONG, D.locale).format(Date(it))) } ?: s.never
             val screens = a.maxConnections?.let { D.tuttoSubScreens(a.activeConnections ?: 0, it) }
             listOfNotNull(until, screens).joinToString(" · ")
         }

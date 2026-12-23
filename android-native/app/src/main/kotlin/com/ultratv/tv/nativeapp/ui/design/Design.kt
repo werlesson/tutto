@@ -339,11 +339,11 @@ fun KeyHint(key: String?, label: String, chevron: Boolean = false) {
     }
 }
 
-/** Pastille « EN DIRECT » : fond accent, rayon 8, 20 px 700, interlettrage 0,12 em (maquettes Accueil/Direct/Lecteur). */
+/** Etiqueta « AO VIVO »: vermelha em todo o app, letra de 24 px. */
 @Composable
 fun LiveBadge(text: String, bg: Color = Ux.Live) {
     Box(Modifier.clip(RoundedCornerShape(8.design)).background(bg).padding(horizontal = 14.design, vertical = 6.design)) {
-        Text(text, color = if (bg == Ux.Accent) Ux.OnAccent else Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 2.4.sp, maxLines = 1)
+        Text(text, color = if (bg == Ux.Accent) Ux.OnAccent else Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
     }
 }
 

@@ -40,7 +40,8 @@ jobs:
             --tests "com.ultratv.tv.nativeapp.ui.live.*" \
             --tests "com.ultratv.tv.nativeapp.ui.player.osd.*" \
             --tests "com.ultratv.tv.nativeapp.ui.replay.*" \
-            --tests "com.ultratv.tv.nativeapp.ui.space.*"
+            --tests "com.ultratv.tv.nativeapp.ui.space.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.sport.*"
 
       # Só o resumo no log: o motivo de cada falha e fotos reduzidas das telas em português (sem usar o espaço de artefatos).
       - name: Resumo

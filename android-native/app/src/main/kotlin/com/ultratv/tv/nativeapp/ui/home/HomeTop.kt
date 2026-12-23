@@ -170,7 +170,7 @@ private fun sameDay(a: Long, b: Long): Boolean {
     return day(a) == day(b)
 }
 
-private val FeaturedScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Color(0xE60A0E0D))
+private val FeaturedScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Color(0xCC0A0E0D))
 
 /** Sem jogo hoje: um filme ou série em destaque ocupa o lugar ao lado do último canal. */
 @Composable
@@ -178,7 +178,7 @@ internal fun FeaturedCard(h: HeroItem, modifier: Modifier, onClick: () -> Unit) 
     val D = LocalDs.current
     FocusSurface(onClick = onClick, shape = HomeTopShape, bg = Ux.Card, focusedBg = Ux.Card, focusedScale = 1.02f, ringWidth = 5.design, modifier = modifier) {
         val size = DpSize(420.design, 420.design)
-        if (h.backdrop != null) BackdropImage(h.backdrop, Modifier.fillMaxSize(), decodeSize = size) else ThumbImage(h.poster, h.title, Modifier.fillMaxSize(), radius = 28, decodeSize = size)
+        if (h.backdrop != null) BackdropImage(h.backdrop, Modifier.fillMaxSize(), decodeSize = size) else if (h.poster != null) ThumbImage(h.poster, h.title, Modifier.fillMaxSize(), radius = 28, decodeSize = size)
         Box(Modifier.fillMaxSize().background(FeaturedScrim))
         // Texto claro fixo: fica sobre a imagem escurecida, em qualquer tema.
         Column(Modifier.align(Alignment.BottomStart).padding(30.design), verticalArrangement = Arrangement.spacedBy(8.design)) {

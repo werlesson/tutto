@@ -98,7 +98,7 @@ class LiveOsdRenderTest {
             badge = OsdBadge(D.live, false), clock = "20:36", actions = actions, recents = recents(), recentsTitle = O.recentChannels,
             expanded = expanded, hint = O.bannerHint,
             ribbon = ribbon(O.onAir), favorite = true, nowWord = O.now, favoriteWord = O.favoritePill, recentsShort = O.recentsShort,
-            next = if (full) OsdNextInfo("21:30 – 22:30", "Grand débat", "Quatre invités confrontent leurs points de vue sur les sujets du jour.") else null,
+            next = if (full) OsdNextInfo("21:30 – 22:30", "Grand débat", "Quatre invités confrontent leurs points de vue sur les sujets du jour.", start = "21:30") else null,
             nextWord = X.thenWord, remindWord = D.remind, recordWord = D.pRecord,
         )
     }

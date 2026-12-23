@@ -143,8 +143,8 @@ fun ThumbImage(url: String?, name: String, modifier: Modifier, radius: Int = 20,
 
 /** Logo de chaîne : boîte fixe, `Fit` centré avec marge intérieure, fond de la surface. */
 @Composable
-fun LogoBox(url: String?, name: String, modifier: Modifier, radius: Int = 10, pad: Int = 6, bg: Color = Ux.Surface2, decodeSize: DpSize? = null) =
-    SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Fit, bg, innerPadding = pad.design, initialsSize = 18, decodeSize = decodeSize)
+fun LogoBox(url: String?, name: String, modifier: Modifier, radius: Int = 10, pad: Int = 6, bg: Color = Ux.Surface2, decodeSize: DpSize? = null, initialsSize: Int = 22) =
+    SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Fit, bg, innerPadding = pad.design, initialsSize = initialsSize, decodeSize = decodeSize)
 
 /** Fond de hero / de fiche : zone fixe, `Crop`. */
 @Composable

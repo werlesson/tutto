@@ -135,6 +135,8 @@ class HomeRenderTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.ShiftLeft) }
         rule.waitForIdle()
+        // O foco inicial tenta de novo a cada instante: deixa o relógio andar depois da primeira tecla.
+        rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         File(outDir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("Accueil capture : ${File(outDir, file).absolutePath} (${bmp.width}x${bmp.height})")

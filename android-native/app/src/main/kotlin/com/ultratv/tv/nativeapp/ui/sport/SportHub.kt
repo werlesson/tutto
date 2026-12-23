@@ -153,7 +153,7 @@ internal fun TeamCrest(name: String?, url: String?, size: Dp) {
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         if (resolved == null || failed || !loaded) {
             Box(Modifier.size(size).clip(CircleShape).background(crestColor(name)), contentAlignment = Alignment.Center) {
-                Text(initialsOf(name), color = Color.White, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.34f).toInt().spx, maxLines = 1)
+                Text(initialsOf(name), color = Color.White, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.6f).toInt().spx, maxLines = 1)
             }
         }
         if (resolved != null && !failed) {

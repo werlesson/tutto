@@ -165,7 +165,7 @@
     <string name="ds_tv_guide">Guia de TV</string>
     <string name="ds_until">até %s</string>
     <string name="ds_channels_count">%d canais</string>
-    <string name="ds_min_left">%d min restantes</string>
+    <string name="ds_min_left">Faltam %d min</string>
     <string name="ds_hour_min_left">Faltam %1$d h %2$02d</string>
     <string name="ds_featured">Destaques</string>
     <string name="ds_continue_watching">Continuar assistindo</string>
@@ -921,7 +921,7 @@
     <string name="pex_then_word">A seguir</string>
     <string name="pex_audio_pill">Áudio</string>
     <string name="pex_settings_pill">Configurações</string>
-    <string name="pex_sleep_pill">Soneca</string>
+    <string name="pex_sleep_pill">Timer para dormir</string>
     <string name="pex_banner_hint">"◀ ▶ Controles  ·  OK Canais  ·  ▲ ▼ Trocar"</string>
     <string name="pex_sleep_title">Timer de desligamento</string>
     <string name="pex_sleep_end_of_programme">Fim do programa</string>
@@ -1507,7 +1507,7 @@
     <string name="mob_a11y_seek_forward">Avançar 10 segundos</string>
     <string name="mob_brightness">Brilho</string>
     <string name="mob_volume">Volume</string>
-    <string name="mob_pip">Picture-in-picture</string>
+    <string name="mob_pip">Janela flutuante</string>
     <string name="mob_channels">Canais</string>
     <string name="mob_tracks">Faixas</string>
     <string name="mob_from_start">Do início</string>
@@ -1560,7 +1560,7 @@
     <string name="osd_picture_format">Formato da imagem</string>
     <string name="osd_history">Histórico</string>
     <string name="osd_history_empty">Nenhum canal recente ainda</string>
-    <string name="osd_remaining">%1$s restantes</string>
+    <string name="osd_remaining">Faltam %1$s</string>
     <string name="osd_banner_hint">OK Canais · ▲▼ Controles · ◀ ▶ Anterior / próximo · 0-9 Número</string>
     <string name="osd_drawer_all">Todos os canais</string>
     <string name="osd_no_previous">Nenhum canal anterior</string>
