@@ -35,9 +35,9 @@ class DesignSystemTest {
 
     @Test fun cantosSoDaEscala() = nada("Use Radius ou RoundedCornerShape(50)", fora(Regex("""RoundedCornerShape\(([5-9]|[1-3]\d)\.design\)""")))
 
-    @Test fun escalaCrescenteENadaAbaixoDe24() {
+    @Test fun escalaCrescenteENadaAbaixoDe20() {
         assertEquals(Txt.SCALE.sorted(), Txt.SCALE)
-        assertEquals(24, Txt.SCALE.first())
+        assertEquals(20, Txt.SCALE.first())
         for (t in Txt.SCALE) assertTrue("altura de linha de $t", Txt.line(t) >= t * 1.1)
     }
 

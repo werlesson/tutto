@@ -152,7 +152,7 @@ class PersonalizationTest {
     @Test fun textSizeParse_inconnu_normal_facteursCroissants() {
         assertEquals(TextSize.NORMAL, TextSize.parse("huge"))
         assertEquals(TextSize.XLARGE, TextSize.parse("xlarge"))
-        assertTrue(TextSize.NORMAL.scale < TextSize.LARGE.scale && TextSize.LARGE.scale < TextSize.XLARGE.scale)
+        assertTrue(TextSize.SMALL.scale < TextSize.NORMAL.scale && TextSize.NORMAL.scale < TextSize.LARGE.scale && TextSize.LARGE.scale < TextSize.XLARGE.scale)
         assertEquals(1f, TextSize.NORMAL.scale)
     }
 }

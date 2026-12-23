@@ -148,6 +148,7 @@ enum class ScreenEdges(val key: String, val fraction: Float) {
 
 /** Taille du texte : facteur appliqué à toute l'interface (densité de police) et aux cadres qui contiennent du texte. */
 enum class TextSize(val key: String, val scale: Float) {
+    SMALL("small", 0.9f),
     NORMAL("normal", 1f),
     LARGE("large", 1.15f),
     XLARGE("xlarge", 1.3f);

@@ -2,36 +2,37 @@ package com.ultratv.tv.nativeapp.ui.design
 
 /**
  * Escala ÚNICA de textos da TV, em px da maquete 1920 × 1080 (`Txt.BODY.spx`). Nenhuma tela usa número solto: o teste
- * `DesignSystemTest` falha se aparecer um. O menor tamanho é 24, o mínimo legível a uns 3 m da TV.
+ * `DesignSystemTest` falha se aparecer um. Medida na TV do dono (Firestick 4K): 24 no menor texto ficava grande demais. Quem prefere
+ * letras maiores usa Configurações › Exibição › Tamanho do texto › Grande, que devolve a escala anterior.
  *
  * O que muda o peso de um texto é a cor ([Ux.Text], [Ux.Text2], [Ux.Text3]) e a fonte (Sora nos títulos, Manrope no resto),
  * não um tamanho intermediário.
  */
 object Txt {
     /** Apoio: horário, metadados, selos, contadores, dicas. */
-    const val CAPTION = 24
+    const val CAPTION = 20
     /** Texto corrido, nome de item em lista, botão. */
-    const val BODY = 28
+    const val BODY = 24
     /** Título de seção, de cartão grande e de diálogo pequeno. */
-    const val SUBTITLE = 34
+    const val SUBTITLE = 28
     /** Título de painel ou de tela com lista. */
-    const val TITLE = 40
+    const val TITLE = 34
     /** Nome do que está em destaque (programa, jogo, filme). */
-    const val HEADLINE = 48
+    const val HEADLINE = 42
     /** Título principal de uma tela de abertura ou de uma ficha. */
-    const val DISPLAY = 64
+    const val DISPLAY = 56
 
     /** Todos os tamanhos permitidos, do menor ao maior. */
     val SCALE = listOf(CAPTION, BODY, SUBTITLE, TITLE, HEADLINE, DISPLAY)
 
     /** Altura de linha de cada tamanho: folga maior no texto corrido, menor nos títulos. */
     fun line(size: Int): Int = when (size) {
-        CAPTION -> 32
-        BODY -> 38
-        SUBTITLE -> 42
-        TITLE -> 48
-        HEADLINE -> 56
-        else -> 72
+        CAPTION -> 27
+        BODY -> 32
+        SUBTITLE -> 35
+        TITLE -> 42
+        HEADLINE -> 50
+        else -> 64
     }
 }
 

@@ -7,12 +7,15 @@ Valem para todas as telas da TV. Os valores ficam em `ui/design/Tokens.kt`, `Des
 
 | Nome | Tamanho | Uso |
 | --- | --- | --- |
-| `CAPTION` | 24 | Horário, metadados, selos, dicas. É o mínimo: menor que isso não se lê do sofá |
-| `BODY` | 28 | Texto corrido, nome de item, botão |
-| `SUBTITLE` | 34 | Título de seção |
-| `TITLE` | 40 | Título de tela |
-| `HEADLINE` | 48 | O que está em destaque: programa, jogo |
-| `DISPLAY` | 64 | Ficha de filme e boas-vindas |
+| `CAPTION` | 20 | Horário, metadados, selos, dicas. É o mínimo |
+| `BODY` | 24 | Texto corrido, nome de item, botão |
+| `SUBTITLE` | 28 | Título de seção |
+| `TITLE` | 34 | Título de tela |
+| `HEADLINE` | 42 | O que está em destaque: programa, jogo |
+| `DISPLAY` | 56 | Ficha de filme e boas-vindas |
+
+Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Exibição › Tamanho do texto:
+Pequeno, Normal, Grande ou Extragrande.
 
 Sora nos títulos, Manrope no resto. Seções em frase normal, sem letras maiúsculas.
 
