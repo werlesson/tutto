@@ -31,7 +31,8 @@ adb install -r "$1" || exit 1
 ANTES=$(versao); echo "== instalado: $ANTES"
 adb shell df -h /data | tail -1
 if [ -n "$LIVRE" ]; then
-  T=$(adb shell df -k /data | tail -1 | awk '{print int($4/1024)}'); adb shell "fallocate -l $(( (T-LIVRE) ))M /data/local/tmp/cheio || dd if=/dev/zero of=/data/local/tmp/cheio bs=1048576 count=$((T-LIVRE))" 2>&1 | tail -1
+  T=$(adb shell df -k /data | tail -1 | awk '{print int($4/1024)}'); F=$((T-LIVRE)); n=0
+  while [ $F -gt 0 ]; do q=$((F>1000?1000:F)); adb shell "fallocate -l ${q}M /data/local/tmp/cheio$n"; F=$((F-q)); n=$((n+1)); done
   echo "== enchi o aparelho"; adb shell df -h /data | tail -1
 fi
 adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
@@ -46,5 +47,5 @@ for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" > /d
 for i in 1 2 3 4 5 6; do sleep 4; textos; done
 foto instalado
 DEPOIS=$(versao); echo "== agora: $DEPOIS"; adb shell df -h /data | tail -1; adb shell "run-as $P ls -l files/updates 2>/dev/null"
-adb logcat -d | grep -iE "PackageInstaller|INSTALL_FAILED|UltraTV|PackageManager: (Fail|Not enough)|AndroidRuntime.*FATAL|not enough space|allocat" | grep -vi "webview\|gms" | tail -25 | cut -c1-260
+adb logcat -d | grep -iE "PackageInstaller|INSTALL_FAILED|UltraTV|PackageManager: (Fail|Not enough)|AndroidRuntime.*FATAL|not enough space|allocat" | grep -vi "webview\|gms" | grep -v 'Nodeinfo\|eglCodec\|AccessibilityNode' | tail -14 | cut -c1-220
 [ -n "$DEPOIS" ] && [ "$DEPOIS" != "$ANTES" ] && echo "RESULTADO|$N|atualizou de $ANTES para $DEPOIS" || { echo "RESULTADO|$N|não atualizou"; exit 1; }

@@ -89,9 +89,9 @@ jobs:
         include:
           - { api: 28, livre: "" }
           - { api: 30, livre: "" }
-          - { api: 28, livre: "400" }
-          - { api: 28, livre: "220" }
-          - { api: 28, livre: "120" }
+          - { api: 28, livre: "600" }
+          - { api: 28, livre: "350" }
+          - { api: 28, livre: "200" }
     steps:
       - uses: actions/checkout@v7
       - name: Preparar
