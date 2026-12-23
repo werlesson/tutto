@@ -19,19 +19,29 @@ U=19 B=20 L=21 R=22 OK=23 V=4 CH=166
 adb logcat -c
 adb shell am start -W -n "$A" --es debug_lang pt-BR --es debug_xtream "'http://10.0.2.2:8099|demo|demo'"
 sleep 45; foto inicio
-adb shell am start -n "$A" --es debug_route series > /dev/null; sleep 9; foto series
+# O Android TV pergunta se o canal vai para a tela dele : fora do caminho.
+tec $V:2; adb shell pidof $P > /dev/null || echo "== saiu do app"
+vai() { adb shell am start -n "$A" --es debug_route "$1" > /dev/null 2>&1; }
+vai home; sleep 4
+grava inicio 24
+tec $B:1.4 $R:0.9 $R:1.6 $OK:3.0; foto filme
+tec $V:3.0 $R:1.5
+fim inicio; foto volta-inicio
+vai series; sleep 9; foto series
 grava series 34
-tec $B:1.6 $R:0.9 $R:0.9 $R:1.6 $L:1.4 $OK:3.2; foto ficha
+tec $B:1.6 $R:0.9 $R:0.9 $R:1.6 $L:1.4 $B:2.2; foto fundo
+tec $OK:3.2; foto ficha
 tec $B:1.6 $R:0.8 $R:1.2; foto episodios
-tec $U:1.0 $U:1.4 $V:2.6 $B:1.6 $R:1.6
-fim series; foto fundo
-adb shell am start -n "$A" --es debug_route live > /dev/null; sleep 8; foto aovivo
-tec $R:1.5 $OK:3 $OK:7; foto canal
+tec $U:1.0 $U:1.4 $V:2.6
+fim series; foto volta-series
+vai live; sleep 9; foto aovivo
+tec $OK:6; foto canal
 grava canal 22
-tec $CH:5.5 $CH:5.5
+tec $CH:6 $CH:6
 fim canal; foto canal2
+echo "== telas"; adb logcat -d | grep -aE "→ |UltraPlay" | tail -40 | cut -c1-160
 echo "== erros"
 adb logcat -d -b crash | tail -60
-adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | tail -20
+adb logcat -d | grep -E "FATAL|E AndroidRuntime|ANR in" | tail -20
 tail -5 servidor.txt
 [ -n "$(adb shell pidof $P | tr -d '\r')" ] && echo "RESULTADO|demo|aberto" || { echo "RESULTADO|demo|fechou"; exit 1; }

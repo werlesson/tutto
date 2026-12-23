@@ -725,15 +725,18 @@ private fun HeroBody(
         androidx.compose.animation.Crossfade(targetState = h, animationSpec = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current.let { if (it.rotateHero) it.tween<Float>(500) else androidx.compose.animation.core.snap<Float>() }, label = "hero") { cur ->
             Box(Modifier.fillMaxSize()) {
                 if (cur.backdrop != null) {
-                    BackdropImage(cur.backdrop, Modifier.fillMaxSize(), decodeSize = DpSize(1232.design, 420.design))
+                    BackdropImage(cur.backdrop, Modifier.fillMaxSize(), decodeSize = DpSize(1232.design, 693.design), alignment = com.ultratv.tv.nativeapp.ui.design.FACES)
                 } else {
                     // Sans image paysage : l'affiche 2:3 à droite, dans une zone fixe (jamais étirée).
                     PosterImage(cur.poster, cur.title, Modifier.align(Alignment.CenterEnd).padding(end = 120.design).height(360.design).width(240.design), radius = Radius.ROW, kind = if (cur.kind == HeroItem.Kind.SERIES) com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV else com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, decodeSize = DpSize(240.design, 360.design))
                 }
             }
         }
+        // Véu que se desfaz para o lado da arte : antes era um painel escuro com a borda reta no meio da imagem.
+        val shade = Ux.Bg
+        Box(Modifier.fillMaxSize().background(com.ultratv.tv.nativeapp.ui.design.startToEndBrush(0f to shade.copy(alpha = 0.92f), 0.34f to shade.copy(alpha = 0.8f), 0.56f to shade.copy(alpha = 0.36f), 0.8f to Color.Transparent)))
         Column(
-            Modifier.align(Alignment.CenterStart).fillMaxHeight().width(720.design).background(Ux.Bg.copy(alpha = 0.78f)).padding(horizontal = 44.design, vertical = 34.design),
+            Modifier.align(Alignment.CenterStart).fillMaxHeight().width(720.design).padding(horizontal = 44.design, vertical = 34.design),
             verticalArrangement = Arrangement.spacedBy(12.design, Alignment.Bottom),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {

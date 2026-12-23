@@ -158,8 +158,8 @@ fun LogoBox(url: String?, name: String, modifier: Modifier, radius: Int = Radius
 
 /** Fond de hero / de fiche : zone fixe, `Crop`. */
 @Composable
-fun BackdropImage(url: String?, modifier: Modifier, bg: Color = Ux.Tone, decodeSize: DpSize? = null) =
-    SlotImage(url, "", modifier, RoundedCornerShape(0.design), SlotFit.Crop, bg, decodeSize = decodeSize)
+fun BackdropImage(url: String?, modifier: Modifier, bg: Color = Ux.Tone, decodeSize: DpSize? = null, alignment: Alignment = Alignment.Center) =
+    SlotImage(url, "", modifier, RoundedCornerShape(0.design), SlotFit.Crop, bg, decodeSize = decodeSize, alignment = alignment)
 
 /** Avatar de distribution : cercle, `Crop`. */
 @Composable
