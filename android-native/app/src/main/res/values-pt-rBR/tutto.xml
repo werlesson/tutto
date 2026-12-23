@@ -83,7 +83,6 @@
     <string name="tutto_still_leave">Sair</string>
     <string name="tutto_still_setting">Perguntar se ainda está assistindo</string>
     <string name="tutto_still_setting_hint">Depois de 3 episódios seguidos sem ninguém mexer no controle.</string>
-    <string name="tutto_text_small">Pequeno</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d itens</item>

@@ -82,7 +82,6 @@
     <string name="tutto_still_leave">Leave</string>
     <string name="tutto_still_setting">Ask if you are still watching</string>
     <string name="tutto_still_setting_hint">After 3 episodes in a row without touching the remote.</string>
-    <string name="tutto_text_small">Small</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

@@ -961,6 +961,7 @@
   "DesignStrings/PersonalizationStringsKt.startScreenName(SERIES)": "Series",
   "DesignStrings/PersonalizationStringsKt.textSizeName(LARGE)": "Grande",
   "DesignStrings/PersonalizationStringsKt.textSizeName(NORMAL)": "Normal",
+  "DesignStrings/PersonalizationStringsKt.textSizeName(SMALL)": "Pequeña",
   "DesignStrings/PersonalizationStringsKt.textSizeName(XLARGE)": "Muy grande",
   "DesignStrings/PhoneSendStringsKt.getCardPhone()": "Desde el teléfono",
   "DesignStrings/PhoneSendStringsKt.getCardPhoneDesc()": "Envía la fuente desde un teléfono o un ordenador, sin teclear con el mando",

@@ -961,6 +961,7 @@
   "DesignStrings/PersonalizationStringsKt.startScreenName(SERIES)": "المسلسلات",
   "DesignStrings/PersonalizationStringsKt.textSizeName(LARGE)": "كبير",
   "DesignStrings/PersonalizationStringsKt.textSizeName(NORMAL)": "عادي",
+  "DesignStrings/PersonalizationStringsKt.textSizeName(SMALL)": "صغير",
   "DesignStrings/PersonalizationStringsKt.textSizeName(XLARGE)": "كبير جدًا",
   "DesignStrings/PhoneSendStringsKt.getCardPhone()": "من الهاتف",
   "DesignStrings/PhoneSendStringsKt.getCardPhoneDesc()": "أرسل المصدر من هاتف أو حاسوب دون الكتابة بالتحكم عن بعد",

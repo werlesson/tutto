@@ -961,6 +961,7 @@
   "DesignStrings/PersonalizationStringsKt.startScreenName(SERIES)": "Séries",
   "DesignStrings/PersonalizationStringsKt.textSizeName(LARGE)": "Grand",
   "DesignStrings/PersonalizationStringsKt.textSizeName(NORMAL)": "Normal",
+  "DesignStrings/PersonalizationStringsKt.textSizeName(SMALL)": "Petite",
   "DesignStrings/PersonalizationStringsKt.textSizeName(XLARGE)": "Très grand",
   "DesignStrings/PhoneSendStringsKt.getCardPhone()": "Depuis le téléphone",
   "DesignStrings/PhoneSendStringsKt.getCardPhoneDesc()": "Envoyez la source depuis un téléphone ou un ordinateur, sans saisie à la télécommande",

@@ -86,7 +86,7 @@ fun DesignStrings.screenEdgesName(s: com.ultratv.tv.nativeapp.ui.design.ScreenEd
 }
 
 fun DesignStrings.textSizeName(s: TextSize): String = when (s) {
-    TextSize.SMALL -> tuttoTextSmall
+    TextSize.SMALL -> tx(R.string.perso_ui_size_small)
     TextSize.NORMAL -> tx(R.string.perso_text_size_name_normal)
     TextSize.LARGE -> tx(R.string.perso_text_size_name_large)
     TextSize.XLARGE -> tx(R.string.perso_text_size_name_xlarge)

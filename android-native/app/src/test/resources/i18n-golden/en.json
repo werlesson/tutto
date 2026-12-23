@@ -961,6 +961,7 @@
   "DesignStrings/PersonalizationStringsKt.startScreenName(SERIES)": "TV shows",
   "DesignStrings/PersonalizationStringsKt.textSizeName(LARGE)": "Large",
   "DesignStrings/PersonalizationStringsKt.textSizeName(NORMAL)": "Normal",
+  "DesignStrings/PersonalizationStringsKt.textSizeName(SMALL)": "Small",
   "DesignStrings/PersonalizationStringsKt.textSizeName(XLARGE)": "Extra large",
   "DesignStrings/PhoneSendStringsKt.getCardPhone()": "From your phone",
   "DesignStrings/PhoneSendStringsKt.getCardPhoneDesc()": "Send the source from a phone or a computer, no typing with the remote",
