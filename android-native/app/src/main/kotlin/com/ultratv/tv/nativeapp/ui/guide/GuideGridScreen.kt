@@ -664,7 +664,7 @@ internal fun rememberFocusedChannel(sel: androidx.compose.runtime.State<Pair<Cha
 internal fun slotUnderNowPill(nowMs: Long, windowStart: Long, i: Int, use24: Boolean): Boolean {
     val frac = com.ultratv.tv.nativeapp.ui.common.EpgProgress.nowLineFraction(nowMs, windowStart, GUIDE_WINDOW_MS) ?: return false
     val d = frac * 6 - i
-    return if (use24) d > -0.27f && d < 0.55f else d > -0.36f && d < 0.85f
+    return if (use24) d > -0.22f && d < 0.5f else d > -0.3f && d < 0.72f
 }
 
 /** Pastille « maintenant » au-dessus de la ligne d'accent : l'heure courante, seulement si elle est dans la fenêtre. */

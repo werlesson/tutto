@@ -66,10 +66,9 @@ class LiveLookTest {
     private fun prog(i: Int, title: String, fromMin: Int, toMin: Int, desc: String? = null) =
         EpgEntity(id = i.toLong(), channelId = i.toLong(), title = title, description = desc, startMs = now + fromMin * 60_000L, endMs = now + toMin * 60_000L)
 
-    @Test fun aoVivo_direitaChegaNoGuia() {
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun aoVivo_direitaChegaNoGuia() {
         I18n.init(ApplicationProvider.getApplicationContext())
         val lang = AppLang.PortugueseBr
-        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
         var guide = false
         val first = FocusRequester()
         val channels = listOf(

@@ -148,25 +148,22 @@ class HomeRenderTest {
 
     /** Tutto+: último canal, com e sem jogo do dia. */
     private val lastPt = LastChannelUi(loaded = true, card = ChannelCardUi(channel(2, 2, "Canal Arena"), "Azul x Verde", "19:30 – 21:30", 0.6f))
-    @Test fun capture_tv_pt_ultimoCanal_eJogo() {
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_ultimoCanal_eJogo() {
         lang = AppLang.PortugueseBr
-        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
         val m = LeagueMatch("1", 0L, null, "Azul", "Verde", null, null, 2, 1, MatchState.LIVE, "62", null)
         render(light = false, file = "home-tv-pt.png", sport = true, last = lastPt, game = GameOfDay(m, "Brasileirão Série A", channel(2, 2, "Canal Arena"), live = true))
         rule.onNodeWithText("Continuar").assertIsFocused()
         rule.onNodeWithText("Passa em Canal Arena").assertExists()
     }
-    @Test fun capture_tv_pt_ultimoCanal_semJogo() {
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_ultimoCanal_semJogo() {
         lang = AppLang.PortugueseBr
-        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
         render(light = false, file = "home-tv-pt-destaque.png", sport = false, last = lastPt)
         rule.onNodeWithText("Ver detalhes").assertExists()
     }
 
     /** Histórico ainda sendo lido: nem o destaque nem o último canal aparecem antes da hora. */
-    @Test fun lendoOHistorico_nadaTrocaDeLugar() {
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun lendoOHistorico_nadaTrocaDeLugar() {
         lang = AppLang.PortugueseBr
-        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
         render(light = false, file = "home-tv-pt-lendo.png", sport = false, last = LastChannelUi())
         rule.onNodeWithText("Orbite basse").assertExists()   // só na fileira « Continuar assistindo »
         rule.onNodeWithText("Continuar").assertDoesNotExist()

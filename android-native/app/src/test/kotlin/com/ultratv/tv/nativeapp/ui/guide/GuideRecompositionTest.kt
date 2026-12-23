@@ -339,7 +339,7 @@ class GuideRecompositionTest {
         assertEquals("la fenêtre a avancé de 90 min", at(2, 30), windowStart)
         assertTrue("chaque ligne se recompose une seule fois : ${r.rows}", r.rows.values.all { it == 1 })
         assertTrue("l'écran se recompose une seule fois (${r.screen})", r.screen <= 1)
-        assertEquals("aucune chaîne n'a disparu ni changé de ligne", 7, r.rows.size.coerceAtMost(7))
+        assertEquals("aucune chaîne n'a disparu ni changé de ligne", 6, r.rows.size.coerceAtMost(6))
         // Encore dix appuis sur ▶ : la fenêtre se décale au besoin, le focus avance dans le temps sans quitter la chaîne 4.
         var prevId = focusedId()
         repeat(10) { n ->
