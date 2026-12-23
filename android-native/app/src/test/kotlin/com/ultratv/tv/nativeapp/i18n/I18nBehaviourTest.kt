@@ -69,7 +69,7 @@ class I18nBehaviourTest {
     }
 
     @Test fun ressourcesAndroidHistoriques_inchangees() {
-        assertEquals("UTV", ctx.getString(R.string.app_name))
+        assertEquals("Tutto+", ctx.getString(R.string.app_name))
         assertEquals("Catalog sync", ctx.getString(R.string.sync_channel))
         assertEquals("Updating your channels…", ctx.getString(R.string.sync_notification))
         assertEquals("Favorites", ctx.getString(R.string.tv_favorites_channel))
@@ -80,7 +80,7 @@ class I18nBehaviourTest {
     }
 
     @Test @Config(qualifiers = "fr") fun ressourcesAndroidHistoriques_francais() {
-        assertEquals("UTV", ctx.getString(R.string.app_name))
+        assertEquals("Tutto+", ctx.getString(R.string.app_name))
         assertEquals("Synchronisation du catalogue", ctx.getString(R.string.sync_channel))
         assertEquals("Mise à jour de vos chaînes…", ctx.getString(R.string.sync_notification))
         assertEquals("Favoris", ctx.getString(R.string.tv_favorites_channel))

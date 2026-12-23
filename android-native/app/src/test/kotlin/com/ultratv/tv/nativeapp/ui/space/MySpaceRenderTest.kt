@@ -77,6 +77,8 @@ class MySpaceRenderTest {
         }
         rule.waitForIdle()
         press(Key.ShiftLeft)
+        // O foco inicial tenta de novo a cada instante: deixa o relógio andar depois da primeira tecla.
+        rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
     }
 
     private fun press(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
