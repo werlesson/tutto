@@ -8,6 +8,8 @@ adb install -r "$F" || { echo "RESULTADO|$N|não instalou"; exit 1; }
 echo "== atalhos registrados"
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c $TV $P
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $P
+# O simulador vem com as animações desligadas, e aí a abertura não aparece.
+for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 1; done
 adb logcat -c
 C=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c $TV $P | tail -1 | tr -d '\r')
 case "$C" in */*) ;; *) C="$P/com.ultratv.tv.nativeapp.MainActivity";; esac
