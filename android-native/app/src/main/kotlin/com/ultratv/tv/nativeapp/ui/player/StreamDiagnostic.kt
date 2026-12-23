@@ -115,7 +115,7 @@ object StreamDiagnostic {
     /** Rapport copiable (anglais, sans identifiants) : à coller dans une demande de support. */
     fun report(i: Input, appVersion: String? = null): String {
         val lines = buildList {
-            add("Meu Player stream diagnostic" + (appVersion?.let { " ($it)" } ?: ""))
+            add("Tutto+ stream diagnostic" + (appVersion?.let { " ($it)" } ?: ""))
             add("Result: ${gradeName(grade(i))}; probable cause: ${causeName(cause(i))}")
             add("Engine: ${i.engine}" + if (i.fellBack) " (fell back from another engine/decoder)" else "")
             add("Time to first frame: ${i.firstFrameMs?.let { "$it ms" } ?: "n/a"}")

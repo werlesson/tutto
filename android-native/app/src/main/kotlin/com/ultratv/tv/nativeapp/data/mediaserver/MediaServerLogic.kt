@@ -32,7 +32,7 @@ object MediaServer {
     fun isMediaKind(kind: String?): Boolean = kind == JELLYFIN || kind == EMBY || kind == Plex.KIND
 
     /** Nom de client annoncé au serveur (apparaît dans son tableau de bord, rubrique Appareils). */
-    const val CLIENT_NAME = "Meu Player"
+    const val CLIENT_NAME = "Tutto+"
 
     /** Page de lecture des listes : assez grosse pour limiter les allers-retours, assez petite pour un NAS modeste. */
     const val PAGE_SIZE = 300

@@ -20,7 +20,7 @@ object RemotePage {
 <meta name="referrer" content="no-referrer">
 <title>Ultra TV</title>
 <style>
-:root{--bg:#0b0b0f;--surf:#16161d;--surf2:#20202a;--line:#2b2b38;--text:#f2f2f6;--mut:#9a9aae;--acc:#7c5cff;--acc2:#a18bff}
+:root{--bg:#0b0b0f;--surf:#16161d;--surf2:#20202a;--line:#2b2b38;--text:#f2f2f6;--mut:#9a9aae;--acc:#067A51;--acc2:#a18bff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 body{min-height:100vh;padding-bottom:calc(168px + env(safe-area-inset-bottom))}
@@ -55,7 +55,7 @@ main{padding:10px 16px}
 </head>
 <body>
 <header>
-<div class="brand">ULTRA TV</div>
+<div class="brand">Tutto+</div>
 <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" data-t="movie" aria-selected="true"></button>

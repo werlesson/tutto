@@ -46,7 +46,7 @@ class EspnHttpApi @Inject constructor(okHttp: OkHttpClient) : EspnApi {
 
     override suspend fun get(pathAndQuery: String): ExtResponse? = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(if (pathAndQuery.startsWith("/")) "${EspnApi.HOST}$pathAndQuery" else "${EspnApi.BASE}/$pathAndQuery")
-            .header("User-Agent", "MeuPlayer/${BuildConfig.VERSION_NAME} (Android)")
+            .header("User-Agent", "Tutto/${BuildConfig.VERSION_NAME} (Android)")
             .header("Accept", "application/json")
             .get().build()
         http.newCall(req).execute().use { r -> ExtResponse(r.code, if (r.isSuccessful) r.body?.string() else null) }

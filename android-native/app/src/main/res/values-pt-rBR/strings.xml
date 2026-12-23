@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portugais du Brésil (pt-BR) : PREMIER JET, à relire via Weblate (https://hosted.weblate.org/projects/ultra-tv/). Source : values/ (anglais). --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">Meu Player</string>
+    <string name="app_name">Tutto+</string>
     <string name="nav_home">Início</string>
     <string name="nav_live">TV ao vivo</string>
     <string name="nav_settings">Configurações</string>
@@ -119,8 +119,8 @@
     <string name="ds_update_default_body">Uma nova versão está disponível. O download é verificado antes da instalação.</string>
     <string name="ds_update_whats_new">Novidades</string>
     <string name="ds_update_failed">Não foi possível instalar a atualização. Tente novamente mais tarde.</string>
-    <string name="ds_update_signature_mismatch">Esta versão é assinada com uma nova chave: o Android a recusará como atualização. Desinstale o Meu Player uma vez e instale a versão mais recente (ultratv.dpdns.org/apk ; Downloader: código 5189921). As próximas atualizações serão instaladas normalmente.</string>
-    <string name="ds_update_launched">O instalador do Android foi aberto. Se ele indicar um conflito, desinstale o Meu Player e instale a versão mais recente (ultratv.dpdns.org/apk ; Downloader: código 5189921).</string>
+    <string name="ds_update_signature_mismatch">Esta versão é assinada com uma nova chave: o Android a recusará como atualização. Desinstale o Tutto+ uma vez e instale a versão mais recente (ultratv.dpdns.org/apk ; Downloader: código 5189921). As próximas atualizações serão instaladas normalmente.</string>
+    <string name="ds_update_launched">O instalador do Android foi aberto. Se ele indicar um conflito, desinstale o Tutto+ e instale a versão mais recente (ultratv.dpdns.org/apk ; Downloader: código 5189921).</string>
     <string name="ds_offline_title">Sem conexão com a internet</string>
     <string name="ds_offline_body">Seus favoritos, o guia já carregado e as gravações continuam disponíveis. A TV ao vivo volta assim que a rede voltar.</string>
     <string name="ds_offline_banner">Sem conexão com a internet — o conteúdo salvo continua disponível.</string>
@@ -728,7 +728,7 @@
     <string name="remote_remote_step1">Conecte o celular à mesma rede Wi-Fi deste dispositivo</string>
     <string name="remote_remote_step2">Leia o QR code ou abra %1$s (o link contém uma chave privada)</string>
     <string name="remote_remote_step3">Pesquise, toque em um resultado para abri-lo aqui e use a barra de controle</string>
-    <string name="remote_remote_only_foreground">Ativo apenas enquanto o Meu Player está na tela. Nada sai da sua rede local.</string>
+    <string name="remote_remote_only_foreground">Ativo apenas enquanto o Tutto+ está na tela. Nada sai da sua rede local.</string>
     <string name="remote_remote_enable">Ativar</string>
     <string name="remote_remote_disable">Desativar</string>
     <string name="remote_remote_new_key">Nova chave</string>
@@ -1044,7 +1044,7 @@
     <string name="dl_wifi_only">Baixar somente no Wi-Fi</string>
     <string name="dl_wifi_only_hint">Os downloads aguardam uma rede sem limite de dados</string>
     <string name="dl_location">Local de download</string>
-    <string name="dl_location_hint">Os arquivos ficam privados no Meu Player</string>
+    <string name="dl_location_hint">Os arquivos ficam privados no Tutto+</string>
     <string name="dl_location_external">Armazenamento do app (externo)</string>
     <string name="dl_location_internal">Memória interna</string>
     <string name="dl_notif_channel">Downloads</string>
@@ -1197,7 +1197,7 @@
     <string name="str_nav_recordings">Gravações</string>
     <string name="str_nav_settings">Configurações</string>
     <string name="str_nav_account">Assinatura</string>
-    <string name="str_home_welcome">Bem-vindo ao Meu Player</string>
+    <string name="str_home_welcome">Bem-vindo ao Tutto+</string>
     <string name="str_home_subtitle">Versão nativa · Pronto para o D-pad</string>
     <string name="str_home_continue_watching">Continuar assistindo</string>
     <string name="str_home_recently_watched">Assistidos recentemente</string>
@@ -1233,11 +1233,11 @@
     <string name="str_categories_show">Mostrar</string>
     <string name="str_categories_hide">Ocultar</string>
     <string name="str_categories_count_template">%1$d no total · %2$d visíveis · %3$d ocultas</string>
-    <string name="str_wizard_welcome_title">👋 Bem-vindo ao Meu Player</string>
+    <string name="str_wizard_welcome_title">👋 Bem-vindo ao Tutto+</string>
     <string name="str_wizard_add_provider_title">📡 Adicionar um provedor</string>
     <string name="str_wizard_done_title">🎉 Tudo pronto</string>
     <string name="str_wizard_step_template">Etapa %1$d / %2$d</string>
-    <string name="str_wizard_intro1">O Meu Player é um cliente IPTV nativo para Android TV. Ele funciona com Xtream Codes, M3U / M3U8 e arquivos M3U do armazenamento local.</string>
+    <string name="str_wizard_intro1">O Tutto+ é um cliente IPTV nativo para Android TV. Ele funciona com Xtream Codes, M3U / M3U8 e arquivos M3U do armazenamento local.</string>
     <string name="str_wizard_intro2">Usa Compose-TV na interface, Media3 / ExoPlayer na reprodução e Room no catálogo. A navegação por D-pad funciona sem nenhum ajuste.</string>
     <string name="str_wizard_two_paths">Dois caminhos:</string>
     <string name="str_wizard_path_manual">• Configurações → +Xtream / +URL M3U / +arquivo M3U. Preencha o formulário.</string>
@@ -1323,7 +1323,7 @@
     <string name="str_pref_auto_play_next">Reproduzir próximo episódio</string>
     <string name="str_pref_auto_play_next_hint">Reproduz automaticamente S0xE0y+1 ao fim de um episódio.</string>
     <string name="str_pref_launch_at_boot">Abrir ao ligar o dispositivo</string>
-    <string name="str_pref_launch_at_boot_hint">Abre o Meu Player automaticamente quando o aparelho termina de iniciar.</string>
+    <string name="str_pref_launch_at_boot_hint">Abre o Tutto+ automaticamente quando o aparelho termina de iniciar.</string>
     <string name="str_pref_auto_play_last">Reproduzir o último assistido ao abrir</string>
     <string name="str_pref_auto_play_last_hint">Retoma o último canal / filme / episódio quando o app inicia.</string>
     <string name="str_pref_interval_launch">A cada abertura</string>
@@ -1435,8 +1435,8 @@
     <string name="wiz_step_source">Fonte</string>
     <string name="wiz_step_ready">Pronto</string>
     <string name="wiz_step_label">ETAPA %d DE 3</string>
-    <string name="wiz_welcome_title">Boas-vindas ao Meu Player</string>
-    <string name="wiz_welcome_tagline">Seus canais, filmes e séries em um só lugar. Adicione sua fonte e o Meu Player faz o resto.</string>
+    <string name="wiz_welcome_title">Boas-vindas ao Tutto+</string>
+    <string name="wiz_welcome_tagline">Seus canais, filmes e séries em um só lugar. Adicione sua fonte e o Tutto+ faz o resto.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">Listas M3U / M3U8, online ou em arquivo</string>
     <string name="wiz_start">Começar</string>
@@ -1539,7 +1539,7 @@
     <string name="mob_open_dashboard">Abrir o painel</string>
     <string name="mob_dashboard_address">Endereço do painel</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Ajude a traduzir o Meu Player</string>
+    <string name="translate_help">Ajude a traduzir o Tutto+</string>
     <string name="translate_help_sub">Seu idioma não está disponível ou tem um erro?</string>
     <string name="translate_help_scan">Escaneie o QR code com o celular para traduzir no navegador.</string>
     <string name="translate_help_close">Fechar</string>
@@ -1680,7 +1680,7 @@
     <string name="ds_rec_single_connection">Conexão única: o provedor pode recusar a gravação ou interromper a reprodução.</string>
     <string name="shortcuts_title">Atalhos</string>
     <string name="shortcuts_hint">Seções da barra inferior. Toque em uma para trocar, ▲ ▼ para mover.</string>
-    <string name="support_title">Apoiar o Meu Player</string>
+    <string name="support_title">Apoiar o Tutto+</string>
     <string name="support_sub">Grátis e sem anúncios: uma doação ajuda a pagar os servidores.</string>
     <string name="support_scan">Escaneie o QR code com o celular para doar com PayPal.</string>
     <string name="simple_back_full">Voltar ao modo completo</string>
@@ -1694,8 +1694,8 @@
     <string name="cat_channel_shown">Visível</string>
     <string name="cat_channel_hidden">Oculto</string>
     <string name="cat_order_hint">▸ Ordem · Canais</string>
-    <string name="back_hold_to_exit">Segure Voltar para fechar o Meu Player</string>
-    <string name="back_again_to_exit">Toque em Voltar de novo para fechar o Meu Player</string>
+    <string name="back_hold_to_exit">Segure Voltar para fechar o Tutto+</string>
+    <string name="back_again_to_exit">Toque em Voltar de novo para fechar o Tutto+</string>
     <string name="simple_size">Tamanho da exibição</string>
     <string name="simple_size_small">Pequeno</string>
     <string name="simple_size_normal">Médio</string>
@@ -1711,7 +1711,7 @@
     <string name="fav_export_save">Salvar arquivo</string>
     <string name="fav_export_share">Compartilhar</string>
     <string name="fav_export_cancel">Cancelar</string>
-    <string name="fav_export_none">Nenhum canal favorito pode ser exportado: os links desta fonte só funcionam dentro do Meu Player.</string>
+    <string name="fav_export_none">Nenhum canal favorito pode ser exportado: os links desta fonte só funcionam dentro do Tutto+.</string>
     <string name="fav_export_failed">Falha na exportação</string>
     <string name="fav_export_share_unavailable">Nenhum app disponível para compartilhar o arquivo</string>
     <string name="fav_export_done">Exportado: %1$s</string>
@@ -1937,7 +1937,7 @@
     <string name="ds_source_disabled_hint">Esta fonte está desativada: não é sincronizada e seu conteúdo fica oculto. Reative-a para usá-la.</string>
     <string name="ds_source_disable_last">Pelo menos uma fonte precisa continuar ativa</string>
     <string name="ds_hide_alert">Ocultar</string>
-    <!-- Traduções acrescentadas no Meu Player -->
+    <!-- Traduções acrescentadas no Tutto+ -->
     <string name="ds_messages_refresh">Atualizar</string>
     <string name="ds_messages_refreshing">Atualizando…</string>
     <string name="ds_messages_retry">Tentar de novo</string>
@@ -2048,7 +2048,7 @@
     <string name="source_edit_keep_login">Deixe o login vazio para manter o atual</string>
     <string name="source_edit_pick_file">Escolher outro arquivo…</string>
     <string name="tvch_label">Canais na tela inicial da Android TV</string>
-    <string name="tvch_hint">Linhas do Meu Player na tela inicial da TV. O sistema pede confirmação quando você liga uma.</string>
+    <string name="tvch_hint">Linhas do Tutto+ na tela inicial da TV. O sistema pede confirmação quando você liga uma.</string>
     <string name="tvch_count">%1$d ligados</string>
     <string name="tvch_favorites">Canais favoritos</string>
     <string name="tvch_new_movies">Filmes novos</string>
@@ -2093,13 +2093,13 @@
     <string name="vpn_delete">Excluir a configuração</string>
     <string name="vpn_delete_confirm">Excluir esta configuração de VPN? A VPN será desligada.</string>
     <string name="vpn_delete_yes">Excluir</string>
-    <string name="vpn_scope_note">Só o Meu Player passa pela VPN: o resto do aparelho não é afetado. Use a configuração do WireGuard da sua própria VPN ou servidor.</string>
+    <string name="vpn_scope_note">Só o Tutto+ passa pela VPN: o resto do aparelho não é afetado. Use a configuração do WireGuard da sua própria VPN ou servidor.</string>
     <string name="vpn_received">Configuração de VPN recebida.</string>
     <string name="vpn_invalid">Configuração do WireGuard ilegível: ela precisa de [Interface] (PrivateKey, Address) e [Peer] (PublicKey, Endpoint).</string>
     <string name="vpn_no_file_app">Não há gerenciador de arquivos neste aparelho: importe do seu celular.</string>
     <string name="vpn_file_unreadable">Não foi possível ler este arquivo.</string>
     <string name="vpn_err_not_supported">Este aparelho não permite que apps criem uma VPN.</string>
-    <string name="vpn_err_other_vpn">Outra VPN já está ativa neste aparelho (VPN sempre ligada). Desligue-a nos ajustes do Android (Rede › VPN) para usar a do Meu Player.</string>
+    <string name="vpn_err_other_vpn">Outra VPN já está ativa neste aparelho (VPN sempre ligada). Desligue-a nos ajustes do Android (Rede › VPN) para usar a do Tutto+.</string>
     <string name="vpn_err_no_handshake">O servidor da VPN não responde: a VPN foi desligada. Confira a configuração com o fornecedor da VPN (chave não registrada ou vencida, servidor fora do ar).</string>
     <string name="vpn_err_denied">Permissão de VPN recusada.</string>
     <string name="vpn_err_not_authorized">Falta a permissão de VPN: ligue a VPN de novo para autorizar.</string>

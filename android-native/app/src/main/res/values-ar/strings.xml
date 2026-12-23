@@ -116,8 +116,8 @@
     <string name="ds_update_default_body">يتوفر إصدار جديد. يتم التحقق من التنزيل قبل التثبيت.</string>
     <string name="ds_update_whats_new">الجديد</string>
     <string name="ds_update_failed">تعذّر تثبيت التحديث. حاول لاحقًا.</string>
-    <string name="ds_update_signature_mismatch">هذا الإصدار موقّع بمفتاح جديد: سيرفضه أندرويد كتحديث. ألغِ تثبيت Meu Player مرة واحدة ثم ثبّت أحدث إصدار (ultratv.dpdns.org/apk ; Downloader: الرمز 5189921). ستُثبَّت التحديثات اللاحقة بشكل عادي.</string>
-    <string name="ds_update_launched">فُتح مثبّت أندرويد. إذا أشار إلى تعارض، ألغِ تثبيت Meu Player ثم ثبّت أحدث إصدار (ultratv.dpdns.org/apk ; Downloader: الرمز 5189921).</string>
+    <string name="ds_update_signature_mismatch">هذا الإصدار موقّع بمفتاح جديد: سيرفضه أندرويد كتحديث. ألغِ تثبيت Tutto+ مرة واحدة ثم ثبّت أحدث إصدار (ultratv.dpdns.org/apk ; Downloader: الرمز 5189921). ستُثبَّت التحديثات اللاحقة بشكل عادي.</string>
+    <string name="ds_update_launched">فُتح مثبّت أندرويد. إذا أشار إلى تعارض، ألغِ تثبيت Tutto+ ثم ثبّت أحدث إصدار (ultratv.dpdns.org/apk ; Downloader: الرمز 5189921).</string>
     <string name="ds_offline_title">لا يوجد اتصال بالإنترنت</string>
     <string name="ds_offline_body">تبقى المفضلة والدليل المحمّل والتسجيلات متاحة. سيعود البث المباشر فور عودة الشبكة.</string>
     <string name="ds_offline_banner">لا يوجد اتصال — المحتوى المحفوظ متاح.</string>
@@ -788,7 +788,7 @@
     <string name="remote_remote_step1">صِل هاتفك بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز</string>
     <string name="remote_remote_step2">امسح رمز QR، أو افتح %1$s (يحتوي الرابط على مفتاح خاص)</string>
     <string name="remote_remote_step3">ابحث، المس نتيجة لفتحها هنا، ثم استخدم شريط التحكم</string>
-    <string name="remote_remote_only_foreground">يعمل فقط عندما يكون Meu Player على الشاشة. لا يخرج شيء من شبكتك المحلية.</string>
+    <string name="remote_remote_only_foreground">يعمل فقط عندما يكون Tutto+ على الشاشة. لا يخرج شيء من شبكتك المحلية.</string>
     <string name="remote_remote_enable">تشغيل</string>
     <string name="remote_remote_disable">إيقاف</string>
     <string name="remote_remote_new_key">مفتاح جديد</string>
@@ -1113,7 +1113,7 @@
     <string name="dl_wifi_only">التنزيل عبر Wi-Fi فقط</string>
     <string name="dl_wifi_only_hint">تنتظر التنزيلات شبكة غير محدودة</string>
     <string name="dl_location">موقع التنزيلات</string>
-    <string name="dl_location_hint">تبقى الملفات خاصة بتطبيق Meu Player</string>
+    <string name="dl_location_hint">تبقى الملفات خاصة بتطبيق Tutto+</string>
     <string name="dl_location_external">تخزين التطبيق (خارجي)</string>
     <string name="dl_location_internal">الذاكرة الداخلية</string>
     <string name="dl_notif_channel">التنزيلات</string>
@@ -1266,7 +1266,7 @@
     <string name="str_nav_recordings">التسجيلات</string>
     <string name="str_nav_settings">الإعدادات</string>
     <string name="str_nav_account">الاشتراك</string>
-    <string name="str_home_welcome">مرحبًا بكم في Meu Player</string>
+    <string name="str_home_welcome">مرحبًا بكم في Tutto+</string>
     <string name="str_home_subtitle">نسخة أصلية · جاهزة لجهاز التحكم</string>
     <string name="str_home_continue_watching">متابعة المشاهدة</string>
     <string name="str_home_recently_watched">شوهد مؤخرًا</string>
@@ -1302,11 +1302,11 @@
     <string name="str_categories_show">إظهار</string>
     <string name="str_categories_hide">إخفاء</string>
     <string name="str_categories_count_template">%1$d إجمالًا · %2$d ظاهرة · %3$d مخفية</string>
-    <string name="str_wizard_welcome_title">👋 مرحبًا بك في Meu Player</string>
+    <string name="str_wizard_welcome_title">👋 مرحبًا بك في Tutto+</string>
     <string name="str_wizard_add_provider_title">📡 إضافة موفّر</string>
     <string name="str_wizard_done_title">🎉 كل شيء جاهز</string>
     <string name="str_wizard_step_template">الخطوة %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Meu Player عميل IPTV أصلي لأندرويد TV. يدعم Xtream Codes وM3U / M3U8 وملفات M3U المحلية.</string>
+    <string name="str_wizard_intro1">Tutto+ عميل IPTV أصلي لأندرويد TV. يدعم Xtream Codes وM3U / M3U8 وملفات M3U المحلية.</string>
     <string name="str_wizard_intro2">يستخدم Compose-TV للواجهة وMedia3 / ExoPlayer للتشغيل وRoom للكتالوج. التنقل بالريموت يعمل تلقائيًا.</string>
     <string name="str_wizard_two_paths">طريقتان:</string>
     <string name="str_wizard_path_manual">• الإعدادات ← +Xtream / +M3U URL / +M3U ملف. املأ النموذج.</string>
@@ -1392,7 +1392,7 @@
     <string name="str_pref_auto_play_next">تشغيل تلقائي للحلقة التالية</string>
     <string name="str_pref_auto_play_next_hint">تشغيل S0xE0y+1 تلقائيًا عند انتهاء الحلقة.</string>
     <string name="str_pref_launch_at_boot">التشغيل عند إقلاع الجهاز</string>
-    <string name="str_pref_launch_at_boot_hint">فتح Meu Player تلقائيًا عند انتهاء إقلاع الجهاز.</string>
+    <string name="str_pref_launch_at_boot_hint">فتح Tutto+ تلقائيًا عند انتهاء إقلاع الجهاز.</string>
     <string name="str_pref_auto_play_last">تشغيل آخر مشاهدة عند البدء</string>
     <string name="str_pref_auto_play_last_hint">استئناف آخر قناة / فيلم / حلقة عند تشغيل التطبيق.</string>
     <string name="str_pref_interval_launch">كل تشغيل</string>
@@ -1504,8 +1504,8 @@
     <string name="wiz_step_source">المصدر</string>
     <string name="wiz_step_ready">جاهز</string>
     <string name="wiz_step_label">الخطوة %d من 3</string>
-    <string name="wiz_welcome_title">مرحبًا بك في Meu Player</string>
-    <string name="wiz_welcome_tagline">قنواتك وأفلامك ومسلسلاتك في مكان واحد. أضف مصدرك وسيتولى Meu Player الباقي.</string>
+    <string name="wiz_welcome_title">مرحبًا بك في Tutto+</string>
+    <string name="wiz_welcome_tagline">قنواتك وأفلامك ومسلسلاتك في مكان واحد. أضف مصدرك وسيتولى Tutto+ الباقي.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">قوائم M3U / M3U8، عبر الإنترنت أو كملف</string>
     <string name="wiz_start">ابدأ</string>
@@ -1608,7 +1608,7 @@
     <string name="mob_open_dashboard">فتح لوحة التحكم</string>
     <string name="mob_dashboard_address">عنوان لوحة التحكم</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">ساعد في ترجمة Meu Player</string>
+    <string name="translate_help">ساعد في ترجمة Tutto+</string>
     <string name="translate_help_sub">لغتك غير متوفرة أو تحتوي على خطأ؟</string>
     <string name="translate_help_scan">امسح رمز QR بهاتفك للترجمة من المتصفح.</string>
     <string name="translate_help_close">إغلاق</string>
@@ -1756,7 +1756,7 @@
     <string name="ds_rec_single_connection">اتصال واحد فقط: قد يرفض المزوّد التسجيل أو يوقف التشغيل.</string>
     <string name="shortcuts_title">الاختصارات</string>
     <string name="shortcuts_hint">أقسام الشريط السفلي. المس قسمًا لتغييره، و▲ ▼ لنقله.</string>
-    <string name="support_title">ادعم Meu Player</string>
+    <string name="support_title">ادعم Tutto+</string>
     <string name="support_sub">مجاني وبلا إعلانات: يساعد التبرع في دفع تكاليف الخوادم.</string>
     <string name="support_scan">امسح رمز QR بهاتفك للتبرع عبر PayPal.</string>
     <string name="simple_back_full">العودة إلى الوضع الكامل</string>
@@ -1770,8 +1770,8 @@
     <string name="cat_channel_shown">ظاهرة</string>
     <string name="cat_channel_hidden">مخفية</string>
     <string name="cat_order_hint">▸ الترتيب · القنوات</string>
-    <string name="back_hold_to_exit">اضغط مطولًا على رجوع لإغلاق Meu Player</string>
-    <string name="back_again_to_exit">اضغط رجوع مرة أخرى لإغلاق Meu Player</string>
+    <string name="back_hold_to_exit">اضغط مطولًا على رجوع لإغلاق Tutto+</string>
+    <string name="back_again_to_exit">اضغط رجوع مرة أخرى لإغلاق Tutto+</string>
     <string name="simple_size">حجم العرض</string>
     <string name="simple_size_small">صغير</string>
     <string name="simple_size_normal">متوسط</string>
@@ -1787,7 +1787,7 @@
     <string name="fav_export_save">حفظ الملف</string>
     <string name="fav_export_share">مشاركة</string>
     <string name="fav_export_cancel">إلغاء</string>
-    <string name="fav_export_none">لا توجد قناة مفضلة قابلة للتصدير: روابط هذا المصدر تعمل داخل Meu Player فقط.</string>
+    <string name="fav_export_none">لا توجد قناة مفضلة قابلة للتصدير: روابط هذا المصدر تعمل داخل Tutto+ فقط.</string>
     <string name="fav_export_failed">فشل التصدير</string>
     <string name="fav_export_share_unavailable">لا يوجد تطبيق لمشاركة الملف</string>
     <string name="fav_export_done">تم التصدير: %1$s</string>
@@ -2083,7 +2083,7 @@
     <string name="source_edit_keep_login">اترك تسجيل الدخول فارغًا للإبقاء على الحالي</string>
     <string name="source_edit_pick_file">اختيار ملف آخر…</string>
     <string name="tvch_label">القنوات على الشاشة الرئيسية لـ Android TV</string>
-    <string name="tvch_hint">صفوف Meu Player على الشاشة الرئيسية للتلفزيون. يطلب النظام التأكيد عند التفعيل.</string>
+    <string name="tvch_hint">صفوف Tutto+ على الشاشة الرئيسية للتلفزيون. يطلب النظام التأكيد عند التفعيل.</string>
     <string name="tvch_count">المفعّلة: %1$d</string>
     <string name="tvch_favorites">المفضلة (القنوات)</string>
     <string name="tvch_new_movies">أفلام جديدة</string>
@@ -2156,13 +2156,13 @@
     <string name="vpn_delete">حذف الإعدادات</string>
     <string name="vpn_delete_confirm">حذف إعدادات الشبكة الخاصة هذه؟ سيتم إيقاف الشبكة الخاصة.</string>
     <string name="vpn_delete_yes">حذف</string>
-    <string name="vpn_scope_note">لا يمرّ عبر الشبكة الخاصة إلا Meu Player، ولا يتأثر باقي الجهاز. استخدم إعدادات WireGuard من مزوّدك أو من خادمك الخاص.</string>
+    <string name="vpn_scope_note">لا يمرّ عبر الشبكة الخاصة إلا Tutto+، ولا يتأثر باقي الجهاز. استخدم إعدادات WireGuard من مزوّدك أو من خادمك الخاص.</string>
     <string name="vpn_received">تم استلام إعدادات الشبكة الخاصة.</string>
     <string name="vpn_invalid">إعدادات WireGuard غير مقروءة: يلزم [Interface] ‏(PrivateKey وAddress) و[Peer] ‏(PublicKey وEndpoint).</string>
     <string name="vpn_no_file_app">لا يوجد مدير ملفات على هذا الجهاز: استورد من الهاتف.</string>
     <string name="vpn_file_unreadable">تعذّرت قراءة هذا الملف.</string>
     <string name="vpn_err_not_supported">هذا الجهاز لا يسمح للتطبيقات بإنشاء شبكة خاصة.</string>
-    <string name="vpn_err_other_vpn">هناك شبكة VPN أخرى نشطة على الجهاز (VPN دائمة التشغيل). أوقفها من إعدادات Android (الشبكة › VPN) لاستخدام شبكة Meu Player.</string>
+    <string name="vpn_err_other_vpn">هناك شبكة VPN أخرى نشطة على الجهاز (VPN دائمة التشغيل). أوقفها من إعدادات Android (الشبكة › VPN) لاستخدام شبكة Tutto+.</string>
     <string name="vpn_err_no_handshake">خادم VPN لا يستجيب: تم إيقاف VPN. تحقق من الإعدادات لدى مزود الخدمة (مفتاح غير مسجل أو منتهي الصلاحية، أو الخادم غير متصل).</string>
     <string name="vpn_err_denied">تم رفض إذن الشبكة الخاصة.</string>
     <string name="vpn_err_not_authorized">إذن الشبكة الخاصة غير موجود: أعد تفعيلها لمنحه.</string>

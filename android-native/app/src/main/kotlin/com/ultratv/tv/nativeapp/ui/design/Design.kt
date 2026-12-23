@@ -267,28 +267,54 @@ object Icons {
     const val Account = "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0"
 }
 
-/**
- * Logo do app (fundo #0A0A0A, duas barras e reproduzir verde), dessiné en vectoriel sur la grille 512
- * de l'icône. Un liseré aux couleurs du thème ([Ux.Text3], lisible sur tous les fonds) détoure la tuile : sans lui, elle
- * se fondait dans les fonds sombres (Noir OLED, Bleu nuit, Forêt…) et seul le contour de l'écran restait visible.
- */
+/** Traçados da marca Tutto+ v1.0.0 (nome na grade 660 × 220, ícone na grade 512). */
+object Marca {
+    const val TU = "M50 62V160a26 26 0 0 0 26 26H92M22 104H92M130 90V144a42 42 0 0 0 84 0V90"
+    const val TT_MAIS = "M286 62V160a26 26 0 0 0 26 26H328M372 20V160a26 26 0 0 0 26 26H414M258 104H414M574 104H638M606 72V136"
+    const val O_PLAY = "M438 144a56 56 0 1 0 112 0a56 56 0 1 0-112 0ZM476 112V176L530 144Z"
+    const val BARRAS = "M78 248H142V388H78ZM174 124H238V388H174Z"
+    const val PLAY = "M270 124V388L434 256Z"
+    val FUNDO = Color(0xFF0A0E0D); val CLARO = Color(0xFFF4F7F6); val VERDE = Color(0xFF12CE8C)
+}
+
+/** Ícone do Tutto+: duas barras de sinal e o play. Um contorno na cor do tema separa o quadro dos fundos escuros. */
 @Composable
 fun LogoMark(sizePx: Int = 56) {
     val ring = Ux.Text3
+    val barras = remember { PathParser().parsePathString(Marca.BARRAS).toPath() }
+    val play = remember { PathParser().parsePathString(Marca.PLAY).toPath() }
     androidx.compose.foundation.Canvas(Modifier.size(sizePx.design)) {
         val k = size.width / 512f
-        val bg = Color(0xFF0A0A0C); val fg = Color(0xFFF5F5F7); val accent = Color(0xFF10B981)
-        drawRoundRect(bg, cornerRadius = androidx.compose.ui.geometry.CornerRadius(116f * k))
-        val w = maxOf(16f * k, 1.5f)
+        drawRoundRect(Marca.FUNDO, cornerRadius = androidx.compose.ui.geometry.CornerRadius(112f * k))
+        val w = maxOf(12f * k, 1.5f)
         drawRoundRect(
             ring, topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(116f * k - w / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(w),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(112f * k - w / 2), style = androidx.compose.ui.graphics.drawscope.Stroke(w),
         )
-        // Marca provisória: duas barras (sinal) e o triângulo de reproduzir.
-        drawLine(fg, androidx.compose.ui.geometry.Offset(136f * k, 216f * k), androidx.compose.ui.geometry.Offset(136f * k, 296f * k), strokeWidth = 32f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(fg, androidx.compose.ui.geometry.Offset(200f * k, 168f * k), androidx.compose.ui.geometry.Offset(200f * k, 344f * k), strokeWidth = 32f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        val play = androidx.compose.ui.graphics.Path().apply { moveTo(256f * k, 152f * k); lineTo(256f * k, 360f * k); lineTo(412f * k, 256f * k); close() }
-        drawPath(play, accent)
+        val c = drawContext.canvas
+        c.save(); c.scale(k, k)
+        drawPath(barras, Marca.VERDE)
+        drawPath(play, Marca.CLARO)
+        c.restore()
+    }
+}
+
+/** Nome « tutto+ » desenhado (sem fonte), nas cores do tema: legível no escuro e no claro. */
+@Composable
+fun Wordmark(heightPx: Int = 52, modifier: Modifier = Modifier) {
+    val ink = Ux.Text; val verde = Ux.Accent
+    val tu = remember { PathParser().parsePathString(Marca.TU).toPath() }
+    val tt = remember { PathParser().parsePathString(Marca.TT_MAIS).toPath() }
+    val o = remember { PathParser().parsePathString(Marca.O_PLAY).toPath().apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } }
+    androidx.compose.foundation.Canvas(modifier.size((heightPx * 616 / 180).design, heightPx.design)) {
+        val k = size.height / 180f
+        val traco = androidx.compose.ui.graphics.drawscope.Stroke(28f)
+        val c = drawContext.canvas
+        c.save(); c.scale(k, k); c.translate(-22f, -20f)
+        drawPath(tu, ink, style = traco)
+        drawPath(tt, verde, style = traco)
+        drawPath(o, ink)
+        c.restore()
     }
 }
 

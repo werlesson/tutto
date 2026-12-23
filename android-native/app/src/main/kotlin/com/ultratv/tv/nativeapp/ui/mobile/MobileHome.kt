@@ -119,11 +119,7 @@ fun MobileTopBar(profileInitial: String, profileColor: Int, onSearch: () -> Unit
     val M = LocalMobileStrings.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LogoMark(68)
-            Row {
-                Text("ULTRA ", fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, letterSpacing = 0.8.sp, color = Ux.Text)
-                Text("TV", fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, letterSpacing = 0.8.sp, color = Ux.Text3)
-            }
+            com.ultratv.tv.nativeapp.ui.design.Wordmark(64)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             IconCircle(Icons.Search, M.a11ySearch, Ux.Surface, Ux.Text, onSearch)

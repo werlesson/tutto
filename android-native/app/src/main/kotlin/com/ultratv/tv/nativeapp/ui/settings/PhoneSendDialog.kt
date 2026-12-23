@@ -63,8 +63,7 @@ fun PhoneSendDialog(state: WebSendUi, onCancel: () -> Unit, onRetry: () -> Unit)
     ModalFocusScope(onBack = onCancel, modifier = Modifier.background(Ux.Bg)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 96.design, vertical = 54.design)) {
             Row(Modifier.height(72.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                LogoMark(56)
-                Text("ULTRA TV", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx, letterSpacing = TextUnit(1.7f, TextUnitType.Sp), maxLines = 1)
+                com.ultratv.tv.nativeapp.ui.design.Wordmark(60)
             }
             Row(Modifier.weight(1f).fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(120.design)) {
                 val show = state as? WebSendUi.ShowCode

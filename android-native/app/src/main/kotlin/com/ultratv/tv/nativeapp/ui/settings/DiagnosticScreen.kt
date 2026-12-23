@@ -49,7 +49,7 @@ fun DiagnosticScreen(panes: SettingsPanesViewModel = hiltViewModel()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
                 Text(D.diagnostic, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, maxLines = 1)
-                Text("Meu Player ${com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME} · ${D.diagnosticHint}", color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Tutto+ ${com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME} · ${D.diagnosticHint}", color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                 PillButton(D.reevaluate, { panes.adaptive.reevaluate() }, bg = Ux.Surface2)

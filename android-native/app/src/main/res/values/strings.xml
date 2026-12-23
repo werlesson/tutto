@@ -2,7 +2,7 @@
 <!-- Généré par tools/i18n/migrate.py puis maintenu à la main. Source : values/ (anglais, repli). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">Meu Player</string>
+    <string name="app_name">Tutto+</string>
     <string name="nav_home">Home</string>
     <string name="nav_live">Live TV</string>
     <string name="nav_settings">Settings</string>
@@ -119,8 +119,8 @@
     <string name="ds_update_default_body">A new version is available. The download is verified before installation.</string>
     <string name="ds_update_whats_new">What\'s new</string>
     <string name="ds_update_failed">The update could not be installed. Try again later.</string>
-    <string name="ds_update_signature_mismatch">This version is signed with a new key: Android will refuse it as an update. Uninstall Meu Player once, then install the latest version (ultratv.dpdns.org/apk ; Downloader: code 5189921). Later updates will install normally.</string>
-    <string name="ds_update_launched">The Android installer has opened. If it reports a conflict, uninstall Meu Player then install the latest version (ultratv.dpdns.org/apk ; Downloader: code 5189921).</string>
+    <string name="ds_update_signature_mismatch">This version is signed with a new key: Android will refuse it as an update. Uninstall Tutto+ once, then install the latest version (ultratv.dpdns.org/apk ; Downloader: code 5189921). Later updates will install normally.</string>
+    <string name="ds_update_launched">The Android installer has opened. If it reports a conflict, uninstall Tutto+ then install the latest version (ultratv.dpdns.org/apk ; Downloader: code 5189921).</string>
     <string name="ds_offline_title">No internet connection</string>
     <string name="ds_offline_body">Your favorites, the guide already loaded and recordings stay available. Live TV resumes as soon as the network is back.</string>
     <string name="ds_offline_banner">No internet connection — saved content stays available.</string>
@@ -744,7 +744,7 @@
     <string name="remote_remote_step1">Connect your phone to the same Wi-Fi as this device</string>
     <string name="remote_remote_step2">Scan the QR code, or open %1$s (the link contains a private key)</string>
     <string name="remote_remote_step3">Search, tap a result to open it here, then use the remote bar</string>
-    <string name="remote_remote_only_foreground">Active only while Meu Player is on screen. Nothing leaves your local network.</string>
+    <string name="remote_remote_only_foreground">Active only while Tutto+ is on screen. Nothing leaves your local network.</string>
     <string name="remote_remote_enable">Turn on</string>
     <string name="remote_remote_disable">Turn off</string>
     <string name="remote_remote_new_key">New key</string>
@@ -1071,7 +1071,7 @@
     <string name="dl_wifi_only">Download on Wi-Fi only</string>
     <string name="dl_wifi_only_hint">Downloads wait for an unmetered network</string>
     <string name="dl_location">Download location</string>
-    <string name="dl_location_hint">Files stay private to Meu Player</string>
+    <string name="dl_location_hint">Files stay private to Tutto+</string>
     <string name="dl_location_external">App storage (external)</string>
     <string name="dl_location_internal">Internal memory</string>
     <string name="dl_notif_channel">Downloads</string>
@@ -1230,7 +1230,7 @@
     <string name="str_nav_recordings">Recordings</string>
     <string name="str_nav_settings">Settings</string>
     <string name="str_nav_account">Subscription</string>
-    <string name="str_home_welcome">Welcome to Meu Player</string>
+    <string name="str_home_welcome">Welcome to Tutto+</string>
     <string name="str_home_subtitle">Native build · D-pad ready</string>
     <string name="str_home_continue_watching">Continue watching</string>
     <string name="str_home_recently_watched">Recently watched</string>
@@ -1266,11 +1266,11 @@
     <string name="str_categories_show">Show</string>
     <string name="str_categories_hide">Hide</string>
     <string name="str_categories_count_template">%1$d total · %2$d shown · %3$d hidden</string>
-    <string name="str_wizard_welcome_title">👋 Welcome to Meu Player</string>
+    <string name="str_wizard_welcome_title">👋 Welcome to Tutto+</string>
     <string name="str_wizard_add_provider_title">📡 Add a provider</string>
     <string name="str_wizard_done_title">🎉 You\'re set</string>
     <string name="str_wizard_step_template">Step %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Meu Player is a native Android-TV IPTV client. It speaks Xtream Codes, M3U / M3U8 and M3U files from local storage.</string>
+    <string name="str_wizard_intro1">Tutto+ is a native Android-TV IPTV client. It speaks Xtream Codes, M3U / M3U8 and M3U files from local storage.</string>
     <string name="str_wizard_intro2">It uses Compose-TV for the UI, Media3 / ExoPlayer for playback, Room for the catalog. D-pad navigation works out of the box.</string>
     <string name="str_wizard_two_paths">Two paths:</string>
     <string name="str_wizard_path_manual">• Settings → +Xtream / +M3U URL / +M3U file. Fill in the form.</string>
@@ -1356,7 +1356,7 @@
     <string name="str_pref_auto_play_next">Auto-play next episode</string>
     <string name="str_pref_auto_play_next_hint">Automatically play S0xE0y+1 when an episode ends.</string>
     <string name="str_pref_launch_at_boot">Launch at device boot</string>
-    <string name="str_pref_launch_at_boot_hint">Open Meu Player automatically when the box finishes booting.</string>
+    <string name="str_pref_launch_at_boot_hint">Open Tutto+ automatically when the box finishes booting.</string>
     <string name="str_pref_auto_play_last">Auto-play last watched on launch</string>
     <string name="str_pref_auto_play_last_hint">Resume the last channel / movie / episode when the app starts.</string>
     <string name="str_pref_interval_launch">Every launch</string>
@@ -1468,8 +1468,8 @@
     <string name="wiz_step_source">Source</string>
     <string name="wiz_step_ready">Ready</string>
     <string name="wiz_step_label">STEP %d OF 3</string>
-    <string name="wiz_welcome_title">Welcome to Meu Player</string>
-    <string name="wiz_welcome_tagline">Your channels, movies and series in one place. Add your source and Meu Player does the rest.</string>
+    <string name="wiz_welcome_title">Welcome to Tutto+</string>
+    <string name="wiz_welcome_tagline">Your channels, movies and series in one place. Add your source and Tutto+ does the rest.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">M3U / M3U8 lists, online or as a file</string>
     <string name="wiz_start">Get started</string>
@@ -1574,7 +1574,7 @@
     <string name="mob_dashboard_address">Dashboard address</string>
 
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Help translate Meu Player</string>
+    <string name="translate_help">Help translate Tutto+</string>
     <string name="translate_help_sub">Your language is missing or has a mistake?</string>
     <string name="translate_help_scan">Scan the QR code with your phone to translate in your browser.</string>
     <string name="translate_help_close">Close</string>
@@ -1715,7 +1715,7 @@
     <string name="ds_rec_single_connection">Single connection: the provider may refuse the recording or stop playback.</string>
     <string name="shortcuts_title">Shortcuts</string>
     <string name="shortcuts_hint">Sections of the bottom bar. Tap one to change it, ▲ ▼ to move it.</string>
-    <string name="support_title">Support Meu Player</string>
+    <string name="support_title">Support Tutto+</string>
     <string name="support_sub">Free and ad-free: a donation helps pay for the servers.</string>
     <string name="support_scan">Scan the QR code with your phone to donate with PayPal.</string>
     <string name="simple_back_full">Back to full mode</string>
@@ -1729,8 +1729,8 @@
     <string name="cat_channel_shown">Shown</string>
     <string name="cat_channel_hidden">Hidden</string>
     <string name="cat_order_hint">▸ Order · Channels</string>
-    <string name="back_hold_to_exit">Hold Back to close Meu Player</string>
-    <string name="back_again_to_exit">Press Back again to close Meu Player</string>
+    <string name="back_hold_to_exit">Hold Back to close Tutto+</string>
+    <string name="back_again_to_exit">Press Back again to close Tutto+</string>
     <string name="simple_size">Display size</string>
     <string name="simple_size_small">Small</string>
     <string name="simple_size_normal">Medium</string>
@@ -1746,7 +1746,7 @@
     <string name="fav_export_save">Save file</string>
     <string name="fav_export_share">Share</string>
     <string name="fav_export_cancel">Cancel</string>
-    <string name="fav_export_none">No favorite channel can be exported: the links of this source only work inside Meu Player.</string>
+    <string name="fav_export_none">No favorite channel can be exported: the links of this source only work inside Tutto+.</string>
     <string name="fav_export_failed">Export failed</string>
     <string name="fav_export_share_unavailable">No app available to share the file</string>
     <string name="fav_export_done">Exported: %1$s</string>
@@ -2036,7 +2036,7 @@
     <string name="source_edit_keep_login">Leave the sign-in empty to keep the current one</string>
     <string name="source_edit_pick_file">Choose another file…</string>
     <string name="tvch_label">Channels on the Android TV home screen</string>
-    <string name="tvch_hint">Meu Player rows on the TV home screen. The system asks for confirmation when you turn one on.</string>
+    <string name="tvch_hint">Tutto+ rows on the TV home screen. The system asks for confirmation when you turn one on.</string>
     <string name="tvch_count">%1$d on</string>
     <string name="tvch_favorites">Favourite channels</string>
     <string name="tvch_new_movies">New movies</string>
@@ -2109,13 +2109,13 @@
     <string name="vpn_delete">Delete the configuration</string>
     <string name="vpn_delete_confirm">Delete this VPN configuration? The VPN will be turned off.</string>
     <string name="vpn_delete_yes">Delete</string>
-    <string name="vpn_scope_note">Only Meu Player goes through the VPN: the rest of the device is not affected. Use the WireGuard configuration from your own VPN provider or server.</string>
+    <string name="vpn_scope_note">Only Tutto+ goes through the VPN: the rest of the device is not affected. Use the WireGuard configuration from your own VPN provider or server.</string>
     <string name="vpn_received">VPN configuration received.</string>
     <string name="vpn_invalid">Unreadable WireGuard configuration: it needs [Interface] (PrivateKey, Address) and [Peer] (PublicKey, Endpoint).</string>
     <string name="vpn_no_file_app">No file manager on this device: import from your phone instead.</string>
     <string name="vpn_file_unreadable">Could not read this file.</string>
     <string name="vpn_err_not_supported">This device does not let apps create a VPN.</string>
-    <string name="vpn_err_other_vpn">Another VPN is already active on this device (always-on VPN). Turn it off in the Android settings (Network › VPN) to use the one in Meu Player.</string>
+    <string name="vpn_err_other_vpn">Another VPN is already active on this device (always-on VPN). Turn it off in the Android settings (Network › VPN) to use the one in Tutto+.</string>
     <string name="vpn_err_no_handshake">The VPN server is not responding: the VPN was turned off. Check the configuration with your VPN provider (key not registered or expired, server offline).</string>
     <string name="vpn_err_denied">VPN permission refused.</string>
     <string name="vpn_err_not_authorized">VPN permission missing: turn the VPN on again to grant it.</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><!-- Généré par tools/i18n/migrate.py puis maintenu à la main. Source : values/ (anglais, repli). --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">Meu Player</string>
+    <string name="app_name">Tutto+</string>
     <string name="nav_home">Acasă</string>
     <string name="nav_live">TV în direct</string>
     <string name="nav_settings">Setări</string>
@@ -119,8 +119,8 @@
     <string name="ds_update_default_body">Este disponibilă o versiune nouă. Descărcarea este verificată înainte de instalare.</string>
     <string name="ds_update_whats_new">Ce este nou</string>
     <string name="ds_update_failed">Actualizarea nu a putut fi instalată. Încearcă din nou mai târziu.</string>
-    <string name="ds_update_signature_mismatch">Această versiune este semnată cu o cheie nouă: Android o va refuza ca actualizare. Dezinstalează o dată Meu Player, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921). Actualizările următoare se vor instala normal.</string>
-    <string name="ds_update_launched">Programul de instalare Android s-a deschis. Dacă raportează un conflict, dezinstalează Meu Player, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921).</string>
+    <string name="ds_update_signature_mismatch">Această versiune este semnată cu o cheie nouă: Android o va refuza ca actualizare. Dezinstalează o dată Tutto+, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921). Actualizările următoare se vor instala normal.</string>
+    <string name="ds_update_launched">Programul de instalare Android s-a deschis. Dacă raportează un conflict, dezinstalează Tutto+, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921).</string>
     <string name="ds_offline_title">Fără conexiune la internet</string>
     <string name="ds_offline_body">Favoritele, ghidul deja încărcat și înregistrările rămân disponibile. TV în direct reia imediat ce revine rețeaua.</string>
     <string name="ds_offline_banner">Fără conexiune la internet — conținutul salvat rămâne disponibil.</string>
@@ -728,7 +728,7 @@
     <string name="remote_remote_step1">Conectează telefonul la aceeași rețea Wi-Fi ca acest dispozitiv</string>
     <string name="remote_remote_step2">Scanează codul QR sau deschide %1$s (linkul conține o cheie privată)</string>
     <string name="remote_remote_step3">Caută, atinge un rezultat pentru a-l deschide aici, apoi folosește bara telecomenzii</string>
-    <string name="remote_remote_only_foreground">Activă doar cât timp Meu Player este pe ecran. Nimic nu iese din rețeaua ta locală.</string>
+    <string name="remote_remote_only_foreground">Activă doar cât timp Tutto+ este pe ecran. Nimic nu iese din rețeaua ta locală.</string>
     <string name="remote_remote_enable">Activează</string>
     <string name="remote_remote_disable">Dezactivează</string>
     <string name="remote_remote_new_key">Cheie nouă</string>
@@ -1044,7 +1044,7 @@
     <string name="dl_wifi_only">Descarcă doar pe Wi-Fi</string>
     <string name="dl_wifi_only_hint">Descărcările așteaptă o rețea fără taxare</string>
     <string name="dl_location">Locația descărcărilor</string>
-    <string name="dl_location_hint">Fișierele rămân private pentru Meu Player</string>
+    <string name="dl_location_hint">Fișierele rămân private pentru Tutto+</string>
     <string name="dl_location_external">Stocarea aplicației (externă)</string>
     <string name="dl_location_internal">Memorie internă</string>
     <string name="dl_notif_channel">Descărcări</string>
@@ -1197,7 +1197,7 @@
     <string name="str_nav_recordings">Înregistrări</string>
     <string name="str_nav_settings">Setări</string>
     <string name="str_nav_account">Abonament</string>
-    <string name="str_home_welcome">Bun venit la Meu Player</string>
+    <string name="str_home_welcome">Bun venit la Tutto+</string>
     <string name="str_home_subtitle">Versiune nativă · compatibilă D-pad</string>
     <string name="str_home_continue_watching">Continuă vizionarea</string>
     <string name="str_home_recently_watched">Vizionate recent</string>
@@ -1233,11 +1233,11 @@
     <string name="str_categories_show">Arată</string>
     <string name="str_categories_hide">Ascunde</string>
     <string name="str_categories_count_template">%1$d în total · %2$d afișate · %3$d ascunse</string>
-    <string name="str_wizard_welcome_title">👋 Bun venit la Meu Player</string>
+    <string name="str_wizard_welcome_title">👋 Bun venit la Tutto+</string>
     <string name="str_wizard_add_provider_title">📡 Adaugă un furnizor</string>
     <string name="str_wizard_done_title">🎉 Totul este gata</string>
     <string name="str_wizard_step_template">Pasul %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Meu Player este un client IPTV nativ pentru Android TV. Acceptă Xtream Codes, M3U / M3U8 și fișiere M3U din stocarea locală.</string>
+    <string name="str_wizard_intro1">Tutto+ este un client IPTV nativ pentru Android TV. Acceptă Xtream Codes, M3U / M3U8 și fișiere M3U din stocarea locală.</string>
     <string name="str_wizard_intro2">Folosește Compose-TV pentru interfață, Media3 / ExoPlayer pentru redare și Room pentru catalog. Navigarea cu D-pad funcționează din start.</string>
     <string name="str_wizard_two_paths">Două căi:</string>
     <string name="str_wizard_path_manual">• Setări → +Xtream / +URL M3U / +fișier M3U. Completează formularul.</string>
@@ -1323,7 +1323,7 @@
     <string name="str_pref_auto_play_next">Redare automată a episodului următor</string>
     <string name="str_pref_auto_play_next_hint">Redă automat S0xE0y+1 când se termină un episod.</string>
     <string name="str_pref_launch_at_boot">Pornește la boot-ul dispozitivului</string>
-    <string name="str_pref_launch_at_boot_hint">Deschide Meu Player automat când aparatul termină de pornit.</string>
+    <string name="str_pref_launch_at_boot_hint">Deschide Tutto+ automat când aparatul termină de pornit.</string>
     <string name="str_pref_auto_play_last">Redă automat ultimul vizionat la pornire</string>
     <string name="str_pref_auto_play_last_hint">Reia ultimul canal / film / episod când pornește aplicația.</string>
     <string name="str_pref_interval_launch">La fiecare pornire</string>
@@ -1435,8 +1435,8 @@
     <string name="wiz_step_source">Sursă</string>
     <string name="wiz_step_ready">Gata</string>
     <string name="wiz_step_label">PASUL %d DIN 3</string>
-    <string name="wiz_welcome_title">Bun venit la Meu Player</string>
-    <string name="wiz_welcome_tagline">Canalele, filmele și serialele tale într-un singur loc. Adaugă sursa și Meu Player face restul.</string>
+    <string name="wiz_welcome_title">Bun venit la Tutto+</string>
+    <string name="wiz_welcome_tagline">Canalele, filmele și serialele tale într-un singur loc. Adaugă sursa și Tutto+ face restul.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">Liste M3U / M3U8, online sau ca fișier</string>
     <string name="wiz_start">Începe</string>
@@ -1539,7 +1539,7 @@
     <string name="mob_open_dashboard">Deschide panoul</string>
     <string name="mob_dashboard_address">Adresa panoului</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Ajută la traducerea Meu Player</string>
+    <string name="translate_help">Ajută la traducerea Tutto+</string>
     <string name="translate_help_sub">Limba ta lipsește sau are o greșeală?</string>
     <string name="translate_help_scan">Scanează codul QR cu telefonul pentru a traduce în browser.</string>
     <string name="translate_help_close">Închide</string>
@@ -1680,7 +1680,7 @@
     <string name="ds_rec_single_connection">Conexiune unică: furnizorul poate refuza înregistrarea sau opri redarea.</string>
     <string name="shortcuts_title">Scurtături</string>
     <string name="shortcuts_hint">Secțiunile barei de jos. Atinge una pentru a o schimba, ▲ ▼ pentru a o muta.</string>
-    <string name="support_title">Susține Meu Player</string>
+    <string name="support_title">Susține Tutto+</string>
     <string name="support_sub">Gratuit și fără reclame: o donație ajută la plata serverelor.</string>
     <string name="support_scan">Scanează codul QR cu telefonul pentru a dona prin PayPal.</string>
     <string name="simple_back_full">Înapoi la modul complet</string>
@@ -1694,8 +1694,8 @@
     <string name="cat_channel_shown">Afișat</string>
     <string name="cat_channel_hidden">Ascuns</string>
     <string name="cat_order_hint">▸ Ordine · Canale</string>
-    <string name="back_hold_to_exit">Ține apăsat Înapoi pentru a închide Meu Player</string>
-    <string name="back_again_to_exit">Apasă Înapoi încă o dată pentru a închide Meu Player</string>
+    <string name="back_hold_to_exit">Ține apăsat Înapoi pentru a închide Tutto+</string>
+    <string name="back_again_to_exit">Apasă Înapoi încă o dată pentru a închide Tutto+</string>
     <string name="simple_size">Dimensiune afișare</string>
     <string name="simple_size_small">Mică</string>
     <string name="simple_size_normal">Medie</string>
@@ -1711,7 +1711,7 @@
     <string name="fav_export_save">Salvează fișierul</string>
     <string name="fav_export_share">Partajează</string>
     <string name="fav_export_cancel">Anulează</string>
-    <string name="fav_export_none">Niciun canal favorit nu poate fi exportat: linkurile acestei surse funcționează doar în Meu Player.</string>
+    <string name="fav_export_none">Niciun canal favorit nu poate fi exportat: linkurile acestei surse funcționează doar în Tutto+.</string>
     <string name="fav_export_failed">Exportul a eșuat</string>
     <string name="fav_export_share_unavailable">Nicio aplicație disponibilă pentru a partaja fișierul</string>
     <string name="fav_export_done">Exportat: %1$s</string>

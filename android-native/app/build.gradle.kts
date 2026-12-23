@@ -73,8 +73,8 @@ val legacyWorkerHost = resolveBuildConfigValue("LEGACY_WORKER_HOST", "legacy-wor
 val ultraEdition = resolveBuildConfigValue("ULTRA_EDITION", "standard")
 
 // Identidade do app: tudo em gradle.properties (nome, pacote, servidor padrão, repositório de atualizações).
-val appNome = resolveBuildConfigValue("APP_NOME", "Meu Player")
-val appPacote = resolveBuildConfigValue("APP_PACOTE", "app.meuplayer.tv")
+val appNome = resolveBuildConfigValue("APP_NOME", "Tutto+")
+val appPacote = resolveBuildConfigValue("APP_PACOTE", "app.tutto.tv")
 val servidorPadrao = resolveBuildConfigValue("SERVIDOR_PADRAO", "")
 val repoAtualizacoes = resolveBuildConfigValue("REPO_ATUALIZACOES", "")
 val temChaveDeAssinatura = !System.getenv("ULTRA_KEYSTORE").isNullOrBlank()

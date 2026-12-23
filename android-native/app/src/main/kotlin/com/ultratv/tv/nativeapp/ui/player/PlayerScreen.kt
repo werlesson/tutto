@@ -768,7 +768,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         adoption?.session ?: PlaybackSession(
             ctx = context, scope = scope, container = container,
             settings = { vm.resolved(latestPrefs) }, memory = vm.memory, network = vm.network,
-            isLive = isLive, autoFrameRate = p.autoFrameRate, userAgent = "MeuPlayer/1.0 (Android TV)",
+            isLive = isLive, autoFrameRate = p.autoFrameRate, userAgent = "Tutto/1.0 (Android TV)",
             opener = { u -> com.ultratv.tv.nativeapp.data.stalker.StreamUrls.openForZap(context, u) },
             presence = { u -> com.ultratv.tv.nativeapp.data.stalker.StreamUrls.presence(context, u) },   // stalker:// : lien + en-têtes MAG à chaque ouverture
             textureView = com.ultratv.tv.nativeapp.ui.player.engine.useTextureView(p.videoSurface, touchUi),
@@ -839,7 +839,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 // Avec une seule connexion, le flux direct est fermé AVANT d'ouvrir celle du relais ; avec 2 ou plus, on peut enchaîner sans trou.
                 if (pidTs == null || ts.maxConnections(pidTs) <= 1) session.release()
                 if (pidTs != null) scope.launch { if (ts.connectionConflict(pidTs)) Toaster.show(D.recConnectionBusy) }
-                ts.activate(live, "MeuPlayer/1.0 (Android TV)")?.let { liveUrlBeforeTs = live; tsActive = true; pendingPause = true; currentUrl = it }
+                ts.activate(live, "Tutto/1.0 (Android TV)")?.let { liveUrlBeforeTs = live; tsActive = true; pendingPause = true; currentUrl = it }
                     ?: run { session.start(live, item?.let { "${it.providerId}:${it.remoteId}" }, 0) }
             }
             com.ultratv.tv.nativeapp.ui.player.timeshift.TimeshiftSupport.NO_SPACE -> Toaster.show(X.tsNoSpace)
@@ -2117,7 +2117,7 @@ private fun StreamDiagnosticBlock(session: PlaybackSession, D: DesignStrings) {
         }
         PillButton(X.diagCopy, {
             val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("Meu Player", StreamDiagnostic.report(session.diagnosticInput(), com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME)))
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Tutto+", StreamDiagnostic.report(session.diagnosticInput(), com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME)))
             Toaster.ok(X.diagCopied)
         }, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Meu Player</string>
+    <string name="app_name">Tutto+</string>
     <string name="nav_home">Koti</string>
     <string name="nav_live">Suora TV</string>
     <string name="nav_settings">Asetukset</string>
@@ -115,8 +115,8 @@
     <string name="ds_update_default_body">Uusi versio on saatavilla. Lataus tarkistetaan ennen asennusta.</string>
     <string name="ds_update_whats_new">Mitä uutta</string>
     <string name="ds_update_failed">Päivitystä ei voitu asentaa. Yritä myöhemmin uudelleen.</string>
-    <string name="ds_update_signature_mismatch">Tämä versio on allekirjoitettu uudella avaimella: Android hylkää sen päivityksenä. Poista Meu Player kerran ja asenna sitten uusin versio (ultratv.dpdns.org/apk ; Downloader: koodi 5189921). Seuraavat päivitykset asentuvat normaalisti.</string>
-    <string name="ds_update_launched">Androidin asennusohjelma avattiin. Jos se ilmoittaa ristiriidasta, poista Meu Player ja asenna uusin versio (ultratv.dpdns.org/apk ; Downloader: koodi 5189921).</string>
+    <string name="ds_update_signature_mismatch">Tämä versio on allekirjoitettu uudella avaimella: Android hylkää sen päivityksenä. Poista Tutto+ kerran ja asenna sitten uusin versio (ultratv.dpdns.org/apk ; Downloader: koodi 5189921). Seuraavat päivitykset asentuvat normaalisti.</string>
+    <string name="ds_update_launched">Androidin asennusohjelma avattiin. Jos se ilmoittaa ristiriidasta, poista Tutto+ ja asenna uusin versio (ultratv.dpdns.org/apk ; Downloader: koodi 5189921).</string>
     <string name="ds_offline_title">Ei internetyhteyttä</string>
     <string name="ds_offline_body">Suosikit, jo ladattu opas ja tallenteet ovat edelleen käytettävissä. Suora TV jatkuu heti, kun verkko palaa.</string>
     <string name="ds_offline_banner">Ei internetyhteyttä — tallennettu sisältö on edelleen käytettävissä.</string>
@@ -702,7 +702,7 @@
     <string name="remote_remote_step1">Yhdistä puhelimesi samaan Wi-Fi-verkkoon kuin tämä laite</string>
     <string name="remote_remote_step2">Skannaa QR-koodi tai avaa %1$s (linkki sisältää yksityisen avaimen)</string>
     <string name="remote_remote_step3">Hae, avaa tulos napauttamalla tässä ja käytä sitten kaukosäädinpalkkia</string>
-    <string name="remote_remote_only_foreground">Aktiivinen vain, kun Meu Player on näytöllä. Mikään ei poistu paikallisverkostasi.</string>
+    <string name="remote_remote_only_foreground">Aktiivinen vain, kun Tutto+ on näytöllä. Mikään ei poistu paikallisverkostasi.</string>
     <string name="remote_remote_enable">Ota käyttöön</string>
     <string name="remote_remote_disable">Poista käytöstä</string>
     <string name="remote_remote_new_key">Uusi avain</string>
@@ -1012,7 +1012,7 @@
     <string name="dl_wifi_only">Lataa vain Wi-Fi-yhteydellä</string>
     <string name="dl_wifi_only_hint">Lataukset odottavat rajoittamatonta verkkoa</string>
     <string name="dl_location">Latausten sijainti</string>
-    <string name="dl_location_hint">Tiedostot pysyvät Meu Player:n yksityisinä</string>
+    <string name="dl_location_hint">Tiedostot pysyvät Tutto+:n yksityisinä</string>
     <string name="dl_location_external">Sovelluksen tallennustila (ulkoinen)</string>
     <string name="dl_location_internal">Sisäinen muisti</string>
     <string name="dl_notif_channel">Lataukset</string>
@@ -1159,7 +1159,7 @@
     <string name="str_nav_recordings">Tallenteet</string>
     <string name="str_nav_settings">Asetukset</string>
     <string name="str_nav_account">Tilaus</string>
-    <string name="str_home_welcome">Tervetuloa Meu Player:hen</string>
+    <string name="str_home_welcome">Tervetuloa Tutto+:hen</string>
     <string name="str_home_subtitle">Natiivi versio · D-pad-valmis</string>
     <string name="str_home_continue_watching">Jatka katsomista</string>
     <string name="str_home_recently_watched">Viimeksi katsotut</string>
@@ -1195,11 +1195,11 @@
     <string name="str_categories_show">Näytä</string>
     <string name="str_categories_hide">Piilota</string>
     <string name="str_categories_count_template">%1$d yhteensä · %2$d näkyvissä · %3$d piilotettu</string>
-    <string name="str_wizard_welcome_title">👋 Tervetuloa Meu Player:hen</string>
+    <string name="str_wizard_welcome_title">👋 Tervetuloa Tutto+:hen</string>
     <string name="str_wizard_add_provider_title">📡 Lisää palveluntarjoaja</string>
     <string name="str_wizard_done_title">🎉 Kaikki valmista</string>
     <string name="str_wizard_step_template">Vaihe %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Meu Player on natiivi IPTV-asiakas Android TV:lle. Se tukee Xtream Codesia, M3U / M3U8:aa ja paikallisen tallennustilan M3U-tiedostoja.</string>
+    <string name="str_wizard_intro1">Tutto+ on natiivi IPTV-asiakas Android TV:lle. Se tukee Xtream Codesia, M3U / M3U8:aa ja paikallisen tallennustilan M3U-tiedostoja.</string>
     <string name="str_wizard_intro2">Se käyttää Compose-TV:tä käyttöliittymään, Media3 / ExoPlayeria toistoon ja Roomia katalogiin. D-pad-ohjaus toimii heti.</string>
     <string name="str_wizard_two_paths">Kaksi tapaa:</string>
     <string name="str_wizard_path_manual">• Asetukset → +Xtream / +M3U-URL / +M3U-tiedosto. Täytä lomake.</string>
@@ -1285,7 +1285,7 @@
     <string name="str_pref_auto_play_next">Toista seuraava jakso automaattisesti</string>
     <string name="str_pref_auto_play_next_hint">Toistaa automaattisesti S0xE0y+1, kun jakso päättyy.</string>
     <string name="str_pref_launch_at_boot">Käynnistä laitteen käynnistyessä</string>
-    <string name="str_pref_launch_at_boot_hint">Avaa Meu Player automaattisesti, kun laite on käynnistynyt.</string>
+    <string name="str_pref_launch_at_boot_hint">Avaa Tutto+ automaattisesti, kun laite on käynnistynyt.</string>
     <string name="str_pref_auto_play_last">Toista viimeksi katsottu käynnistyksessä automaattisesti</string>
     <string name="str_pref_auto_play_last_hint">Jatkaa viimeisintä kanavaa / elokuvaa / jaksoa sovelluksen käynnistyessä.</string>
     <string name="str_pref_interval_launch">Jokaisella käynnistyksellä</string>
@@ -1397,8 +1397,8 @@
     <string name="wiz_step_source">Lähde</string>
     <string name="wiz_step_ready">Valmis</string>
     <string name="wiz_step_label">VAIHE %d / 3</string>
-    <string name="wiz_welcome_title">Tervetuloa Meu Player:hen</string>
-    <string name="wiz_welcome_tagline">Kanavasi, elokuvasi ja sarjasi yhdessä paikassa. Lisää lähde, niin Meu Player hoitaa lopun.</string>
+    <string name="wiz_welcome_title">Tervetuloa Tutto+:hen</string>
+    <string name="wiz_welcome_tagline">Kanavasi, elokuvasi ja sarjasi yhdessä paikassa. Lisää lähde, niin Tutto+ hoitaa lopun.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">M3U / M3U8 -listat, verkossa tai tiedostona</string>
     <string name="wiz_start">Aloita</string>
@@ -1499,7 +1499,7 @@
     <string name="mob_from_cloud">Pilvestä</string>
     <string name="mob_open_dashboard">Avaa hallintapaneeli</string>
     <string name="mob_dashboard_address">Hallintapaneelin osoite</string>
-    <string name="translate_help">Auta kääntämään Meu Player</string>
+    <string name="translate_help">Auta kääntämään Tutto+</string>
     <string name="translate_help_sub">Puuttuuko kielesi tai onko siinä virhe?</string>
     <string name="translate_help_scan">Skannaa QR-koodi puhelimellasi ja käännä selaimessa.</string>
     <string name="translate_help_close">Sulje</string>
@@ -1632,7 +1632,7 @@
     <string name="ds_rec_single_connection">Yksi yhteys: palveluntarjoaja voi hylätä tallennuksen tai pysäyttää toiston.</string>
     <string name="shortcuts_title">Pikanäppäimet</string>
     <string name="shortcuts_hint">Alapalkin osiot. Vaihda napauttamalla, siirrä ▲ ▼.</string>
-    <string name="support_title">Tue Meu Player:tä</string>
+    <string name="support_title">Tue Tutto+:tä</string>
     <string name="support_sub">Ilmainen ja mainokseton: lahjoitus auttaa kattamaan palvelinkulut.</string>
     <string name="support_scan">Skannaa QR-koodi puhelimellasi ja lahjoita PayPalilla.</string>
     <string name="simple_back_full">Takaisin täyteen tilaan</string>
@@ -1646,8 +1646,8 @@
     <string name="cat_channel_shown">Näkyvissä</string>
     <string name="cat_channel_hidden">Piilotettu</string>
     <string name="cat_order_hint">▸ Järjestys · Kanavat</string>
-    <string name="back_hold_to_exit">Sulje Meu Player pitämällä Takaisin painettuna</string>
-    <string name="back_again_to_exit">Sulje Meu Player painamalla Takaisin uudelleen</string>
+    <string name="back_hold_to_exit">Sulje Tutto+ pitämällä Takaisin painettuna</string>
+    <string name="back_again_to_exit">Sulje Tutto+ painamalla Takaisin uudelleen</string>
     <string name="simple_size">Näytön koko</string>
     <string name="simple_size_small">Pieni</string>
     <string name="simple_size_normal">Keskikokoinen</string>
@@ -1663,7 +1663,7 @@
     <string name="fav_export_save">Tallenna tiedosto</string>
     <string name="fav_export_share">Jaa</string>
     <string name="fav_export_cancel">Peruuta</string>
-    <string name="fav_export_none">Suosikkikanavia ei voi viedä: tämän lähteen linkit toimivat vain Meu Player:n sisällä.</string>
+    <string name="fav_export_none">Suosikkikanavia ei voi viedä: tämän lähteen linkit toimivat vain Tutto+:n sisällä.</string>
     <string name="fav_export_failed">Vienti epäonnistui</string>
     <string name="fav_export_share_unavailable">Tiedoston jakamiseen ei ole sovellusta</string>
     <string name="fav_export_done">Viety: %1$s</string>

@@ -89,10 +89,10 @@ object StartupPlan {
 /** Une seule fois par processus : un retour au premier plan (activité recréée) ne rejoue pas l'animation. */
 private object StartupSeen { @Volatile var played = false }
 
-private val STARTUP_BG = Color(0xFF0A0C10)
-private val STARTUP_TILE = Color(0xFF1A1E27)
-private val TRI_DARK = Color(0xFF7A2026)
-private val TRI_BRIGHT = Color(0xFFFF3B47)
+private val STARTUP_BG = Color(0xFF0A0E0D)
+private val STARTUP_TILE = Color(0xFF1B2422)
+private val TRI_DARK = Color(0xFF0B4A35)
+private val TRI_BRIGHT = Color(0xFF12CE8C)
 
 /**
  * Animation d'ouverture, posée au-dessus de l'application. Ne retarde JAMAIS le chargement (l'application se compose et charge
@@ -133,14 +133,15 @@ fun StartupAnimation() {
                 )
             }
             drawRoundRect(STARTUP_TILE.copy(alpha = f.logoAlpha), topLeft, Size(side, side), corner)
-            // Triangle « play » : grille 24 de la maquette (M8 5 l11 7 -11 7z), centré dans le carré.
-            val k = side * (104f / 150f) / 24f
-            val ox = topLeft.x + (side - 24f * k) / 2f
-            val oy = topLeft.y + (side - 24f * k) / 2f
+            // Ícone do Tutto+ (grade 512): as barras acendem e o play fica claro.
+            val k = side / 512f
+            val verde = lerp(TRI_DARK, TRI_BRIGHT, f.triangle).copy(alpha = f.logoAlpha)
+            drawRect(verde, Offset(topLeft.x + 78f * k, topLeft.y + 248f * k), Size(64f * k, 140f * k))
+            drawRect(verde, Offset(topLeft.x + 174f * k, topLeft.y + 124f * k), Size(64f * k, 264f * k))
             val tri = Path().apply {
-                moveTo(ox + 8f * k, oy + 5f * k); lineTo(ox + 19f * k, oy + 12f * k); lineTo(ox + 8f * k, oy + 19f * k); close()
+                moveTo(topLeft.x + 270f * k, topLeft.y + 124f * k); lineTo(topLeft.x + 434f * k, topLeft.y + 256f * k); lineTo(topLeft.x + 270f * k, topLeft.y + 388f * k); close()
             }
-            drawPath(tri, lerp(TRI_DARK, TRI_BRIGHT, f.triangle).copy(alpha = f.logoAlpha))
+            drawPath(tri, Marca.CLARO.copy(alpha = f.logoAlpha))
         }
     }
 }

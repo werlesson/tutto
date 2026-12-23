@@ -1,4 +1,4 @@
-# Meu Player
+# Tutto+
 
 Player IPTV para Fire TV e Android TV, baseado no [Ultra TV](https://github.com/vantaflow/ultra-tv) 1.3.86 (licença MIT).
 O app não traz canais: ele reproduz a lista que você adiciona.

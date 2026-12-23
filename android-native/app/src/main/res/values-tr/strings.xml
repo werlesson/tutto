@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique), à relire sur Weblate -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-<string name="app_name">Meu Player</string>
+<string name="app_name">Tutto+</string>
 <string name="nav_home">Ana Sayfa</string>
 <string name="nav_live">Canlı TV</string>
 <string name="nav_settings">Ayarlar</string>
@@ -116,8 +116,8 @@
 <string name="ds_update_default_body">Yeni bir sürüm mevcut. İndirilen dosya kurulumdan önce doğrulanır.</string>
 <string name="ds_update_whats_new">Yenilikler</string>
 <string name="ds_update_failed">Güncelleme yüklenemedi. Daha sonra tekrar deneyin.</string>
-<string name="ds_update_signature_mismatch">Bu sürüm yeni bir anahtarla imzalandı: Android bunu güncelleme olarak reddeder. Meu Player\'yi bir kez kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921). Sonraki güncellemeler normal şekilde yüklenir.</string>
-<string name="ds_update_launched">Android yükleyicisi açıldı. Çakışma bildirirse Meu Player\'yi kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921).</string>
+<string name="ds_update_signature_mismatch">Bu sürüm yeni bir anahtarla imzalandı: Android bunu güncelleme olarak reddeder. Tutto+\'yi bir kez kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921). Sonraki güncellemeler normal şekilde yüklenir.</string>
+<string name="ds_update_launched">Android yükleyicisi açıldı. Çakışma bildirirse Tutto+\'yi kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921).</string>
 <string name="ds_offline_title">İnternet bağlantısı yok</string>
 <string name="ds_offline_body">Favorileriniz, yüklenmiş rehber ve kayıtlar kullanılabilir kalır. Ağ geri gelir gelmez canlı TV devam eder.</string>
 <string name="ds_offline_banner">İnternet bağlantısı yok — kayıtlı içerik kullanılabilir.</string>
@@ -704,7 +704,7 @@
 <string name="remote_remote_step1">Telefonunuzu bu cihazla aynı Wi-Fi\'a bağlayın</string>
 <string name="remote_remote_step2">QR kodu tarayın veya %1$s adresini açın (bağlantı özel bir anahtar içerir)</string>
 <string name="remote_remote_step3">Arayın, bir sonuca dokunarak burada açın, sonra kumanda çubuğunu kullanın</string>
-<string name="remote_remote_only_foreground">Yalnızca Meu Player ekrandayken etkindir. Hiçbir veri yerel ağınızdan çıkmaz.</string>
+<string name="remote_remote_only_foreground">Yalnızca Tutto+ ekrandayken etkindir. Hiçbir veri yerel ağınızdan çıkmaz.</string>
 <string name="remote_remote_enable">Aç</string>
 <string name="remote_remote_disable">Kapat</string>
 <string name="remote_remote_new_key">Yeni anahtar</string>
@@ -1014,7 +1014,7 @@
 <string name="dl_wifi_only">Yalnızca Wi-Fi\'da indir</string>
 <string name="dl_wifi_only_hint">İndirmeler sınırsız bir ağı bekler</string>
 <string name="dl_location">İndirme konumu</string>
-<string name="dl_location_hint">Dosyalar yalnızca Meu Player\'ye özel kalır</string>
+<string name="dl_location_hint">Dosyalar yalnızca Tutto+\'ye özel kalır</string>
 <string name="dl_location_external">Uygulama depolaması (harici)</string>
 <string name="dl_location_internal">Dahili bellek</string>
 <string name="dl_notif_channel">İndirilenler</string>
@@ -1163,7 +1163,7 @@
 <string name="str_nav_recordings">Kayıtlar</string>
 <string name="str_nav_settings">Ayarlar</string>
 <string name="str_nav_account">Abonelik</string>
-<string name="str_home_welcome">Meu Player\'ye hoş geldiniz</string>
+<string name="str_home_welcome">Tutto+\'ye hoş geldiniz</string>
 <string name="str_home_subtitle">Yerel sürüm · Yön tuşlarına hazır</string>
 <string name="str_home_continue_watching">İzlemeye devam et</string>
 <string name="str_home_recently_watched">Son izlenenler</string>
@@ -1199,11 +1199,11 @@
 <string name="str_categories_show">Göster</string>
 <string name="str_categories_hide">Gizle</string>
 <string name="str_categories_count_template">%1$d toplam · %2$d gösterilen · %3$d gizli</string>
-<string name="str_wizard_welcome_title">👋 Meu Player\'ye hoş geldiniz</string>
+<string name="str_wizard_welcome_title">👋 Tutto+\'ye hoş geldiniz</string>
 <string name="str_wizard_add_provider_title">📡 Sağlayıcı ekle</string>
 <string name="str_wizard_done_title">🎉 Hazırsınız</string>
 <string name="str_wizard_step_template">Adım %1$d / %2$d</string>
-<string name="str_wizard_intro1">Meu Player, yerel bir Android TV IPTV istemcisidir. Xtream Codes, M3U / M3U8 ve yerel depolamadaki M3U dosyalarını destekler.</string>
+<string name="str_wizard_intro1">Tutto+, yerel bir Android TV IPTV istemcisidir. Xtream Codes, M3U / M3U8 ve yerel depolamadaki M3U dosyalarını destekler.</string>
 <string name="str_wizard_intro2">Arayüz için Compose-TV, oynatma için Media3 / ExoPlayer, katalog için Room kullanır. Yön tuşlarıyla gezinme kutudan çıktığı gibi çalışır.</string>
 <string name="str_wizard_two_paths">İki yol:</string>
 <string name="str_wizard_path_manual">• Ayarlar → +Xtream / +M3U URL / +M3U dosyası. Formu doldurun.</string>
@@ -1289,7 +1289,7 @@
 <string name="str_pref_auto_play_next">Sonraki bölümü otomatik oynat</string>
 <string name="str_pref_auto_play_next_hint">Bölüm bitince S0xE0y+1\'i otomatik oynat.</string>
 <string name="str_pref_launch_at_boot">Cihaz açılışında başlat</string>
-<string name="str_pref_launch_at_boot_hint">Cihaz açılışını tamamlayınca Meu Player\'yi otomatik aç.</string>
+<string name="str_pref_launch_at_boot_hint">Cihaz açılışını tamamlayınca Tutto+\'yi otomatik aç.</string>
 <string name="str_pref_auto_play_last">Açılışta son izleneni otomatik oynat</string>
 <string name="str_pref_auto_play_last_hint">Uygulama açılınca son kanalı / filmi / bölümü sürdür.</string>
 <string name="str_pref_interval_launch">Her açılışta</string>
@@ -1401,8 +1401,8 @@
 <string name="wiz_step_source">Kaynak</string>
 <string name="wiz_step_ready">Hazır</string>
 <string name="wiz_step_label">ADIM %d / 3</string>
-<string name="wiz_welcome_title">Meu Player\'ye hoş geldiniz</string>
-<string name="wiz_welcome_tagline">Kanallarınız, filmleriniz ve dizileriniz tek yerde. Kaynağınızı ekleyin, gerisini Meu Player halletsin.</string>
+<string name="wiz_welcome_title">Tutto+\'ye hoş geldiniz</string>
+<string name="wiz_welcome_tagline">Kanallarınız, filmleriniz ve dizileriniz tek yerde. Kaynağınızı ekleyin, gerisini Tutto+ halletsin.</string>
 <string name="wiz_bullet_xtream">Xtream Codes</string>
 <string name="wiz_bullet_m3u">M3U / M3U8 listeleri, çevrimiçi veya dosya olarak</string>
 <string name="wiz_start">Başla</string>
@@ -1503,7 +1503,7 @@
 <string name="mob_from_cloud">Buluttan</string>
 <string name="mob_open_dashboard">Paneli aç</string>
 <string name="mob_dashboard_address">Panel adresi</string>
-<string name="translate_help">Meu Player\'nin çevirisine yardım edin</string>
+<string name="translate_help">Tutto+\'nin çevirisine yardım edin</string>
 <string name="translate_help_sub">Diliniz eksik mi ya da bir hata mı var?</string>
 <string name="translate_help_scan">Tarayıcınızda çevirmek için QR kodunu telefonunuzla tarayın.</string>
 <string name="translate_help_close">Kapat</string>
@@ -1636,7 +1636,7 @@
 <string name="ds_rec_single_connection">Tek bağlantı: sağlayıcı kaydı reddedebilir veya oynatmayı durdurabilir.</string>
 <string name="shortcuts_title">Kısayollar</string>
 <string name="shortcuts_hint">Alt çubuğun bölümleri. Değiştirmek için birine dokun, taşımak için ▲ ▼ kullan.</string>
-<string name="support_title">Meu Player\'yi destekle</string>
+<string name="support_title">Tutto+\'yi destekle</string>
 <string name="support_sub">Ücretsiz ve reklamsız: bağış sunucu masraflarına katkı sağlar.</string>
 <string name="support_scan">PayPal ile bağış yapmak için telefonunla QR kodunu tara.</string>
 <string name="simple_back_full">Tam moda dön</string>
@@ -1650,8 +1650,8 @@
 <string name="cat_channel_shown">Gösteriliyor</string>
 <string name="cat_channel_hidden">Gizli</string>
 <string name="cat_order_hint">▸ Sıra · Kanallar</string>
-<string name="back_hold_to_exit">Meu Player\'yi kapatmak için Geri\'ye basılı tut</string>
-<string name="back_again_to_exit">Meu Player\'yi kapatmak için Geri\'ye tekrar bas</string>
+<string name="back_hold_to_exit">Tutto+\'yi kapatmak için Geri\'ye basılı tut</string>
+<string name="back_again_to_exit">Tutto+\'yi kapatmak için Geri\'ye tekrar bas</string>
 <string name="simple_size">Ekran boyutu</string>
 <string name="simple_size_small">Küçük</string>
 <string name="simple_size_normal">Orta</string>
@@ -1667,7 +1667,7 @@
 <string name="fav_export_save">Dosyayı kaydet</string>
 <string name="fav_export_share">Paylaş</string>
 <string name="fav_export_cancel">İptal</string>
-<string name="fav_export_none">Dışa aktarılabilecek favori kanal yok: bu kaynağın bağlantıları yalnızca Meu Player içinde çalışır.</string>
+<string name="fav_export_none">Dışa aktarılabilecek favori kanal yok: bu kaynağın bağlantıları yalnızca Tutto+ içinde çalışır.</string>
 <string name="fav_export_failed">Dışa aktarma başarısız</string>
 <string name="fav_export_share_unavailable">Dosyayı paylaşacak uygulama yok</string>
 <string name="fav_export_done">Dışa aktarıldı: %1$s</string>

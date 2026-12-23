@@ -28,7 +28,7 @@ import kotlinx.serialization.json.longOrNull
  */
 object Plex {
     const val KIND = "PLEX"
-    const val PRODUCT = "Meu Player"
+    const val PRODUCT = "Tutto+"
 
     /** Page où l'utilisateur saisit le code affiché. */
     const val LINK_URL = "https://plex.tv/link"

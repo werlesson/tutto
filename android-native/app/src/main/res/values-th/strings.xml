@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">Meu Player</string>
+    <string name="app_name">Tutto+</string>
     <string name="nav_home">หน้าแรก</string>
     <string name="nav_live">ทีวีสด</string>
     <string name="nav_settings">การตั้งค่า</string>
@@ -115,8 +115,8 @@
     <string name="ds_update_default_body">มีเวอร์ชันใหม่ ระบบจะตรวจสอบไฟล์ดาวน์โหลดก่อนติดตั้ง</string>
     <string name="ds_update_whats_new">มีอะไรใหม่</string>
     <string name="ds_update_failed">ติดตั้งอัปเดตไม่ได้ ลองอีกครั้งภายหลัง</string>
-    <string name="ds_update_signature_mismatch">เวอร์ชันนี้ลงนามด้วยคีย์ใหม่ Android จะไม่ยอมรับเป็นการอัปเดต ให้ถอนการติดตั้ง Meu Player หนึ่งครั้ง แล้วติดตั้งเวอร์ชันล่าสุด (ultratv.dpdns.org/apk ; Downloader: รหัส 5189921) การอัปเดตครั้งต่อไปจะติดตั้งได้ตามปกติ</string>
-    <string name="ds_update_launched">ตัวติดตั้งของ Android เปิดขึ้นแล้ว หากแจ้งว่าขัดแย้ง ให้ถอนการติดตั้ง Meu Player แล้วติดตั้งเวอร์ชันล่าสุด (ultratv.dpdns.org/apk ; Downloader: รหัส 5189921)</string>
+    <string name="ds_update_signature_mismatch">เวอร์ชันนี้ลงนามด้วยคีย์ใหม่ Android จะไม่ยอมรับเป็นการอัปเดต ให้ถอนการติดตั้ง Tutto+ หนึ่งครั้ง แล้วติดตั้งเวอร์ชันล่าสุด (ultratv.dpdns.org/apk ; Downloader: รหัส 5189921) การอัปเดตครั้งต่อไปจะติดตั้งได้ตามปกติ</string>
+    <string name="ds_update_launched">ตัวติดตั้งของ Android เปิดขึ้นแล้ว หากแจ้งว่าขัดแย้ง ให้ถอนการติดตั้ง Tutto+ แล้วติดตั้งเวอร์ชันล่าสุด (ultratv.dpdns.org/apk ; Downloader: รหัส 5189921)</string>
     <string name="ds_offline_title">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="ds_offline_body">รายการโปรด ผังรายการที่โหลดไว้แล้ว และการบันทึกยังใช้งานได้ ทีวีสดจะกลับมาทันทีที่เครือข่ายกลับมา</string>
     <string name="ds_offline_banner">ไม่มีการเชื่อมต่ออินเทอร์เน็ต — เนื้อหาที่บันทึกไว้ยังใช้งานได้</string>
@@ -696,7 +696,7 @@
     <string name="remote_remote_step1">เชื่อมต่อโทรศัพท์กับ Wi-Fi เดียวกันกับอุปกรณ์นี้</string>
     <string name="remote_remote_step2">สแกนคิวอาร์โค้ด หรือเปิด %1$s (ลิงก์มีคีย์ส่วนตัว)</string>
     <string name="remote_remote_step3">ค้นหา แตะผลลัพธ์เพื่อเปิดที่นี่ แล้วใช้แถบรีโมท</string>
-    <string name="remote_remote_only_foreground">ทำงานเฉพาะเมื่อ Meu Player อยู่บนหน้าจอ ไม่มีข้อมูลออกจากเครือข่ายภายในของคุณ</string>
+    <string name="remote_remote_only_foreground">ทำงานเฉพาะเมื่อ Tutto+ อยู่บนหน้าจอ ไม่มีข้อมูลออกจากเครือข่ายภายในของคุณ</string>
     <string name="remote_remote_enable">เปิด</string>
     <string name="remote_remote_disable">ปิด</string>
     <string name="remote_remote_new_key">คีย์ใหม่</string>
@@ -1012,7 +1012,7 @@
     <string name="dl_wifi_only">ดาวน์โหลดผ่าน Wi-Fi เท่านั้น</string>
     <string name="dl_wifi_only_hint">การดาวน์โหลดจะรอเครือข่ายที่ไม่จำกัดข้อมูล</string>
     <string name="dl_location">ตำแหน่งดาวน์โหลด</string>
-    <string name="dl_location_hint">ไฟล์เป็นส่วนตัวของ Meu Player</string>
+    <string name="dl_location_hint">ไฟล์เป็นส่วนตัวของ Tutto+</string>
     <string name="dl_location_external">พื้นที่เก็บข้อมูลของแอป (ภายนอก)</string>
     <string name="dl_location_internal">หน่วยความจำภายใน</string>
     <string name="dl_notif_channel">ดาวน์โหลด</string>
@@ -1165,7 +1165,7 @@
     <string name="str_nav_recordings">การบันทึก</string>
     <string name="str_nav_settings">การตั้งค่า</string>
     <string name="str_nav_account">การสมัครสมาชิก</string>
-    <string name="str_home_welcome">ยินดีต้อนรับสู่ Meu Player</string>
+    <string name="str_home_welcome">ยินดีต้อนรับสู่ Tutto+</string>
     <string name="str_home_subtitle">บิลด์เนทีฟ · รองรับ D-pad</string>
     <string name="str_home_continue_watching">ดูต่อ</string>
     <string name="str_home_recently_watched">ดูล่าสุด</string>
@@ -1201,11 +1201,11 @@
     <string name="str_categories_show">แสดง</string>
     <string name="str_categories_hide">ซ่อน</string>
     <string name="str_categories_count_template">ทั้งหมด %1$d · แสดง %2$d · ซ่อน %3$d</string>
-    <string name="str_wizard_welcome_title">👋 ยินดีต้อนรับสู่ Meu Player</string>
+    <string name="str_wizard_welcome_title">👋 ยินดีต้อนรับสู่ Tutto+</string>
     <string name="str_wizard_add_provider_title">📡 เพิ่มผู้ให้บริการ</string>
     <string name="str_wizard_done_title">🎉 พร้อมแล้ว</string>
     <string name="str_wizard_step_template">ขั้นตอน %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Meu Player เป็นไคลเอนต์ IPTV แบบเนทีฟสำหรับ Android TV รองรับ Xtream Codes, M3U / M3U8 และไฟล์ M3U จากที่เก็บข้อมูลในเครื่อง</string>
+    <string name="str_wizard_intro1">Tutto+ เป็นไคลเอนต์ IPTV แบบเนทีฟสำหรับ Android TV รองรับ Xtream Codes, M3U / M3U8 และไฟล์ M3U จากที่เก็บข้อมูลในเครื่อง</string>
     <string name="str_wizard_intro2">ใช้ Compose-TV สำหรับ UI, Media3 / ExoPlayer สำหรับการเล่น และ Room สำหรับแคตตาล็อก ใช้ D-pad ได้ทันที</string>
     <string name="str_wizard_two_paths">สองวิธี:</string>
     <string name="str_wizard_path_manual">• การตั้งค่า → +Xtream / +URL M3U / +ไฟล์ M3U แล้วกรอกแบบฟอร์ม</string>
@@ -1291,7 +1291,7 @@
     <string name="str_pref_auto_play_next">เล่นตอนถัดไปอัตโนมัติ</string>
     <string name="str_pref_auto_play_next_hint">เล่น S0xE0y+1 อัตโนมัติเมื่อตอนจบ</string>
     <string name="str_pref_launch_at_boot">เปิดเมื่อเปิดเครื่อง</string>
-    <string name="str_pref_launch_at_boot_hint">เปิด Meu Player อัตโนมัติเมื่อกล่องบูตเสร็จ</string>
+    <string name="str_pref_launch_at_boot_hint">เปิด Tutto+ อัตโนมัติเมื่อกล่องบูตเสร็จ</string>
     <string name="str_pref_auto_play_last">เล่นรายการที่ดูล่าสุดอัตโนมัติเมื่อเปิดแอป</string>
     <string name="str_pref_auto_play_last_hint">เล่นต่อช่อง / ภาพยนตร์ / ตอนล่าสุดเมื่อแอปเริ่มทำงาน</string>
     <string name="str_pref_interval_launch">ทุกครั้งที่เปิด</string>
@@ -1403,8 +1403,8 @@
     <string name="wiz_step_source">แหล่งที่มา</string>
     <string name="wiz_step_ready">พร้อมแล้ว</string>
     <string name="wiz_step_label">ขั้นตอนที่ %d จาก 3</string>
-    <string name="wiz_welcome_title">ยินดีต้อนรับสู่ Meu Player</string>
-    <string name="wiz_welcome_tagline">ช่อง ภาพยนตร์ และซีรีส์ของคุณในที่เดียว เพิ่มแหล่งที่มาแล้ว Meu Player จัดการที่เหลือ</string>
+    <string name="wiz_welcome_title">ยินดีต้อนรับสู่ Tutto+</string>
+    <string name="wiz_welcome_tagline">ช่อง ภาพยนตร์ และซีรีส์ของคุณในที่เดียว เพิ่มแหล่งที่มาแล้ว Tutto+ จัดการที่เหลือ</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">รายการ M3U / M3U8 ออนไลน์หรือเป็นไฟล์</string>
     <string name="wiz_start">เริ่มต้นใช้งาน</string>
@@ -1507,7 +1507,7 @@
     <string name="mob_open_dashboard">เปิดแดชบอร์ด</string>
     <string name="mob_dashboard_address">ที่อยู่แดชบอร์ด</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">ช่วยแปล Meu Player</string>
+    <string name="translate_help">ช่วยแปล Tutto+</string>
     <string name="translate_help_sub">ไม่มีภาษาของคุณหรือมีข้อผิดพลาด?</string>
     <string name="translate_help_scan">สแกนคิวอาร์โค้ดด้วยโทรศัพท์เพื่อแปลในเบราว์เซอร์</string>
     <string name="translate_help_close">ปิด</string>
@@ -1644,7 +1644,7 @@
     <string name="ds_rec_single_connection">การเชื่อมต่อเดียว: ผู้ให้บริการอาจปฏิเสธการบันทึกหรือหยุดการเล่น</string>
     <string name="shortcuts_title">ทางลัด</string>
     <string name="shortcuts_hint">ส่วนต่างๆ ของแถบด้านล่าง แตะเพื่อเปลี่ยน ▲ ▼ เพื่อย้าย</string>
-    <string name="support_title">สนับสนุน Meu Player</string>
+    <string name="support_title">สนับสนุน Tutto+</string>
     <string name="support_sub">ฟรีและไม่มีโฆษณา: การบริจาคช่วยจ่ายค่าเซิร์ฟเวอร์</string>
     <string name="support_scan">สแกนคิวอาร์โค้ดด้วยโทรศัพท์เพื่อบริจาคผ่าน PayPal</string>
     <string name="simple_back_full">กลับสู่โหมดเต็ม</string>
@@ -1658,8 +1658,8 @@
     <string name="cat_channel_shown">แสดง</string>
     <string name="cat_channel_hidden">ซ่อน</string>
     <string name="cat_order_hint">▸ ลำดับ · ช่อง</string>
-    <string name="back_hold_to_exit">กดย้อนกลับค้างไว้เพื่อปิด Meu Player</string>
-    <string name="back_again_to_exit">กดย้อนกลับอีกครั้งเพื่อปิด Meu Player</string>
+    <string name="back_hold_to_exit">กดย้อนกลับค้างไว้เพื่อปิด Tutto+</string>
+    <string name="back_again_to_exit">กดย้อนกลับอีกครั้งเพื่อปิด Tutto+</string>
     <string name="simple_size">ขนาดการแสดงผล</string>
     <string name="simple_size_small">เล็ก</string>
     <string name="simple_size_normal">กลาง</string>
@@ -1675,7 +1675,7 @@
     <string name="fav_export_save">บันทึกไฟล์</string>
     <string name="fav_export_share">แชร์</string>
     <string name="fav_export_cancel">ยกเลิก</string>
-    <string name="fav_export_none">ไม่มีช่องโปรดที่ส่งออกได้: ลิงก์ของแหล่งที่มานี้ใช้ได้ภายใน Meu Player เท่านั้น</string>
+    <string name="fav_export_none">ไม่มีช่องโปรดที่ส่งออกได้: ลิงก์ของแหล่งที่มานี้ใช้ได้ภายใน Tutto+ เท่านั้น</string>
     <string name="fav_export_failed">ส่งออกล้มเหลว</string>
     <string name="fav_export_share_unavailable">ไม่มีแอปสำหรับแชร์ไฟล์</string>
     <string name="fav_export_done">ส่งออกแล้ว: %1$s</string>

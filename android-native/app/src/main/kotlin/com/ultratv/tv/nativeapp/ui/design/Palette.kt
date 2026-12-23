@@ -24,13 +24,13 @@ data class UxPalette(
 
 val DarkPalette = UxPalette(
     light = false,
-    bg = Color(0xFF0A0A0A), rail = Color(0xFF0E1117), card = Color(0xFF161A22), card2 = Color(0xFF12151C),
-    button = Color(0xFF1C2029), tile = Color(0xFF2A3140),
-    text = Color(0xFFF4F5F7), text2 = Color(0xFFC9CDD6), text3 = Color(0xFFA9AFBC), muted = Color(0xFF7B8291),
-    accent = Color(0xFF10B981), accentText = Color(0xFF6EE7B7), nowTint = Color(0xFF0E2A1E),
-    focusFill = Color(0xFFF4F5F7), focusText = Color(0xFF0A0C10), focusText2 = Color(0xFF3A4252),
-    line = Color(0xFF2A3140), lineKey = Color(0xFF4A5263), muted2 = Color(0xFF5B6375), err = Color(0xFFFF8A8A),
-    scrim = Color(0xB80A0C10), onAccent = Color(0xFF04140D),
+    bg = Color(0xFF0A0E0D), rail = Color(0xFF0E1412), card = Color(0xFF161F1C), card2 = Color(0xFF121917),
+    button = Color(0xFF1C2724), tile = Color(0xFF2A3833),
+    text = Color(0xFFF4F7F6), text2 = Color(0xFFC9D2CE), text3 = Color(0xFFA8B3AE), muted = Color(0xFF7C8984),
+    accent = Color(0xFF12CE8C), accentText = Color(0xFF6EE7B7), nowTint = Color(0xFF0E2A1E),
+    focusFill = Color(0xFFF4F7F6), focusText = Color(0xFF0A0E0D), focusText2 = Color(0xFF384640),
+    line = Color(0xFF2A3833), lineKey = Color(0xFF4A5B54), muted2 = Color(0xFF5B6B64), err = Color(0xFFFF8A8A),
+    scrim = Color(0xB80A0E0D), onAccent = Color(0xFF04140D),
 )
 
 val LightPalette = UxPalette(
@@ -38,7 +38,7 @@ val LightPalette = UxPalette(
     bg = Color(0xFFF5F6F8), rail = Color(0xFFFFFFFF), card = Color(0xFFFFFFFF), card2 = Color(0xFFFFFFFF),
     button = Color(0xFFE8EBF0), tile = Color(0xFFDCE1EA),
     text = Color(0xFF12141A), text2 = Color(0xFF3A4252), text3 = Color(0xFF5B6375), muted = Color(0xFF6B7385),
-    accent = Color(0xFF047857), accentText = Color(0xFF065F46), nowTint = Color(0xFFD9F2E8),
+    accent = Color(0xFF067A51), accentText = Color(0xFF065F46), nowTint = Color(0xFFD9F2E8),
     focusFill = Color(0xFF12141A), focusText = Color(0xFFF5F6F8), focusText2 = Color(0xFFC9CDD6),
     line = Color(0xFFDCE1EA), lineKey = Color(0xFF8A93A6), muted2 = Color(0xFFB4BAC7), err = Color(0xFFB3261E),
     scrim = Color(0xCCF5F6F8),

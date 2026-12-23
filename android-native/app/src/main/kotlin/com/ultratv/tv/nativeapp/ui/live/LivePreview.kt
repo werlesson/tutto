@@ -251,7 +251,7 @@ class LivePreviewViewModel @Inject constructor(
         return PlaybackSession(
             ctx = ctx, scope = scope, container = FrameLayout(ctx).apply { setBackgroundColor(android.graphics.Color.BLACK) },
             settings = { (shared.env ?: fallback).settings() }, memory = memory, network = network,
-            isLive = true, autoFrameRate = p.autoFrameRate, userAgent = "MeuPlayer/1.0 (Android TV)",
+            isLive = true, autoFrameRate = p.autoFrameRate, userAgent = "Tutto/1.0 (Android TV)",
             opener = { u -> com.ultratv.tv.nativeapp.data.stalker.StreamUrls.openForZap(ctx, u) },
             presence = { u -> com.ultratv.tv.nativeapp.data.stalker.StreamUrls.presence(ctx, u) },   // stalker:// : lien + en-têtes MAG à chaque ouverture
             textureView = textureView, videoSurfacePref = { videoSurfacePref },

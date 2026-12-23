@@ -78,7 +78,7 @@ private val DOCK_BG = Color(0x1FF4F5F7)
 private val PILL_EDGE = Color(0x59F4F5F7)
 private val RIBBON_PAST = Color(0x0FF4F5F7)
 private val RIBBON_NEXT = Color(0x1AF4F5F7)
-private val RIBBON_FILL = Color(0x47FF3B47)
+private val RIBBON_FILL = Color(0x4712CE8C)
 private val RIBBON_NOW_LABEL = Color(0xFFFFB3B8)
 
 private fun letter(px: Float) = (px / 2f).sp
