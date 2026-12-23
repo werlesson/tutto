@@ -536,6 +536,7 @@ private fun CatalogHeroHost(
         seeAllLabel = D.seeAll, onOpen = onOpen, onSeeAll = { vm.select(it) },
         firstPoster = first, onFirstPosterFocus = { firstFocused = it },
         kind = com.ultratv.tv.nativeapp.ui.design.LocalPosterKind.current,
+        artOf = { id -> vm.featuredArt(kind, id) },
     )
 }
 

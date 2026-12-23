@@ -79,7 +79,7 @@ class CatalogRenderTest {
         return f.absolutePath
     }
 
-    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String, art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null) {
+    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String, art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null, browse: String? = null) {
         I18n.init(ApplicationProvider.getApplicationContext())
         val pt = lang == AppLang.PortugueseBr
         val chips = if (pt) listOf(CategoryChip("action", "Lançamentos", 120), CategoryChip("comedie", "Comédia", 90), CategoryChip("familial", "Família", 60))
@@ -103,6 +103,7 @@ class CatalogRenderTest {
                             heroExtra = { Box(Modifier.size(30.dp).clip(CircleShape).background(Ux.Surface), contentAlignment = Alignment.Center) { DIcon(Icons.Heart, 12.dp, Ux.Text) } },
                             chips = chips, labelOf = { it.name }, rowItems = { id -> data[id] }, seeAllLabel = D.seeAll,
                             onOpen = {}, onSeeAll = {}, firstPoster = focus, onFirstPosterFocus = {},
+                            artOf = browse?.let { u -> { _ -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(u, "Duas irmãs herdam um hotel na serra e descobrem que os hóspedes nunca foram embora.") } },
                         )
                     }
                 }
@@ -113,11 +114,21 @@ class CatalogRenderTest {
             rule.waitForIdle()
             rule.runOnIdle { focus.requestFocus() }
             rule.waitForIdle()
+            if (browse != null) {
+                rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }; rule.waitForIdle()
+                rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle()
+                rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }; rule.waitForIdle()
+                rule.mainClock.advanceTimeBy(1_500); rule.waitForIdle()
+                assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("catalog-browse")).fetchSemanticsNodes().isNotEmpty())
+                val f = rule.onNode(androidx.compose.ui.test.isFocused()).fetchSemanticsNode().boundsInRoot
+                assertTrue("capa em foco abaixo do painel e inteira na tela : $f", f.top >= 520f && f.bottom <= 1080f)
+            }
             // A arte é decodificada fora da linha principal : espera o amarelo dela aparecer na metade direita.
-            if (art?.landscape != null) rule.waitUntil(15_000) {
+            if ((art?.landscape ?: browse) != null) rule.waitUntil(15_000) {
                 val b = rule.onRoot().captureToImage().asAndroidBitmap()
                 (1000 until 1900 step 10).any { x -> (40 until 600 step 10).any { y -> val c = b.getPixel(x, y); android.graphics.Color.red(c) > 200 && android.graphics.Color.green(c) in 150..215 && android.graphics.Color.blue(c) < 110 } }
             }
+            if (browse != null) { rule.mainClock.advanceTimeBy(600); rule.waitForIdle() }
             val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
             File(outDir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             println("Catalogue capture : ${File(outDir, file).absolutePath} (${bmp.width}x${bmp.height})")
@@ -140,6 +151,10 @@ class CatalogRenderTest {
     /** Sem arte deitada : a capa inteira, com o nome quando nem capa há. */
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_sem_arte() =
         render(AppLang.PortugueseBr, light = false, series = true, file = "destaque-capa-tv-pt.png", art = com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(null, null))
+
+    /** Com o foco numa fileira, o alto da tela mostra o título em foco e a arte dele. */
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_acompanha_o_foco() =
+        render(AppLang.PortugueseBr, light = false, series = true, file = "fundo-acompanha-tv-pt.png", browse = testArt())
 
     @Test fun capture_dimensions() {
         render(AppLang.French, light = false, series = false, file = "movies-tv-fr-dark.png")

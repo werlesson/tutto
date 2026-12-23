@@ -70,7 +70,7 @@ private const val BACKDROP_H = 720
  * à droite sur un aplat, jamais agrandie en plein cadre.
  */
 @Composable
-fun DetailBackdrop(backdrop: String?, poster: String?, title: String) {
+fun DetailBackdrop(backdrop: String?, poster: String?, title: String, posterAlign: Alignment = Alignment.CenterEnd, posterTop: androidx.compose.ui.unit.Dp = 0.dp) {
     val ctx = LocalContext.current
     var portrait by remember(backdrop) { mutableStateOf(backdrop.isNullOrBlank()) }
     Box(Modifier.fillMaxSize().background(Ux.Tone).testTag("dt-backdrop")) {
@@ -86,7 +86,7 @@ fun DetailBackdrop(backdrop: String?, poster: String?, title: String) {
         }
         if (portrait) {
             val art = poster ?: backdrop
-            PosterImage(art, title, Modifier.align(Alignment.CenterEnd).padding(end = 150.design).testTag("dt-backdrop-poster").height(660.design).aspectRatio(2f / 3f), radius = Radius.ROW, decodeSize = DpSize(220.dp, 330.dp))
+            PosterImage(art, title, Modifier.align(posterAlign).padding(end = 150.design, top = posterTop).testTag("dt-backdrop-poster").height(660.design).aspectRatio(2f / 3f), radius = Radius.ROW, decodeSize = DpSize(220.dp, 330.dp))
         }
     }
 }

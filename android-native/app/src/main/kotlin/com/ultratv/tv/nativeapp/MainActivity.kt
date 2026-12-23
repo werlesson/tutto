@@ -512,6 +512,8 @@ private fun Root(vm: AppViewModel = hiltViewModel()) {
         )
         com.ultratv.tv.nativeapp.ui.common.ProvideUiScale {
         UltraTvTheme {
+            // Contorno do foco e capas em movimento : uma camada só, por cima de todas as telas.
+            com.ultratv.tv.nativeapp.ui.design.MotionHost {
             // L'assistant de premier lancement REMPLACE l'application au lieu de
             // se superposer : avant, l'accueil restait composé derrière (premier
             // focalisable = barre latérale), donc la télécommande pilotait un
@@ -568,6 +570,7 @@ private fun Root(vm: AppViewModel = hiltViewModel()) {
             }
             // Horaires de visionnage et temps d'écran du profil : blocage et avertissement par-dessus tout, sauf pendant « Qui regarde ? » et l'assistant.
             com.ultratv.tv.nativeapp.ui.screentime.ScreenTimeOverlay(active = askProfile == false && showOnboarding == false)
+            }
         }
         // Abertura : por cima do app, que já carrega por trás.
         com.ultratv.tv.nativeapp.ui.design.StartupAnimation(userOff = com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(prefs.animations) == com.ultratv.tv.nativeapp.ui.design.AnimationLevel.OFF)
@@ -623,6 +626,16 @@ private fun UltraTvAppRoot(sidebarPosition: SidebarPosition, simpleHome: Boolean
         if (nav.currentBackStackEntry?.destination?.route?.startsWith("player") == true) nav.popBackStack()
         nav.navigate(Routes.player(p.url, p.title))
         StartupNav.pending.value = null
+    }
+
+    // Capa que vira a ficha e volta para o lugar : avisada de cada troca de tela.
+    val posterZoom = com.ultratv.tv.nativeapp.ui.design.LocalPosterZoom.current
+    if (posterZoom != null) androidx.compose.runtime.DisposableEffect(nav, posterZoom) {
+        val l = androidx.navigation.NavController.OnDestinationChangedListener { c, d, _ ->
+            posterZoom.onScreen(c.currentBackStackEntry?.id, detail = d.route == Routes.MOVIE_DETAIL || d.route == Routes.SERIES_DETAIL)
+        }
+        nav.addOnDestinationChangedListener(l)
+        onDispose { nav.removeOnDestinationChangedListener(l) }
     }
 
     val overlays = androidx.compose.runtime.remember { com.ultratv.tv.nativeapp.ui.common.OverlayHost() }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -237,9 +238,12 @@ fun VodCard(
     badge: String? = null,
     onClick: () -> Unit,
 ) {
-    FocusSurface(onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f, modifier = modifier) { _ ->
+    // Capa que vira a tela da ficha (filme ou série) : ver [PosterZoom].
+    val zoom = LocalPosterZoom.current
+    val at = androidx.compose.runtime.remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
+    FocusSurface(onClick = { zoom?.open(at[0], poster); onClick() }, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f, modifier = modifier) { _ ->
         Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).then(if (zoom != null) Modifier.onPlaced { at[0] = it } else Modifier)) {
                 PosterImage(poster, title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind, year = year)
                 if (badge != null) Box(Modifier.align(Alignment.TopStart).padding(10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 10.design, vertical = 4.design)) {
                     Text(badge, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)

@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.ensureActive
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +61,7 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.PosterImage
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
+import com.ultratv.tv.nativeapp.ui.design.glideTarget
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
@@ -114,8 +117,16 @@ internal fun CatalogRowsTv(
     onFirstPosterFocus: (Boolean) -> Unit,
     kind: TmdbKind? = null,
     modifier: Modifier = Modifier,
+    /** Arte e resumo do título em foco nas fileiras ; null = o topo não acompanha o foco. */
+    artOf: (suspend (Long) -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?)? = null,
 ) {
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    // Título em foco numa fileira ; null com o foco nas categorias, nos filtros ou no destaque.
+    var browsed by remember { mutableStateOf<PosterItem?>(null) }
+    val leaveRows = Modifier.onFocusChanged { if (it.hasFocus) browsed = null }
+    val rowSpec = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val pivotPx = with(androidx.compose.ui.platform.LocalDensity.current) { BROWSE_PIVOT.design.toPx() }
+    val listSpec = remember(rowSpec, pivotPx) { BrowseSpec(rowSpec, pivotPx) { artOf != null && browsed != null } }
     var heroFocused by remember { mutableStateOf(false) }
     // Na TV, a lista rola para deixar o item em foco a um terço da tela, e isso escondia as categorias. Com o foco no destaque,
     // o topo inteiro (categorias, filtros e destaque) cabe: volta ao começo.
@@ -125,21 +136,22 @@ internal fun CatalogRowsTv(
     val landscape = hero?.art?.landscape?.takeIf { it != broken }
     Box(modifier.fillMaxSize()) {
     if (landscape != null) CatalogHeroArtTv(landscape, state) { broken = landscape }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides listSpec) {
     LazyColumn(
         Modifier.fillMaxSize(), state = state,
         verticalArrangement = Arrangement.spacedBy(28.design),
         contentPadding = PaddingValues(top = 54.design, bottom = 54.design),
     ) {
         item(key = "tabs", contentType = "tabs") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = 72.design, end = 96.design)) {
+            KeepRowScroll(rowSpec) { LazyRow(leaveRows, horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = 72.design, end = 96.design)) {
                 if (onSearch != null) item(key = "__search", contentType = "search") { SearchChip(onSearch) }
                 uniqueItems(tabs, key = { it.key ?: "__all" }, contentType = { "tab" }) { t -> Chip(t.label, selectedKey == t.key) { onTab(t.key) } }
-            }
+            } }
         }
-        item(key = "filters", contentType = "filters") { Box(Modifier.padding(start = 72.design, end = 96.design)) { filters() } }
+        item(key = "filters", contentType = "filters") { KeepRowScroll(rowSpec) { Box(leaveRows.padding(start = 72.design, end = 96.design)) { filters() } } }
         if (hero != null) item(key = "hero", contentType = "hero") {
             // Foco inicial em « Assistir »: com ele na primeira fileira, a lista rolava e escondia as abas e o destaque.
-            CatalogHeroTv(hero, hero.art != null && landscape == null, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> heroFocused = f.isFocused; onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
+            CatalogHeroTv(hero, hero.art != null && landscape == null, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> heroFocused = f.isFocused; if (f.isFocused) browsed = null; onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
         }
         // Identifiant de catégorie ou d'affiche répété par le fournisseur : clés départagées (règle commune).
         val rowKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
@@ -154,13 +166,13 @@ internal fun CatalogRowsTv(
                 )
                 if (list == null) { SkeletonRow(false); return@Column }
                 // Marge verticale : l'affiche focalisée (x1,15 + contour) déborde de ~34 px en haut et en bas ; la LazyRow rogne à ses bords.
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 0.design)) {
+                KeepRowScroll(rowSpec) { LazyRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 0.design)) {
                     items(list.size, key = { listKeys[it] }, contentType = { "poster" }) { i ->
                         val it = list[i]
-                        val m = Modifier.width(200.design)
+                        val m = Modifier.width(200.design).onFocusChanged { f -> if (f.hasFocus) browsed = it }
                         PosterCellTv(
                             it, if (hero == null && idx == 0 && i == 0) m.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) } else m,
-                            kind, 200.design,
+                            kind, 200.design, caption = artOf == null,
                         ) { onOpen(it.id) }
                     }
                     if (list.size >= ROW_SIZE_TV) item(key = "more-${c.remoteId}") {
@@ -173,12 +185,110 @@ internal fun CatalogRowsTv(
                             }
                         }
                     }
-                }
+                } }
             }
         }
     }
     }
+    if (artOf != null) BrowsePanelTv(browsed, artOf)
+    }
 }
+
+/** Alto da capa em foco na tela : logo abaixo do painel do título. */
+private const val BROWSE_PIVOT = 596
+private const val PANEL_H = 500
+
+/** Rolagem da coluna : com o foco numa fileira, ela para abaixo do painel ; fora delas, como antes. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private class BrowseSpec(
+    private val base: androidx.compose.foundation.gestures.BringIntoViewSpec, private val pivot: Float, private val browsing: () -> Boolean,
+) : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        if (browsing()) offset - pivot else base.calculateScrollDistance(offset, size, containerSize)
+}
+
+/** As fileiras horizontais mantêm a rolagem de sempre. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun KeepRowScroll(spec: androidx.compose.foundation.gestures.BringIntoViewSpec, content: @Composable () -> Unit) =
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content)
+
+/**
+ * Painel no alto da tela com o título em foco nas fileiras : nome, ano, nota, resumo e a arte inteira à direita, que troca junto
+ * com o foco. A arte só é pedida quando o foco para numa capa ; com a seta apertada nada é carregado.
+ */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.BrowsePanelTv(item: PosterItem?, artOf: suspend (Long) -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?) {
+    val anim = LocalAnimations.current
+    val on by androidx.compose.animation.core.animateFloatAsState(if (item != null) 1f else 0f, if (anim.motion) androidx.compose.animation.core.tween(200) else androidx.compose.animation.core.snap(), label = "painel")
+    var shown by remember { mutableStateOf<PosterItem?>(null) }
+    val known = remember { LinkedHashMap<Long, com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?>() }
+    var art by remember { mutableStateOf<com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?>(null) }
+    var url by remember { mutableStateOf<String?>(null) }
+    // Luz da arte : apaga ao trocar de título e acende quando a nova está pronta.
+    val lit = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var ready by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(item?.id) {
+        val it = item ?: return@LaunchedEffect
+        if (shown != null && shown?.id != it.id) kotlinx.coroutines.delay(BROWSE_TEXT_MS)
+        if (shown?.id == it.id && art != null) return@LaunchedEffect
+        shown = it; art = null
+        val from = lit.floatValue
+        if (from > 0f && anim.motion) com.ultratv.tv.nativeapp.ui.design.runMotion(150) { p -> lit.floatValue = from * (1f - p) }
+        lit.floatValue = 0f; ready = null; url = null
+        val a = if (known.containsKey(it.id)) known[it.id] else {
+            kotlinx.coroutines.delay(BROWSE_ART_MS)
+            val r = runCatching { artOf(it.id) }.getOrNull()
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()   // foco já em outra capa : resposta interrompida não vale como « sem arte »
+            known[it.id] = r; if (known.size > 40) known.remove(known.keys.first())
+            r
+        }
+        art = a; url = a?.landscape
+    }
+    androidx.compose.runtime.LaunchedEffect(ready) {
+        if (ready == null || ready != url) return@LaunchedEffect
+        if (anim.motion) com.ultratv.tv.nativeapp.ui.design.runMotion(320) { p -> lit.floatValue = p } else lit.floatValue = 1f
+    }
+    val t = shown ?: return
+    if (on <= 0f) return
+    val bg = Ux.Bg
+    Box(
+        Modifier.align(Alignment.TopStart).fillMaxWidth().height(PANEL_H.design).graphicsLayer { alpha = on }.testTag("catalog-browse")
+            .drawBehind { drawRect(Brush.verticalGradient(0f to bg, 0.87f to bg, 1f to bg.copy(alpha = 0f))) },
+    ) {
+        val u = url
+        if (u != null) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val request = remember(u) { coil3.request.ImageRequest.Builder(ctx).data(u).size(PANEL_ART_W, PANEL_ART_W * 9 / 16).scale(coil3.size.Scale.FILL).build() }
+            coil3.compose.AsyncImage(
+                model = request, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                onSuccess = { st -> val i = st.result.image; if (i.width >= i.height * 1.3f) ready = u },
+                modifier = Modifier.align(Alignment.TopEnd).width(PANEL_ART_W.design).aspectRatio(16f / 9f)
+                    .graphicsLayer { alpha = lit.floatValue }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(Brush.horizontalGradient(0f to bg, 0.22f to bg.copy(alpha = 0.72f), 0.5f to bg.copy(alpha = 0.12f), 0.7f to bg.copy(alpha = 0f)))
+                        drawRect(Brush.verticalGradient(0.55f to bg.copy(alpha = 0f), 0.86f to bg.copy(alpha = 0.8f), 1f to bg))
+                    },
+            )
+        }
+        com.ultratv.tv.nativeapp.ui.design.NoTextWrap {
+            Column(Modifier.align(Alignment.TopStart).padding(start = 72.design, top = 96.design).width(860.design), verticalArrangement = Arrangement.spacedBy(14.design)) {
+                val meta = remember(t.year, t.rating) { heroOf(t).meta }
+                if (meta.isNotBlank()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(t.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                art?.synopsis?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** Largura da arte do painel (px da maquete) : 16:9, inteira. */
+private const val PANEL_ART_W = 860
+private const val BROWSE_TEXT_MS = 90L
+private const val BROWSE_ART_MS = 420L
 
 /** Largeur da arte do destaque (px da maquete) ; a altura segue 16:9, então a imagem aparece inteira. */
 private const val HERO_ART_W = 1152
@@ -269,18 +379,35 @@ internal fun PosterCellTv(
     modifier: Modifier,
     kind: TmdbKind?,
     imageWidth: Dp?,
+    /** Nome e nota embaixo da capa em foco ; false onde o painel do alto já os mostra. */
+    caption: Boolean = true,
     onClick: () -> Unit,
 ) {
     val anim = LocalAnimations.current
     var f by remember { mutableStateOf(false) }
     val outline = Ux.Accent
+    // Contorno que desliza de uma capa para a outra, com o reflexo de luz ; sem ele, o contorno é desenhado aqui mesmo.
+    val glide = if (f) com.ultratv.tv.nativeapp.ui.design.glideHere() else null
+    val key = remember { Any() }
+    if (glide != null) com.ultratv.tv.nativeapp.ui.design.GlideTo(
+        glide, key, com.ultratv.tv.nativeapp.ui.design.RingSpec(RoundedCornerShape(Radius.ROW.design), 4.design, outset = 6.design, scale = anim.focusScale(1.15f), sheen = true),
+    )
+    // Capa que vira a tela da ficha.
+    val zoom = com.ultratv.tv.nativeapp.ui.design.LocalPosterZoom.current
+    val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
+    val decode = imageWidth?.let { DpSize(it, it * 1.5f) }
     // Focalisée : dessinée au-dessus de ses voisines (grille, rangée), sinon l'affiche suivante recouvre son contour agrandi.
     Column(modifier.zIndex(if (f) 1f else 0f).onFocusChanged { f = it.hasFocus }, verticalArrangement = Arrangement.spacedBy(10.design)) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
-                .graphicsLayer { val s = if (f) anim.focusScale(1.15f) else 1f; scaleX = s; scaleY = s }
+                .then(if (glide != null) Modifier.glideTarget(glide, key) { at[0] = it } else Modifier)
+                .graphicsLayer {
+                    val full = if (f) anim.focusScale(1.15f) else 1f
+                    val s = if (glide != null) 1f + (full - 1f) * glide.grow else full
+                    scaleX = s; scaleY = s
+                }
                 .drawBehind {
-                    if (f) {
+                    if (f && glide == null) {
                         val off = 6.design.toPx()
                         drawRoundRect(
                             outline, topLeft = Offset(-off, -off), size = Size(size.width + 2 * off, size.height + 2 * off),
@@ -290,13 +417,13 @@ internal fun PosterCellTv(
                 },
         ) {
             FocusSurface(
-                onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Tone, focusedBg = Ux.Tone, focusedScale = 1f, ringWidth = 0.dp,
+                onClick = { zoom?.open(at[0], item.poster, decode); onClick() }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Tone, focusedBg = Ux.Tone, focusedScale = 1f, ringWidth = 0.dp,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(Modifier.fillMaxSize()) {
                     PosterImage(
                         item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
-                        decodeSize = imageWidth?.let { DpSize(it, it * 1.5f) },
+                        decodeSize = decode,
                         showName = true,
                     )
                     PosterTagsLayer(item)
@@ -309,8 +436,8 @@ internal fun PosterCellTv(
             }
         }
         // Zone du titre réservée (rangées alignées) ; le titre n'apparaît qu'au focus, sous l'affiche agrandie.
-        Box(Modifier.fillMaxWidth().height(90.design)) {
-            if (f) {
+        Box(Modifier.fillMaxWidth().height(if (caption) 90.design else 24.design)) {
+            if (f && caption) {
                 val meta = remember(item.year, item.rating) { listOfNotNull(item.year?.toString(), item.rating?.let { "★ %.1f".format(java.util.Locale.ROOT, it) }).joinToString(" · ") }
                 Column(Modifier.padding(top = 24.design)) {
                     Text(item.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)

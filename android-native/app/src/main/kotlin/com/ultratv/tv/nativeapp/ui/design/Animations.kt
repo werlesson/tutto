@@ -21,7 +21,14 @@ enum class AnimationLevel(val key: String) {
 }
 
 @Immutable
-data class Animations(val level: AnimationLevel) {
+data class Animations(
+    val level: AnimationLevel,
+    /**
+     * Movimentos feitos para qualquer aparelho (contorno que desliza, capa que vira tela, troca de canal ; ver [MotionMath]).
+     * Um aparelho modesto fica sem os fondus e o zoom antigos, mas com estes ; só a escolha « desligadas » os tira.
+     */
+    val motion: Boolean = level != AnimationLevel.OFF,
+) {
     val off get() = level == AnimationLevel.OFF
     /**
      * « À la une » défile (toutes les 9 s) et se fond entre deux titres seulement au niveau complet : en « réduites » ou
@@ -32,7 +39,7 @@ data class Animations(val level: AnimationLevel) {
 
     /** Zoom d'un élément focalisé selon le niveau (1 = pas de zoom). */
     fun focusScale(full: Float): Float = when (level) {
-        AnimationLevel.OFF -> 1f
+        AnimationLevel.OFF -> if (motion) 1f + (full - 1f) / 2f else 1f
         AnimationLevel.SUBTLE -> 1f + (full - 1f) / 2f
         else -> full
     }
@@ -50,6 +57,7 @@ data class Animations(val level: AnimationLevel) {
         fun resolve(pref: AnimationLevel, auto: UiEffects): Animations = Animations(
             if (pref != AnimationLevel.AUTO) pref
             else when (auto) { UiEffects.FULL -> AnimationLevel.NORMAL; UiEffects.REDUCED -> AnimationLevel.SUBTLE; UiEffects.NONE -> AnimationLevel.OFF },
+            motion = pref != AnimationLevel.OFF,
         )
     }
 }

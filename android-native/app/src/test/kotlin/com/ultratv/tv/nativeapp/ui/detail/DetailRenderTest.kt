@@ -165,6 +165,16 @@ class DetailRenderTest {
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filme() { lang = AppLang.PortugueseBr; renderMovie("filme-detalhe-tv-pt.png", light = false) }
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie() { lang = AppLang.PortugueseBr; renderSeries("serie-detalhe-tv-pt.png", light = false) }
 
+    /** Depois de descer : temporadas e episódios em cima, arte escurecida. */
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie_episodios() {
+        lang = AppLang.PortugueseBr; renderSeries("serie-episodios-tv-pt.png", light = false)
+        rule.mainClock.advanceTimeBy(1_500); rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(outDir, "serie-episodios-tv-pt.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun capture_film_tv_en() { lang = AppLang.English; renderMovie("movie-detail-tv-en.png", light = false) }
     @Test fun capture_serie_tv_en() { lang = AppLang.English; renderSeries("series-detail-tv-en.png", light = false) }
 }

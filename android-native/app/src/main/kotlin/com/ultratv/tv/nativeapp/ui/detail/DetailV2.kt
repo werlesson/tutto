@@ -66,6 +66,7 @@ import com.ultratv.tv.nativeapp.ui.design.ProgressLine
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.designT
+import com.ultratv.tv.nativeapp.ui.design.riseIn
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.startToEndBrush
 import com.ultratv.tv.nativeapp.ui.movies.Skeleton
@@ -274,7 +275,7 @@ fun MovieDetailTv(
                 Modifier.fillMaxWidth().heightIn(min = screenH - 120.design).padding(start = 72.design, top = 56.design, bottom = 40.design)
                     .focusGroup().onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(0, tween(160)) } },
             ) {
-                Column(Modifier.width(880.design), verticalArrangement = Arrangement.spacedBy(18.design)) {
+                Column(Modifier.width(880.design).riseIn(), verticalArrangement = Arrangement.spacedBy(18.design)) {
                     V2BackButton(m.backDescription, onBack, Modifier.testTag("dt-back"))
                     Spacer(Modifier.height(26.design))
                     if (m.skeleton) Skeleton(Modifier.width(420.design).height(34.design))

@@ -30,7 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Navigation à la télécommande de la fiche série TV : lignes de la colonne gauche, entrée dans les épisodes, retour. */
+/** Controle remoto na ficha da série : topo com os botões, temporadas, episódios, baixar e elenco, de cima para baixo. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -86,84 +86,59 @@ class SeriesDetailFocusTest {
         check(ok) { "Focus attendu sur « $text » ; focus en $f, textes en $hits" }
     }
 
-    @Test fun droiteDepuisReprendreVaALEpisodeAReprendre() {
-        show(true)
-        focused("Reprendre")
-        press(Key.DirectionRight)
-        focused("Titre4")
+    /** Item em foco à vista, inteiro dentro da tela (960 x 540 dp a 2,0). */
+    private fun visible() {
+        val f = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+        check(f.top >= 0f && f.bottom <= 1080f && f.height > 0f) { "Item em foco fora da tela : $f" }
     }
 
-    @Test fun gaucheDepuisUnEpisodeRevientSurReprendre() {
+    @Test fun descendoVaiAoEpisodioAContinuarESubindoVoltaAoBotao() {
         show(true)
-        press(Key.DirectionRight); focused("Titre4")
+        focused("Reprendre"); visible()
+        press(Key.DirectionDown); focused("Titre4"); visible()
+        press(Key.DirectionUp); focused("Reprendre"); visible()   // uma temporada só : nada a escolher no caminho
+    }
+
+    @Test fun aFileiraLembraOEpisodioEmQueEstava() {
+        show(true)
+        press(Key.DirectionDown); focused("Titre4")
+        press(Key.DirectionRight); focused("Titre5"); visible()
+        press(Key.DirectionUp); focused("Reprendre")
         press(Key.DirectionDown); focused("Titre5")
-        press(Key.DirectionLeft)
-        focused("Reprendre")
     }
 
-    @Test fun ligneBoutonsGardeDroiteDansLaLignePuisEntreDansLesEpisodes() {
+    @Test fun botoesDoTopoFicamNaLinha() {
         show(true)
-        press(Key.DirectionDown)
-        focused("bande")           // bande-annonce
-        press(Key.DirectionRight)
-        focused("Favori")
-        press(Key.DirectionRight)  // dernier bouton : jamais l'acteur du dessous
-        focused("Titre4")
-    }
-
-    @Test fun distributionEtDerniereEntreeVersLEpisode() {
-        show(true)
-        press(Key.DirectionDown); press(Key.DirectionDown)
-        focused("Mara")
-        press(Key.DirectionRight); focused("Yann")
-        press(Key.DirectionRight); focused("Léa")
-        press(Key.DirectionRight)
-        focused("Titre4")
-    }
-
-    @Test fun sansReprendreEntreSurLePremierEpisodeEtGaucheSurLePremierBouton() {
-        show(false)
-        // Premier focus : bande-annonce (premier bouton).
-        focused("bande")
+        press(Key.DirectionRight); focused("bande")
         press(Key.DirectionRight); focused("Favori")
-        press(Key.DirectionRight); focused("Titre1")
-        press(Key.DirectionLeft)
-        focused("bande")
+        press(Key.DirectionLeft); focused("bande")
+        press(Key.DirectionDown); focused("Titre4")
     }
 
-    @Test fun ordreVerticalEpisodeBarreOnglet() {
-        show(false, seasonCount = 4, active = 2)
-        press(Key.DirectionRight); press(Key.DirectionRight)  // bande-annonce -> cœur -> épisodes
-        focused("Titre1")
-        press(Key.DirectionUp); focused("Télécharger")             // barre juste au-dessus
-        press(Key.DirectionUp); focused("Saison 2", exact = true)
-        press(Key.DirectionDown); focused("Télécharger")
+    @Test fun semEpisodioAContinuarOFocoComecaNoPrimeiroBotao() {
+        show(false)
+        focused("bande")
         press(Key.DirectionDown); focused("Titre1")
+        press(Key.DirectionUp); focused("bande")
     }
 
-    @Test fun saison4AtteignableEtGaucheDepuisLaPremiereVersLaColonneGauche() {
+    @Test fun ordemDeCimaParaBaixo() {
         show(false, seasonCount = 4, active = 2)
-        press(Key.DirectionRight); press(Key.DirectionRight); press(Key.DirectionUp); press(Key.DirectionUp)
-        press(Key.DirectionRight); focused("Saison 3", exact = true)
-        press(Key.DirectionRight); focused("Saison 4", exact = true)
-        press(Key.DirectionLeft); press(Key.DirectionLeft); press(Key.DirectionLeft)
-        focused("Saison 1", exact = true)
-        press(Key.DirectionLeft)
-        focused("bande")
+        press(Key.DirectionDown); focused("Titre1"); visible()
+        press(Key.DirectionDown); focused("Télécharger"); visible()
+        press(Key.DirectionDown); focused("Mara"); visible()
+        press(Key.DirectionUp); focused("Télécharger")
+        press(Key.DirectionUp); focused("Titre1")
+        press(Key.DirectionUp); focused("Saison 2", exact = true); visible()
+        press(Key.DirectionUp); focused("bande"); visible()
     }
 
-    @Test fun dixSaisonsToutesAtteignables() {
+    @Test fun dezTemporadasTodasAlcancaveis() {
         show(false, seasonCount = 10, active = 1)
-        press(Key.DirectionRight); press(Key.DirectionRight); press(Key.DirectionUp); press(Key.DirectionUp)
+        press(Key.DirectionDown); press(Key.DirectionUp)
         focused("Saison 1", exact = true)
         for (n in 2..10) { press(Key.DirectionRight); focused("Saison $n", exact = true) }
         for (n in 9 downTo 1) { press(Key.DirectionLeft); focused("Saison $n", exact = true) }
-    }
-
-    @Test fun basDepuisLaBarreVaAuPremierEpisode() {
-        show(false, seasonCount = 4, active = 2)
-        press(Key.DirectionRight); press(Key.DirectionRight); press(Key.DirectionUp); press(Key.DirectionUp)
-        // Bas depuis l'onglet : la barre « Aller à l'épisode » (juste en dessous), puis le premier épisode.
-        press(Key.DirectionDown); press(Key.DirectionDown); focused("Titre1")
+        press(Key.DirectionDown); focused("Titre1")
     }
 }

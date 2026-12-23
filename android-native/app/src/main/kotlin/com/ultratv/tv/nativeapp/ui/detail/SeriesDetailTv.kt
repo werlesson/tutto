@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.ultratv.tv.nativeapp.i18n.versionEpisodesSuffix
@@ -19,15 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,9 +30,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import com.ultratv.tv.nativeapp.ui.design.riseIn
+import com.ultratv.tv.nativeapp.ui.design.startToEndBrush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -68,7 +74,6 @@ import com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer
 import com.ultratv.tv.nativeapp.ui.trailer.TrailerPlayer
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
-import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.longPressDownload
 import com.ultratv.tv.nativeapp.i18n.trailerLabel
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
@@ -148,9 +153,19 @@ fun SeriesDetailTv(
     )
 }
 
+/** Onde ficam as peças da ficha da série (px da maquete). */
+private object SeriesLayout {
+    /** A arte e os textos ; abaixo começam as temporadas, com os episódios à mostra na beira da tela. */
+    const val HEADER = 768
+    /** Com o foco nos episódios, as temporadas sobem até aqui. */
+    const val TABS_TOP = 150
+    const val EPISODE_W = 420
+    const val SIDE = 72
+}
+
 /**
- * Fiche série (maquette FicheSerie) : colonne gauche (retour, titre, infos, synopsis, boutons, Distribution) et, à droite,
- * onglets de saisons puis liste d'épisodes. Fond uni, sans flou. Gauche / Droite dans la liste changent de saison.
+ * Ficha da série : abre com a arte inteira, o resumo e o botão de assistir ; as temporadas e os episódios aparecem na beira de
+ * baixo. Ao descer, eles sobem e a arte escurece. Depois deles vêm baixar a temporada e o elenco.
  */
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -172,14 +187,13 @@ fun SeriesDetailTvContent(
     val series = data.series
     val versions = data.versions
     var versionsPanel by remember { mutableStateOf(false) }
-    val S = LocalStrings.current
     val D = LocalDs.current
     val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
     val scope = rememberCoroutineScope()
     val playRequester = remember { FocusRequester() }
     val firstBtn = remember { FocusRequester() }
     var playFocused by remember { mutableStateOf(false) }
-    // Focus initial : « Reprendre » ; sans lui, le premier bouton de la rangée suivante (bande-annonce).
+    // Focus initial : « Reprendre » ; sans lui, le premier bouton de la rangée (bande-annonce, sinon favori).
     // Clé = le TITRE (commune à toutes ses copies) et « épisode à reprendre connu une première fois » : choisir une version
     // (épisodes rechargés, cible un instant absente) ne rejoue pas le focus initial et ne l'arrache pas à la puce choisie.
     val titleKey = series.groupKey.ifBlank { series.remoteId }
@@ -190,161 +204,178 @@ fun SeriesDetailTvContent(
     val shown = remember(data.episodes, data.activeSeason) { data.episodes.filter { it.season == data.activeSeason } }
     val T = TitleCleaner
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    // Touches : « vers les saisons » est du côté du début de ligne, « vers les épisodes » du côté opposé.
-    val towardSeasons = if (ltr) Key.DirectionLeft else Key.DirectionRight
-    val awayFromSeasons = if (ltr) Key.DirectionRight else Key.DirectionLeft
 
-    // État du volet : rang d'entrée dans la liste (reprise, sinon premier, sinon saut demandé).
-    var jumpIdx by remember(data.activeSeason) { mutableStateOf<Int?>(null) }
-    val entryIdx = jumpIdx ?: entryIndexOf(shown, data.target)
+    // Entrada na fileira : o último episódio visto com o foco, senão o que falta terminar, senão o primeiro.
+    var lastIdx by remember(data.activeSeason) { mutableStateOf<Int?>(null) }
+    val entryIdx = (lastIdx ?: entryIndexOf(shown, data.target)).coerceIn(0, (shown.size - 1).coerceAtLeast(0))
     val entryNow by rememberUpdatedState(entryIdx)
-    val activeNow by rememberUpdatedState(data.activeSeason)
-    val seasonsNow by rememberUpdatedState(data.seasons)
     val listState = rememberLazyListState()
     val entry = remember { FocusRequester() }
     val seasonEntry = remember { FocusRequester() }
-    val firstEp = remember { FocusRequester() }
-    val firstVisIdx by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+    val barReq = remember { FocusRequester() }
     // Bande-annonce : clé YouTube (TMDB), lue dans l'appli par le lecteur intégré.
     val trailerKey = remember(data.trailerUrl) { data.trailerUrl?.let(TmdbTrailer::keyOf) }
     var trailerOpen by remember { mutableStateOf(false) }
 
     suspend fun focusEntry() {
         androidx.compose.runtime.withFrameNanos { }
-        listState.scrollToItem(entryNow)
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == entryNow }) listState.scrollToItem(entryNow)
         repeat(10) {
             androidx.compose.runtime.withFrameNanos { }
             if (runCatching { entry.requestFocus() }.getOrDefault(false)) return
             delay(40)
         }
     }
+    fun focusTop(): Boolean = runCatching { (if (data.target != null) playRequester else firstBtn).requestFocus() }.getOrDefault(false)
 
-    // Nouvelle saison : la liste repart de son point d'entrée (la reprise si elle y est, sinon le haut).
-    LaunchedEffect(data.activeSeason) { listState.scrollToItem(entryNow) }
+    // Nouvelle saison : la rangée repart de son point d'entrée (la reprise si elle y est, sinon le début).
+    LaunchedEffect(data.activeSeason, shown.isEmpty()) { if (shown.isNotEmpty()) listState.scrollToItem(entryNow) }
 
-    val rowExit = Modifier.focusProperties {
-        exit = { dir ->
-            if (dir == awayFromSeasons2(ltr) && shown.isNotEmpty()) { scope.launch { focusEntry() }; FocusRequester.Cancel }
-            else FocusRequester.Default
-        }
-    }.focusGroup()
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-
-    fun leaveToLeftColumn() {
-        if (!(runCatching { playRequester.requestFocus() }.getOrDefault(false) || (trailerKey != null && runCatching { firstBtn.requestFocus() }.getOrDefault(false)))) {
-            focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Left)
+    // ─── Rolagem em dois tempos : topo (arte) e episódios. A rolagem automática até o item em foco fica desligada na coluna. ───
+    val anim = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current
+    val scroll = rememberScrollState()
+    var headerPx by remember { mutableIntStateOf(0) }
+    var down by remember { mutableStateOf(false) }
+    val tabsTop = with(LocalDensity.current) { SeriesLayout.TABS_TOP.design.roundToPx() }
+    LaunchedEffect(down, headerPx) {
+        val to = if (down) (headerPx - tabsTop).coerceAtLeast(0) else 0
+        if (scroll.value != to) {
+            if (anim.motion) scroll.animateScrollTo(to, androidx.compose.animation.core.tween(440, easing = com.ultratv.tv.nativeapp.ui.design.MotionMath.Out)) else scroll.scrollTo(to)
         }
     }
+    // De 0 (arte à mostra) a 1 (episódios em cima) ; lu só ao desenhar.
+    val gone = { val span = (headerPx - tabsTop).coerceAtLeast(1); (scroll.value.toFloat() / span).coerceIn(0f, 1f) }
+    val rowSpec = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val bg = Ux.Bg
 
-    Row(Modifier.fillMaxSize().background(Ux.Bg)) {
-        // ─── Colonne gauche ───
-        Column(
-            // Avec la rangée de versions, la colonne peut dépasser l'écran : elle défile (le focus amène l'élément visé à l'écran).
-            Modifier.width(780.design).fillMaxHeight()
-                .then(if (versions != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(start = 72.design, top = 56.design, bottom = 48.design).focusGroup(),
-            verticalArrangement = Arrangement.spacedBy(22.design),
-        ) {
-            V2BackButton(M.a11yBack, onBack, Modifier.testTag("dt-back"))
-            Spacer(Modifier.height(18.design))
-            TitleLogo(data.logo, T.tidy(series.title), maxWidth = 620.design, maxHeight = 170.design) {
-                Text(T.tidy(series.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            val line = remember(series.id, series.year, series.genre, data.seasons.size, data.episodes.size, data.ratings, series.rating, D.lang) {
-                buildInfoLine(
-                    series.year?.toString(), T.presentable(series.genre),
-                    if (data.seasons.isEmpty()) null else D.seasonsCount(data.seasons.size),
-                    data.ratings, series.rating?.takeIf { it > 0.0 && it <= 10.0 },
-                )
-            }
-            val meta = (line.texts + listOfNotNull(line.imdb, line.rt?.let { "🍅 $it" }, series.lang.takeIf { it.isNotBlank() }?.uppercase(), versions?.selected?.badge?.let { D.versionEpisodesSuffix(it) })).joinToString(" · ")
-            if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            data.episodeLine?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            T.presentable(series.plot)?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            }
-            // Une ligne = un focusGroup : Droite/Gauche restent dans la ligne (jamais de descente vers une autre ligne) et,
-            // depuis le dernier élément, mènent à l'épisode d'entrée (exception voulue : la géométrie choisirait l'épisode le plus
-            // proche en hauteur, pas la reprise). Haut/Bas restent géométriques.
-            if (data.target != null) Box(rowExit) {
-                V2Pill(
-                    if (data.resuming) D.resumeEpisode(data.target.season, data.target.episode) else D.playEpisodeLabel(data.target.season, data.target.episode),
-                    onPlayTarget, primary = true, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
-                    modifier = Modifier.testTag("dt-primary").focusRequester(playRequester).onFocusChanged { playFocused = it.isFocused },
-                )
-            }
-            Row(rowExit, horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
-                if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.isFocused })
-                favorite()
-                trakt()
-            }
-            // Versions : « Version · N disponibles » sous les boutons, puis la note (rien s'il n'y a qu'une copie).
-            if (versions != null) VersionGroup(
-                versions, onSelect = onSelectVersion, onOpenAll = { versionsPanel = true }, note = D.versionSeriesNote,
-                modifier = rowExit.fillMaxWidth(), chipMaxWidth = 200.design,
-            )
-            val cast = remember(series.cast) {
-                T.presentable(series.cast).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(6)
-                    .map { CastUi(it, null, null) }
-            }
-            V2CastRow(D.castTitle, cast, onOpenPerson, Modifier.padding(top = 4.design), rowModifier = rowExit, avatarPx = 80, cellPx = 150, max = 4)
-        }
-
-        // ─── Colonne droite : saisons puis épisodes ───
-        Column(
-            Modifier.weight(1f).fillMaxHeight().padding(start = 32.design, top = 56.design, end = 72.design, bottom = 48.design).focusGroup(),
-            verticalArrangement = Arrangement.spacedBy(18.design),
-        ) {
-            // Onglets sur toute la largeur (défilent, la saison active reste visible : 10 saisons restent atteignables), puis la
-            // barre « Aller à l'épisode » / « Télécharger la saison » sur sa propre ligne : plus rien ne masque une saison.
-            val barReq = remember { FocusRequester() }
-            SeasonTabs(
-                seasons = data.seasons, active = data.activeSeason, seasonEntry = seasonEntry, D = D,
-                onSeason = onSeason, onEnterEpisodes = { scope.launch { focusEntry() } }, modifier = Modifier.fillMaxWidth(),
-                // Bas : « Télécharger la saison » juste en dessous (sinon, sans épisodes, l'épisode d'entrée).
-                onDown = { committed ->
-                    if (!runCatching { barReq.requestFocus() }.getOrDefault(false)) {
-                        if (committed) scope.launch { focusEntry() } else runCatching { firstEp.requestFocus() }
-                    }
-                },
-                // Gauche depuis la première saison : colonne de gauche (Lecture / Reprendre, sinon premier bouton).
-                onLeftEdge = { leaveToLeftColumn() },
-                leftKey = towardSeasons, awayKey = awayFromSeasons,
-            )
-            if (shown.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
-                // Bas : premier épisode visible.
-                // Ordre vertical de la colonne : onglets → « Télécharger la saison » → épisodes (Haut remonte dans le même ordre).
-                val toFirst = Modifier.focusProperties { down = firstEp; up = seasonEntry }
-                // « Aller à l'épisode » retiré (sans utilité réelle, la liste se parcourt directement) : seul « Télécharger la saison ».
-                V2Pill(downloadLabel, onDownloadSeason, heightPx = 52, fontPx = Txt.CAPTION, hPadPx = 22, iconPath = com.ultratv.tv.nativeapp.ui.downloads.DownloadIcons.Download, modifier = toFirst.testTag("dt-download").focusRequester(barReq))
-            }
-            if (shown.isNotEmpty()) Text(D.longPressDownload, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            when {
-                shown.isEmpty() -> EpisodesEmptyState(data.loading, data.episodesError.takeIf { data.episodes.isEmpty() }, onRetryEpisodes)
-                else -> LazyColumn(
-                    Modifier.fillMaxSize()
-                        // Gauche (Droite en RTL) depuis un épisode : « Reprendre », sinon le premier bouton de la colonne de gauche.
-                        .onPreviewKeyEvent { ev ->
-                            if (ev.key != towardSeasons) false
-                            else { if (ev.type == KeyEventType.KeyDown) leaveToLeftColumn(); true }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(bg)) {
+        val lowerMin = maxHeight - SeriesLayout.TABS_TOP.design
+        DetailBackdrop(series.backdrop, series.poster, T.tidy(series.title), posterAlign = Alignment.TopEnd, posterTop = 70.design)
+        // Véus : texto legível à esquerda, passagem suave para os episódios embaixo ; escurece mais ao descer.
+        Box(Modifier.fillMaxSize().background(startToEndBrush(0f to bg, 0.3f to bg.copy(alpha = 0.86f), 0.5f to bg.copy(alpha = 0.36f), 0.72f to Color.Transparent)))
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.42f to Color.Transparent, 0.72f to bg.copy(alpha = 0.84f), 0.9f to bg)))
+        Box(Modifier.fillMaxSize().drawBehind { val k = gone(); if (k > 0f) drawRect(bg, alpha = 0.8f * k) })
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides StillSpec) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                // ─── Topo ───
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = SeriesLayout.HEADER.design).onSizeChanged { headerPx = it.height }
+                        .graphicsLayer { alpha = 1f - (gone() * 1.5f).coerceAtMost(1f); compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+                        .onFocusChanged { if (it.hasFocus) down = false }
+                        // Baixo, saindo do topo : direto no episódio a ver, e não na temporada.
+                        .focusProperties {
+                            exit = { dir ->
+                                if (dir == FocusDirection.Down && shown.isNotEmpty()) { scope.launch { focusEntry() }; FocusRequester.Cancel } else FocusRequester.Default
+                            }
                         }
                         .focusGroup(),
-                    state = listState, verticalArrangement = Arrangement.spacedBy(12.design),
                 ) {
-                    // Épisode envoyé deux fois par le fournisseur (même saison, numéro et identifiant) : clés départagées.
-                    val epKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(shown) { e -> "${e.season}:${e.episode}:${e.remoteId}" }
-                    itemsIndexed(shown, key = { i, _ -> epKeys[i] }, contentType = { _, _ -> "episode" }) { i, ep ->
-                        EpisodeCard(
-                            ep, cleanEpisodeTitle(ep.title, series.name, series.title), series.backdrop ?: series.poster, data.progress[ep.remoteId], D,
-                            seen = com.ultratv.tv.nativeapp.data.trakt.TraktLibrary.episodeKey(ep.season, ep.episode) in data.traktSeen,
-                            modifier = Modifier.testTag("dt-episode-${ep.season}-${ep.episode}")
-                                .then(if (i == entryIdx) Modifier.focusRequester(entry) else Modifier)
-                                .then(if (i == firstVisIdx) Modifier.focusRequester(firstEp) else Modifier)
-                                // Haut depuis le premier épisode : l'onglet de la saison active (et non la barre d'actions, à droite).
-                                .then(if (i == 0) Modifier.focusProperties { up = barReq } else Modifier),
-                            onLongClick = { onLongPressEpisode(ep) },
-                            onClick = { onPlayEpisode(ep) },
+                    V2BackButton(M.a11yBack, onBack, Modifier.padding(start = SeriesLayout.SIDE.design, top = 56.design).testTag("dt-back"))
+                    Column(
+                        Modifier.align(Alignment.BottomStart).padding(start = SeriesLayout.SIDE.design, top = 136.design, bottom = 40.design).width(860.design).riseIn(),
+                        verticalArrangement = Arrangement.spacedBy(18.design),
+                    ) {
+                        TitleLogo(data.logo, T.tidy(series.title), maxWidth = 700.design, maxHeight = 170.design) {
+                            Text(T.tidy(series.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        val line = remember(series.id, series.year, series.genre, data.seasons.size, data.episodes.size, data.ratings, series.rating, D.lang) {
+                            buildInfoLine(
+                                series.year?.toString(), T.presentable(series.genre),
+                                if (data.seasons.isEmpty()) null else D.seasonsCount(data.seasons.size),
+                                data.ratings, series.rating?.takeIf { it > 0.0 && it <= 10.0 },
+                            )
+                        }
+                        val meta = (line.texts + listOfNotNull(line.imdb, line.rt?.let { "🍅 $it" }, series.lang.takeIf { it.isNotBlank() }?.uppercase(), versions?.selected?.badge?.let { D.versionEpisodesSuffix(it) })).joinToString(" · ")
+                        if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        data.episodeLine?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        T.presentable(series.plot)?.let {
+                            Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        }
+                        Row(Modifier.padding(top = 6.design).focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
+                            if (data.target != null) V2Pill(
+                                if (data.resuming) D.resumeEpisode(data.target.season, data.target.episode) else D.playEpisodeLabel(data.target.season, data.target.episode),
+                                onPlayTarget, primary = true, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
+                                modifier = Modifier.testTag("dt-primary").focusRequester(playRequester).onFocusChanged { playFocused = it.isFocused },
+                            )
+                            if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.isFocused })
+                            Box(if (trailerKey == null) Modifier.focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.hasFocus }.focusGroup() else Modifier) { favorite() }
+                            trakt()
+                        }
+                        // Versions : « Version · N disponibles » sous les boutons, puis la note (rien s'il n'y a qu'une copie).
+                        if (versions != null) VersionGroup(
+                            versions, onSelect = onSelectVersion, onOpenAll = { versionsPanel = true }, note = D.versionSeriesNote,
+                            modifier = Modifier.fillMaxWidth().focusGroup(), chipMaxWidth = 200.design,
                         )
+                    }
+                }
+
+                // ─── Temporadas e episódios ───
+                Column(
+                    Modifier.fillMaxWidth().heightIn(min = lowerMin).padding(bottom = 40.design).onFocusChanged { if (it.hasFocus) down = true }.focusGroup(),
+                    verticalArrangement = Arrangement.spacedBy(26.design),
+                ) {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowSpec) {
+                        if (data.seasons.isNotEmpty()) SeasonTabs(
+                            seasons = data.seasons, active = data.activeSeason, seasonEntry = seasonEntry, D = D,
+                            onSeason = onSeason, onEnterEpisodes = { scope.launch { focusEntry() } }, modifier = Modifier.fillMaxWidth(),
+                            onDown = { scope.launch { focusEntry() } }, onUp = { focusTop() },
+                            leftKey = if (ltr) Key.DirectionLeft else Key.DirectionRight, awayKey = if (ltr) Key.DirectionRight else Key.DirectionLeft,
+                        )
+                        when {
+                            shown.isEmpty() && data.loading -> Row(Modifier.padding(start = SeriesLayout.SIDE.design).testTag("dt-episodes-empty"), horizontalArrangement = Arrangement.spacedBy(24.design)) {
+                                repeat(4) { com.ultratv.tv.nativeapp.ui.movies.Skeleton(Modifier.width(SeriesLayout.EPISODE_W.design).aspectRatio(16f / 9f)) }
+                            }
+                            shown.isEmpty() -> EpisodesEmptyState(false, data.episodesError.takeIf { data.episodes.isEmpty() }, onRetryEpisodes, Modifier.padding(horizontal = SeriesLayout.SIDE.design))
+                            else -> {
+                                var focusedIdx by remember(data.activeSeason) { mutableStateOf<Int?>(null) }
+                                // Épisode envoyé deux fois par le fournisseur (même saison, numéro et identifiant) : clés départagées.
+                                val epKeys = remember(shown) { com.ultratv.tv.nativeapp.ui.common.uniqueKeys(shown) { e -> "${e.season}:${e.episode}:${e.remoteId}" } }
+                                LazyRow(
+                                    Modifier.fillMaxWidth().focusProperties {
+                                        exit = { dir ->
+                                            when (dir) {
+                                                // Cima : a temporada, se houver o que escolher ; senão, o topo.
+                                                FocusDirection.Up -> { scope.launch { if (data.seasons.size < 2 || !runCatching { seasonEntry.requestFocus() }.getOrDefault(false)) focusTop() }; FocusRequester.Cancel }
+                                                FocusDirection.Down -> barReq
+                                                else -> FocusRequester.Default
+                                            }
+                                        }
+                                    }.focusGroup(),
+                                    state = listState, horizontalArrangement = Arrangement.spacedBy(24.design),
+                                    contentPadding = PaddingValues(start = SeriesLayout.SIDE.design, end = 96.design),
+                                ) {
+                                    itemsIndexed(shown, key = { i, _ -> epKeys[i] }, contentType = { _, _ -> "episode" }) { i, ep ->
+                                        EpisodeCard(
+                                            ep, cleanEpisodeTitle(ep.title, series.name, series.title), series.backdrop ?: series.poster, data.progress[ep.remoteId], D,
+                                            seen = com.ultratv.tv.nativeapp.data.trakt.TraktLibrary.episodeKey(ep.season, ep.episode) in data.traktSeen,
+                                            modifier = Modifier.testTag("dt-episode-${ep.season}-${ep.episode}")
+                                                .then(if (i == entryIdx) Modifier.focusRequester(entry) else Modifier)
+                                                .onFocusChanged { if (it.isFocused) { lastIdx = i; focusedIdx = i } },
+                                            onLongClick = { onLongPressEpisode(ep) },
+                                            onClick = { onPlayEpisode(ep) },
+                                        )
+                                    }
+                                }
+                                // Resumo do episódio em foco ; o lugar fica reservado para nada pular ao andar pela fileira.
+                                if (shown.any { !it.plot.isNullOrBlank() }) Text(
+                                    shown.getOrNull(focusedIdx ?: entryIdx)?.plot?.takeIf { it.isNotBlank() }.orEmpty(),
+                                    color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = SeriesLayout.SIDE.design).width(1180.design).testTag("dt-episode-plot"),
+                                )
+                                Row(Modifier.padding(start = SeriesLayout.SIDE.design), horizontalArrangement = Arrangement.spacedBy(20.design), verticalAlignment = Alignment.CenterVertically) {
+                                    V2Pill(
+                                        downloadLabel, onDownloadSeason, heightPx = 52, fontPx = Txt.CAPTION, hPadPx = 22, iconPath = com.ultratv.tv.nativeapp.ui.downloads.DownloadIcons.Download,
+                                        modifier = Modifier.focusProperties { up = entry }.testTag("dt-download").focusRequester(barReq),
+                                    )
+                                    Text(D.longPressDownload, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                        val cast = remember(series.cast) {
+                            T.presentable(series.cast).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(8)
+                                .map { CastUi(it, null, null) }
+                        }
+                        V2CastRow(D.castTitle, cast, onOpenPerson, Modifier.padding(start = SeriesLayout.SIDE.design), rowModifier = Modifier.focusGroup(), avatarPx = 80, cellPx = 150, max = 8)
                     }
                 }
             }
@@ -359,6 +390,12 @@ fun SeriesDetailTvContent(
     )
 }
 
+/** A coluna da ficha não rola sozinha até o item em foco : quem decide é a parte da tela em que o foco está. */
+@OptIn(ExperimentalFoundationApi::class)
+private val StillSpec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
+
 /**
  * Onglets de saisons : la saison choisie prend les couleurs de focus, le focus la choisit après une courte pause ; Bas (ou OK)
  * entre dans la liste d'épisodes.
@@ -368,7 +405,7 @@ fun SeriesDetailTvContent(
 private fun SeasonTabs(
     seasons: List<Int>, active: Int?, seasonEntry: FocusRequester, D: DesignStrings,
     onSeason: (Int) -> Unit, onEnterEpisodes: () -> Unit, modifier: Modifier,
-    onDown: (committed: Boolean) -> Unit, onLeftEdge: () -> Unit, leftKey: Key, awayKey: Key,
+    onDown: () -> Unit, onUp: () -> Unit, leftKey: Key, awayKey: Key,
 ) {
     // État local : le survol des saisons ne recompose que cette rangée, pas tout l'écran.
     var pending by remember { mutableStateOf<Int?>(null) }
@@ -403,15 +440,16 @@ private fun SeasonTabs(
     LazyRow(
         modifier
             .onPreviewKeyEvent { ev ->
-                if (ev.type == KeyEventType.KeyDown && ev.key == Key.DirectionDown) {
-                    // Valide la saison survolée, puis premier épisode visible (ou épisode d'entrée de la nouvelle saison).
-                    val p = pending?.takeIf { it != active }
-                    p?.let(onSeason)
-                    onDown(p != null); true
-                } else false
+                when {
+                    ev.type != KeyEventType.KeyDown -> false
+                    // Valide la saison survolée, puis l'épisode d'entrée de cette saison.
+                    ev.key == Key.DirectionDown -> { pending?.takeIf { it != active }?.let(onSeason); onDown(); true }
+                    ev.key == Key.DirectionUp -> { onUp(); true }
+                    else -> false
+                }
             }
             .focusGroup(),
-        state = state, horizontalArrangement = Arrangement.spacedBy(10.design),
+        state = state, horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = SeriesLayout.SIDE.design, end = 96.design),
     ) {
         itemsIndexed(seasons, key = { _, n -> n }, contentType = { _, _ -> "season" }) { idx, n ->
             val sel = n == active
@@ -424,8 +462,10 @@ private fun SeasonTabs(
                     .onPreviewKeyEvent { ev ->
                         when {
                             ev.key != leftKey && ev.key != awayKey -> false
+                            // Na primeira temporada, a seta segue para o menu, como nas outras fileiras.
+                            ev.key == leftKey && idx == 0 -> false
                             ev.type != KeyEventType.KeyDown -> true
-                            ev.key == leftKey -> { if (idx == 0) onLeftEdge() else step(idx, -1); true }
+                            ev.key == leftKey -> { step(idx, -1); true }
                             else -> { step(idx, +1); true }
                         }
                     }
@@ -440,7 +480,7 @@ private fun SeasonTabs(
     }
 }
 
-/** Carte d'épisode (maquette) : vignette 220 × 124, « 1. Titre », durée / « Vu » / reste, résumé sur une ligne, progression. Focus = couleurs de focus. */
+/** Cartão do episódio : imagem 16:9 com o contorno do foco, e embaixo « 1. Título » e a duração (ou « Assistido », ou o que falta). */
 @Composable
 private fun EpisodeCard(
     ep: EpisodeEntity, title: String, fallbackImage: String?, h: WatchHistoryEntity?, D: DesignStrings, seen: Boolean,
@@ -456,32 +496,25 @@ private fun EpisodeCard(
     val left = if (!done && dur > 0 && pos > 0) D.remainingMin(((dur - pos) / 60_000L).toInt().coerceAtLeast(1)) else null
     val state = if (done) D.watchedLabel.replaceFirstChar { it.uppercase() } else left
     val meta = listOfNotNull(length, state).joinToString(" · ")
-    FocusSurface(
-        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card2, focusedBg = Ux.Cta,
-        ringWidth = 4.design, focusedScale = 1f, modifier = modifier.fillMaxWidth(),
-    ) { f ->
-        Row(Modifier.fillMaxWidth().padding(14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.design)) {
-            ThumbImage(ep.image ?: fallbackImage, "", Modifier.width(220.design).aspectRatio(16f / 9f), radius = Radius.ROW, decodeSize = DpSize(110.dp, 62.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(
-                    if (title.isEmpty()) D.episodeWord(ep.episode) else "${ep.episode}. $title",
-                    color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                // Méta : rouge foncé sur le fond clair du focus (thème sombre), rose clair sur le fond encre (thème clair).
-                val metaInk = if (f) Ux.OnFocus2 else Ux.Text3
-                if (meta.isNotEmpty()) Text(meta, color = metaInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
-                ep.plot?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val name = if (title.isEmpty()) D.episodeWord(ep.episode) else "${ep.episode}. $title"
+    Column(Modifier.width(SeriesLayout.EPISODE_W.design)) {
+        FocusSurface(
+            onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card2, focusedBg = Ux.Card2,
+            ringWidth = 5.design, focusedScale = 1f, modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f).semantics { contentDescription = listOf(name, meta).filter { it.isNotEmpty() }.joinToString(", ") },
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                ThumbImage(ep.image ?: fallbackImage, "", Modifier.fillMaxSize(), radius = Radius.ROW, decodeSize = DpSize(210.dp, 118.dp))
+                // Sem imagem própria : a arte da série escurecida, com o número grande, para os episódios não ficarem iguais.
+                if (ep.image.isNullOrBlank()) Box(Modifier.fillMaxSize().background(Ux.VeilSoft), contentAlignment = Alignment.Center) {
+                    Text(ep.episode.toString(), color = Color.White, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, maxLines = 1)
                 }
                 if (fraction > 0f) ProgressLine(
-                    fraction, Modifier.fillMaxWidth().padding(top = 4.design).clip(RoundedCornerShape(2.design)), heightPx = 4,
-                    track = (if (f) Ux.TextOnLight else Ux.Text).copy(alpha = 0.12f),
+                    fraction, Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 18.design, vertical = 16.design).clip(RoundedCornerShape(3.design)), heightPx = 6,
+                    track = Color.White.copy(alpha = 0.32f),
                 )
             }
         }
+        Text(name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.design))
+        Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
-
-
-/** Direction qui mène de la colonne de gauche vers les épisodes : Droite en LTR, Gauche en RTL. */
-internal fun awayFromSeasons2(ltr: Boolean) = if (ltr) androidx.compose.ui.focus.FocusDirection.Right else androidx.compose.ui.focus.FocusDirection.Left

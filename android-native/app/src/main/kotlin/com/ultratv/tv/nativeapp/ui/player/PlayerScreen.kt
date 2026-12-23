@@ -1732,8 +1732,13 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         // Bords de l'écran (overscan) : la vidéo reste bord à bord, les bandeaux du lecteur respectent la marge.
         AndroidView(factory = { session.takeVideoView("player") }, modifier = Modifier.fillMaxSize().bleedScreenEdges())
 
-        // Chargement : visuel de la chaîne avec anneau de progression.
-        if (state.phase == Phase.LOADING) LoadingVisual(item?.poster, item?.title ?: title)
+        // Canal : cortina com a linha de luz ([ZapCurtain]). Filme, episódio ou animações desligadas : capa com a barra de progresso.
+        if (isLive && com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current.motion) {
+            if (state.phase != Phase.ERROR) com.ultratv.tv.nativeapp.ui.player.zap.ZapCurtain(
+                zapKey = currentUrl, loading = state.phase == Phase.LOADING, name = item?.title ?: title,
+                detail = osdChannelNumber?.let { D.tuttoChannelNumber(it) },
+            )
+        } else if (state.phase == Phase.LOADING) LoadingVisual(item?.poster, item?.title ?: title)
         BufferingReload(session, D, rootFocus)
         if (state.phase == Phase.ERROR) ErrorPanel(
             kind = state.error ?: PlayErrorKind.UNKNOWN, http = state.errorHttp, canNext = isLive, D = D,
