@@ -156,6 +156,9 @@ class AppInteiroTest {
         anda(6_000)
     }
 
+    /** O relógio das teclas é um objeto só para todos os testes: devolvido a zero, senão a tela seguinte acha que já houve toque. */
+    @org.junit.After fun limpaTeclas() { com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = 0L }
+
     @Test fun b_percorreAsTelas() {
         abre(comLista = true)
         val erros = mutableListOf<String>()
