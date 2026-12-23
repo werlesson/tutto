@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dg_ch_numbering_label">Numerazione dei canali</string>
+    <string name="dg_ch_numbering_auto">Automatica</string>
+    <string name="dg_ch_numbering_source">Numeri della sorgente</string>
+    <string name="dg_ch_numbering_continuous">Continua (1, 2, 3…)</string>
+    <string name="dg_ch_sort_label">Ordinamento dei canali</string>
+    <string name="dg_ch_sort_source">Ordine della sorgente</string>
+    <string name="dg_ch_sort_number">Per numero</string>
+    <string name="dg_ch_sort_az">A → Z</string>
+    <string name="dg_ch_sort_recent">Visti di recente per primi</string>
+    <string name="ver_title">Versione · %1$s disponibili</string>
+    <string name="ver_all">Tutte (%1$s) ›</string>
+    <string name="ver_quality_unknown">Qualità sconosciuta</string>
+    <string name="ver_chip_selected">scelta</string>
+    <string name="ver_panel_title">Tutte le versioni</string>
+    <string name="ver_panel_count_movie">%1$s copie di questo film nella tua lista</string>
+    <string name="ver_panel_count_series">%1$s copie di questa serie nella tua lista</string>
+    <string name="ver_panel_hint_movie">OK sceglie la versione, Indietro chiude. La scelta viene ricordata per questo film.</string>
+    <string name="ver_panel_hint_series">OK sceglie la versione, Indietro chiude. La scelta viene ricordata per questa serie.</string>
+    <string name="ver_seen">Visto al %1$s%%</string>
+    <string name="ver_series_note">Stagioni ed episodi seguono la versione scelta.</string>
+    <string name="ver_episodes_suffix">versione %1$s</string>
+    <string name="ds_source_disable">Disattiva questa sorgente</string>
+    <string name="ds_source_enable">Riattiva questa sorgente</string>
+    <string name="ds_source_disabled">disattivata</string>
+    <string name="ds_source_disabled_hint">Questa sorgente è disattivata: non viene sincronizzata e il suo contenuto è nascosto. Riattivala per usarla.</string>
+    <string name="ds_source_disable_last">Almeno una sorgente deve restare attiva</string>
+    <string name="ds_hide_alert">Nascondi</string>
+</resources>
