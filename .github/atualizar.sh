@@ -32,7 +32,9 @@ ANTES=$(versao); echo "== instalado: $ANTES"
 adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 adb logcat -c
 adb shell am start -W -n $P/com.ultratv.tv.nativeapp.MainActivity
-sleep 50; foto aviso
+# O aviso só aparece dentro do app, nunca por cima das boas-vindas.
+for i in 1 2 3 4 5; do sleep 8; tocar "Skip for now|Agora não|Pular por enquanto|Configurar depois|Fazer depois" && break; done
+sleep 45; foto aviso
 tocar "Install now|Instalar agora" || { echo "RESULTADO|$N|sem aviso"; exit 1; }
 for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" && break; done
 sleep 20; foto instalado
