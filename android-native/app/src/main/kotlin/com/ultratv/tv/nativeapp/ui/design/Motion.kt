@@ -254,8 +254,8 @@ private fun DrawScope.drawRing(spec: RingSpec, color: Color, pad: Float, shine: 
         is Outline.Rounded -> {
             val corner = outline.roundRect.topLeftCornerRadius.x * spec.scale + o
             if (spec.sheen && shine > 0f && shine < 1f) drawSheen(Offset(pad + o, pad + o), Size(box.width - 2 * o, box.height - 2 * o), corner - o, shine)
-            // Dois traços largos e fracos fazem o brilho, sem desfoque.
-            for ((k, a) in GLOWS) { val e = w * k; stroke(color.copy(alpha = a), Offset(pad, pad), box, corner, e, w / 2f) }
+            // Dois traços largos e fracos, só para fora do contorno, fazem o brilho sem desfoque.
+            for ((k, a) in GLOWS) { val e = w * k; stroke(color.copy(alpha = a), Offset(pad, pad), box, corner, e, w - e / 2f) }
             stroke(color, Offset(pad, pad), box, corner, w, w / 2f)
         }
         is Outline.Rectangle -> drawRect(color, Offset(pad + w / 2f, pad + w / 2f), Size(box.width - w, box.height - w), style = Stroke(w))
@@ -263,7 +263,7 @@ private fun DrawScope.drawRing(spec: RingSpec, color: Color, pad: Float, shine: 
     }
 }
 
-private val GLOWS = listOf(5.5f to 0.10f, 3f to 0.20f)
+private val GLOWS = listOf(3.8f to 0.12f, 2.4f to 0.22f)
 
 private fun DrawScope.stroke(color: Color, at: Offset, box: Size, corner: Float, width: Float, inset: Float) =
     drawRoundRect(color, Offset(at.x + inset, at.y + inset), Size(box.width - 2 * inset, box.height - 2 * inset), CornerRadius(max(0f, corner - inset)), style = Stroke(width))

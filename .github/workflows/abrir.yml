@@ -136,7 +136,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
           sed -i 's/include("armeabi-v7a", "arm64-v8a")/include("x86")/' app/build.gradle.kts
           chmod +x gradlew; ./gradlew assembleDebug --console=plain
-          ls -l app/build/outputs/apk/debug; cp app/build/outputs/apk/debug/app-x86-debug.apk ../tutto.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -c "lib/x86/"; cp app/build/outputs/apk/debug/app-debug.apk ../tutto.apk
       - name: Preparar
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -152,6 +152,7 @@ jobs:
           profile: tv_1080p
           cores: 4
           ram-size: 3072M
+          disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/demo.sh tutto.apk
