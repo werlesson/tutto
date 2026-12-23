@@ -60,6 +60,7 @@ import com.ultratv.tv.nativeapp.ui.detail.detailLockOf
 import kotlinx.coroutines.flow.first
 import com.ultratv.tv.nativeapp.ui.detail.DetailStatePanel
 import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.trailerLabel
 import com.ultratv.tv.nativeapp.i18n.typeMovie
