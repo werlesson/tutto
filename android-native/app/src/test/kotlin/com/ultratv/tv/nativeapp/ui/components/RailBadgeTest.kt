@@ -6,24 +6,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Gravação em curso: o aviso aparece em « Meu espaço », que abriga as gravações. */
 class RailBadgeTest {
     private val label: (Int) -> String = { "$it en cours" }
 
-    @Test fun favoris_nombreAffiche_saufZero() {
-        assertEquals("12", railBadge("favorites", 12, 0, label))
-        assertNull(railBadge("favorites", 0, 0, label))
+    @Test fun gravacaoEmCurso_avisaEmMeuEspaco() {
+        assertEquals("1 en cours", railBadge("my-space", 1, label))
+        assertNull(railBadge("my-space", 0, label))
+        assertTrue(railDot("my-space", 1))
+        assertFalse(railDot("my-space", 0))
     }
 
-    @Test fun enregistrements_enCours() {
-        assertEquals("1 en cours", railBadge("recordings", 0, 1, label))
-        assertNull(railBadge("recordings", 5, 0, label))
-        assertTrue(railDot("recordings", 1))
-        assertFalse(railDot("recordings", 0))
-        assertFalse(railDot("favorites", 3))
-    }
-
-    @Test fun autresEntrees_rien() {
-        assertNull(railBadge("home", 3, 2, label))
-        assertNull(railBadge("downloads", 3, 2, label))
+    @Test fun outrasEntradas_nada() {
+        assertNull(railBadge("home", 2, label))
+        assertFalse(railDot("live", 3))
     }
 }

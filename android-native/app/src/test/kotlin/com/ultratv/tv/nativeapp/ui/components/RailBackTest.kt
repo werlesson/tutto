@@ -62,7 +62,7 @@ class RailBackTest {
 
     private val principaux = listOf(
         Routes.HOME, Routes.LIVE, Routes.GUIDE, Routes.SPORT, Routes.MOVIES, Routes.SERIES,
-        Routes.FAVORITES, Routes.RECORDINGS, Routes.DOWNLOADS, "account", Routes.SETTINGS, Routes.LIBRARIES,
+        Routes.MY_SPACE, Routes.SETTINGS, Routes.LIBRARIES,
     )
 
     // ───────────── Décision (logique pure) ─────────────
@@ -80,7 +80,9 @@ class RailBackTest {
     }
 
     @Test fun decision_sousNiveauxEtEcransHorsMenu_restentAuxRetoursLocaux() {
-        for (r in listOf("movies/12", "series/3", "player?url=x&title=y", Routes.SEARCH, Routes.SETTINGS_ALL, "person/Bob", Routes.SIMPLE_CHANNELS, null))
+        for (r in listOf("movies/12", "series/3", "player?url=x&title=y", Routes.SEARCH, Routes.SETTINGS_ALL, "person/Bob", Routes.SIMPLE_CHANNELS, null,
+            // Subníveis de « Meu espaço »: Voltar retorna a ele em vez de abrir o menu.
+            Routes.FAVORITES, Routes.RECORDINGS, Routes.DOWNLOADS, Routes.HISTORY, "account"))
             assertEquals("$r", RailBackAction.PASS, railBackAction(r, menuOpen = false, railShown = true, simpleHome = false, modalOpen = false))
     }
 

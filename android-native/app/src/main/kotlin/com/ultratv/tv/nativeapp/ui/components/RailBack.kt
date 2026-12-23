@@ -47,8 +47,11 @@ internal enum class RailBackAction {
     MENU_TO_HOME,
 }
 
-/** Écrans principaux : exactement une entrée du menu (les sous-niveaux « movies/12 », le lecteur, la recherche n'en sont pas). */
-private val mainRoutes: Set<String> by lazy { railItems.map { it.route }.toSet() + Routes.SPORT + Routes.REPLAY + Routes.LIBRARIES }
+/**
+ * Écrans principaux : une entrée du menu, plus le Guia, que divide a entrada « Ao vivo » (les sous-niveaux « movies/12 », le lecteur,
+ * la recherche n'en sont pas). Favoritos, gravações, downloads, histórico e conta são subníveis de « Meu espaço »: Voltar retorna a ele.
+ */
+private val mainRoutes: Set<String> by lazy { railItems.map { it.route }.toSet() + Routes.GUIDE + Routes.SPORT + Routes.REPLAY + Routes.LIBRARIES }
 
 /**
  * Effet de Retour (TV, menu latéral) quand les retours locaux n'ont rien à fermer :

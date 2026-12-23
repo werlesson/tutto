@@ -46,7 +46,11 @@ object OsdRibbon {
 }
 
 /** Carte « ENSUITE » : plage horaire, titre et résumé du programme suivant. */
-data class OsdNextInfo(val range: String, val title: String, val summary: String?)
+data class OsdNextInfo(
+    val range: String, val title: String, val summary: String?,
+    /** Só a hora de início (« 21:05 »); vazio = não mostrar. */
+    val start: String = "",
+)
 
 /** Boutons de la carte « ENSUITE ». */
 enum class OsdNextAction { REMIND, RECORD }
@@ -57,7 +61,7 @@ object OsdText {
     fun hdrLabel(kind: String?): String? = when (kind?.lowercase()) { "hdr10" -> "HDR10"; "hlg" -> "HLG"; "dv" -> "Dolby Vision"; "hdr" -> "HDR"; else -> null }
 
     /** Nombre de chaînes récentes montrées sur la rangée (disposition de la maquette). */
-    const val RECENTS_SHOWN = 5
+    const val RECENTS_SHOWN = 4
 
     /** Initiales d'un nom de chaîne : deux premiers mots (« France Info » → « FI »), sinon deux premiers caractères. */
     fun initials(name: String): String {

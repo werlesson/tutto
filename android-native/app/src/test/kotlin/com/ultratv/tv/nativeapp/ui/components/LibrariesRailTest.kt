@@ -13,11 +13,11 @@ class LibrariesRailTest {
         assertEquals(railItems.map { it.route }, railItemsFor(false, false).map { it.route })
     }
 
-    @Test fun avecPlexJellyfinEmbyOuNas_entreeApresFavoris() {
+    @Test fun avecPlexJellyfinEmbyOuNas_entreeApresSeries() {
         for (k in listOf("PLEX", "JELLYFIN", "EMBY", "NAS")) assertTrue(k, hasLibrarySource(listOf("XTREAM", k)))
         val routes = railItemsFor(false, true).map { it.route }
         assertEquals(1, routes.count { it == Routes.LIBRARIES })
-        assertEquals(routes.indexOf("favorites") + 1, routes.indexOf(Routes.LIBRARIES))
+        assertEquals(routes.indexOf(Routes.SERIES) + 1, routes.indexOf(Routes.LIBRARIES))
         assertTrue(isSelected(Routes.LIBRARIES, Routes.LIBRARIES))
     }
 }

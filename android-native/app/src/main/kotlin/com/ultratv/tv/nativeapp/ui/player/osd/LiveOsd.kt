@@ -55,6 +55,7 @@ import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.mobile.ControlPill
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
+import com.ultratv.tv.nativeapp.ui.player.engine.AspectMode
 import com.ultratv.tv.nativeapp.ui.mobile.PlayerPill
 import com.ultratv.tv.nativeapp.ui.mobile.PlayerRoundButton
 
@@ -102,6 +103,8 @@ data class LiveOsdState(
     val nextWord: String = "",
     val remindWord: String = "",
     val recordWord: String = "",
+    /** Formato da imagem em uso (painel « Tamanho da imagem » da TV). */
+    val aspect: AspectMode = AspectMode.FIT,
 )
 
 /** Cibles de focus de l'OSD : premier bouton de la barre, première carte des récents. */
@@ -151,6 +154,7 @@ fun LiveOsd(
     moreLabel: String = "",
     previousLabel: String = "",
     nextLabel: String = "",
+    onAspect: (AspectMode) -> Unit = {},
 ) {
     val touch = LocalTouch.current
     val sz = Sz(touch)
@@ -166,7 +170,7 @@ fun LiveOsd(
     // TV : nouvelle disposition (OsdTv.kt), toujours sur la palette sombre (la surcouche est posée sur la vidéo).
     if (!touch) {
         androidx.compose.runtime.CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.design.LocalUxPalette provides com.ultratv.tv.nativeapp.ui.design.DarkPalette, com.ultratv.tv.nativeapp.ui.design.LocalTextWrap provides false) {
-            Box(modifier.fillMaxSize()) { TvOsd(state, focus, onAction, onRecent, onStage, onNextAction, moreLabel) }
+            Box(modifier.fillMaxSize()) { TvOsd(state, focus, onAction, onRecent, onStage, onNextAction, moreLabel, onAspect, startOnMore = initialStage == OsdStage.RECENTS) }
         }
         return
     }

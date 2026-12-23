@@ -787,7 +787,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
             com.ultratv.tv.nativeapp.ui.simple.SimpleChannelsScreen(onPlay = { url, title -> nav.navigate(Routes.player(url, title)) })
         }
         screen(Routes.LIVE) {
-            LiveScreen(onPlay = { url, title -> nav.navigate(Routes.player(url, title)) })
+            LiveScreen(onPlay = { url, title -> nav.navigate(Routes.player(url, title)) }, onGoGuide = { nav.navigateTopLevel(Routes.GUIDE) })
         }
         screen(Routes.MOVIES) {
             androidx.compose.runtime.CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.design.LocalPosterKind provides com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE) {
@@ -870,7 +870,19 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
             GuideGridScreen(
                 onPlayChannel = { ch -> nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
                 onPlayUrl = { url, title -> nav.navigate(Routes.player(url, title)) },
+                onGoChannels = { nav.navigateTopLevel(Routes.LIVE) },
             )
+        }
+        screen(Routes.MY_SPACE) {
+            com.ultratv.tv.nativeapp.ui.space.MySpaceScreen(
+                onNavigate = { route -> nav.navigate(route) },
+                onPlay = { url, title -> nav.navigate(Routes.player(url, title)) },
+                onOpenMovie = { id -> nav.navigate(Routes.movieDetail(id)) },
+                onOpenSeries = { id -> nav.navigate(Routes.seriesDetail(id)) },
+            )
+        }
+        screen(Routes.HISTORY) {
+            com.ultratv.tv.nativeapp.ui.space.HistoryScreen(onPlay = { url, title -> nav.navigate(Routes.player(url, title)) })
         }
         screen("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
         screen("account") { com.ultratv.tv.nativeapp.ui.account.AccountScreen() }

@@ -127,7 +127,7 @@ class LiveOsdRenderTest {
                 androidx.compose.runtime.SideEffect { inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
                 // Faux plan vidéo : dégradé neutre, pour juger la lisibilité de la surcouche.
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF2B5876), Color(0xFF4E4376), Color(0xFF1B2735))))) {
-                    LiveOsd(state(lang, expanded, full = true), focus, onAction = {}, onRecent = {}, initialStage = stage, onBack = if (touch) ({}) else null, backDescription = "Retour")
+                    LiveOsd(state(lang, expanded, full = true), focus, onAction = {}, onRecent = {}, initialStage = stage, moreLabel = if (lang == AppLang.PortugueseBr) "Mais" else "More", onBack = if (touch) ({}) else null, backDescription = "Retour")
                 }
             }
         }
@@ -142,6 +142,18 @@ class LiveOsdRenderTest {
     @Test fun capture_tv_en_focusBarre() { render(AppLang.English, false, OsdStage.CONTROLS, "live-osd-tv-en.png") }
     @Test fun capture_tv_fr_focusRecents() { render(AppLang.French, false, OsdStage.RECENTS, "live-osd-tv-fr-recents.png") }
     @Test fun capture_tv_fr_bandeauSeul() { render(AppLang.French, false, OsdStage.CONTROLS, "live-osd-tv-fr-bandeau.png", expanded = false) }
+
+    /** Telas em português: barra, tamanho da imagem e « Mais ». */
+    private fun capturePt(file: String, rights: Int) {
+        render(AppLang.PortugueseBr, false, OsdStage.CONTROLS, file)
+        if (rights == 0) return
+        repeat(rights) { rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle() }
+        rule.onRoot().performKeyInput { pressKey(Key.Enter) }; rule.waitForIdle()
+        File(outDir, file).outputStream().use { rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun capture_tv_pt_barra() = capturePt("live-osd-tv-pt.png", 0)
+    @Test fun capture_tv_pt_imagem() = capturePt("live-osd-tv-pt-imagem.png", 3)
+    @Test fun capture_tv_pt_mais() = capturePt("live-osd-tv-pt-mais.png", 5)
 
     @Test @Config(qualifiers = "w800dp-h360dp-xxhdpi")
     fun capture_tactile_fr_paysage() { render(AppLang.French, true, OsdStage.CONTROLS, "live-osd-touch-fr.png") }

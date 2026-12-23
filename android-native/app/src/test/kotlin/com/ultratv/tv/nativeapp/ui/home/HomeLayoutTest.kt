@@ -39,7 +39,7 @@ class HomeLayoutTest {
         // Ordre enregistré par une version qui ne connaissait pas « À suivre » ni les listes Trakt.
         val saved = HomeBlock.entries.filter { it != HomeBlock.TRAKT_UP_NEXT && it != HomeBlock.TRAKT_LISTS }.reversed().joinToString(",") { it.name }
         val l = HomeLayout.parse(saved, "")
-        assertEquals(l.order.indexOf(HomeBlock.RESUME) + 1, l.order.indexOf(HomeBlock.TRAKT_UP_NEXT))
+        assertEquals(l.order.indexOf(HomeBlock.TOP10) + 1, l.order.indexOf(HomeBlock.TRAKT_UP_NEXT))
         assertEquals(l.order.indexOf(HomeBlock.TRAKT_POPULAR) + 1, l.order.indexOf(HomeBlock.TRAKT_LISTS))
         assertEquals(HomeBlock.entries.size, l.order.size)
     }

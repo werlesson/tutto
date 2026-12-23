@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tutto+: new texts of this app (kept apart from strings.xml, inherited from Ultra TV). Other languages fall back to English. -->
+<resources>
+    <!-- Player -->
+    <string name="tutto_audio_subs">Audio and subtitles</string>
+    <string name="tutto_picture">Picture</string>
+    <string name="tutto_picture_size">Picture size</string>
+    <string name="tutto_apply_all_channels">Applies to every channel</string>
+    <string name="tutto_picture_fit">Original</string>
+    <string name="tutto_picture_fit_sub">Nothing cropped</string>
+    <string name="tutto_picture_fill">Fill</string>
+    <string name="tutto_picture_fill_sub">Stretches the picture</string>
+    <string name="tutto_picture_zoom">Zoom</string>
+    <string name="tutto_picture_zoom_sub">Crops the edges</string>
+    <string name="tutto_next_at">Next, at %1$s: %2$s</string>
+    <string name="tutto_remind_next">Remind me of the next one</string>
+    <string name="tutto_record_next">Record the next one</string>
+    <!-- Home -->
+    <string name="tutto_last_channel">You were watching this channel</string>
+    <string name="tutto_continue">Continue</string>
+    <string name="tutto_your_channels">Your channels</string>
+    <string name="tutto_game_on">On %1$s</string>
+    <string name="tutto_game_see">See in Sports</string>
+    <string name="tutto_today_at">Today, %1$s</string>
+    <string name="tutto_tomorrow_at">Tomorrow, %1$s</string>
+    <string name="tutto_details">See details</string>
+    <!-- Live / guide -->
+    <string name="tutto_tab_channels">Channels</string>
+    <string name="tutto_tab_guide">Guide</string>
+    <!-- My space -->
+    <string name="tutto_space">My space</string>
+    <string name="tutto_space_favorites">Favorites</string>
+    <string name="tutto_space_recordings">Recordings</string>
+    <string name="tutto_space_downloads">Downloads</string>
+    <string name="tutto_space_history">History</string>
+    <string name="tutto_space_history_sub">What you watched</string>
+    <string name="tutto_space_your_favorites">Your favorites</string>
+    <string name="tutto_space_empty">Nothing yet</string>
+    <string name="tutto_space_no_favorites">Mark channels, movies and series with the heart and they show up here.</string>
+    <string name="tutto_space_no_history">What you watch shows up here.</string>
+    <string name="tutto_space_recording_now">Recording now</string>
+    <string name="tutto_kind_channel">Channel</string>
+    <string name="tutto_kind_movie">Movie</string>
+    <string name="tutto_kind_series">Series</string>
+    <string name="tutto_sub_title">My subscription</string>
+    <string name="tutto_sub_until">Valid until %1$s</string>
+    <string name="tutto_sub_screens">%1$d of %2$d screens in use</string>
+    <string name="tutto_sub_active">Active</string>
+    <plurals name="tutto_space_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="tutto_space_ready">
+        <item quantity="one">%1$d ready</item>
+        <item quantity="other">%1$d ready</item>
+    </plurals>
+</resources>

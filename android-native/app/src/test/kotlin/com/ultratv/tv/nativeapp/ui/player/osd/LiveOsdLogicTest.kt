@@ -227,6 +227,31 @@ class LiveOsdLogicTest {
         assertTrue(OsdActions.build(inputs(sleep = true), labels).first { it.id == OsdActionId.SLEEP }.active)
     }
 
+    // ── Barra da TV (Tutto+): o essencial à vista, o resto em « Mais » ──
+
+    @Test fun tv_barra_cincoBotoes_eOResto_emMais_semAtalhos() {
+        val all = OsdActions.build(inputs(replay = "From start"), labels)
+        assertEquals(listOf(OsdActionId.PLAY_PAUSE, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT, OsdActionId.FAVORITE), TvBar.main(all).map { it.id })
+        assertEquals(listOf(OsdActionId.SUBS, OsdActionId.RECORD, OsdActionId.PIP, OsdActionId.REPLAY, OsdActionId.SLEEP, OsdActionId.PLAYER), TvBar.more(all).map { it.id })
+    }
+
+    @Test fun tv_barra_comAtraso_mostraSaltosEVoltarAoVivo() {
+        val all = OsdActions.build(inputs(ts = true, replay = "Back to live", replayActive = true), labels)
+        assertEquals(
+            listOf(OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.REPLAY, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT),
+            TvBar.main(all).map { it.id },
+        )
+        assertTrue(OsdActionId.FAVORITE in TvBar.more(all).map { it.id })
+    }
+
+    /** Nenhum comando some: cada um está na barra, em « Mais » ou é um atalho que o menu já oferece. */
+    @Test fun tv_nenhumComandoPerdido() {
+        val all = OsdActions.build(inputs(replay = "From start").copy(rewindLabel = "Rewind"), labels).map { it.id }.toSet()
+        val a = OsdActions.build(inputs(replay = "From start").copy(rewindLabel = "Rewind"), labels)
+        val shown = (TvBar.main(a) + TvBar.more(a)).map { it.id }.toSet()
+        assertEquals(setOf(OsdActionId.HISTORY, OsdActionId.MY_LIST, OsdActionId.MOVIES, OsdActionId.SERIES, OsdActionId.RECORDINGS, OsdActionId.SETTINGS), all - shown)
+    }
+
     @Test fun raccourcis_routes() {
         assertEquals("favorites", OsdActions.routeOf(OsdActionId.MY_LIST))
         assertEquals("movies", OsdActions.routeOf(OsdActionId.MOVIES))

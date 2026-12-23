@@ -1,0 +1,52 @@
+package com.ultratv.tv.nativeapp.i18n
+
+import com.ultratv.tv.nativeapp.R
+
+/**
+ * Textos próprios do Tutto+ (res/values/tutto.xml e values-pt-rBR): player, Início e Meu espaço. Arquivo à parte, para que o strings.xml
+ * herdado do Ultra TV continue fácil de atualizar.
+ */
+
+val DesignStrings.tuttoAudioSubs get() = tx(R.string.tutto_audio_subs)
+val DesignStrings.tuttoPicture get() = tx(R.string.tutto_picture)
+val DesignStrings.tuttoPictureSize get() = tx(R.string.tutto_picture_size)
+val DesignStrings.tuttoApplyAllChannels get() = tx(R.string.tutto_apply_all_channels)
+val DesignStrings.tuttoPictureFit get() = tx(R.string.tutto_picture_fit)
+val DesignStrings.tuttoPictureFitSub get() = tx(R.string.tutto_picture_fit_sub)
+val DesignStrings.tuttoPictureFill get() = tx(R.string.tutto_picture_fill)
+val DesignStrings.tuttoPictureFillSub get() = tx(R.string.tutto_picture_fill_sub)
+val DesignStrings.tuttoPictureZoom get() = tx(R.string.tutto_picture_zoom)
+val DesignStrings.tuttoPictureZoomSub get() = tx(R.string.tutto_picture_zoom_sub)
+fun DesignStrings.tuttoNextAt(v1: String, v2: String) = tx(R.string.tutto_next_at, v1, v2)
+val DesignStrings.tuttoRemindNext get() = tx(R.string.tutto_remind_next)
+val DesignStrings.tuttoRecordNext get() = tx(R.string.tutto_record_next)
+val DesignStrings.tuttoLastChannel get() = tx(R.string.tutto_last_channel)
+val DesignStrings.tuttoContinue get() = tx(R.string.tutto_continue)
+val DesignStrings.tuttoYourChannels get() = tx(R.string.tutto_your_channels)
+fun DesignStrings.tuttoGameOn(v1: String) = tx(R.string.tutto_game_on, v1)
+val DesignStrings.tuttoGameSee get() = tx(R.string.tutto_game_see)
+fun DesignStrings.tuttoTodayAt(v1: String) = tx(R.string.tutto_today_at, v1)
+fun DesignStrings.tuttoTomorrowAt(v1: String) = tx(R.string.tutto_tomorrow_at, v1)
+val DesignStrings.tuttoDetails get() = tx(R.string.tutto_details)
+val DesignStrings.tuttoTabChannels get() = tx(R.string.tutto_tab_channels)
+val DesignStrings.tuttoTabGuide get() = tx(R.string.tutto_tab_guide)
+val DesignStrings.tuttoSpace get() = tx(R.string.tutto_space)
+val DesignStrings.tuttoSpaceFavorites get() = tx(R.string.tutto_space_favorites)
+val DesignStrings.tuttoSpaceRecordings get() = tx(R.string.tutto_space_recordings)
+val DesignStrings.tuttoSpaceDownloads get() = tx(R.string.tutto_space_downloads)
+val DesignStrings.tuttoSpaceHistory get() = tx(R.string.tutto_space_history)
+val DesignStrings.tuttoSpaceHistorySub get() = tx(R.string.tutto_space_history_sub)
+val DesignStrings.tuttoSpaceYourFavorites get() = tx(R.string.tutto_space_your_favorites)
+val DesignStrings.tuttoSpaceEmpty get() = tx(R.string.tutto_space_empty)
+val DesignStrings.tuttoSpaceNoFavorites get() = tx(R.string.tutto_space_no_favorites)
+val DesignStrings.tuttoSpaceNoHistory get() = tx(R.string.tutto_space_no_history)
+val DesignStrings.tuttoSpaceRecordingNow get() = tx(R.string.tutto_space_recording_now)
+val DesignStrings.tuttoKindChannel get() = tx(R.string.tutto_kind_channel)
+val DesignStrings.tuttoKindMovie get() = tx(R.string.tutto_kind_movie)
+val DesignStrings.tuttoKindSeries get() = tx(R.string.tutto_kind_series)
+val DesignStrings.tuttoSubTitle get() = tx(R.string.tutto_sub_title)
+fun DesignStrings.tuttoSubUntil(v1: String) = tx(R.string.tutto_sub_until, v1)
+fun DesignStrings.tuttoSubScreens(v1: Int, v2: Int) = tx(R.string.tutto_sub_screens, v1, v2)
+val DesignStrings.tuttoSubActive get() = tx(R.string.tutto_sub_active)
+fun DesignStrings.tuttoSpaceItems(n: Int) = tp(R.plurals.tutto_space_items, n, n)
+fun DesignStrings.tuttoSpaceReady(n: Int) = tp(R.plurals.tutto_space_ready, n, n)

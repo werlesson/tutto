@@ -227,6 +227,37 @@ object OsdActions {
     }
 }
 
+/**
+ * Barra da TV (Tutto+): o essencial fica à vista, com nome; o resto vai para « Mais ». Puro, testado na JVM.
+ * Atalhos de navegação (Filmes, Séries…) e o histórico não entram na TV: Voltar já leva ao menu, e os canais recentes
+ * aparecem no próprio painel « Mais ».
+ */
+object TvBar {
+    private val MAIN = listOf(
+        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT, OsdActionId.FAVORITE,
+    )
+    private val HIDDEN = setOf(
+        OsdActionId.HISTORY, OsdActionId.MY_LIST, OsdActionId.MOVIES, OsdActionId.SERIES, OsdActionId.RECORDINGS, OsdActionId.SETTINGS,
+    )
+
+    /**
+     * Botões à vista. Vendo com atraso ou um programa gravado pelo provedor, « voltar ao vivo » é o que mais se procura:
+     * entra na barra, no lugar do favorito.
+     */
+    fun main(actions: List<OsdAction>): List<OsdAction> {
+        val byId = actions.associateBy { it.id }
+        val back = byId[OsdActionId.REPLAY]?.takeIf { it.active }
+        val ids = if (back == null) MAIN else MAIN.flatMap { if (it == OsdActionId.JUMP_FORWARD) listOf(it, OsdActionId.REPLAY) else listOf(it) } - OsdActionId.FAVORITE
+        return ids.mapNotNull { byId[it] }
+    }
+
+    /** Tudo o que não está na barra, na ordem original. */
+    fun more(actions: List<OsdAction>): List<OsdAction> {
+        val shown = main(actions).mapTo(HashSet()) { it.id }
+        return actions.filter { it.id !in shown && it.id !in HIDDEN }
+    }
+}
+
 /** Construction PURE des informations de l'étage haut à partir du guide (programme en cours, suivant, différé). */
 object OsdModel {
     /**

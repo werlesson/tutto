@@ -21,6 +21,10 @@ object Routes {
     /** « Mes bibliothèques » : une rangée d'affiches par serveur Jellyfin / Emby / Plex / NAS (ouvert depuis Réglages › Sources). */
     const val LIBRARIES = "libraries"
     const val RECORDINGS = "recordings"
+    /** « Meu espaço » (TV): favoritos, gravações, downloads, histórico e assinatura num só lugar. */
+    const val MY_SPACE = "my-space"
+    /** Tudo o que foi visto, do mais recente ao mais antigo (aberto a partir de « Meu espaço »). */
+    const val HISTORY = "history"
     /** Mode simple : liste de chaînes à gros caractères (favoris d'abord), ouverte par la tuile « Télé en direct ». */
     const val SIMPLE_CHANNELS = "simple-channels"
     // Player accepts a stream URL (URL-encoded) + title.

@@ -1436,7 +1436,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             ),
             ribbon = if (osdSchedule.isEmpty()) emptyList() else OsdRibbon.slots(osdSchedule, nowMs, EpgClock::hm, O.onAir),
             favorite = isFavNow, nowWord = O.now, favoriteWord = O.favoritePill, recentsShort = O.recentsShort,
-            next = osdNext?.let { n -> OsdNextInfo(EpgClock.range(n.startMs, n.endMs), n.title, n.description?.trim()) },
+            next = osdNext?.let { n -> OsdNextInfo(EpgClock.range(n.startMs, n.endMs), n.title, n.description?.trim(), start = EpgClock.hm(n.startMs)) },
             nextWord = X.thenWord, remindWord = D.remind, recordWord = D.pRecord,
             programme = OsdModel.programme(
                 nowProg, osdNext, nowMs, X.thenWord,
@@ -1451,7 +1451,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 ?: replayProg?.let { rp -> OsdBadge(D.replayTag + " · " + EpgClock.wall(com.ultratv.tv.nativeapp.data.replay.ReplayTransport.wallClockMs(rp.startMs, replayPosMs)), true) }
                 ?: OsdBadge(D.live, false),
             clock = clock, actions = osdActions, recents = osdRecents, recentsTitle = O.recentChannels,
-            expanded = controlsEngaged || touch, hint = O.bannerHint,
+            expanded = controlsEngaged || touch, hint = O.bannerHint, aspect = aspect,
         )
     }
 
@@ -1714,6 +1714,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             ) else if (osdState != null) LiveOsd(
                 state = osdState, focus = osdFocus, onAction = onOsdAction, onRecent = onOsdRecent, onNextAction = onOsdNext,
                 initialStage = OsdStage.CONTROLS, onStage = { osdStage = it }, moreLabel = M.moreInfo,
+                onAspect = { m -> aspect = m; touch() },
             )
         }
         }

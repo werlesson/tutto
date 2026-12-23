@@ -21,73 +21,80 @@ import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.designStringsFor
 import com.ultratv.tv.nativeapp.i18n.stringsFor
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
-import org.junit.Assert.assertTrue
+import com.ultratv.tv.nativeapp.ui.player.engine.AspectMode
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Parcours D-pad de l'OSD du Direct : le focus atteint chaque bouton de la barre, monte aux récents, redescend. */
+/** Controle remoto na barra do player: botões com nome, painel « Mais » e escolha do tamanho da imagem. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w960dp-h540dp-xhdpi")
 class LiveOsdFocusTest {
     @get:Rule val rule = createComposeRule()
 
-    /** #85 : ouvert depuis le bandeau (OK / Bas), l'OSD pose le focus sur « Plus » APRÈS sa composition. */
-    @Test fun ouvertureDepuisLeBandeau_poseLeFocusSurPlus() {
+    private val lang = AppLang.English
+    private val picked = mutableListOf<AspectMode>()
+
+    private fun show(expanded: () -> Boolean = { true }, aspect: AspectMode = AspectMode.FIT) {
         I18n.init(ApplicationProvider.getApplicationContext())
-        val lang = AppLang.English
-        val full = LiveOsdRenderTest.state(lang)
-        val expanded = androidx.compose.runtime.mutableStateOf(false)
+        val full = LiveOsdRenderTest.state(lang).copy(aspect = aspect)
         val focus = LiveOsdFocus()
         rule.setContent {
             CompositionLocalProvider(LocalDs provides designStringsFor(lang), LocalStrings provides stringsFor(lang), LocalTouch provides false) {
                 Box(Modifier.fillMaxSize().background(Color.Black)) {
-                    LiveOsd(full.copy(expanded = expanded.value), focus, onAction = {}, onRecent = {}, moreLabel = "More")
+                    LiveOsd(full.copy(expanded = expanded()), focus, onAction = {}, onRecent = {}, moreLabel = "More", onAspect = { picked += it })
                 }
             }
         }
         rule.waitForIdle()
-        rule.onNodeWithText("More").assertDoesNotExist()       // bandeau seul : ni « Plus » ni commandes
+    }
+
+    private fun press(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }
+
+    /** #85: aberta a partir do aviso de troca de canal, a barra põe o foco no primeiro botão DEPOIS de ser composta. */
+    @Test fun abrirAPartirDoAviso_focoEmPausar() {
+        val expanded = androidx.compose.runtime.mutableStateOf(false)
+        show(expanded = { expanded.value })
+        rule.onNodeWithText("More").assertDoesNotExist()
         rule.onNodeWithText("Pause").assertDoesNotExist()
         rule.runOnIdle { expanded.value = true }
         rule.waitForIdle()
-        rule.onNodeWithText("More").assertIsFocused()
-        rule.onNodeWithText("Pause").assertDoesNotExist()      // commandes derrière « Plus »
+        rule.onNodeWithText("Pause").assertIsFocused()
     }
 
-    /** OSD allégé : « Plus » ouvre les commandes (toutes atteignables), Retour les referme, Gauche mène aux récentes. */
-    @Test fun plus_ouvreLesCommandes_puisRetourEtRecentes() {
-        I18n.init(ApplicationProvider.getApplicationContext())
-        val lang = AppLang.English
-        val st = LiveOsdRenderTest.state(lang)
-        val focus = LiveOsdFocus()
-        rule.setContent {
-            CompositionLocalProvider(LocalDs provides designStringsFor(lang), LocalStrings provides stringsFor(lang), LocalTouch provides false) {
-                Box(Modifier.fillMaxSize().background(Color.Black)) { LiveOsd(st, focus, onAction = {}, onRecent = {}, moreLabel = "More") }
-            }
-        }
-        rule.waitForIdle()
-        rule.onNodeWithText("More").assertIsFocused()
-        rule.onRoot().performKeyInput { pressKey(Key.Enter) }
-        rule.waitForIdle()
+    @Test fun direita_passaPorTodosOsBotoes_naOrdem() {
+        show()
         rule.onNodeWithText("Pause").assertIsFocused()
-        for (label in st.actions.drop(1).map { it.label }) {
-            rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
-            rule.waitForIdle()
+        for (label in listOf("Channels", "Audio and subtitles", "Picture", "Favorite", "More")) {
+            press(Key.DirectionRight)
             rule.onNodeWithText(label).assertIsFocused()
         }
-        // Retour : le panneau se ferme, le focus revient sur « Plus ».
-        rule.onRoot().performKeyInput { pressKey(Key.Back) }
-        rule.waitForIdle()
-        rule.onNodeWithText("Pause").assertDoesNotExist()
+    }
+
+    @Test fun mais_abreOPainel_voltarFecha_eOFocoRetornaAoBotao() {
+        show()
+        repeat(5) { press(Key.DirectionRight) }
+        press(Key.Enter)
+        val first = TvBar.more(LiveOsdRenderTest.state(lang).actions).first().label
+        rule.onNodeWithText(first).assertIsFocused()
+        press(Key.Back)
+        rule.onNodeWithText(first).assertDoesNotExist()
         rule.onNodeWithText("More").assertIsFocused()
-        // Gauche : dernière chaîne récente (même rangée).
-        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
-        rule.waitForIdle()
-        var onRecent = false
-        for (r in st.recents) if (runCatching { rule.onNodeWithText(r.name).assertIsFocused() }.isSuccess) onRecent = true
-        assertTrue("Gauche depuis « Plus » doit mener aux récentes", onRecent)
+    }
+
+    @Test fun imagem_abreNaOpcaoEmUso_okAplicaSemFechar_voltarFecha() {
+        show(aspect = AspectMode.FILL)
+        repeat(3) { press(Key.DirectionRight) }
+        press(Key.Enter)
+        rule.onNodeWithText("Fill").assertIsFocused()
+        press(Key.DirectionRight); press(Key.Enter)
+        assertEquals(listOf(AspectMode.ZOOM), picked)
+        rule.onNodeWithText("Picture size").assertExists()
+        press(Key.Back)
+        rule.onNodeWithText("Picture size").assertDoesNotExist()
+        rule.onNodeWithText("Picture").assertIsFocused()
     }
 }

@@ -7,7 +7,7 @@ import org.junit.Test
 
 /** Le rail est piloté par des identifiants de route explicites, jamais par des index : chaque item vise SA route. */
 class SidebarRoutesTest {
-    private val expected = listOf(Routes.HOME, Routes.LIVE, Routes.GUIDE, Routes.MOVIES, Routes.SERIES, Routes.FAVORITES, "recordings", Routes.DOWNLOADS, "account", Routes.SETTINGS)
+    private val expected = listOf(Routes.HOME, Routes.LIVE, Routes.MOVIES, Routes.SERIES, Routes.MY_SPACE, Routes.SETTINGS)
 
     @Test fun rail_chaqueItemVisaSaRoute_dansLOrdreDeLaMaquette() = assertEquals(expected, railItems.map { it.route })
 
@@ -22,6 +22,13 @@ class SidebarRoutesTest {
         assertEquals(listOf(Routes.SERIES), railItems.filter { isSelected("series/3", it.route) }.map { it.route })
         assertEquals(listOf(Routes.LIVE), railItems.filter { isSelected("player?url=x&title=y", it.route) }.map { it.route })
         assertEquals(emptyList<String>(), railItems.filter { isSelected(Routes.SEARCH, it.route) }.map { it.route })
+    }
+
+    /** O que saiu do menu continua marcado na entrada que o abriga. */
+    @Test fun itemActif_guiaEmAoVivo_eOResto_emMeuEspaco() {
+        assertEquals(listOf(Routes.LIVE), railItems.filter { isSelected(Routes.GUIDE, it.route) }.map { it.route })
+        for (r in listOf(Routes.FAVORITES, Routes.RECORDINGS, Routes.DOWNLOADS, Routes.HISTORY, "account"))
+            assertEquals(r, listOf(Routes.MY_SPACE), railItems.filter { isSelected(r, it.route) }.map { it.route })
     }
 
     @Test fun accueil_n_est_jamais_actif_sur_les_reglages() {

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tutto+: textos novos deste app (separados do strings.xml, que veio do Ultra TV). -->
+<resources>
+    <!-- Player -->
+    <string name="tutto_audio_subs">Áudio e legenda</string>
+    <string name="tutto_picture">Imagem</string>
+    <string name="tutto_picture_size">Tamanho da imagem</string>
+    <string name="tutto_apply_all_channels">Vale para todos os canais</string>
+    <string name="tutto_picture_fit">Original</string>
+    <string name="tutto_picture_fit_sub">Sem cortar</string>
+    <string name="tutto_picture_fill">Preencher</string>
+    <string name="tutto_picture_fill_sub">Estica a imagem</string>
+    <string name="tutto_picture_zoom">Zoom</string>
+    <string name="tutto_picture_zoom_sub">Corta as bordas</string>
+    <string name="tutto_next_at">Depois, às %1$s: %2$s</string>
+    <string name="tutto_remind_next">Lembrar do próximo</string>
+    <string name="tutto_record_next">Gravar o próximo</string>
+    <!-- Início -->
+    <string name="tutto_last_channel">Você estava vendo este canal</string>
+    <string name="tutto_continue">Continuar</string>
+    <string name="tutto_your_channels">Seus canais</string>
+    <string name="tutto_game_on">Passa em %1$s</string>
+    <string name="tutto_game_see">Ver em Esportes</string>
+    <string name="tutto_today_at">Hoje, %1$s</string>
+    <string name="tutto_tomorrow_at">Amanhã, %1$s</string>
+    <string name="tutto_details">Ver detalhes</string>
+    <!-- Ao vivo e guia -->
+    <string name="tutto_tab_channels">Canais</string>
+    <string name="tutto_tab_guide">Guia</string>
+    <!-- Meu espaço -->
+    <string name="tutto_space">Meu espaço</string>
+    <string name="tutto_space_favorites">Favoritos</string>
+    <string name="tutto_space_recordings">Gravações</string>
+    <string name="tutto_space_downloads">Downloads</string>
+    <string name="tutto_space_history">Histórico</string>
+    <string name="tutto_space_history_sub">O que você assistiu</string>
+    <string name="tutto_space_your_favorites">Seus favoritos</string>
+    <string name="tutto_space_empty">Nada por enquanto</string>
+    <string name="tutto_space_no_favorites">Marque canais, filmes e séries com o coração e eles aparecem aqui.</string>
+    <string name="tutto_space_no_history">O que você assistir aparece aqui.</string>
+    <string name="tutto_space_recording_now">Gravando agora</string>
+    <string name="tutto_kind_channel">Canal</string>
+    <string name="tutto_kind_movie">Filme</string>
+    <string name="tutto_kind_series">Série</string>
+    <string name="tutto_sub_title">Minha assinatura</string>
+    <string name="tutto_sub_until">Vence em %1$s</string>
+    <string name="tutto_sub_screens">%1$d de %2$d telas em uso</string>
+    <string name="tutto_sub_active">Ativa</string>
+    <plurals name="tutto_space_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+    <plurals name="tutto_space_ready">
+        <item quantity="one">%1$d pronta</item>
+        <item quantity="other">%1$d prontas</item>
+    </plurals>
+</resources>

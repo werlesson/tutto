@@ -435,7 +435,7 @@ class GuideGridViewModel @Inject constructor(
 /** Guide TV (maquette Guide.dc.html) : colonne chaînes de 260, 6 créneaux de 30 min, ligne accent = maintenant. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: String, title: String) -> Unit = { _, _ -> }, vm: GuideGridViewModel = hiltViewModel()) {
+fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: String, title: String) -> Unit = { _, _ -> }, onGoChannels: (() -> Unit)? = null, vm: GuideGridViewModel = hiltViewModel()) {
     // Android 13+ : la permission de notification est demandée au PREMIER rappel (pas au lancement de l'app).
     val notifCtx = androidx.compose.ui.platform.LocalContext.current
     val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
@@ -531,7 +531,7 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
         previewLabel = if (shared != null && pvm != null) lp.guideChip + " " + (if (videoPreview) lp.on else lp.off) else null,
         onPreviewSetting = { previewChoice = true },
         readFor = { id -> programmesState.value.containsKey(id) },
-        onStartEdge = { railMenu?.open() },
+        onStartEdge = { railMenu?.open() }, onGoChannels = onGoChannels,
         instantScroll = GuideDebug.instantScroll,
     )
     if (previewChoice && pvm != null) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
@@ -1087,6 +1087,8 @@ internal fun GuideTvContent(
     readFor: (Long) -> Boolean = loadedFor,
     /** ◀ (▶ en arabe) à la butée du temps, appui neuf : ouvre le menu latéral. */
     onStartEdge: () -> Unit = {},
+    /** Volta à lista de canais (seletor « Canais | Guia »); null = sem seletor. */
+    onGoChannels: (() -> Unit)? = null,
     /** Défilement vertical de la grille sans animation (réglage caché de mesure, voir [GuideDebug]). */
     instantScroll: Boolean = false,
 ) {
@@ -1204,6 +1206,10 @@ internal fun GuideTvContent(
 
         // Jours, puis catégories de chaînes (Favoris, Toutes, catégories réelles de la source avec leur nombre de chaînes).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
+            if (onGoChannels != null) {
+                com.ultratv.tv.nativeapp.ui.components.LiveGuideSwitch(guide = true, onChannels = onGoChannels, onGuide = {})
+                Box(Modifier.padding(horizontal = 8.design).width(2.design).height(32.design).background(Ux.Line))
+            }
             if (firstDay >= -1) for (d in GuideDays.days(-1)) DayChip(dayName(D, d), selected = d == day) { onDay(d) }
             else {
                 // Jours passés d'archive : rangée défilante, hier … après-demain visibles d'abord, les jours plus anciens à gauche.

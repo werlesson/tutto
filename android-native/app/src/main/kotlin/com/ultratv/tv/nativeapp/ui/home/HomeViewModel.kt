@@ -292,6 +292,47 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
+     * Último canal visto, com o programa de agora: é o primeiro item do Início (« Continuar »). Lido direto do histórico, e não
+     * de [recentChannels], cujo valor inicial vazio faria o destaque trocar logo depois de abrir.
+     */
+    val lastChannel: StateFlow<LastChannelUi> = pid
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.recentByKind(id, "LIVE", LAST_CHANNEL_READ) }
+        .map { l -> l.filter { it.streamUrl.isNotBlank() } }
+        .combine(historyGuard) { l, g -> l to g }.mapLatest { (l, g) -> guardHistory(l, g).firstOrNull()?.let { it.providerId to it.remoteId } }
+        .distinctUntilChanged()
+        .flatMapLatest { key ->
+            flow {
+                val c = key?.let { (p, rid) -> channelDao.byRemoteId(p, rid) }
+                if (c == null) { emit(LastChannelUi(loaded = true)); return@flow }
+                while (true) {
+                    val now = System.currentTimeMillis()
+                    val p = epgDao.rangeForChannels(listOf(c.id), now, now + 60_000).firstOrNull { it.startMs <= now && it.endMs > now }
+                    emit(LastChannelUi(loaded = true, card = channelCardOf(c, p, now)))
+                    delay(60_000)
+                }
+            }
+        }
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LastChannelUi())
+
+    /** Histórico completo (canais, filmes e episódios), do mais recente ao mais antigo, com as mesmas travas do Início. */
+    val watched: StateFlow<List<ResumeCardUi>?> = pid
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.recent(id, WATCHED_READ) }
+        .map { l -> l.filter { it.streamUrl.isNotBlank() } }
+        .combine(combine(guard, historyGuard) { g, h -> g to h }) { l, gs -> l to gs }
+        .mapLatest { (l, gs) ->
+            val allowed = (guardHistory(l.filter { it.kind != "LIVE" }, gs.first) + guardHistory(l.filter { it.kind == "LIVE" }, gs.second)).toSet()
+            l.filter { it in allowed }.map { resumeCardOf(it, "h-") { t -> com.ultratv.tv.nativeapp.data.repo.TitleCleaner.historyTitle(t) } }.distinctKeys { it.key }
+        }
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private fun channelCardOf(c: ChannelEntity, p: EpgEntity?, now: Long) = ChannelCardUi(
+        c, p?.title, p?.let { com.ultratv.tv.nativeapp.ui.common.EpgClock.range(it.startMs, it.endMs) },
+        p?.let { com.ultratv.tv.nativeapp.ui.common.EpgProgress.fraction(it.startMs, it.endMs, now) },
+    )
+
+    /**
      * Le bandeau « À la une » défile-t-il (niveau d'animation complet) ? Posé par l'écran dès sa première composition ; nul
      * tant qu'inconnu (rien n'est préparé avant). Faux : un seul titre est préparé (fond, notes, logo), voir [heroPoolSize].
      */
@@ -568,3 +609,6 @@ class HomeViewModel @Inject constructor(
 /** « Dernières chaînes regardées » : entrées lues dans l'historique avant filtre, puis affichées. */
 private const val RECENT_CHANNELS_READ = 60
 private const val RECENT_CHANNELS_SHOWN = 12
+/** Lidos para achar o último canal permitido (alguns podem estar travados). */
+private const val LAST_CHANNEL_READ = 12
+private const val WATCHED_READ = 80

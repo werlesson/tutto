@@ -23,16 +23,16 @@ class ReplayNavTest {
         assertEquals(railItems.map { it.route }, railItemsFor(sport = false, libraries = false, replay = false).map { it.route })
     }
 
-    @Test fun rail_avecReplay_uneEntree_apresLeGuide() {
+    @Test fun rail_avecReplay_uneEntree_apresLeDirect() {
         val routes = railItemsFor(sport = false, libraries = false, replay = true).map { it.route }
         assertEquals(railItems.size + 1, routes.size)
         assertEquals(1, routes.count { it == Routes.REPLAY })
-        assertEquals(routes.indexOf(Routes.GUIDE) + 1, routes.indexOf(Routes.REPLAY))
+        assertEquals(routes.indexOf(Routes.LIVE) + 1, routes.indexOf(Routes.REPLAY))
     }
 
     @Test fun rail_avecSportEtReplay_sportPuisReplay() {
         val routes = railItemsFor(sport = true, libraries = false, replay = true).map { it.route }
-        assertEquals(listOf(Routes.GUIDE, Routes.SPORT, Routes.REPLAY), routes.subList(routes.indexOf(Routes.GUIDE), routes.indexOf(Routes.GUIDE) + 3))
+        assertEquals(listOf(Routes.LIVE, Routes.SPORT, Routes.REPLAY), routes.subList(routes.indexOf(Routes.LIVE), routes.indexOf(Routes.LIVE) + 3))
     }
 
     @Test fun rail_replaySelectionneSurSaRoute() {

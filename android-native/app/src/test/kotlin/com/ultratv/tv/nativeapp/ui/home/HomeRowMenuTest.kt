@@ -128,7 +128,7 @@ class HomeRowMenuTvTest {
                     HomeTvContent(
                         slot = HomeTopSlot.NONE, hero = null, heroIndex = 0, heroCount = 0, heroExtras = extras,
                         rows = rows.copy(layout = layout),
-                        providerCount = 1, clock = clock, sportOn = false, sportLive = null,
+                        clock = clock, sportOn = false, sportLive = null,
                         heroFocusDone = true, onHeroFocused = {},
                         playHistory = {}, openPoster = {}, playChannel = {}, onShortcut = {}, onGoSport = {},
                         onWatchHero = {}, onInfoHero = {}, emptyTop = {}, sportRow = { _, _ -> },

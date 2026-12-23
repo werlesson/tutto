@@ -66,51 +66,47 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.i18n.railSwitchSource
+import com.ultratv.tv.nativeapp.i18n.tuttoSpace
 
-/** Groupes du rail (maquette « Menu latéral ») : contenus, listes de l'utilisateur, puis compte et réglages en bas. */
-internal enum class RailGroup { WATCH, MINE, FOOT }
+/** Partes do menu: o que assistir e o que é da pessoa ficam juntos; os ajustes, embaixo. */
+internal enum class RailGroup { MAIN, FOOT }
 
 internal data class RailItem(
     val route: String,
     val icon: String,
     /** Libellé pris dans [com.ultratv.tv.nativeapp.i18n.DesignStrings] (prioritaire sur [label] quand il est fourni). */
     val labelD: ((com.ultratv.tv.nativeapp.i18n.DesignStrings) -> String)? = null,
-    val group: RailGroup = RailGroup.WATCH,
+    val group: RailGroup = RailGroup.MAIN,
     // Dernier paramètre : les items existants gardent leur construction RailItem(route, icon) { it.navX }.
     val label: (com.ultratv.tv.nativeapp.i18n.Strings) -> String,
 )
 
-// Ordre et icônes de Sidebar.dc.html : Accueil, Direct, Guide, Films, Séries, Favoris, Enregistrements,
-// Réglages. La Recherche n'est PAS une destination : c'est le bouton du haut (sous le logo), ouvert aussi
-// par les touches Recherche / micro de la télécommande depuis n'importe quel écran.
+// Tutto+: sete destinos em vez de dez. O Guia é uma aba de « Ao vivo »; favoritos, gravações, downloads, histórico e conta ficam em
+// « Meu espaço ». A busca NÃO é um destino: é o botão do alto (sob o logo), aberto também pelas teclas de busca e microfone.
 internal val railItems = listOf(
     RailItem("home", Icons.Home) { it.navHome },
     RailItem("live", Icons.Live) { it.navLive },
-    RailItem("guide", Icons.Guide) { it.navGuide },
     RailItem("movies", Icons.Movies) { it.navMovies },
     RailItem("series", Icons.Series) { it.navSeries },
-    RailItem("favorites", Icons.Heart, group = RailGroup.MINE) { it.navFavorites },
-    RailItem("recordings", Icons.Record, group = RailGroup.MINE) { it.navRecordings },
-    RailItem("downloads", com.ultratv.tv.nativeapp.ui.downloads.DownloadIcons.Download, group = RailGroup.MINE) { com.ultratv.tv.nativeapp.ui.downloads.DownloadStrings.of(it).navTitle },
-    RailItem("account", Icons.Account, group = RailGroup.FOOT) { it.navAccount },
+    RailItem(com.ultratv.tv.nativeapp.nav.Routes.MY_SPACE, Icons.Account, labelD = { it.tuttoSpace }) { "" },
     RailItem("settings", Icons.Settings, group = RailGroup.FOOT) { it.navSettings },
 )
 
-/** Entrée facultative « Sport » (Réglages › Affichage), juste après le Guide. */
+/** Entrada opcional « Esportes » (Configurações › Exibição), logo depois de « Ao vivo ». */
 private val sportRailItem = RailItem("sport", com.ultratv.tv.nativeapp.ui.sport.SportIcons.Trophy, labelD = { it.sportNav }) { "" }
 
-/** Entrée « Mes bibliothèques » : seulement si une source Jellyfin, Emby, Plex ou NAS existe ; dans « Mes listes », après Favoris. */
-private val librariesRailItem = RailItem(com.ultratv.tv.nativeapp.nav.Routes.LIBRARIES, Icons.Series, labelD = { it.mlibHubTitle }, group = RailGroup.MINE) { "" }
+/** « Minhas bibliotecas »: só quando existe uma fonte Jellyfin, Emby, Plex ou NAS; depois de « Séries ». */
+private val librariesRailItem = RailItem(com.ultratv.tv.nativeapp.nav.Routes.LIBRARIES, Icons.Series, labelD = { it.mlibHubTitle }) { "" }
 
-/** Entrée « Replay » : seulement si la source active a au moins une chaîne avec archive ; après le Guide (et le Sport). */
+/** « Replay »: só quando a fonte tem canais com arquivo; depois de « Ao vivo » (e de « Esportes »). */
 private val replayRailItem = RailItem(com.ultratv.tv.nativeapp.nav.Routes.REPLAY, com.ultratv.tv.nativeapp.ui.replay.ReplayIcons.Replay, labelD = { it.replayNav }) { "" }
 
-/** Rail avec (ou sans) la rubrique Sport, la rubrique Replay et l'entrée « Mes bibliothèques ». */
+/** Menu com (ou sem) Esportes, Replay e « Minhas bibliotecas ». */
 internal fun railItemsFor(sport: Boolean, libraries: Boolean = false, replay: Boolean = false): List<RailItem> =
     railItems.flatMap {
-        when {
-            it.route == "guide" && (sport || replay) -> listOfNotNull(it, sportRailItem.takeIf { sport }, replayRailItem.takeIf { replay })
-            libraries && it.route == "favorites" -> listOf(it, librariesRailItem)
+        when (it.route) {
+            "live" -> listOfNotNull(it, sportRailItem.takeIf { sport }, replayRailItem.takeIf { replay })
+            "series" -> listOfNotNull(it, librariesRailItem.takeIf { libraries })
             else -> listOf(it)
         }
     }
@@ -140,9 +136,8 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
     val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
     val syncVm: com.ultratv.tv.nativeapp.ui.common.SyncStatusViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val sportOn = com.ultratv.tv.nativeapp.ui.sport.LocalSportEnabled.current
-    // Repères de la maquette : nombre de favoris, enregistrements en cours (pastille d'accent quand le menu est replié).
+    // Gravação em curso: aviso em « Meu espaço » (ponto quando o menu está recolhido).
     val badgesVm: RailBadgesViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-    val favCount by badgesVm.favorites.collectAsState()
     val recCount by badgesVm.recording.collectAsState()
     val hasLibraries by badgesVm.hasLibraries.collectAsState()
     val replayOn = com.ultratv.tv.nativeapp.ui.replay.LocalReplayEnabled.current
@@ -264,18 +259,17 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                     }
                 }
                 Spacer(Modifier.height(12.design))
-                // Hauteur des entrées selon la place réelle, avec deux têtes de groupe (« Regarder », « Ma liste ») et le compte /
-                // les réglages en bas : 56 px au plus (maquette), jamais écrasées en une barre.
+                // Altura das entradas conforme o espaço real, com os ajustes embaixo: 64 px no máximo, nunca espremidas.
                 // Seule la HAUTEUR est mesurée (onSizeChanged, état modifié seulement si elle change) : un BoxWithConstraints
                 // recomposait les entrées à chaque image de l'élargissement du menu (largeur animée).
                 val density = androidx.compose.ui.platform.LocalDensity.current
                 var areaPx by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
                 Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { if (it.height != areaPx) areaPx = it.height }) {
                 val n = items.size
-                val slots = 2 * GROUP_SLOT_PX + 16   // deux têtes de groupe + écart minimal avant le bas
-                val maxHeight = if (areaPx > 0) with(density) { areaPx.toDp() } else (56 * n + 6 * (n - 1) + slots).design
-                val gapPx = if (maxHeight >= (56 * n + 6 * (n + 1) + slots).design) 6 else 2
-                val itemDp = ((maxHeight - (gapPx * (n + 1) + slots).design) / n).coerceIn(40.designT, 56.designT)
+                val slots = 16   // espaço mínimo antes dos ajustes
+                val maxHeight = if (areaPx > 0) with(density) { areaPx.toDp() } else (64 * n + 10 * (n - 1) + slots).design
+                val gapPx = if (maxHeight >= (64 * n + 10 * (n + 1) + slots).design) 10 else 4
+                val itemDp = ((maxHeight - (gapPx * (n + 1) + slots).design) / n).coerceIn(44.designT, 64.designT)
                 val railEntry: @Composable (RailItem) -> Unit = { item ->
                         val active = isSelected(route, item.route)
                         FocusSurface(
@@ -311,7 +305,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                                     )
                                 }
                                 if (showLabels) {
-                                    val badge = railBadge(item.route, favCount, recCount) { D.railRecordingRunning(it) }
+                                    val badge = railBadge(item.route, recCount) { D.railRecordingRunning(it) }
                                     Spacer(Modifier.width(16.design))
                                     Text(
                                         item.labelD?.invoke(D) ?: item.label(S), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx,
@@ -333,10 +327,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                     verticalArrangement = Arrangement.spacedBy(gapPx.design),
                     horizontalAlignment = Alignment.Start,
                 ) {
-                    GroupSlot(D.railGroupWatch, showLabels, labelAlphaState)
-                    items.filter { it.group == RailGroup.WATCH }.forEach { railEntry(it) }
-                    GroupSlot(D.railGroupMine, showLabels, labelAlphaState)
-                    items.filter { it.group == RailGroup.MINE }.forEach { railEntry(it) }
+                    items.filter { it.group == RailGroup.MAIN }.forEach { railEntry(it) }
                     Spacer(Modifier.weight(1f))
                     items.filter { it.group == RailGroup.FOOT }.forEach { railEntry(it) }
                 }
@@ -404,30 +395,16 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
 
 private fun Float.dp1() = androidx.compose.ui.unit.Dp(this)
 
+/** Telas abertas a partir de « Meu espaço »: a entrada do menu continua marcada. */
+private val SPACE_ROUTES = setOf("favorites", "recordings", "downloads", "account", com.ultratv.tv.nativeapp.nav.Routes.HISTORY)
+
 internal fun isSelected(route: String, candidate: String): Boolean = when {
     route == candidate -> true
-    candidate == "live" && (route.startsWith("player") || route == "simple-channels") -> true
+    candidate == "live" && (route.startsWith("player") || route == "simple-channels" || route == "guide") -> true
+    candidate == com.ultratv.tv.nativeapp.nav.Routes.MY_SPACE && route in SPACE_ROUTES -> true
     candidate == "movies" && route.startsWith("movies/") -> true
     candidate == "series" && route.startsWith("series/") -> true
     else -> false
-}
-
-/** Hauteur d'une tête de groupe du rail, en px de maquette. */
-private const val GROUP_SLOT_PX = 30
-
-/**
- * Tête de groupe : trait court quand le rail est replié, libellé (« REGARDER », « MA LISTE ») quand il est ouvert.
- * Même hauteur dans les deux états : les entrées ne bougent pas verticalement à l'ouverture.
- */
-@Composable
-private fun GroupSlot(label: String, showLabels: Boolean, labelAlpha: androidx.compose.runtime.State<Float>) {
-    Box(Modifier.fillMaxWidth().height(GROUP_SLOT_PX.design), contentAlignment = Alignment.CenterStart) {
-        if (showLabels) Text(
-            label.uppercase(), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.spx, letterSpacing = 2.sp, color = Ux.Text3,
-            maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 20.design).graphicsLayer { alpha = labelAlpha.value },
-        )
-        else Box(Modifier.padding(start = 12.design).width(40.design).height(2.design).clip(RoundedCornerShape(1.design)).background(Ux.Surface2))
-    }
 }
 
 /**

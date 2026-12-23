@@ -3,16 +3,15 @@ package com.ultratv.tv.nativeapp.ui.components
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Groupes du rail (maquette « Menu latéral ») : Regarder, Ma liste, puis compte et réglages en bas. */
+/** Partes do menu: tudo o que se assiste em cima, os ajustes embaixo. */
 class RailGroupsTest {
     private fun routes(sport: Boolean, g: RailGroup) = railItemsFor(sport).filter { it.group == g }.map { it.route }
 
-    @Test fun groupes_sansSport() {
-        assertEquals(listOf("home", "live", "guide", "movies", "series"), routes(false, RailGroup.WATCH))
-        assertEquals(listOf("favorites", "recordings", "downloads"), routes(false, RailGroup.MINE))
-        assertEquals(listOf("account", "settings"), routes(false, RailGroup.FOOT))
+    @Test fun semEsportes() {
+        assertEquals(listOf("home", "live", "movies", "series", "my-space"), routes(false, RailGroup.MAIN))
+        assertEquals(listOf("settings"), routes(false, RailGroup.FOOT))
     }
 
-    @Test fun sport_rejointRegarder_apresLeGuide() =
-        assertEquals(listOf("home", "live", "guide", "sport", "movies", "series"), routes(true, RailGroup.WATCH))
+    @Test fun esportes_depoisDeAoVivo() =
+        assertEquals(listOf("home", "live", "sport", "movies", "series", "my-space"), routes(true, RailGroup.MAIN))
 }

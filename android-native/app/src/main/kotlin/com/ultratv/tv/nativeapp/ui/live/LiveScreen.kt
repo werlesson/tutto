@@ -96,7 +96,7 @@ import com.ultratv.tv.nativeapp.ui.common.getOrNull
  * (aucun flux) et OK ouvre le lecteur comme avant.
  */
 @Composable
-fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel = hiltViewModel()) {
+fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> Unit)? = null, vm: LiveViewModel = hiltViewModel()) {
     val D = LocalDs.current
     // Qualités mesurées en lecture (#312) : petit fichier lu une fois, hors du fil principal.
     val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -317,7 +317,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
             channel = shown,
             now = shownNow,
             upcoming = upcoming, clock = clock,
-            D = D, modifier = Modifier.weight(1f).fillMaxHeight(),
+            D = D, modifier = Modifier.weight(1f).fillMaxHeight(), onGoGuide = onGoGuide,
             video = if (videoSession != null && shared != null) ({ logo -> SharedVideo(videoSession, shared, logo) }) else null,
         )
         }
@@ -746,12 +746,15 @@ private fun Preview(
     channel: ChannelEntity?, now: EpgEntity?, upcoming: List<EpgEntity>, clock: androidx.compose.runtime.State<Long>, D: DesignStrings, modifier: Modifier,
     /** Vidéo de l'aperçu (session partagée) ; reçoit le logo à superposer tant que l'image n'est pas là. */
     video: (@Composable (logo: @Composable () -> Unit) -> Unit)? = null,
+    /** Abre o guia: Direita, a partir de qualquer canal, chega neste seletor. */
+    onGoGuide: (() -> Unit)? = null,
 ) {
     // Vidéo active : cadre vidéo compact au-dessus, texte resserré. Sinon : logo en en-tête et grand titre.
     val withVideo = video != null
     Column(modifier.padding(start = 32.design, end = 72.design, top = 54.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
+        if (onGoGuide != null) com.ultratv.tv.nativeapp.ui.components.LiveGuideSwitch(guide = false, onChannels = {}, onGuide = onGoGuide, modifier = Modifier.align(Alignment.End))
         if (channel == null) return@Column
-        if (withVideo) Box(Modifier.fillMaxWidth().height(330.design).clip(RoundedCornerShape(24.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
+        if (withVideo) Box(Modifier.fillMaxWidth().height(310.design).clip(RoundedCornerShape(24.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
             video?.invoke { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = 24, pad = 80, bg = Ux.Tone) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {

@@ -20,8 +20,10 @@ enum class HomeSectionId(val contentType: String) {
     // Accueil v2 : raccourcis (Direct, Films, Séries…) et rangée « Direct » juste sous l'image « À la une », puis le Top 10.
     SHORTCUTS("shortcuts"),
     CHANNELS("channels"),
-    TOP10("top10"),
+    // Tutto+: primeiro o que é da pessoa (seus canais, continuar assistindo, canais vistos), depois as sugestões.
     RESUME("resume"),
+    RECENT_CHANNELS("resume"),
+    TOP10("top10"),
     TRAKT_UP_NEXT("posters"),
     /** Titres de la watchlist (Trakt ou Simkl) devenus disponibles dans la source après une synchro du catalogue. */
     TRAKT_AVAILABLE("posters"),
@@ -48,7 +50,6 @@ enum class HomeSectionId(val contentType: String) {
     TRAKT_LIST_3("posters"),
     TRAKT_LIST_4("posters"),
     TRAKT_LIST_5("posters"),
-    RECENT_CHANNELS("resume"),
     LATEST_MOVIES("posters"),
     LATEST_SERIES("posters"),
 }
@@ -143,6 +144,10 @@ fun List<PosterCardUi>.withUniqueKeys(): List<PosterCardUi> {
 @Immutable
 data class ChannelCardUi(val channel: ChannelEntity, val nowTitle: String?, val timeRange: String? = null, val progress: Float? = null)
 
+/** Último canal visto; [loaded] falso = ainda lendo o histórico (o Início guarda o lugar, sem mostrar outra coisa). */
+@Immutable
+data class LastChannelUi(val loaded: Boolean = false, val card: ChannelCardUi? = null)
+
 /** Compteurs des raccourcis (requêtes COUNT, hors fil principal). */
 @Immutable
 data class HomeCounts(val channels: Int = 0, val movies: Int = 0, val series: Int = 0, val favorites: Int = 0) {
@@ -232,8 +237,9 @@ const val MIN_LOCAL_ROW = 4
 private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.shortcuts.isNotEmpty()) add(HomeSectionId.SHORTCUTS)
     if (rows.channels.isNotEmpty()) add(HomeSectionId.CHANNELS)
-    if (rows.top10.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP10)
     if (rows.resume.isNotEmpty()) add(HomeSectionId.RESUME)
+    if (rows.recentChannels.isNotEmpty()) add(HomeSectionId.RECENT_CHANNELS)
+    if (rows.top10.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP10)
     if (rows.upNext.isNotEmpty()) add(HomeSectionId.TRAKT_UP_NEXT)
     if (rows.availableNow.isNotEmpty()) add(HomeSectionId.TRAKT_AVAILABLE)
     if (rows.newEpisodes.isNotEmpty()) add(HomeSectionId.NEW_EPISODES)
@@ -246,7 +252,6 @@ private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.trending.isNotEmpty()) add(HomeSectionId.TRAKT_TRENDING)
     if (rows.popular.isNotEmpty()) add(HomeSectionId.TRAKT_POPULAR)
     rows.traktLists.take(TRAKT_LIST_SECTIONS.size).forEachIndexed { i, l -> if (l.cards.isNotEmpty()) add(TRAKT_LIST_SECTIONS[i]) }
-    if (rows.recentChannels.isNotEmpty()) add(HomeSectionId.RECENT_CHANNELS)
     if (rows.latestMovies.isNotEmpty()) add(HomeSectionId.LATEST_MOVIES)
     if (rows.latestSeries.isNotEmpty()) add(HomeSectionId.LATEST_SERIES)
 }

@@ -94,7 +94,7 @@ class HeroCarouselFocusTest {
                 Box(Modifier.fillMaxSize()) {
                     HomeTvContent(
                         slot = HomeTopSlot.HERO, hero = hero(0), heroIndex = 0, heroCount = count, heroExtras = extras,
-                        rows = HomeRows(), providerCount = 1, clock = clock, sportOn = false, sportLive = null,
+                        rows = HomeRows(), clock = clock, sportOn = false, sportLive = null,
                         heroFocusDone = false, onHeroFocused = {},
                         playHistory = {}, openPoster = {}, playChannel = {}, onShortcut = {}, onGoSport = {},
                         onWatchHero = {}, onInfoHero = {}, emptyTop = {}, sportRow = { _, _ -> },

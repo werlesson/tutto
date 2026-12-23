@@ -1,0 +1,51 @@
+name: Conferir código
+
+# Compila, roda os testes das telas e guarda as imagens delas. NÃO gera APK.
+# Só manual: Actions › Conferir código › Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conferir
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android-native
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Compilar e testar
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --console=plain --continue \
+            --tests "com.ultratv.tv.nativeapp.data.sport.*" \
+            --tests "com.ultratv.tv.nativeapp.i18n.*" \
+            --tests "com.ultratv.tv.nativeapp.nav.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.components.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.guide.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.home.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.live.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.player.osd.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.replay.*" \
+            --tests "com.ultratv.tv.nativeapp.ui.space.*"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: telas
+          path: android-native/app/build/outputs/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7

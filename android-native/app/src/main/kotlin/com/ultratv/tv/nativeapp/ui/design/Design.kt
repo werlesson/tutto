@@ -126,6 +126,8 @@ object Ux {
     /** Bords de l'écran (overscan TV, voir [ScreenEdges]) ; appliqués à la racine par ProvideUiScale. */
     var screenEdges by mutableStateOf(ScreenEdges.DEFAULT)
 
+    /** « AO VIVO » e gravação em curso: vermelho fixo, nunca a cor de destaque. */
+    val Live: Color get() = Color(0xFFCF3339)
     val Accent: Color get() = if (accentChoice == AccentChoice.DEFAULT) palette.accent else Color(accentChoice.argb)
     /** Texte / icône posé SUR l'accent (blanc ou encre selon la couleur, toujours ≥ 4,5:1). */
     val OnAccent: Color get() = if (accentChoice == AccentChoice.DEFAULT) palette.onAccent else Color(accentChoice.onAccent)
@@ -339,7 +341,7 @@ fun KeyHint(key: String?, label: String, chevron: Boolean = false) {
 
 /** Pastille « EN DIRECT » : fond accent, rayon 8, 20 px 700, interlettrage 0,12 em (maquettes Accueil/Direct/Lecteur). */
 @Composable
-fun LiveBadge(text: String, bg: Color = Ux.Accent) {
+fun LiveBadge(text: String, bg: Color = Ux.Live) {
     Box(Modifier.clip(RoundedCornerShape(8.design)).background(bg).padding(horizontal = 14.design, vertical = 6.design)) {
         Text(text, color = if (bg == Ux.Accent) Ux.OnAccent else Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 2.4.sp, maxLines = 1)
     }

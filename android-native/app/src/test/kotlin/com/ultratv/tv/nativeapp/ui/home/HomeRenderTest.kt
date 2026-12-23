@@ -32,6 +32,11 @@ import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.components.RAIL_COLLAPSED_PX
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithText
+import com.ultratv.tv.nativeapp.data.sport.GameOfDay
+import com.ultratv.tv.nativeapp.data.sport.LeagueMatch
+import com.ultratv.tv.nativeapp.data.sport.MatchState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -91,7 +96,7 @@ class HomeRenderTest {
         )
     }
 
-    private fun render(light: Boolean, file: String, sport: Boolean) {
+    private fun render(light: Boolean, file: String, sport: Boolean, last: LastChannelUi = LastChannelUi(loaded = true), game: GameOfDay? = null) {
         I18n.init(ApplicationProvider.getApplicationContext())
         Ux.themeLight = light
         val data = rows()
@@ -117,11 +122,11 @@ class HomeRenderTest {
                     Box(Modifier.padding(start = RAIL_COLLAPSED_PX.design)) {
                         HomeTvContent(
                             slot = HomeTopSlot.HERO, hero = hero, heroIndex = 0, heroCount = 1, heroExtras = extras,
-                            rows = data, providerCount = 3, clock = clock, sportOn = sport, sportLive = if (sport) 4 else null,
+                            rows = data, clock = clock, sportOn = sport, sportLive = if (sport) 4 else null,
                             heroFocusDone = false, onHeroFocused = {},
                             playHistory = {}, openPoster = {}, playChannel = {}, onShortcut = {}, onGoSport = {},
                             onWatchHero = {}, onInfoHero = {},
-                            emptyTop = {}, sportRow = { _, _ -> },
+                            emptyTop = {}, sportRow = { _, _ -> }, last = last, game = game,
                         )
                     }
                 }
@@ -138,6 +143,29 @@ class HomeRenderTest {
     @Test fun capture_tv_fr_sombre() { render(light = false, file = "home-tv-fr.png", sport = true) }
 
     @Test fun capture_tv_fr_clair() { render(light = true, file = "home-tv-fr-light.png", sport = false) }
+
+    /** Tutto+: último canal, com e sem jogo do dia. */
+    private val lastPt = LastChannelUi(loaded = true, card = ChannelCardUi(channel(2, 2, "Canal Arena"), "Azul x Verde", "19:30 – 21:30", 0.6f))
+    @Test fun capture_tv_pt_ultimoCanal_eJogo() {
+        lang = AppLang.PortugueseBr
+        val m = LeagueMatch("1", 0L, null, "Azul", "Verde", null, null, 2, 1, MatchState.LIVE, "62", null)
+        render(light = false, file = "home-tv-pt.png", sport = true, last = lastPt, game = GameOfDay(m, "Brasileirão Série A", channel(2, 2, "Canal Arena"), live = true))
+        rule.onNodeWithText("Continuar").assertIsFocused()
+        rule.onNodeWithText("Passa em Canal Arena").assertExists()
+    }
+    @Test fun capture_tv_pt_ultimoCanal_semJogo() {
+        lang = AppLang.PortugueseBr
+        render(light = false, file = "home-tv-pt-destaque.png", sport = false, last = lastPt)
+        rule.onNodeWithText("Ver detalhes").assertExists()
+    }
+
+    /** Histórico ainda sendo lido: nem o destaque nem o último canal aparecem antes da hora. */
+    @Test fun lendoOHistorico_nadaTrocaDeLugar() {
+        lang = AppLang.PortugueseBr
+        render(light = false, file = "home-tv-pt-lendo.png", sport = false, last = LastChannelUi())
+        rule.onNodeWithText("Orbite basse").assertExists()   // só na fileira « Continuar assistindo »
+        rule.onNodeWithText("Continuar").assertDoesNotExist()
+    }
 
     @Test fun capture_dimensions() {
         render(light = false, file = "home-tv-fr.png", sport = true)

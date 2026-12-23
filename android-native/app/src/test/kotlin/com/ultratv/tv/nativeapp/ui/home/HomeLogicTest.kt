@@ -55,12 +55,12 @@ class HomeLogicTest {
         val all = HomeSectionId.entries.toList()
         assertEquals(
             listOf(
-                HomeSectionId.SHORTCUTS, HomeSectionId.CHANNELS, HomeSectionId.TOP10,
-                HomeSectionId.RESUME, HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_AVAILABLE,
+                HomeSectionId.SHORTCUTS, HomeSectionId.CHANNELS, HomeSectionId.RESUME, HomeSectionId.RECENT_CHANNELS, HomeSectionId.TOP10,
+                HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_AVAILABLE,
                 HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6,
                 HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES, HomeSectionId.TRAKT_WATCHLIST, HomeSectionId.TRAKT_RECOMMENDED, HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR,
                 HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3, HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5,
-                HomeSectionId.RECENT_CHANNELS, HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES,
+                HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES,
             ),
             mobileSectionOrder(all),
         )
