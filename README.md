@@ -11,10 +11,10 @@ Edite o fim de `android-native/gradle.properties`:
 |---|---|
 | `APP_NOME` | Nome que aparece na TV |
 | `APP_PACOTE` | Identificador do app. Não mude depois de instalar, ou vira outro app |
-| `SERVIDOR_PADRAO` | Endereço já preenchido no login |
+| `SERVIDOR_PADRAO` | Endereço já preenchido no login. Fica vazio: cada pessoa digita o seu |
 | `REPO_ATUALIZACOES` | Vazio = sem atualização automática |
 
-Nunca coloque usuário ou senha da lista neste repositório.
+Nunca coloque endereço, usuário ou senha da lista neste repositório.
 
 ## Conferir sem gerar APK
 
@@ -43,7 +43,7 @@ Guarde uma cópia da chave fora do GitHub.
 - Reconhecimento de Premiere, SporTV, CazéTV e de títulos como "Flamengo x Palmeiras".
 - Formato da imagem (Ajustar, Preencher, Zoom…) lembrado entre canais e filmes.
 - Tradução para português do Brasil completada.
-- Nome, ícone e cores próprios; servidor já preenchido; Esportes ligado por padrão.
+- Nome, ícone e cores próprios; Esportes ligado por padrão.
 
 ## Licenças
 
