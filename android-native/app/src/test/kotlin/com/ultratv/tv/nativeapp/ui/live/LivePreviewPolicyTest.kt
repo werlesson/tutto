@@ -21,6 +21,14 @@ class LivePreviewPolicyTest {
         assertFalse(LivePreviewPolicy.enabled("on", lowRam = false, touch = true))
     }
 
+    /** Pouca memória: espera mais por padrão, mas respeita o que a pessoa escolheu. */
+    @Test
+    fun atraso_maiorComPoucaMemoria_seNaoFoiEscolhido() {
+        assertEquals(400, LivePreviewPolicy.shownDelayMs(400, chosen = false, lowRam = false))
+        assertEquals(LivePreviewPolicy.LIGHT_DELAY_MS, LivePreviewPolicy.shownDelayMs(400, chosen = false, lowRam = true))
+        assertEquals(300, LivePreviewPolicy.shownDelayMs(300, chosen = true, lowRam = true))
+    }
+
     @Test
     fun delai_borne() {
         assertEquals(400L, LivePreviewPolicy.delayMs(LivePreviewPolicy.DEFAULT_DELAY_MS))

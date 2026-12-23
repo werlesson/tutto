@@ -44,6 +44,7 @@ import com.ultratv.tv.nativeapp.i18n.tuttoLastChannel
 import com.ultratv.tv.nativeapp.i18n.tuttoTodayAt
 import com.ultratv.tv.nativeapp.i18n.tuttoTomorrowAt
 import com.ultratv.tv.nativeapp.i18n.tuttoDayAt
+import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.ui.common.EpgClock
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design

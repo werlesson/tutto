@@ -150,6 +150,8 @@ class AppInteiroTest {
         for (c in listOf(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET, android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) org.robolectric.Shadows.shadowOf(caps).addCapability(c)
         cm.activeNetwork?.let { org.robolectric.Shadows.shadowOf(cm).setNetworkCapabilities(it, caps) }
         runBlocking { (ctx as UltraTvApp).prefsStore.get().setLanguage("pt-BR") }
+        // A prévia de vídeo vem ligada, mas aqui não há decodificador: as fotos mostram o quadro com a marca do canal.
+        ctx.getSharedPreferences("live_preview", Context.MODE_PRIVATE).edit().putString("mode", "off").apply()
         if (comLista) { lista(); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
         rule.mainClock.autoAdvance = false
         cena = ActivityScenario.launch(Intent(ctx, MainActivity::class.java))

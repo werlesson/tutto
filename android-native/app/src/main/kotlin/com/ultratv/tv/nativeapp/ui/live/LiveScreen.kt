@@ -171,9 +171,9 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         LaunchedEffect(pv.sound) { shared.applyPreviewMuted(!pv.sound) }
         // La chaîne focalisée depuis [delayMs] (réglable, ~0,7 s) joue dans l'aperçu ; collectLatest : un focus qui
         // change pendant la résolution annule le lancement (jamais deux flux).
-        LaunchedEffect(shared, pv.delayMs) {
+        LaunchedEffect(shared, pv.delayMs, pv.delayChosen) {
             kotlinx.coroutines.flow.combine(focusedChannel, resumeTick) { c, _ -> c }
-                .debounce(LivePreviewPolicy.delayMs(pv.delayMs))
+                .debounce(LivePreviewPolicy.delayMs(LivePreviewPolicy.shownDelayMs(pv.delayMs, pv.delayChosen, pvm.lowRam)))
                 .collectLatest { c ->
                     if (c == null || c.isSeparator) return@collectLatest
                     val row = channelKey(c)
@@ -760,18 +760,16 @@ internal fun Preview(
     onStartOver: (() -> Unit)? = null,
     startOverFocus: FocusRequester = remember { FocusRequester() },
 ) {
-    // Vidéo active : cadre vidéo compact au-dessus, texte resserré. Sinon : logo en en-tête et grand titre.
-    val withVideo = video != null
-    Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
+    // O quadro da prévia fica sempre na tela: o vídeo quando toca, senão a marca do canal (carregando, travado ou prévia desligada).
+    // Pior caso, em unidades de tela: quadro 340, linha 40, título 96, descrição 76, andamento 38, botão 60, a seguir 148 e
+    // seis espaços de 16 = 894, dentro dos 906 disponíveis.
+    Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
         if (channel == null) return@Column
-        if (withVideo) Box(Modifier.fillMaxWidth().height(310.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
-            video?.invoke { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }
+        Box(Modifier.fillMaxWidth().height(340.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
+            val mark: @Composable () -> Unit = { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }
+            if (video != null) video(mark) else mark()
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-            if (!withVideo) {
-                if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) LogoBox(channel.logo, channel.title, Modifier.width(96.design).height(64.design), radius = Radius.TILE, pad = 6, bg = Ux.Tone, decodeSize = androidx.compose.ui.unit.DpSize(96.design, 64.design))
-                else com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel)?.let { Text(it.toString(), color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false) }
-            }
             if (now != null) LiveBadge(D.live)
             Text(
                 if (now != null) channel.title + "  ·  " + EpgClock.range(now.startMs, now.endMs) else channel.title,
@@ -779,17 +777,17 @@ internal fun Preview(
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
         }
-        Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = (if (withVideo) Txt.TITLE else Txt.HEADLINE).spx, lineHeight = Txt.line(if (withVideo) Txt.TITLE else Txt.HEADLINE).spx, maxLines = if (withVideo) 2 else 3, overflow = TextOverflow.Ellipsis)
+        Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, lineHeight = Txt.line(Txt.TITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (now != null) {
             now.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = if (withVideo) 3 else 5, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 Text(EpgClock.hm(now.startMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 4f) }
                 Text(EpgClock.hm(now.endMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
             }
-            if (onStartOver != null) PillButton(D.tuttoFromStart, onClick = onStartOver, iconPath = com.ultratv.tv.nativeapp.ui.player.osd.OsdIcons.REPLAY, modifier = Modifier.focusRequester(startOverFocus))
+            if (onStartOver != null) PillButton(D.tuttoFromStart, onClick = onStartOver, heightPx = 60, hPadPx = 28, iconPath = com.ultratv.tv.nativeapp.ui.player.osd.OsdIcons.REPLAY, modifier = Modifier.focusRequester(startOverFocus))
         } else {
             Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
         }

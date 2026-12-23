@@ -77,6 +77,10 @@ object LivePreviewPolicy {
 
     fun delayMs(ms: Int): Long = ms.coerceIn(MIN_DELAY_MS, MAX_DELAY_MS).toLong()
 
+    /** Aparelho com pouca memória: o vídeo só começa depois de uma parada de verdade, para a lista continuar rolando sem travar. */
+    const val LIGHT_DELAY_MS = 900
+    fun shownDelayMs(ms: Int, chosen: Boolean, lowRam: Boolean): Int = if (!chosen && lowRam) maxOf(ms, LIGHT_DELAY_MS) else ms
+
     /** Guide : on le parcourt ligne par ligne ; l'aperçu attend une vraie pause (1,5 s au moins), sinon chaque
      *  chaîne survolée se met à jouer, comme un zapping (retour utilisateur). */
     const val GUIDE_MIN_DELAY_MS = 1_500L
@@ -196,21 +200,31 @@ fun channelKey(c: ChannelEntity) = "${c.providerId}:${c.remoteId}"
 /** Réglages de l'aperçu, à part des préférences générales (aucun conflit avec les autres chantiers). */
 @Singleton
 class LivePreviewPrefs @Inject constructor(@ApplicationContext ctx: Context) {
-    data class Values(val mode: String = "auto", val sound: Boolean = true, val delayMs: Int = LivePreviewPolicy.DEFAULT_DELAY_MS)
+    data class Values(
+        val mode: String = DEFAULT_MODE, val sound: Boolean = true, val delayMs: Int = LivePreviewPolicy.DEFAULT_DELAY_MS,
+        /** Atraso escolhido pela pessoa (e não o padrão, que é maior em aparelho com pouca memória). */
+        val delayChosen: Boolean = false,
+    )
 
     private val sp = ctx.getSharedPreferences("live_preview", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow(read())
     val state: StateFlow<Values> = _state.asStateFlow()
 
     private fun read() = Values(
-        mode = sp.getString("mode", "auto") ?: "auto",
+        mode = sp.getString("mode", DEFAULT_MODE) ?: DEFAULT_MODE,
         sound = sp.getBoolean("sound", true),
         delayMs = sp.getInt("delay_ms", LivePreviewPolicy.DEFAULT_DELAY_MS),
+        delayChosen = sp.contains("delay_ms"),
     )
 
     fun setMode(v: String) { sp.edit().putString("mode", v).apply(); _state.value = read() }
     fun setSound(v: Boolean) { sp.edit().putBoolean("sound", v).apply(); _state.value = read() }
     fun setDelayMs(v: Int) { sp.edit().putInt("delay_ms", v.coerceIn(LivePreviewPolicy.MIN_DELAY_MS, LivePreviewPolicy.MAX_DELAY_MS)).apply(); _state.value = read() }
+
+    private companion object {
+        /** Tutto+: a prévia vem ligada em qualquer TV. O « auto » herdado a desligava em aparelhos com até 2 GB, como o Fire TV Stick 4K. */
+        const val DEFAULT_MODE = "on"
+    }
 }
 
 /** Dépendances de la session partagée créée par l'aperçu (mêmes réglages que le lecteur plein écran). */
@@ -307,7 +321,7 @@ fun LivePreviewSettingsRows() {
     com.ultratv.tv.nativeapp.ui.design.PrefRow(L.row, label, hint = L.hint) { choice = true }
     if (v.mode != "off") {
         com.ultratv.tv.nativeapp.ui.design.SwitchPrefRow(L.sound, v.sound) { vm.previewPrefs.setSound(it) }
-        com.ultratv.tv.nativeapp.ui.design.PrefRow(L.delay, L.seconds(v.delayMs), hint = L.delayHint) { delayChoice = true }
+        com.ultratv.tv.nativeapp.ui.design.PrefRow(L.delay, L.seconds(LivePreviewPolicy.shownDelayMs(v.delayMs, v.delayChosen, vm.lowRam)), hint = L.delayHint) { delayChoice = true }
     }
     if (delayChoice) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
         L.delay, LivePreviewPolicy.DELAY_CHOICES.map { it to L.seconds(it) }, v.delayMs,
