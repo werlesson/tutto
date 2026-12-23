@@ -107,14 +107,14 @@ class MotionTest {
     }
 
     @Test fun semItemEmFocoOContornoSome() {
-        val a = FocusRequester(); var on by androidx.compose.runtime.mutableStateOf(true)
+        val a = FocusRequester(); val on = androidx.compose.runtime.mutableStateOf(true)
         screen {
             glideRef = LocalFocusGlide.current
-            if (on) FocusSurface({}, Modifier.width(100.dp).height(80.dp).focusRequester(a)) { }
+            if (on.value) FocusSurface({}, Modifier.width(100.dp).height(80.dp).focusRequester(a)) { }
         }
         focus(a); rule.mainClock.advanceTimeBy(500)
         assertTrue(glide() != null)
-        on = false; rule.mainClock.advanceTimeBy(200)
+        on.value = false; rule.mainClock.advanceTimeBy(200)
         assertTrue("sem dono", glide() == null)
     }
 
