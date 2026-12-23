@@ -115,13 +115,16 @@ import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
 import com.ultratv.tv.nativeapp.i18n.tuttoSortBy
 import com.ultratv.tv.nativeapp.i18n.tuttoMinRating
+import com.ultratv.tv.nativeapp.i18n.tuttoTagNew
 import com.ultratv.tv.nativeapp.i18n.tuttoYear
 
 enum class CatalogKind { MOVIES, SERIES }
 
 /** Carte de la grille : seulement des champs RÉELS de la source. Immuable : une cellule inchangée est sautée à la recomposition. */
 @androidx.compose.runtime.Immutable
-data class PosterItem(val id: Long, val title: String, val poster: String?, val year: Int?, val rating: Double?, val lang: String = "", val watched: Boolean = false, val progress: Float = 0f)
+data class PosterItem(val id: Long, val title: String, val poster: String?, val year: Int?, val rating: Double?, val lang: String = "", val watched: Boolean = false, val progress: Float = 0f,
+    /** Selos do cartaz (Novo, 4K, Dublado, Legendado) : ver [com.ultratv.tv.nativeapp.data.repo.PosterTags]. */
+    val tags: List<com.ultratv.tv.nativeapp.data.repo.PosterTag> = emptyList())
 
 /** Catégorie affichée : [count] titres ; [isGenre] = genre automatique (le nom est alors localisé à l'affichage, [remoteId] est le code du genre). */
 data class CategoryChip(val remoteId: String, val name: String, val count: Int = 0, val isGenre: Boolean = false)
@@ -149,6 +152,7 @@ class CatalogGridViewModel @Inject constructor(
     private val genreDao: GenreDao,
     private val genreDetector: GenreDetector,
     private val titleKeys: com.ultratv.tv.nativeapp.data.repo.TitleSortKeys,
+    private val tagger: com.ultratv.tv.nativeapp.data.repo.PosterTagger,
 ) : ViewModel() {
     private val kind = MutableStateFlow(CatalogKind.MOVIES)
     fun bind(k: CatalogKind) { kind.value = k }
@@ -300,8 +304,8 @@ class CatalogGridViewModel @Inject constructor(
         combine(pid, kind, sourceFlow) { p, k, s -> Triple(p, k, s) }.flatMapLatest { (p, k, s) ->
             val genre = s == CategorySource.GENRES
             if (p == null) flowOf(emptyList())
-            else if (k == CatalogKind.MOVIES) (if (genre) movieDao.observeGenreRow(p, cat, ROW_SIZE) else movieDao.observeRow(p, cat, ROW_SIZE)).atMostEvery(1_000).snapshotWhile(syncing).map { l -> val lib = trakt.library.value; l.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, watched = lib.isMovieWatched(it.title, it.year)) } }
-            else (if (genre) seriesDao.observeGenreRow(p, cat, ROW_SIZE) else seriesDao.observeRow(p, cat, ROW_SIZE)).atMostEvery(1_000).snapshotWhile(syncing).map { l -> l.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+            else if (k == CatalogKind.MOVIES) (if (genre) movieDao.observeGenreRow(p, cat, ROW_SIZE) else movieDao.observeRow(p, cat, ROW_SIZE)).atMostEvery(1_000).snapshotWhile(syncing).map { l -> val lib = trakt.library.value; l.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, watched = lib.isMovieWatched(it.title, it.year), tags = tagger.movie(it, open = cat)) } }
+            else (if (genre) seriesDao.observeGenreRow(p, cat, ROW_SIZE) else seriesDao.observeRow(p, cat, ROW_SIZE)).atMostEvery(1_000).snapshotWhile(syncing).map { l -> l.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it, open = cat)) } }
         }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000), null)
     }
 
@@ -332,7 +336,7 @@ class CatalogGridViewModel @Inject constructor(
                     else -> movieDao.pagedFilteredByProvider(p, lv.useLang, lv.langs, f.minRating, f.yearFrom, f.yearTo)
                 }
                 else if (cat == null) movieDao.pagedAll(p, lv.useLang, lv.langs) else movieDao.pagedForCategory(p, cat, lv.useLang, lv.langs)
-            }.flow.map { pd -> val lib = trakt.library.value; pd.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, it.lang, lib.isMovieWatched(it.title, it.year)) } }
+            }.flow.map { pd -> val lib = trakt.library.value; pd.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, it.lang, lib.isMovieWatched(it.title, it.year), tags = tagger.movie(it, open = cat)) } }
             else Pager(com.ultratv.tv.nativeapp.data.repo.PagingMemory.config(42, 28, 84)) {
                 if (genre != null) when (f.sort) {
                     CatalogFilter.Sort.RATING -> seriesDao.pagedGenreByRating(p, genre, lv.useLang, lv.langs, f.minRating, f.yearFrom, f.yearTo)
@@ -348,7 +352,7 @@ class CatalogGridViewModel @Inject constructor(
                     else -> seriesDao.pagedFilteredByProvider(p, lv.useLang, lv.langs, f.minRating, f.yearFrom, f.yearTo)
                 }
                 else if (cat == null) seriesDao.pagedAll(p, lv.useLang, lv.langs) else seriesDao.pagedForCategory(p, cat, lv.useLang, lv.langs)
-            }.flow.map { pd -> pd.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, it.lang) } }
+            }.flow.map { pd -> pd.map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, it.lang, tags = tagger.series(it, open = cat)) } }
         }.cachedIn(viewModelScope)
 }
 
@@ -888,7 +892,7 @@ internal fun PosterCell(
                     item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
                     decodeSize = imageWidth?.let { androidx.compose.ui.unit.DpSize(it, it * 1.5f) },
                 )
-                com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang, modifier = Modifier.align(Alignment.TopStart).padding(10.design))
+                PosterTagsLayer(item)
                 if (item.watched) WatchedBadge(Modifier.align(Alignment.BottomEnd).padding(8.design))
             }
         }
@@ -912,5 +916,29 @@ internal fun WatchedBadge(modifier: Modifier = Modifier) {
         "✓ " + com.ultratv.tv.nativeapp.i18n.LocalDs.current.traktWatched, color = Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold,
         fontSize = if (touch) 10.sp else Txt.CAPTION.spx, maxLines = 1,
         modifier = modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 8.design, vertical = 3.design),
+    )
+}
+
+/**
+ * Selos sobre o cartaz : « Novo » em verde e, embaixo dele, o áudio (ou o idioma, quando a lista não diz o áudio) ; « 4K » no
+ * canto direito. O pé do cartaz fica livre para o nome, o andamento e « Visto ».
+ */
+@Composable
+internal fun androidx.compose.foundation.layout.BoxScope.PosterTagsLayer(item: PosterItem) {
+    val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
+    val audio = item.tags.firstNotNullOfOrNull { com.ultratv.tv.nativeapp.ui.detail.soundLabel(it, D) }
+    Column(Modifier.align(Alignment.TopStart).padding(8.design), verticalArrangement = Arrangement.spacedBy(6.design)) {
+        if (com.ultratv.tv.nativeapp.data.repo.PosterTag.NEW in item.tags) PosterTagChip(D.tuttoTagNew, Ux.Accent, Ux.OnAccent)
+        if (audio != null) PosterTagChip(audio) else com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang)
+    }
+    if (com.ultratv.tv.nativeapp.data.repo.PosterTag.UHD in item.tags) PosterTagChip("4K", modifier = Modifier.align(Alignment.TopEnd).padding(8.design))
+}
+
+@Composable
+private fun PosterTagChip(text: String, bg: androidx.compose.ui.graphics.Color = Ux.Veil, ink: androidx.compose.ui.graphics.Color = Ux.White, modifier: Modifier = Modifier) {
+    val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+    Text(
+        text, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 10.sp else Txt.CAPTION.spx, maxLines = 1, softWrap = false,
+        modifier = modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(bg).padding(horizontal = 8.design, vertical = 3.design),
     )
 }

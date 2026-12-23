@@ -99,6 +99,7 @@ class HomeViewModel @Inject constructor(
     private val tvMaze: com.ultratv.tv.nativeapp.data.extmeta.TvMazeRepository,
     private val profileRepo: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
     private val categoryDao: com.ultratv.tv.nativeapp.data.db.CategoryDao,
+    private val tagger: com.ultratv.tv.nativeapp.data.repo.PosterTagger,
     private val lockedStore: com.ultratv.tv.nativeapp.data.prefs.LockedChannelsStore,
     private val channelDao: com.ultratv.tv.nativeapp.data.db.ChannelDao,
     private val movieDao: com.ultratv.tv.nativeapp.data.db.MovieDao,
@@ -255,21 +256,21 @@ class HomeViewModel @Inject constructor(
     /** Derniers films / séries ajoutés par le fournisseur. */
     val latestMovies: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.latestMoviesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "MOVIE", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it, markNew = false)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val latestSeries: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.latestSeriesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "SERIES", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** « Films / séries les mieux notés » : note du fournisseur (ou de TMDB une fois la fiche ouverte). */
     val topMovies: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.topRatedMoviesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "MOVIE", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val topSeries: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.topRatedSeriesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "SERIES", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** « Parce que vous avez regardé X » : films proches du dernier film regardé (calcul local, sans Trakt). */
@@ -280,7 +281,7 @@ class HomeViewModel @Inject constructor(
                 .map { rid -> if (rid == null) null else runCatching { catalog.similarMovies(id, rid, 15) }.getOrNull() }
                 .combine(guard) { r, g -> r?.let { it.first to it.second.filter { m -> g.allows("MOVIE", m.providerId, m.categoryId, m.title) } } }
         }
-        .map { r -> if (r == null) "" to emptyList() else r.first to r.second.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating) } }
+        .map { r -> if (r == null) "" to emptyList() else r.first to r.second.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "" to emptyList())
 
     /**

@@ -47,8 +47,12 @@ import com.ultratv.tv.nativeapp.data.repo.VersionQuality
 import com.ultratv.tv.nativeapp.data.versions.VersionLogic
 import com.ultratv.tv.nativeapp.data.versions.VersionOption
 import com.ultratv.tv.nativeapp.data.versions.VersionSet
+import com.ultratv.tv.nativeapp.data.repo.PosterTag
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.tuttoTagDual
+import com.ultratv.tv.nativeapp.i18n.tuttoTagDubbed
+import com.ultratv.tv.nativeapp.i18n.tuttoTagSubbed
 import com.ultratv.tv.nativeapp.i18n.versionAllChip
 import com.ultratv.tv.nativeapp.i18n.versionChipSelected
 import com.ultratv.tv.nativeapp.i18n.versionPanelCount
@@ -111,6 +115,14 @@ class VersionsUi(
     val selected: VersionUi? get() = all.firstOrNull { it.remoteId == selectedRemoteId }
 }
 
+/** « Dublado », « Legendado », « Dual áudio » ; null quando a lista não diz. */
+internal fun soundLabel(t: PosterTag?, D: DesignStrings): String? = when (t) {
+    PosterTag.DUBBED -> D.tuttoTagDubbed
+    PosterTag.SUBBED -> D.tuttoTagSubbed
+    PosterTag.DUAL -> D.tuttoTagDual
+    else -> null
+}
+
 /** Pastille de qualité courte d'une version : « 4K », « FHD »… */
 private fun badgeOf(o: VersionOption): String? = when (o.quality) {
     VersionQuality.UHD8K -> "8K"
@@ -131,7 +143,8 @@ fun buildVersionsUi(set: VersionSet?, D: DesignStrings, hourUnit: String, minUni
         val lang = if (o.lang.isBlank()) null else langLabel(o.lang, D)
         return VersionUi(
             remoteId = o.remoteId,
-            quality = o.quality.label ?: D.versionQualityUnknown,
+            // « HD · Legendado » : o que muda de uma cópia para a outra vem primeiro.
+            quality = listOfNotNull(o.quality.label, soundLabel(o.sound, D)).joinToString(" · ").ifEmpty { D.versionQualityUnknown },
             // Nom de catégorie lisible : sans lettres décoratives (« ⁴ᴷ ³⁸⁴⁰ᴾ ») ni symboles des fournisseurs.
             detail = listOfNotNull(lang, o.categoryName?.let(TitleCleaner::stripDecorations)?.takeIf { it.isNotBlank() }).joinToString(" · "),
             audio = o.audio,

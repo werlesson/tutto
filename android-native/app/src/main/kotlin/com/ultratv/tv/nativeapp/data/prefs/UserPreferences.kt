@@ -114,6 +114,8 @@ data class UserPrefs(
     val tunneledPlayback: Boolean = false,
     /** Direct plein écran : faux = Gauche / Droite zappent et Haut / Bas affichent les infos (défaut) ; vrai = l'inverse. */
     val zapVertical: Boolean = false,
+    /** « Ainda está assistindo? » entre episódios, quando ninguém mexe no controle. */
+    val askStillWatching: Boolean = true,
     /** Rendu vidéo : "auto" (TextureView sur NVIDIA Shield, SurfaceView ailleurs), "surface" ou "texture". */
     val videoSurface: String = "auto",
     /** Prefer the software (FFmpeg / libavcodec via system) decoder over the
@@ -254,6 +256,7 @@ class UserPreferencesStore @Inject constructor(
         val maxHeight = stringPreferencesKey("max_video_height")
         val tunneledPlayback = booleanPreferencesKey("tunneled_playback")
         val zapVertical = booleanPreferencesKey("zap_vertical")
+        val askStillWatching = booleanPreferencesKey("ask_still_watching")
         val videoSurface = stringPreferencesKey("video_surface")
         val preferSwDec = booleanPreferencesKey("prefer_software_decoder")
         val epgOffsetMin = intPreferencesKey("epg_offset_min")
@@ -336,6 +339,7 @@ class UserPreferencesStore @Inject constructor(
             maxHeight = p[Keys.maxHeight] ?: "auto",
             tunneledPlayback = p[Keys.tunneledPlayback] ?: false,
             zapVertical = p[Keys.zapVertical] ?: false,
+            askStillWatching = p[Keys.askStillWatching] ?: true,
             videoSurface = p[Keys.videoSurface] ?: "auto",
             preferSoftwareDecoder = p[Keys.preferSwDec] ?: false,
             epgTimeOffsetMin = p[Keys.epgOffsetMin] ?: 0,
@@ -400,6 +404,7 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setBufferSeconds(v: Int) = update { it[Keys.bufferSec] = v.coerceIn(5, 300) }
     suspend fun setAutoFrameRate(v: Boolean) = update { it[Keys.autoFrameRate] = v }
     suspend fun setZapVertical(v: Boolean) = update { it[Keys.zapVertical] = v }
+    suspend fun setAskStillWatching(v: Boolean) = update { it[Keys.askStillWatching] = v }
     suspend fun setTunneledPlayback(v: Boolean) = update { it[Keys.tunneledPlayback] = v }
     suspend fun setVideoQuality(v: String) = update { it[Keys.videoQuality] = v }
     suspend fun setMaxHeight(v: String) = update { it[Keys.maxHeight] = v }

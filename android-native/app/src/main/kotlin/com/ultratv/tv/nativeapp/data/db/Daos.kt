@@ -591,6 +591,13 @@ interface MovieDao {
     @Query("SELECT COUNT(*) FROM movie WHERE providerId = :pid")
     fun observeCount(pid: Long): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM movie WHERE providerId = :pid")
+    suspend fun countIn(pid: Long): Int
+
+    /** Filmes que entraram na lista depois de [since] (segundos Unix) : índice (providerId, addedKey). */
+    @Query("SELECT COUNT(*) FROM movie WHERE providerId = :pid AND addedKey >= :since")
+    suspend fun countAddedSince(pid: Long, since: Long): Int
+
     /** Nombre de films d'une catégorie (« Mes bibliothèques » : dossiers d'un partage NAS). */
     @Query("SELECT COUNT(*) FROM movie WHERE providerId = :pid AND categoryId = :cat")
     suspend fun countInCategory(pid: Long, cat: String): Int

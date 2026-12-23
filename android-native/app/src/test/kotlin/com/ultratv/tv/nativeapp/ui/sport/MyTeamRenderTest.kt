@@ -62,6 +62,8 @@ class MyTeamRenderTest {
         }
         rule.waitForIdle()
         press(Key.ShiftLeft)
+        rule.mainClock.advanceTimeBy(1_000)     // o foco inicial tenta de novo até a lista estar desenhada
+        rule.waitForIdle()
     }
 
     private fun press(k: Key) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle() }

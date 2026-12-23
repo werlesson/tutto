@@ -22,6 +22,8 @@ data class VersionOption(
     val watchedAt: Long = 0L,
     /** Durée du film en minutes si la liste la donne (null sinon : rien n'est inventé). */
     val runtimeMin: Int? = null,
+    /** Dublado, Legendado ou Dual áudio, se o nome ou a categoria o anuncia ; null senão. */
+    val sound: com.ultratv.tv.nativeapp.data.repo.PosterTag? = null,
 ) {
     /** Copie commencée (au moins une position de lecture enregistrée). */
     val started: Boolean get() = progressMs > 0L

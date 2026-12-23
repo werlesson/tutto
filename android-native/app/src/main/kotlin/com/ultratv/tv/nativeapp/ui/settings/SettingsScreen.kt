@@ -3,6 +3,8 @@ package com.ultratv.tv.nativeapp.ui.settings
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
+import com.ultratv.tv.nativeapp.i18n.tuttoStillSetting
+import com.ultratv.tv.nativeapp.i18n.tuttoStillSettingHint
 import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.i18n.channelLogos
 import com.ultratv.tv.nativeapp.i18n.channelNumberingLabel
@@ -1010,6 +1012,7 @@ private fun PlaybackPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         if (adv(AdvancedRow.PREFERRED_QUALITY)) PrefRow(D.preferredQuality, qualityLabel(D, p.preferredQuality), hint = D.preferredQualityHint) { choice = "pq" }
         PrefRow(D.externalPlayer, if (p.defaultPlayer == DefaultPlayer.EXTERNAL) D.on else D.none) { choice = "ext" }
         SwitchPrefRow(D.autoNext, p.autoPlayNextEpisode) { app.setAutoPlayNext(it) }
+        if (p.autoPlayNextEpisode && !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.tuttoStillSetting, p.askStillWatching, hint = D.tuttoStillSettingHint) { app.setAskStillWatching(it) }
         SwitchPrefRow(D.resumePlayback, p.resumePlayback) { app.setResumePlayback(it) }
         if (adv(AdvancedRow.AUTO_FPS)) SwitchPrefRow(D.autoFps, p.autoFrameRate) { app.setAutoFrameRate(it) }
         if (adv(AdvancedRow.TUNNELED)) SwitchPrefRow(D.tunneledPlayback, p.tunneledPlayback, hint = D.tunneledPlaybackHint) { app.setTunneledPlayback(it) }

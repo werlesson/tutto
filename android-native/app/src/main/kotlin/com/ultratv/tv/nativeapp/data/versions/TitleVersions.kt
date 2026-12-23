@@ -67,6 +67,7 @@ class TitleVersions @Inject constructor(
         return VersionOption(
             entityId = id, remoteId = remoteId, categoryId = categoryId, categoryName = catName, lang = lang, quality = VersionQuality.of(name, catName),
             audio = VersionLogic.audioIn(name, catName), hasPoster = poster, progressMs = progress, durationMs = duration, watchedAt = watchedAt, runtimeMin = runtimeMin,
+            sound = com.ultratv.tv.nativeapp.data.repo.PosterTags.run { sound(name) ?: sound(catName) },
         )
     }
 

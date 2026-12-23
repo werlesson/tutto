@@ -134,7 +134,7 @@ object TitleCleaner {
         if (!live) {
             val d = dottedYear.find(s)
             if (year == null && d != null) year = d.groupValues[1].toInt()
-            s = tidy(s)
+            s = tidy(PosterTags.withoutSoundMark(s))
         }
         if (s.isEmpty()) s = raw.trim()
         return Cleaned(s, year, quality)

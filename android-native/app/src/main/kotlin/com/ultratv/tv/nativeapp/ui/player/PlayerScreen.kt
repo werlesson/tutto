@@ -603,6 +603,16 @@ class PlayerViewModel @Inject constructor(
         return i >= 0 && i + 1 < all.size
     }
 
+    /** Até [n] filmes parecidos com o que acabou, com capa ; vazio fora de um filme do catálogo. */
+    suspend fun similarToCurrent(n: Int): List<com.ultratv.tv.nativeapp.ui.player.after.AfterFilmPick> {
+        val c = playback.current.value?.takeIf { it.kind == "MOVIE" } ?: return emptyList()
+        val seen = movieDao.byRemoteId(c.providerId, c.remoteId) ?: return emptyList()
+        // Nem outra cópia do mesmo filme, nem duas cópias do mesmo parecido (mesma regra da página do filme).
+        return com.ultratv.tv.nativeapp.ui.common.uiAttempt("player", "parecidos") { catalogRepo.similarMovies(c.providerId, c.remoteId, n + 6)?.second }.getOrNull().orEmpty()
+            .filter { !it.poster.isNullOrBlank() && (seen.groupKey.isBlank() || it.groupKey != seen.groupKey) }.distinctBy { it.groupKey.ifBlank { "#${it.id}" } }
+            .take(n).map { com.ultratv.tv.nativeapp.ui.player.after.AfterFilmPick(it.id, it.title, it.poster, it.year) }
+    }
+
     /** Épisode qui suit l'épisode en cours (carte « Épisode suivant dans N s »), sans changer l'élément courant ; null en fin de série. */
     suspend fun peekNextEpisode(): NextEpisodeInfo? {
         val c = playback.current.value ?: return null
@@ -897,10 +907,28 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         }
     }
     // Épisode terminé : marqué vu, puis l'épisode suivant démarre (Réglages › Lecture › Épisode suivant automatique).
+    // Na TV : sem ninguém mexer no controle por vários episódios, pergunta antes do próximo ([StillWatching]).
+    val stillWatching = remember { com.ultratv.tv.nativeapp.ui.player.after.StillWatching(android.os.SystemClock.elapsedRealtime()) }
+    var askNext by remember { mutableStateOf<NextEpisodeInfo?>(null) }
+    var afterFilm by remember { mutableStateOf<List<com.ultratv.tv.nativeapp.ui.player.after.AfterFilmPick>?>(null) }
     LaunchedEffect(state.phase) {
         if (state.phase != Phase.ENDED || isLive || item?.kind != "EPISODE" || !latestPrefs.autoPlayNextEpisode) return@LaunchedEffect
         session.engine?.let { e -> val d = e.durationMs.coerceAtLeast(0); if (d > 0) { vm.recordProgress(d, d); vm.scrobbleStop(d, d) } }
-        vm.nextEpisode()?.let { currentUrl = it.streamUrl }
+        if (!touch && latestPrefs.askStillWatching && stillWatching.shouldAsk(android.os.SystemClock.elapsedRealtime())) {
+            vm.peekNextEpisode()?.let { overlayVisible = false; askNext = it; return@LaunchedEffect }
+        }
+        vm.nextEpisode()?.let { stillWatching.advanced(); currentUrl = it.streamUrl }
+    }
+    // Fim do filme : até três parecidos e « Voltar » ; sem parecidos, volta direto para a página do filme. Só quando o filme foi
+    // mesmo até o fim : uma transmissão cortada no meio também « termina », e aí a tela continua como estava.
+    LaunchedEffect(state.phase) {
+        if (state.phase != Phase.ENDED || isLive || touch || item?.kind != "MOVIE") return@LaunchedEffect
+        val e = session.engine ?: return@LaunchedEffect
+        val d = e.durationMs
+        if (d <= 0 || e.positionMs < d / 10 * 9) return@LaunchedEffect
+        vm.recordProgress(d, d); vm.scrobbleStop(d, d)
+        val picks = vm.similarToCurrent(3)
+        if (picks.isEmpty()) onBack() else { overlayVisible = false; afterFilm = picks }
     }
     // Application quittée (Accueil, autre appli, veille) hors image dans l'image : plus de son en arrière-plan.
     // Au retour, le direct repart au bord du direct ; un film reprend où il en était.
@@ -1472,6 +1500,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                     return@onPreviewKeyEvent true
                 }
                 if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                stillWatching.touched(android.os.SystemClock.elapsedRealtime())
                 // Retour n'est JAMAIS consommé ici : c'est le BackHandler qui ferme ce qui est ouvert puis quitte le lecteur.
                 // Avant, commandes masquées (film / épisode), Retour servait à les afficher : l'appui « Down » consommé, Android 11
                 // et antérieurs ne déclenchaient jamais le retour ; la touche suivante masquait les commandes, et ainsi de suite
@@ -1480,7 +1509,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 // Volume : toujours laissé à Android (sinon les boutons du téléphone n'avaient aucun effet en direct).
                 if (com.ultratv.tv.nativeapp.ui.player.osd.LiveOsdLogic.isSystemPassThrough(ev.nativeKeyEvent.keyCode)) return@onPreviewKeyEvent false
                 // Fenêtre de code ou fiche programme ouverte : elles gèrent leurs propres touches.
-                if (pinPending != null || infoOpen) return@onPreviewKeyEvent false
+                if (pinPending != null || infoOpen || askNext != null || afterFilm != null) return@onPreviewKeyEvent false
                 // Panneau d'erreur affiché : ses boutons (Réessayer, Chaîne suivante, Fermer) reçoivent les touches. Avant, le
                 // direct les interceptait (Bas zappait, Gauche/Droite « engageaient » des commandes masquées, OK ouvrait la liste) :
                 // aucun bouton n'était sélectionnable à la télécommande.
@@ -1788,6 +1817,19 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 title = pp.channel.title,
                 onUnlocked = { vm.guard.grant()?.let { currentUrl = it }; touch() },
                 onCancel = { vm.guard.cancel() },
+            )
+        }
+        askNext?.let { nx ->
+            com.ultratv.tv.nativeapp.ui.player.after.StillWatchingDialog(
+                D, "${nx.number}. ${nx.title}".trimEnd('.', ' '),
+                onStay = { stillWatching.touched(android.os.SystemClock.elapsedRealtime()); askNext = null; scope.launch { vm.nextEpisode()?.let { currentUrl = it.streamUrl } } },
+                onLeave = onBack,
+            )
+        }
+        afterFilm?.let { picks ->
+            com.ultratv.tv.nativeapp.ui.player.after.AfterFilm(
+                D, com.ultratv.tv.nativeapp.data.repo.TitleCleaner.clean(item?.title ?: title).title, picks,
+                onPick = { p -> onNavigate?.invoke(com.ultratv.tv.nativeapp.nav.Routes.movieDetail(p.id)) ?: onBack() }, onBack = onBack,
             )
         }
         if (sleepMenu) com.ultratv.tv.nativeapp.ui.player.sleep.SleepMenu(

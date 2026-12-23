@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.ultratv.tv.nativeapp.data.repo.PosterTag
 import com.ultratv.tv.nativeapp.i18n.AppLang
 import com.ultratv.tv.nativeapp.i18n.I18n
 import com.ultratv.tv.nativeapp.i18n.LocalDs
@@ -57,6 +58,14 @@ class CatalogRenderTest {
         PosterItem(
             id = (prefix.hashCode() + i).toLong(), title = "$prefix $i", poster = null, year = 2015 + i % 10, rating = 6.0 + (i % 4) * 0.7,
             lang = if (i % 3 == 0) "FR" else "", watched = i == 4, progress = if (i == 2) 0.25f else if (i == 3) 0.6f else 0f,
+            tags = when (i) {
+                1 -> listOf(PosterTag.NEW, PosterTag.DUBBED, PosterTag.UHD)
+                2 -> listOf(PosterTag.SUBBED)
+                4 -> listOf(PosterTag.DUAL)
+                5 -> listOf(PosterTag.NEW)
+                6 -> listOf(PosterTag.UHD)
+                else -> emptyList()
+            },
         )
     }
 

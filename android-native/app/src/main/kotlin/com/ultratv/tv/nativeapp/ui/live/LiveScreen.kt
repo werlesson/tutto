@@ -761,11 +761,11 @@ internal fun Preview(
     startOverFocus: FocusRequester = remember { FocusRequester() },
 ) {
     // O quadro da prévia fica sempre na tela: o vídeo quando toca, senão a marca do canal (carregando, travado ou prévia desligada).
-    // Pior caso, em unidades de tela: quadro 340, linha 40, título 96, descrição 76, andamento 38, botão 60, a seguir 148 e
-    // seis espaços de 16 = 894, dentro dos 906 disponíveis.
-    Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
+    // Pior caso, em unidades de tela: quadro 374 (16:9), linha 40, título 96, descrição 76, andamento 38, botão 60, a seguir 148 e
+    // seis espaços de 12 = 904, dentro dos 906 disponíveis.
+    Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
         if (channel == null) return@Column
-        Box(Modifier.fillMaxWidth().height(340.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(374.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
             val mark: @Composable () -> Unit = { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }
             if (video != null) video(mark) else mark()
         }

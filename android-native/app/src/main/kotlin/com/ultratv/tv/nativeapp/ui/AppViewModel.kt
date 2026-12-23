@@ -59,6 +59,7 @@ class AppViewModel @Inject constructor(
     fun setBufferSeconds(v: Int) = viewModelScope.launch { store.setBufferSeconds(v) }
     fun setAutoFrameRate(v: Boolean) = viewModelScope.launch { store.setAutoFrameRate(v) }
     fun setZapVertical(v: Boolean) = viewModelScope.launch { store.setZapVertical(v) }
+    fun setAskStillWatching(v: Boolean) = viewModelScope.launch { store.setAskStillWatching(v) }
     fun setTunneledPlayback(v: Boolean) = viewModelScope.launch { store.setTunneledPlayback(v) }
     fun setVideoQuality(v: String) = viewModelScope.launch { store.setVideoQuality(v) }
     fun setMaxHeight(v: String) = viewModelScope.launch { store.setMaxHeight(v) }
