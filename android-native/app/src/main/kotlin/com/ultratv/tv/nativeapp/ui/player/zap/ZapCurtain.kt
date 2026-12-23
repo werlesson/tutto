@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -141,11 +142,15 @@ private fun DrawScope.curtain(dark: Color, green: Color, open: Float, line: Floa
     val w = size.width * line
     val x = (size.width - w) / 2f
     val h = 6.design.toPx()
-    val halo = 90.design.toPx()
+    val halo = 150.design.toPx()
     val core = Brush.horizontalGradient(listOf(Color.Transparent, green, Color.White, green, Color.Transparent), x, x + w)
     // Com a fresta aberta, a luz acompanha as duas bordas dela.
     for (y in if (slit < h) floatArrayOf(size.height / 2f) else floatArrayOf(lid, size.height - lid)) {
-        drawOval(Brush.radialGradient(listOf(green.copy(alpha = 0.42f), Color.Transparent), Offset(size.width / 2f, y), w / 2f), Offset(x, y - halo / 2f), Size(w, halo), alpha = glow)
+        // Brilho em volta da linha : um círculo suave achatado até a altura do halo.
+        val c = Offset(size.width / 2f, y)
+        withTransform({ scale(w / halo, 1f, c) }) {
+            drawCircle(Brush.radialGradient(0f to green.copy(alpha = 0.5f), 0.4f to green.copy(alpha = 0.2f), 1f to Color.Transparent, center = c, radius = halo / 2f), halo / 2f, c, alpha = glow)
+        }
         drawRect(core, Offset(x, y - h / 2f), Size(w, h), alpha = glow)
     }
 }

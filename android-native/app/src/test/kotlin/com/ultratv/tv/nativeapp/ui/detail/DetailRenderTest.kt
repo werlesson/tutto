@@ -96,8 +96,18 @@ class DetailRenderTest {
         )
     }
 
-    private fun seriesData(): SeriesDetailData {
+    /** Paisagem de teste, clara e escura, para ver se o texto fica legível por cima. */
+    private fun landscapeArt(): String {
+        val b = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 720f, intArrayOf(0xFF4F86A8.toInt(), 0xFFF0C27A.toInt(), 0xFFC2703A.toInt()), null, android.graphics.Shader.TileMode.CLAMP); c.drawRect(0f, 0f, 1280f, 720f, p); p.shader = null
+        p.color = 0xFFFFF2CF.toInt(); c.drawCircle(880f, 210f, 90f, p)
+        p.color = 0xFF7A3F2A.toInt(); c.drawPath(android.graphics.Path().apply { moveTo(0f, 520f); lineTo(420f, 380f); lineTo(760f, 540f); lineTo(1080f, 360f); lineTo(1280f, 470f); lineTo(1280f, 720f); lineTo(0f, 720f); close() }, p)
+        return File.createTempFile("paisagem", ".png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.absolutePath
+    }
+
+    private fun seriesData(art: String? = null): SeriesDetailData {
         val series = SeriesEntity(
+            backdrop = art,
             providerId = 1, remoteId = "s1", name = "Les Gardiens du phare", poster = null, categoryId = null, year = 2023, rating = 8.1,
             plot = tr("Sur une île coupée du monde, trois gardiens découvrent que le phare guide autre chose que des bateaux.", "Sur une île coupée du monde, trois gardiens découvrent que le phare guide autre chose que des bateaux.", "Em uma ilha isolada, três faroleiros descobrem que o farol guia mais do que barcos."),
             genre = "Drame", cast = "Mara Aubin, Yann Kerel, Léa Tanguy, Paul Guen, Sofia Ruiz, Noé Bastin",
@@ -123,9 +133,9 @@ class DetailRenderTest {
         )
     }
 
-    private fun renderSeries(file: String, light: Boolean): Int = capture(file, light) {
+    private fun renderSeries(file: String, light: Boolean, art: String? = null): Int = capture(file, light) {
         SeriesDetailTvContent(
-            data = seriesData(), onSeason = {}, onPlayTarget = {}, onPlayEpisode = {}, onOpenPerson = {}, onBack = {},
+            data = remember { seriesData(art) }, onSeason = {}, onPlayTarget = {}, onPlayEpisode = {}, onOpenPerson = {}, onBack = {},
             onLongPressEpisode = {}, downloadLabel = tr("Télécharger la saison", "Download season", "Baixar temporada"), onDownloadSeason = {},
             favorite = { V2IconButton("M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z", "Favori", {}) }, trakt = {},
         )
@@ -164,6 +174,13 @@ class DetailRenderTest {
 
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filme() { lang = AppLang.PortugueseBr; renderMovie("filme-detalhe-tv-pt.png", light = false) }
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie() { lang = AppLang.PortugueseBr; renderSeries("serie-detalhe-tv-pt.png", light = false) }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie_com_arte() {
+        lang = AppLang.PortugueseBr; renderSeries("serie-arte-tv-pt.png", light = false, art = landscapeArt())
+        rule.waitUntil(15_000) { val b = rule.onRoot().captureToImage().asAndroidBitmap(); android.graphics.Color.red(b.getPixel(1320, 315)) > 220 }
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(outDir, "serie-arte-tv-pt.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     /** Depois de descer : temporadas e episódios em cima, arte escurecida. */
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie_episodios() {
