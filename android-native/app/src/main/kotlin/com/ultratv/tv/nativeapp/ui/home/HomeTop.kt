@@ -43,6 +43,7 @@ import com.ultratv.tv.nativeapp.i18n.tuttoGameSee
 import com.ultratv.tv.nativeapp.i18n.tuttoLastChannel
 import com.ultratv.tv.nativeapp.i18n.tuttoTodayAt
 import com.ultratv.tv.nativeapp.i18n.tuttoTomorrowAt
+import com.ultratv.tv.nativeapp.i18n.tuttoDayAt
 import com.ultratv.tv.nativeapp.ui.common.EpgClock
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design
@@ -132,6 +133,7 @@ internal fun GameCard(g: GameOfDay, hideScore: Boolean, clock: State<Long>, modi
         val soft = if (f) Ux.OnFocus2 else Ux.Text2
         Column(Modifier.fillMaxSize().padding(horizontal = 30.design, vertical = 32.design), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
+                if (g.mine) com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 26.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
                 Text(g.league, color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (g.live) {
                     Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Live))
@@ -163,9 +165,17 @@ internal fun gameFooter(D: DesignStrings, g: GameOfDay, now: Long): String {
     if (g.live) return if (channel != null) D.tuttoGameOn(channel) else D.tuttoGameSee
     val start = g.match.startMs ?: return channel ?: D.tuttoGameSee
     val hour = EpgClock.wall(start)
-    val at = if (sameDay(start, now)) D.tuttoTodayAt(hour) else D.tuttoTomorrowAt(hour)
+    val at = when {
+        sameDay(start, now) -> D.tuttoTodayAt(hour)
+        sameDay(start, now + 86_400_000L) -> D.tuttoTomorrowAt(hour)
+        else -> D.tuttoDayAt(weekday(D, start), hour)
+    }
     return if (channel != null) "$at · $channel" else at
 }
+
+/** « sáb. 26 » : o jogo do time seguido aparece alguns dias antes. */
+private fun weekday(D: DesignStrings, ms: Long): String =
+    java.text.SimpleDateFormat("EEE d", com.ultratv.tv.nativeapp.i18n.DisplayLocale.latin(D.locale)).apply { timeZone = EpgClock.timeZone() }.format(java.util.Date(ms)).replaceFirstChar { it.titlecase(D.locale) }
 
 private fun sameDay(a: Long, b: Long): Boolean {
     fun day(ms: Long) = java.util.Calendar.getInstance(EpgClock.timeZone()).apply { timeInMillis = ms }.let { it.get(java.util.Calendar.YEAR) to it.get(java.util.Calendar.DAY_OF_YEAR) }

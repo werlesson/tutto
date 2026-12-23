@@ -155,6 +155,14 @@ class HomeRenderTest {
         rule.onNodeWithText("Continuar").assertIsFocused()
         rule.onNodeWithText("Passa em Canal Arena").assertExists()
     }
+    /** Time seguido: o próximo jogo aparece com o coração, o dia e o canal. */
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_meuTime() {
+        lang = AppLang.PortugueseBr
+        val start = System.currentTimeMillis() + 3 * 86_400_000L
+        val m = LeagueMatch("1", start, null, "Azul", "Maré Alta", null, null, null, null, MatchState.PRE, null, null)
+        render(light = false, file = "home-tv-pt-time.png", sport = true, last = lastPt, game = GameOfDay(m, "Brasileirão Série A", channel(2, 2, "Canal Arena"), live = false, mine = true))
+        rule.onNodeWithText("· Canal Arena", substring = true).assertExists()
+    }
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_ultimoCanal_semJogo() {
         lang = AppLang.PortugueseBr
         render(light = false, file = "home-tv-pt-destaque.png", sport = false, last = lastPt)

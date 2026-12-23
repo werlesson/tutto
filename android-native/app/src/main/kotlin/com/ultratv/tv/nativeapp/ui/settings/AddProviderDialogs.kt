@@ -157,6 +157,8 @@ fun AddProviderDialog(
     onBack: (() -> Unit)? = null,
     /** Étape de l'assistant « Ma bibliothèque » (1 à 3) : affiche le bandeau d'étapes en tête ; null = dialogue ordinaire. */
     step: Int? = null,
+    /** TV: cartão à esquerda do formulário (preencher pelo celular). Some com o teclado aberto, que precisa do espaço. */
+    side: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val S = LocalStrings.current
@@ -245,6 +247,8 @@ fun AddProviderDialog(
             val maxH = (maxHeight - safeV * 2 - imeHeight).coerceAtLeast(if (compact) 160.dp else 240.dp)
             Box(Modifier.padding(top = if (imeHeight > 0.dp) safeV else 0.dp)) {
             CompositionLocalProvider(LocalSubmitFocus provides submitFocus, LocalSubmitAttempted provides attempted, LocalFieldFocused provides fieldFocused, LocalImeAskedAt provides imeAskedAt) {
+                Row(horizontalArrangement = Arrangement.spacedBy(28.design), verticalAlignment = Alignment.CenterVertically) {
+                if (side != null && !compact) side()
                 Column(
                     modifier = Modifier
                         .width(1000.design)
@@ -289,6 +293,7 @@ fun AddProviderDialog(
                         Text(D.formHintIme, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                         Text(D.formHintBack, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                     }
+                }
                 }
             }
             }
@@ -472,7 +477,9 @@ fun XtreamDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.r
     val D = LocalDs.current
     val urlOk = url.isBlank() || isValidHttpUrl(url)
     val canSubmit = isValidHttpUrl(url) && user.isNotBlank() && pass.isNotBlank() && !busy
+    val phone = rememberPhoneForm(enabled = initial == null, login = true) { s -> name = s.name; url = s.url; user = s.user; pass = s.password; if (!busy) onSubmit(s.name, s.url, s.user, s.password) }
     AddProviderDialog(
+        side = phone,
         title = "Xtream Codes",
         subtitle = if (initial != null) D.sourceEditTitle else D.formSubXtream,
         icon = Icons.Monitor,
@@ -499,7 +506,9 @@ fun M3uDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.repo
     val D = LocalDs.current
     val urlOk = url.isBlank() || isValidHttpUrl(url)
     val recognized = com.ultratv.tv.nativeapp.data.net.XtreamUrl.parse(url) != null
+    val phone = rememberPhoneForm(enabled = initial == null, login = false) { s -> name = s.name; url = s.url; if (!busy) onSubmit(s.name, s.url) }
     AddProviderDialog(
+        side = phone,
         title = "M3U",
         subtitle = if (initial != null) D.sourceEditTitle else D.formSubM3u,
         icon = Icons.List,

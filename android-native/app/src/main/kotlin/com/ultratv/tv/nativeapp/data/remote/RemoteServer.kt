@@ -18,7 +18,7 @@ import java.net.Socket
  * refuse tout client hors réseau local. Le routage et le jeton sont dans [RemoteRouter].
  */
 class RemoteServer(
-    private val router: RemoteRouter,
+    private val router: HttpHandler,
     bindAddress: InetAddress,
     firstPort: Int = DEFAULT_PORT,
     private val localOnly: Boolean = true,

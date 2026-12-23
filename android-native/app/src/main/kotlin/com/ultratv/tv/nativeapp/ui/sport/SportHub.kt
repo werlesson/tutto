@@ -95,6 +95,7 @@ import com.ultratv.tv.nativeapp.i18n.sportUpcomingShort
 import com.ultratv.tv.nativeapp.i18n.sportLiveNow
 import com.ultratv.tv.nativeapp.i18n.sportUpcomingSub
 import com.ultratv.tv.nativeapp.i18n.tuttoMatchDetails
+import com.ultratv.tv.nativeapp.i18n.tuttoMyTeam
 import com.ultratv.tv.nativeapp.i18n.tuttoSportHint
 import com.ultratv.tv.nativeapp.i18n.tuttoSportSoon
 import com.ultratv.tv.nativeapp.i18n.tuttoWatchOn
@@ -131,6 +132,9 @@ internal data class HubState(
     val onRevealTable: (String) -> Unit = {},
     val onFullTable: () -> Unit = {},
     val onCustomize: () -> Unit = {},
+    /** Time seguido (nome) e a escolha dele; null = sem a escolha (rendus de test). */
+    val team: String? = null,
+    val onTeam: (() -> Unit)? = null,
 )
 
 // ───────────────────────── éléments communs ─────────────────────────
@@ -198,12 +202,13 @@ internal fun RowScope.ChanChips(channels: List<SportEntry>, max: Int = 3, fontSp
 
 /** Filtro de competição: o escolhido é verde-escuro; o claro fica só para o foco. */
 @Composable
-private fun LeaguePill(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun LeaguePill(label: String, selected: Boolean, icon: String? = null, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.NowTint else Ux.Card, focusedBg = Ux.Cta,
         focusedScale = 1f, ringWidth = 5.design, modifier = Modifier.height(60.designT),
     ) { f ->
-        Box(Modifier.padding(horizontal = 26.design).height(60.designT), contentAlignment = Alignment.Center) {
+        Row(Modifier.padding(horizontal = 26.design).height(60.designT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
+            if (icon != null) com.ultratv.tv.nativeapp.ui.design.DIcon(icon, 24.design, Ux.pickInk(f, selected, Ux.Text2), fill = selected)
             Text(label, color = if (f) Ux.TextOnLight else if (selected) Ux.AccentInk else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
@@ -215,11 +220,12 @@ private fun LeaguePill(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun LeaguePills(D: DesignStrings, hub: HubState, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
         LazyRow(Modifier.weight(1f).focusRestorer().focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.design)) {
-            item(key = "all") { LeaguePill(D.catAll, hub.all, hub.onAll) }
+            item(key = "all") { LeaguePill(D.catAll, hub.all, onClick = hub.onAll) }
             uniqueItems(hub.lg.visible, key = { it.key }) { l -> LeaguePill(l.name, !hub.all && l.key == hub.lg.selected) { hub.onSelect(l.key) } }
         }
         // « Mes ligues » reste visible au bout de la rangée, même quand les pastilles défilent.
-        LeaguePill(D.sportMyLeagues, false, hub.onCustomize)
+        hub.onTeam?.let { LeaguePill(hub.team ?: D.tuttoMyTeam, hub.team != null, icon = com.ultratv.tv.nativeapp.ui.design.Icons.Heart, onClick = it) }
+        LeaguePill(D.sportMyLeagues, false, onClick = hub.onCustomize)
     }
 }
 

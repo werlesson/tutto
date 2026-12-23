@@ -7,7 +7,7 @@ package com.ultratv.tv.nativeapp.data.remote
  */
 object RemotePage {
     fun html(lang: String): String {
-        val l = if (lang in setOf("fr", "en", "es", "ar")) lang else "en"
+        val l = if (lang in setOf("pt", "fr", "en", "es", "ar")) lang else "en"
         return TEMPLATE.replace("__LANG__", l).replace("__DIR__", if (l == "ar") "rtl" else "ltr")
     }
 
@@ -18,7 +18,7 @@ object RemotePage {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<title>Ultra TV</title>
+<title>Tutto+</title>
 <style>
 :root{--bg:#0b0b0f;--surf:#16161d;--surf2:#20202a;--line:#2b2b38;--text:#f2f2f6;--mut:#9a9aae;--acc:#067A51;--acc2:#a18bff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -87,6 +87,7 @@ main{padding:10px 16px}
 var L='__LANG__';
 var T={
 fr:{ph:'Rechercher sur la TV…',movie:'Films',series:'Séries',live:'Direct',type:'Tapez au moins 2 lettres.',none:'Aucun résultat.',idle:'Rien en lecture',pad:'Flèches',back:'Retour',opened:'Ouvert sur la TV',err:'Action impossible.',auth:'Lien expiré : scannez de nouveau le code sur la TV.',off:'Connexion perdue avec la TV.'},
+pt:{ph:'Buscar na TV…',movie:'Filmes',series:'Séries',live:'Ao vivo',type:'Digite pelo menos 2 letras.',none:'Nada encontrado.',idle:'Nada tocando',pad:'Setas',back:'Voltar',opened:'Abriu na TV',err:'Não deu certo.',auth:'Este link venceu: aponte a câmera para o código da TV de novo.',off:'Sem conexão com a TV.'},
 en:{ph:'Search on the TV…',movie:'Movies',series:'Series',live:'Live',type:'Type at least 2 letters.',none:'No results.',idle:'Nothing playing',pad:'D-pad',back:'Back',opened:'Opened on the TV',err:'Could not do that.',auth:'Link expired: scan the code on the TV again.',off:'Lost connection to the TV.'},
 es:{ph:'Buscar en la TV…',movie:'Películas',series:'Series',live:'Directo',type:'Escribe al menos 2 letras.',none:'Sin resultados.',idle:'Nada en reproducción',pad:'Flechas',back:'Atrás',opened:'Abierto en la TV',err:'No se pudo.',auth:'Enlace caducado: escanea de nuevo el código en la TV.',off:'Conexión perdida con la TV.'},
 ar:{ph:'ابحث على التلفاز…',movie:'أفلام',series:'مسلسلات',live:'مباشر',type:'اكتب حرفين على الأقل.',none:'لا نتائج.',idle:'لا شيء قيد التشغيل',pad:'الأسهم',back:'رجوع',opened:'تم الفتح على التلفاز',err:'تعذّر التنفيذ.',auth:'انتهت صلاحية الرابط: امسح الرمز على التلفاز مجددًا.',off:'انقطع الاتصال بالتلفاز.'}

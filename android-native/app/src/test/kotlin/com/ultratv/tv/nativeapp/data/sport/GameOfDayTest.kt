@@ -43,4 +43,34 @@ class GameOfDayTest {
         assertNull(GameOfDayLogic.pick(listOf("A" to listOf(longe, acabou)), emptyList(), now))
         assertNull(GameOfDayLogic.pick(emptyList(), emptyList(), now))
     }
+
+    // ── Meu time ──
+
+    private val fla = MyTeam("CR Flamengo", "brasileirao")
+
+    @Test fun meuTime_oProximoJogoAparece_diasAntes_eComOPrograma() {
+        val sabado = match("7", "Fluminense", "Flamengo", MatchState.PRE, now + 72 * h)
+        val hoje = match("8", "Grêmio", "Internacional", MatchState.LIVE, now - h)
+        val g = GameOfDayLogic.ofTeam(fla, listOf("A" to listOf(hoje, sabado)), emptyList(), now)!!
+        assertEquals("7", g.match.id); assertTrue(g.mine); assertNull(g.channel)
+        val amanha = match("9", "Flamengo", "Bahia", MatchState.PRE, now + 24 * h)
+        val g2 = GameOfDayLogic.ofTeam(fla, listOf("A" to listOf(sabado), "B" to listOf(amanha)), listOf(entry(4, "Flamengo x Bahia", now + 24 * h)), now)!!
+        assertEquals("9", g2.match.id); assertEquals(4L, g2.entry?.channel?.id)
+    }
+
+    @Test fun meuTime_noAr_ganhaDoProximo() {
+        val g = GameOfDayLogic.ofTeam(fla, listOf("A" to listOf(match("7", "Flamengo", "Bahia", MatchState.PRE, now + 24 * h), vivoComCanal)), emptyList(), now)!!
+        assertEquals("2", g.match.id); assertTrue(g.live)
+    }
+
+    @Test fun meuTime_semJogoPerto_deixaOJogoDoDia() {
+        assertNull(GameOfDayLogic.ofTeam(fla, listOf("A" to listOf(vivoSemCanal, match("7", "Flamengo", "Bahia", MatchState.PRE, now + 24 * 9 * h), match("6", "Flamengo", "Santos", MatchState.POST, now - 24 * h))), emptyList(), now))
+    }
+
+    @Test fun meuTime_nomes_e_gravacao() {
+        assertTrue(MyTeam("AS Roma", "seriea").plays(match("1", "Roma", "Lazio", MatchState.PRE, now)))
+        assertEquals(false, MyTeam("Atlético-MG", "brasileirao").plays(match("1", "Atlético-GO", "Bahia", MatchState.PRE, now)))
+        assertEquals(fla, MyTeam.decode(fla.encode()))
+        for (r in listOf(null, "", "semseparador", "|time", "liga|")) assertNull(MyTeam.decode(r))
+    }
 }

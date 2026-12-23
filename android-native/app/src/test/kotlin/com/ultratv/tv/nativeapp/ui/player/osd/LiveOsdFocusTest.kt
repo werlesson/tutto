@@ -68,7 +68,7 @@ class LiveOsdFocusTest {
     @Test fun direita_passaPorTodosOsBotoes_naOrdem() {
         show()
         rule.onNodeWithText("Pause").assertIsFocused()
-        for (label in listOf("Channels", "Audio and subtitles", "Picture", "Favorite", "More")) {
+        for (label in listOf("From the start", "Channels", "Audio and subtitles", "Picture", "More")) {
             press(Key.DirectionRight)
             rule.onNodeWithText(label).assertIsFocused()
         }
@@ -87,7 +87,7 @@ class LiveOsdFocusTest {
 
     @Test fun imagem_abreNaOpcaoEmUso_okAplicaSemFechar_voltarFecha() {
         show(aspect = AspectMode.FILL)
-        repeat(3) { press(Key.DirectionRight) }
+        repeat(4) { press(Key.DirectionRight) }
         press(Key.Enter)
         rule.onNodeWithText("Fill").assertIsFocused()
         press(Key.DirectionRight); press(Key.Enter)

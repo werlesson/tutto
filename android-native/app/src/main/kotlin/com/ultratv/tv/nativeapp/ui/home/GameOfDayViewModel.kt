@@ -6,6 +6,7 @@ import com.ultratv.tv.nativeapp.data.profile.ProfileRepository
 import com.ultratv.tv.nativeapp.data.repo.ProviderRepository
 import com.ultratv.tv.nativeapp.data.sport.GameOfDay
 import com.ultratv.tv.nativeapp.data.sport.GameOfDayLogic
+import com.ultratv.tv.nativeapp.data.sport.LeagueCatalog
 import com.ultratv.tv.nativeapp.data.sport.LeagueLogic
 import com.ultratv.tv.nativeapp.data.sport.LeagueMatch
 import com.ultratv.tv.nativeapp.data.sport.LeaguePrefs
@@ -45,14 +46,16 @@ class GameOfDayViewModel @Inject constructor(
     /** Modo sem spoiler: o cartão aparece sem o placar. */
     val hideScore: StateFlow<Boolean> = profiles.currentSportNoSpoiler.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
-    val game: StateFlow<GameOfDay?> = combine(pid, followed) { id, list -> id to list }.flatMapLatest { (id, list) ->
+    val game: StateFlow<GameOfDay?> = combine(pid, followed, profiles.currentMyTeam) { id, list, team -> Triple(id, list, team) }.flatMapLatest { (id, list0, team) ->
+        // A competição do time seguido é sempre consultada, mesmo escondida ou fora das primeiras.
+        val list = list0 + listOfNotNull(team?.let { t -> LeagueCatalog.of(t.league) }?.takeIf { l -> list0.none { it.key == l.key } })
         flow {
             if (id == null) { emit(null); return@flow }
             while (true) {
                 val now = System.currentTimeMillis()
                 val entries = sport.load(id, now).entries
                 val byLeague = list.map { l -> l.name to matchesOf(l.key, now) }
-                val game = GameOfDayLogic.pick(byLeague, entries, now)
+                val game = team?.let { GameOfDayLogic.ofTeam(it, byLeague, entries, now) } ?: GameOfDayLogic.pick(byLeague, entries, now)
                 emit(game)
                 delay(if (game?.live == true) LeagueRepository.LIVE_MS else IDLE_MS)
             }

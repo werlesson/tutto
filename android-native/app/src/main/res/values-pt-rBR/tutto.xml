@@ -61,6 +61,15 @@
     <string name="tutto_from_start">Ver do início</string>
     <string name="tutto_remove_from_row">Tirar %1$s daqui</string>
     <string name="tutto_removed_from_row">Tirado daqui. Volta quando você assistir de novo.</string>
+    <string name="tutto_phone_easier">Mais fácil pelo celular</string>
+    <string name="tutto_phone_scan">Aponte a câmera para o código e preencha no celular. Os dois precisam estar no mesmo Wi-Fi.</string>
+    <string name="tutto_phone_got">Recebido. Conectando…</string>
+    <string name="tutto_my_team">Meu time</string>
+    <string name="tutto_my_team_title">Qual é o seu time?</string>
+    <string name="tutto_my_team_sub">O próximo jogo dele aparece no Início, com a hora e o canal.</string>
+    <string name="tutto_my_team_none">Não seguir nenhum</string>
+    <string name="tutto_my_team_empty">Esta competição não tem times para mostrar agora.</string>
+    <string name="tutto_day_at">%1$s, %2$s</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d itens</item>

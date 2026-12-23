@@ -114,6 +114,9 @@ import com.ultratv.tv.nativeapp.ui.common.rememberEpgClock
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
 import com.ultratv.tv.nativeapp.i18n.tuttoNoSourceHint
+import com.ultratv.tv.nativeapp.i18n.tuttoGameSee
+import com.ultratv.tv.nativeapp.i18n.remindSet
+import com.ultratv.tv.nativeapp.i18n.sportRemind
 
 /**
  * Accueil (maquette Accueil.dc.html) : hero « À la une » de 440 px, rails « Reprendre la lecture »
@@ -225,8 +228,8 @@ fun HomeScreen(
     val clock = rememberEpgClock()
     val sportOn = com.ultratv.tv.nativeapp.ui.sport.LocalSportEnabled.current
     // Nombre de directs de sport (tuile « Sport » des raccourcis) : même ViewModel que la rangée « Sport en direct ».
-    val sportLive: Int? = if (sportOn) {
-        val sportVm: com.ultratv.tv.nativeapp.ui.sport.SportViewModel = hiltViewModel()
+    val sportVm: com.ultratv.tv.nativeapp.ui.sport.SportViewModel? = if (sportOn) hiltViewModel() else null
+    val sportLive: Int? = if (sportVm != null) {
         val sportState by sportVm.state.collectAsStateWithLifecycle()
         sportState.live.size
     } else null
@@ -234,8 +237,21 @@ fun HomeScreen(
     val gameVm: GameOfDayViewModel? = if (sportOn) hiltViewModel() else null
     val game = gameVm?.game?.collectAsStateWithLifecycle()?.value
     val hideScore = gameVm?.hideScore?.collectAsStateWithLifecycle()?.value ?: true
+    var askGame by remember { mutableStateOf<com.ultratv.tv.nativeapp.data.sport.GameOfDay?>(null) }
     val openGame: (com.ultratv.tv.nativeapp.data.sport.GameOfDay) -> Unit = remember(playChannel, onGoSport) {
-        { g -> val c = g.channel; if (g.live && c != null) playChannel(c) else onGoSport() }
+        { g -> val c = g.channel; if (g.live && c != null) playChannel(c) else if (g.entry != null) askGame = g else onGoSport() }
+    }
+    // Jogo que ainda vai começar: lembrar, ou ver os outros jogos em Esportes.
+    askGame?.let { g ->
+        com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
+            "${g.match.home} x ${g.match.away}", listOf(true to D.sportRemind, false to D.tuttoGameSee), null,
+            onPick = { remind ->
+                askGame = null
+                val e = g.entry
+                if (!remind || e == null) onGoSport() else { sportVm?.addReminder(e.channel, e.prog); com.ultratv.tv.nativeapp.ui.common.Toaster.ok(D.remindSet) }
+            },
+            onDismiss = { askGame = null },
+        )
     }
 
     HomeTvContent(

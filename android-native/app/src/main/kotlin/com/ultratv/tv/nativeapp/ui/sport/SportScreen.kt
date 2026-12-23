@@ -180,11 +180,15 @@ fun SportScreen(
     var customizing by rememberSaveable { mutableStateOf(false) }
     val lg by lvm.state.collectAsStateWithLifecycle()
     val sheet by lvm.sheet.collectAsStateWithLifecycle()
+    val tvm: MyTeamViewModel = hiltViewModel()
+    val team by tvm.team.collectAsStateWithLifecycle()
+    var pickingTeam by rememberSaveable { mutableStateOf(false) }
     val hub = HubState(
         lg = lg, all = all,
         onAll = { all = true }, onSelect = { k -> all = false; lvm.select(k) },
         onOpenMatch = { m -> lvm.openMatch(m) }, onOpenCard = lvm::openCard, onNoSpoiler = lvm::setNoSpoiler, onRevealTable = lvm::revealTable,
         onFullTable = { fullTable = true }, onCustomize = { customizing = true },
+        team = team?.name, onTeam = { pickingTeam = true },
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalTeamBadges provides badges) {
         Box(Modifier.fillMaxSize().background(Ux.Bg)) {
@@ -207,6 +211,10 @@ fun SportScreen(
                 league = s.league, programme = s.programme,
                 onReveal = { lvm.reveal(s.match.id) }, onPlay = { c -> lvm.closeMatch(); play(c) }, onClose = lvm::closeMatch,
             )
+        }
+        if (pickingTeam) {
+            val ui by tvm.ui.collectAsStateWithLifecycle()
+            MyTeamPicker(D, ui, team, onLeague = tvm::openLeague, onTeam = { t -> tvm.choose(t); pickingTeam = false }, onClose = { pickingTeam = false })
         }
         if (fullTable || customizing) StandingsScreen(D, lg, LeagueActions.of(lvm), customize = customizing, onClose = { fullTable = false; customizing = false })
     }

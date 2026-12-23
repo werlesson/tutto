@@ -29,9 +29,9 @@ object RemoteNet {
 
     fun url(ip: String, port: Int, token: String) = "http://$ip:$port/r?k=$token"
 
-    /** Langue de la page : celle de l'appli (fr / en / es / ar) ; « system » suit la langue de l'appareil, anglais par défaut. */
+    /** Langue de la page : celle de l'appli (pt / fr / en / es / ar) ; « system » suit la langue de l'appareil, anglais par défaut. */
     fun pageLang(appLang: String, systemLang: String): String {
-        val c = if (appLang == "system") systemLang else appLang
-        return if (c in setOf("fr", "en", "es", "ar")) c else "en"
+        val c = (if (appLang == "system") systemLang else appLang).substringBefore('-')
+        return if (c in setOf("pt", "fr", "en", "es", "ar")) c else "en"
     }
 }

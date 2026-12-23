@@ -60,6 +60,15 @@
     <string name="tutto_from_start">Watch from the start</string>
     <string name="tutto_remove_from_row">Remove %1$s from here</string>
     <string name="tutto_removed_from_row">Removed. It comes back when you watch it again.</string>
+    <string name="tutto_phone_easier">Easier on your phone</string>
+    <string name="tutto_phone_scan">Point the camera at the code and fill it in on the phone. Both need to be on the same Wi-Fi.</string>
+    <string name="tutto_phone_got">Received. Connecting…</string>
+    <string name="tutto_my_team">My team</string>
+    <string name="tutto_my_team_title">Which team do you follow?</string>
+    <string name="tutto_my_team_sub">Its next game shows up on Home, with the time and the channel.</string>
+    <string name="tutto_my_team_none">Follow no team</string>
+    <string name="tutto_my_team_empty">This competition has no teams to show right now.</string>
+    <string name="tutto_day_at">%1$s, %2$s</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

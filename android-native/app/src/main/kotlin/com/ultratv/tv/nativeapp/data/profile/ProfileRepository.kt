@@ -86,6 +86,7 @@ class ProfileRepository(
 
     /** Espace Sport du profil courant : ligues (ordre et masquage, codage de LeaguePrefs) et mode sans spoiler. */
     val currentSportLeagues: Flow<String?> = currentPrefs.map { it.sportLeagues }.distinctUntilChanged()
+    val currentMyTeam: Flow<com.ultratv.tv.nativeapp.data.sport.MyTeam?> = currentPrefs.map { com.ultratv.tv.nativeapp.data.sport.MyTeam.decode(it.myTeam) }.distinctUntilChanged()
     val currentSportNoSpoiler: Flow<Boolean> = currentPrefs.map { it.sportNoSpoiler == true }.distinctUntilChanged()
 
     val startupMode: Flow<StartupMode> = state.startupMode
@@ -224,6 +225,9 @@ class ProfileRepository(
 
     suspend fun setSportLeagues(encoded: String?) {
         if (encoded.isNullOrEmpty()) dao.removePref(currentIdNow, ProfilePrefs.SPORT_LEAGUES) else putPref(ProfilePrefs.SPORT_LEAGUES, encoded)
+    }
+    suspend fun setMyTeam(team: com.ultratv.tv.nativeapp.data.sport.MyTeam?) {
+        if (team == null) dao.removePref(currentIdNow, ProfilePrefs.MY_TEAM) else putPref(ProfilePrefs.MY_TEAM, team.encode())
     }
     suspend fun setSportNoSpoiler(on: Boolean) = putPref(ProfilePrefs.SPORT_NO_SPOILER, on.toString())
 

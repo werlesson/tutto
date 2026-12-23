@@ -2,8 +2,11 @@ package com.ultratv.tv.nativeapp.data.sport
 
 import com.ultratv.tv.nativeapp.data.db.ChannelEntity
 
-/** Jogo em destaque no Início: [channel] = canal da lista que passa o jogo (null = nenhum encontrado no guia). */
-data class GameOfDay(val match: LeagueMatch, val league: String, val channel: ChannelEntity?, val live: Boolean)
+/**
+ * Jogo em destaque no Início: [channel] = canal da lista que passa o jogo (null = nenhum encontrado no guia); [entry] = o
+ * programa do guia, para lembrar; [mine] = é do time que a pessoa segue.
+ */
+data class GameOfDay(val match: LeagueMatch, val league: String, val channel: ChannelEntity?, val live: Boolean, val entry: SportEntry? = null, val mine: Boolean = false)
 
 /** Escolha do jogo do dia: função pura, testada na JVM. */
 object GameOfDayLogic {
@@ -11,6 +14,8 @@ object GameOfDayLogic {
     const val AHEAD_MS = 12L * 3_600_000L
     /** Competições consultadas: as primeiras da ordem escolhida em Esportes. */
     const val LEAGUES = 5
+    /** Jogo do time seguido: aparece desde 4 dias antes, o intervalo comum entre dois jogos. */
+    const val TEAM_AHEAD_MS = 4L * 86_400_000L
 
     /**
      * Ordem de preferência: ao vivo com canal, próximo com canal, ao vivo sem canal, próximo sem canal. Entre jogos ao vivo,
@@ -21,10 +26,20 @@ object GameOfDayLogic {
         val live = games.filter { (m, _) -> m.state == MatchState.LIVE }
         val soon = games.filter { (m, _) -> m.state == MatchState.PRE && (m.startMs ?: 0L) in nowMs..(nowMs + AHEAD_MS) }.sortedBy { (m, _) -> m.startMs }
         for ((m, league) in live + soon) {
-            val channel = LeagueChannels.channelsFor(m, entries).firstOrNull()?.channel ?: continue
-            return GameOfDay(m, league, channel, m.state == MatchState.LIVE)
+            val entry = LeagueChannels.channelsFor(m, entries).firstOrNull() ?: continue
+            return GameOfDay(m, league, entry.channel, m.state == MatchState.LIVE, entry)
         }
         val (m, league) = live.firstOrNull() ?: soon.firstOrNull() ?: return null
         return GameOfDay(m, league, null, m.state == MatchState.LIVE)
+    }
+
+    /** Jogo do time seguido: o que está no ar, senão o próximo em até [TEAM_AHEAD_MS]; null = nenhum. */
+    fun ofTeam(team: MyTeam, byLeague: List<Pair<String, List<LeagueMatch>>>, entries: List<SportEntry>, nowMs: Long): GameOfDay? {
+        val games = byLeague.flatMap { (league, list) -> list.map { it to league } }.filter { (m, _) -> team.plays(m) }
+        val (m, league) = games.firstOrNull { (m, _) -> m.state == MatchState.LIVE }
+            ?: games.filter { (m, _) -> m.state == MatchState.PRE && (m.startMs ?: 0L) in nowMs..(nowMs + TEAM_AHEAD_MS) }.minByOrNull { (m, _) -> m.startMs ?: Long.MAX_VALUE }
+            ?: return null
+        val entry = LeagueChannels.channelsFor(m, entries).firstOrNull()
+        return GameOfDay(m, league, entry?.channel, m.state == MatchState.LIVE, entry, mine = true)
     }
 }
