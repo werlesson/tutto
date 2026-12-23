@@ -37,6 +37,8 @@ Guarde uma cópia da chave fora do GitHub.
 - Brasileirão A e B, Copa do Brasil, Libertadores e Sul-Americana, lidos direto da ESPN (API sem documentação oficial).
 - Principais ligas europeias também lidas direto da ESPN.
 - Reconhecimento de Premiere, SporTV, CazéTV e de títulos como "Flamengo x Palmeiras".
+- Formato da imagem (Ajustar, Preencher, Zoom…) lembrado entre canais e filmes.
+- Tradução para português do Brasil completada.
 - Nome, ícone e cores próprios; servidor já preenchido; Esportes ligado por padrão.
 
 ## Licenças

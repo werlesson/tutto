@@ -722,7 +722,9 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var recordChoice by remember { mutableStateOf<List<LiveRecordOption>?>(null) }
     var overlayVisible by remember { mutableStateOf(true) }
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var aspect by remember { mutableStateOf(AspectMode.FIT) }
+    // O formato da imagem escolhido fica salvo no aparelho e vale para os próximos canais, filmes e séries.
+    val imagemPrefs = remember { context.getSharedPreferences("imagem", android.content.Context.MODE_PRIVATE) }
+    var aspect by remember { mutableStateOf(AspectMode.entries.firstOrNull { it.name == imagemPrefs.getString("formato", null) } ?: AspectMode.FIT) }
     var speed by remember { mutableStateOf(1f) }
     var statsOpen by remember { mutableStateOf(false) }
     // Tactile : orientation, gestes et niveaux (luminosité / volume).
@@ -1105,7 +1107,10 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     LaunchedEffect(mediaSession, nowPlaying) { mediaSession?.setNowPlaying(nowPlaying) }
     LaunchedEffect(mediaSession, playing, state.phase, state.combo) { mediaSession?.refresh() }
     LaunchedEffect(mediaSession) { while (mediaSession != null) { delay(2_000); mediaSession.refresh() } }
-    LaunchedEffect(aspect) { session.engine?.setAspect(aspect) }
+    LaunchedEffect(aspect) {
+        session.engine?.setAspect(aspect)
+        imagemPrefs.edit().putString("formato", aspect.name).apply()
+    }
     LaunchedEffect(speed) { session.engine?.setSpeed(speed) }
     LaunchedEffect(state.combo, state.phase) { session.engine?.setAspect(aspect) }
 
