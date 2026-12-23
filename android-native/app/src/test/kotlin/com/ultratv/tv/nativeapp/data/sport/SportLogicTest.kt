@@ -22,7 +22,7 @@ class SportLogicTest {
         SportEntry(c, EpgEntity(id = c.id * 1000 + start / H, channelId = c.id, title = title, description = null, startMs = start, endMs = end), sportChannel, strict)
 
     @Test fun reglage_desactiveParDefaut() {
-        assertFalse(UserPrefs().sportSection)
+        assertTrue(UserPrefs().sportSection) // neste app o Esporte já vem ligado
     }
 
     @Test fun liveNow_chainesDeSportDabord_puisDebut_etUnParChaine() {

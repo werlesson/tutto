@@ -104,7 +104,7 @@ enum class AccentChoice(val key: String, val argb: Long) {
     val inkOnLight: Long = Wcag.ensureContrast(argb, UxSurfaces.LIGHT)
 
     companion object {
-        val DEFAULT = RED
+        val DEFAULT = EMERALD
         fun parse(raw: String?): AccentChoice = entries.firstOrNull { it.key == raw?.lowercase() } ?: DEFAULT
     }
 }

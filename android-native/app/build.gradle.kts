@@ -61,7 +61,7 @@ fun resolveBuildConfigValue(name: String, default: String): String =
 
 val ultraWorkerUrl = resolveBuildConfigValue(
     "ULTRA_WORKER_URL",
-    resolveBuildConfigValue("ULTRA_LOG_URL", "https://tv.weedy.dpdns.org"),
+    resolveBuildConfigValue("ULTRA_LOG_URL", "https://nuvem-desativada.invalid"),
 )
 
 // Ancienne adresse du Worker (repli) : secret GitHub LEGACY_WORKER_HOST, jamais écrite dans le dépôt. Absente (build local,
@@ -71,6 +71,13 @@ val legacyWorkerHost = resolveBuildConfigValue("LEGACY_WORKER_HOST", "legacy-wor
 
 // Édition : « standard » (app publique) ou « pro » (variante revendeur : -PULTRA_EDITION=pro).
 val ultraEdition = resolveBuildConfigValue("ULTRA_EDITION", "standard")
+
+// Identidade do app: tudo em gradle.properties (nome, pacote, servidor padrão, repositório de atualizações).
+val appNome = resolveBuildConfigValue("APP_NOME", "Meu Player")
+val appPacote = resolveBuildConfigValue("APP_PACOTE", "app.meuplayer.tv")
+val servidorPadrao = resolveBuildConfigValue("SERVIDOR_PADRAO", "")
+val repoAtualizacoes = resolveBuildConfigValue("REPO_ATUALIZACOES", "")
+val temChaveDeAssinatura = !System.getenv("ULTRA_KEYSTORE").isNullOrBlank()
 
 android {
     namespace = "com.ultratv.tv.nativeapp"
@@ -85,7 +92,8 @@ android {
     defaultConfig {
         // Different applicationId during development so it can be installed
         // alongside the existing Capacitor build (com.ultratv.tv).
-        applicationId = "com.ultratv.tv.nativeapp"
+        applicationId = appPacote
+        manifestPlaceholders["appNome"] = appNome
         // 25 : Fire OS 6 (Fire TV Stick 2e génération / Stick 4K 1re génération = Android 7.1, 32 bits). Plus bas, ces boîtiers
         // refusent l'APK (« problème lors de l'analyse du package »). java.time / Base64 / java.nio.file passent par le
         // désucrage de la bibliothèque standard (coreLibraryDesugaring) ; le reste est protégé par des tests de version.
@@ -101,6 +109,8 @@ android {
         buildConfigField("String", "LEGACY_WORKER_HOST", "\"$legacyWorkerHost\"")
         // Édition déclarée au tableau de bord du compte (en-tête X-Ultra-Edition) ; « pro » dans la variante revendeur.
         buildConfigField("String", "EDITION", "\"$ultraEdition\"")
+        buildConfigField("String", "SERVIDOR_PADRAO", "\"$servidorPadrao\"")
+        buildConfigField("String", "REPO_ATUALIZACOES", "\"$repoAtualizacoes\"")
         // Étiquette de publication (« v1.3.73-rc2 ») posée par le workflow de publication (GITHUB_REF_NAME) : distingue une
         // pré-version de la version stable du même numéro pour la mise à jour intégrée (canal Stable / Pré-version). Vide en local.
         buildConfigField("String", "RELEASE_TAG", "\"${System.getenv("GITHUB_REF_NAME")?.takeIf { it.matches(Regex("v[0-9][0-9A-Za-z.-]*")) } ?: ""}\"")
@@ -135,10 +145,11 @@ android {
                 // avec un lineage sans la clé privée du PLUS ANCIEN signataire (la clé de debug d'origine, perdue). Les APK
                 // à lineage restent donc v3 seul : Android 7.x les rejette (« problème lors de l'analyse du package »).
                 // Pour Android 7.x (Fire OS 6), resignRelease produit en plus un APK « android7 » signé v1+v2 sans lineage.
-                enableV1Signing = false
-                enableV2Signing = false
+                // Sem rotação de chave neste app: v1+v2+v3 no mesmo APK, aceito também no Fire OS 6 (Android 7.1).
+                enableV1Signing = true
+                enableV2Signing = true
                 enableV3Signing = true
-                enableV4Signing = true
+                enableV4Signing = false
             }
         }
     }
@@ -161,8 +172,7 @@ android {
             // apksigner can't re-sign an APK that already has v3 signatures
             // from the new key with an added lineage — it needs the old
             // (debug) key as the starting point.
-            signingConfig = signingConfigs.getByName("debug")
-            applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName(if (temChaveDeAssinatura) "release" else "debug")
         }
     }
 

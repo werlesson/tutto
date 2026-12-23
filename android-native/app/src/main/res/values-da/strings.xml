@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><!-- Généré par tools/i18n/migrate.py puis maintenu à la main. Source : values/ (anglais, repli). --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">UTV</string>
+    <string name="app_name">Meu Player</string>
     <string name="nav_home">Hjem</string>
     <string name="nav_live">Live-tv</string>
     <string name="nav_settings">Indstillinger</string>
@@ -117,8 +117,8 @@
     <string name="ds_update_default_body">En ny version er tilgængelig. Downloaden verificeres før installation.</string>
     <string name="ds_update_whats_new">Hvad er nyt</string>
     <string name="ds_update_failed">Opdateringen kunne ikke installeres. Prøv igen senere.</string>
-    <string name="ds_update_signature_mismatch">Denne version er signeret med en ny nøgle: Android afviser den som opdatering. Afinstaller Ultra TV én gang, og installer derefter den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921). Senere opdateringer installeres som normalt.</string>
-    <string name="ds_update_launched">Android-installationsprogrammet er åbnet. Hvis det melder en konflikt, skal du afinstallere Ultra TV og derefter installere den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921).</string>
+    <string name="ds_update_signature_mismatch">Denne version er signeret med en ny nøgle: Android afviser den som opdatering. Afinstaller Meu Player én gang, og installer derefter den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921). Senere opdateringer installeres som normalt.</string>
+    <string name="ds_update_launched">Android-installationsprogrammet er åbnet. Hvis det melder en konflikt, skal du afinstallere Meu Player og derefter installere den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921).</string>
     <string name="ds_offline_title">Ingen internetforbindelse</string>
     <string name="ds_offline_body">Dine favoritter, den allerede indlæste guide og optagelser forbliver tilgængelige. Live-tv genoptages, så snart netværket er tilbage.</string>
     <string name="ds_offline_banner">Ingen internetforbindelse — gemt indhold er stadig tilgængeligt.</string>
@@ -712,7 +712,7 @@
     <string name="remote_remote_step1">Forbind din telefon til samme wi-fi som denne enhed</string>
     <string name="remote_remote_step2">Scan QR-koden, eller åbn %1$s (linket indeholder en privat nøgle)</string>
     <string name="remote_remote_step3">Søg, tryk på et resultat for at åbne det her, og brug derefter fjernbetjeningslinjen</string>
-    <string name="remote_remote_only_foreground">Kun aktiv, mens Ultra TV er på skærmen. Intet forlader dit lokale netværk.</string>
+    <string name="remote_remote_only_foreground">Kun aktiv, mens Meu Player er på skærmen. Intet forlader dit lokale netværk.</string>
     <string name="remote_remote_enable">Slå til</string>
     <string name="remote_remote_disable">Slå fra</string>
     <string name="remote_remote_new_key">Ny nøgle</string>
@@ -1028,7 +1028,7 @@
     <string name="dl_wifi_only">Download kun på Wi-Fi</string>
     <string name="dl_wifi_only_hint">Downloads venter på et netværk uden datagrænse</string>
     <string name="dl_location">Downloadplacering</string>
-    <string name="dl_location_hint">Filerne er private for Ultra TV</string>
+    <string name="dl_location_hint">Filerne er private for Meu Player</string>
     <string name="dl_location_external">Appens lager (eksternt)</string>
     <string name="dl_location_internal">Intern hukommelse</string>
     <string name="dl_notif_channel">Downloads</string>
@@ -1181,7 +1181,7 @@
     <string name="str_nav_recordings">Optagelser</string>
     <string name="str_nav_settings">Indstillinger</string>
     <string name="str_nav_account">Abonnement</string>
-    <string name="str_home_welcome">Velkommen til Ultra TV</string>
+    <string name="str_home_welcome">Velkommen til Meu Player</string>
     <string name="str_home_subtitle">Native version · Klar til D-pad</string>
     <string name="str_home_continue_watching">Fortsæt med at se</string>
     <string name="str_home_recently_watched">Set for nylig</string>
@@ -1217,11 +1217,11 @@
     <string name="str_categories_show">Vis</string>
     <string name="str_categories_hide">Skjul</string>
     <string name="str_categories_count_template">%1$d i alt · %2$d vist · %3$d skjult</string>
-    <string name="str_wizard_welcome_title">👋 Velkommen til Ultra TV</string>
+    <string name="str_wizard_welcome_title">👋 Velkommen til Meu Player</string>
     <string name="str_wizard_add_provider_title">📡 Tilføj en udbyder</string>
     <string name="str_wizard_done_title">🎉 Du er klar</string>
     <string name="str_wizard_step_template">Trin %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Ultra TV er en native IPTV-klient til Android TV. Den understøtter Xtream Codes, M3U / M3U8 og M3U-filer fra lokal lagring.</string>
+    <string name="str_wizard_intro1">Meu Player er en native IPTV-klient til Android TV. Den understøtter Xtream Codes, M3U / M3U8 og M3U-filer fra lokal lagring.</string>
     <string name="str_wizard_intro2">Den bruger Compose-TV til brugerfladen, Media3 / ExoPlayer til afspilning og Room til kataloget. D-pad-navigation virker uden opsætning.</string>
     <string name="str_wizard_two_paths">To måder:</string>
     <string name="str_wizard_path_manual">• Indstillinger → +Xtream / +M3U-URL / +M3U-fil. Udfyld formularen.</string>
@@ -1307,7 +1307,7 @@
     <string name="str_pref_auto_play_next">Afspil næste afsnit automatisk</string>
     <string name="str_pref_auto_play_next_hint">Afspil automatisk S0xE0y+1, når et afsnit slutter.</string>
     <string name="str_pref_launch_at_boot">Start ved enhedens opstart</string>
-    <string name="str_pref_launch_at_boot_hint">Åbn Ultra TV automatisk, når boksen er færdig med at starte.</string>
+    <string name="str_pref_launch_at_boot_hint">Åbn Meu Player automatisk, når boksen er færdig med at starte.</string>
     <string name="str_pref_auto_play_last">Afspil sidst sete automatisk ved start</string>
     <string name="str_pref_auto_play_last_hint">Genoptag den sidste kanal / film / det sidste afsnit, når appen starter.</string>
     <string name="str_pref_interval_launch">Ved hver start</string>
@@ -1419,8 +1419,8 @@
     <string name="wiz_step_source">Kilde</string>
     <string name="wiz_step_ready">Klar</string>
     <string name="wiz_step_label">TRIN %d AF 3</string>
-    <string name="wiz_welcome_title">Velkommen til Ultra TV</string>
-    <string name="wiz_welcome_tagline">Dine kanaler, film og serier ét sted. Tilføj din kilde, så klarer Ultra TV resten.</string>
+    <string name="wiz_welcome_title">Velkommen til Meu Player</string>
+    <string name="wiz_welcome_tagline">Dine kanaler, film og serier ét sted. Tilføj din kilde, så klarer Meu Player resten.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">M3U / M3U8-lister, online eller som fil</string>
     <string name="wiz_start">Kom i gang</string>
@@ -1523,7 +1523,7 @@
     <string name="mob_open_dashboard">Åbn dashboardet</string>
     <string name="mob_dashboard_address">Dashboardets adresse</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Hjælp med at oversætte Ultra TV</string>
+    <string name="translate_help">Hjælp med at oversætte Meu Player</string>
     <string name="translate_help_sub">Mangler dit sprog, eller er der en fejl?</string>
     <string name="translate_help_scan">Scan QR-koden med din telefon for at oversætte i din browser.</string>
     <string name="translate_help_close">Luk</string>
@@ -1662,7 +1662,7 @@
     <string name="ds_rec_single_connection">Enkelt forbindelse: udbyderen kan afvise optagelsen eller stoppe afspilningen.</string>
     <string name="shortcuts_title">Genveje</string>
     <string name="shortcuts_hint">Sektioner i den nederste bjælke. Tryk på en for at ændre den, ▲ ▼ for at flytte den.</string>
-    <string name="support_title">Støt Ultra TV</string>
+    <string name="support_title">Støt Meu Player</string>
     <string name="support_sub">Gratis og uden reklamer: en donation hjælper med at betale for serverne.</string>
     <string name="support_scan">Scan QR-koden med din telefon for at donere med PayPal.</string>
     <string name="simple_back_full">Tilbage til fuld tilstand</string>
@@ -1676,8 +1676,8 @@
     <string name="cat_channel_shown">Vist</string>
     <string name="cat_channel_hidden">Skjult</string>
     <string name="cat_order_hint">▸ Rækkefølge · Kanaler</string>
-    <string name="back_hold_to_exit">Hold Tilbage nede for at lukke Ultra TV</string>
-    <string name="back_again_to_exit">Tryk på Tilbage igen for at lukke Ultra TV</string>
+    <string name="back_hold_to_exit">Hold Tilbage nede for at lukke Meu Player</string>
+    <string name="back_again_to_exit">Tryk på Tilbage igen for at lukke Meu Player</string>
     <string name="simple_size">Visningsstørrelse</string>
     <string name="simple_size_small">Lille</string>
     <string name="simple_size_normal">Mellem</string>
@@ -1693,7 +1693,7 @@
     <string name="fav_export_save">Gem fil</string>
     <string name="fav_export_share">Del</string>
     <string name="fav_export_cancel">Annuller</string>
-    <string name="fav_export_none">Ingen favoritkanal kan eksporteres: linkene fra denne kilde virker kun i Ultra TV.</string>
+    <string name="fav_export_none">Ingen favoritkanal kan eksporteres: linkene fra denne kilde virker kun i Meu Player.</string>
     <string name="fav_export_failed">Eksport mislykkedes</string>
     <string name="fav_export_share_unavailable">Ingen app tilgængelig til at dele filen</string>
     <string name="fav_export_done">Eksporteret: %1$s</string>

@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit
 object UpdateChecker {
 
     private const val TAG = "update"
-    private const val REPO = "vantaflow/ultra-tv"
+    private const val REPO = BuildConfig.REPO_ATUALIZACOES
     private const val APK_NAME = "UltraTV-debug.apk"
 
     data class UpdateInfo(
@@ -78,6 +78,7 @@ object UpdateChecker {
      * des releases (pré-versions comprises) sur le canal pré-version. Jamais une version plus ancienne que l'installée.
      */
     suspend fun checkForUpdate(): UpdateInfo? = withContext(Dispatchers.IO) {
+        if (REPO.isBlank()) return@withContext null // sem repositório próprio: nunca busca as versões do Ultra TV
         runCatching {
             val pre = UpdateChannel.preRelease.value
             val url = if (pre) "https://api.github.com/repos/$REPO/releases?per_page=20" else "https://api.github.com/repos/$REPO/releases/latest"

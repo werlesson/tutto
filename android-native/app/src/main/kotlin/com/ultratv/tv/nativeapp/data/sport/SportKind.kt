@@ -7,7 +7,7 @@ package com.ultratv.tv.nativeapp.data.sport
  */
 enum class SportKind(private val words: Set<String>, private val phrases: List<String> = emptyList()) {
     FOOTBALL(
-        setOf("football", "foot", "soccer", "futbol", "fussball", "calcio", "bundesliga", "uefa", "ekstraklasa"),
+        setOf("football", "foot", "soccer", "futbol", "futebol", "brasileirao", "libertadores", "sudamericana", "fussball", "calcio", "bundesliga", "uefa", "ekstraklasa"),
         listOf("ligue 1", "ligue 2", "liga", "serie a", "premier league", "ligue des champions", "champions league", "coupe du monde", "europa league", "pilka nozna", "كرة القدم"),
     ),
     BASKET(setOf("basket", "basketball", "nba", "baloncesto", "koszykowka", "euroleague"), listOf("كرة السلة")),

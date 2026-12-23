@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><!-- Généré par tools/i18n/migrate.py puis maintenu à la main. Source : values/ (anglais, repli). --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">UTV</string>
+    <string name="app_name">Meu Player</string>
     <string name="nav_home">Αρχική</string>
     <string name="nav_live">Ζωντανή τηλεόραση</string>
     <string name="nav_settings">Ρυθμίσεις</string>
@@ -117,8 +117,8 @@
     <string name="ds_update_default_body">Διατίθεται νέα έκδοση. Η λήψη επαληθεύεται πριν από την εγκατάσταση.</string>
     <string name="ds_update_whats_new">Τι νέο υπάρχει</string>
     <string name="ds_update_failed">Η ενημέρωση δεν μπόρεσε να εγκατασταθεί. Δοκιμάστε ξανά αργότερα.</string>
-    <string name="ds_update_signature_mismatch">Αυτή η έκδοση είναι υπογεγραμμένη με νέο κλειδί: το Android θα την απορρίψει ως ενημέρωση. Απεγκαταστήστε μία φορά το Ultra TV και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921). Οι επόμενες ενημερώσεις θα εγκαθίστανται κανονικά.</string>
-    <string name="ds_update_launched">Το πρόγραμμα εγκατάστασης του Android άνοιξε. Αν αναφέρει σύγκρουση, απεγκαταστήστε το Ultra TV και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921).</string>
+    <string name="ds_update_signature_mismatch">Αυτή η έκδοση είναι υπογεγραμμένη με νέο κλειδί: το Android θα την απορρίψει ως ενημέρωση. Απεγκαταστήστε μία φορά το Meu Player και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921). Οι επόμενες ενημερώσεις θα εγκαθίστανται κανονικά.</string>
+    <string name="ds_update_launched">Το πρόγραμμα εγκατάστασης του Android άνοιξε. Αν αναφέρει σύγκρουση, απεγκαταστήστε το Meu Player και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921).</string>
     <string name="ds_offline_title">Χωρίς σύνδεση στο διαδίκτυο</string>
     <string name="ds_offline_body">Τα αγαπημένα σας, ο οδηγός που έχει ήδη φορτωθεί και οι εγγραφές παραμένουν διαθέσιμα. Η ζωντανή τηλεόραση συνεχίζεται μόλις επανέλθει το δίκτυο.</string>
     <string name="ds_offline_banner">Χωρίς σύνδεση στο διαδίκτυο — το αποθηκευμένο περιεχόμενο παραμένει διαθέσιμο.</string>
@@ -712,7 +712,7 @@
     <string name="remote_remote_step1">Συνδέστε το κινητό στο ίδιο Wi-Fi με αυτή τη συσκευή</string>
     <string name="remote_remote_step2">Σαρώστε το QR code ή ανοίξτε το %1$s (ο σύνδεσμος περιέχει ιδιωτικό κλειδί)</string>
     <string name="remote_remote_step3">Αναζητήστε, πατήστε ένα αποτέλεσμα για να ανοίξει εδώ και χρησιμοποιήστε τη γραμμή τηλεχειριστηρίου</string>
-    <string name="remote_remote_only_foreground">Ενεργό μόνο όσο το Ultra TV είναι στην οθόνη. Τίποτα δεν φεύγει από το τοπικό σας δίκτυο.</string>
+    <string name="remote_remote_only_foreground">Ενεργό μόνο όσο το Meu Player είναι στην οθόνη. Τίποτα δεν φεύγει από το τοπικό σας δίκτυο.</string>
     <string name="remote_remote_enable">Ενεργοποίηση</string>
     <string name="remote_remote_disable">Απενεργοποίηση</string>
     <string name="remote_remote_new_key">Νέο κλειδί</string>
@@ -1028,7 +1028,7 @@
     <string name="dl_wifi_only">Λήψη μόνο μέσω Wi-Fi</string>
     <string name="dl_wifi_only_hint">Οι λήψεις περιμένουν δίκτυο χωρίς μέτρηση δεδομένων</string>
     <string name="dl_location">Θέση λήψεων</string>
-    <string name="dl_location_hint">Τα αρχεία παραμένουν ιδιωτικά για το Ultra TV</string>
+    <string name="dl_location_hint">Τα αρχεία παραμένουν ιδιωτικά για το Meu Player</string>
     <string name="dl_location_external">Αποθηκευτικός χώρος εφαρμογής (εξωτερικός)</string>
     <string name="dl_location_internal">Εσωτερική μνήμη</string>
     <string name="dl_notif_channel">Λήψεις</string>
@@ -1181,7 +1181,7 @@
     <string name="str_nav_recordings">Εγγραφές</string>
     <string name="str_nav_settings">Ρυθμίσεις</string>
     <string name="str_nav_account">Συνδρομή</string>
-    <string name="str_home_welcome">Καλώς ήρθατε στο Ultra TV</string>
+    <string name="str_home_welcome">Καλώς ήρθατε στο Meu Player</string>
     <string name="str_home_subtitle">Native έκδοση · Έτοιμο για D-pad</string>
     <string name="str_home_continue_watching">Συνέχεια παρακολούθησης</string>
     <string name="str_home_recently_watched">Πρόσφατα προβληθέντα</string>
@@ -1217,11 +1217,11 @@
     <string name="str_categories_show">Εμφάνιση</string>
     <string name="str_categories_hide">Απόκρυψη</string>
     <string name="str_categories_count_template">%1$d συνολικά · %2$d εμφανίζονται · %3$d κρυφά</string>
-    <string name="str_wizard_welcome_title">👋 Καλώς ήρθατε στο Ultra TV</string>
+    <string name="str_wizard_welcome_title">👋 Καλώς ήρθατε στο Meu Player</string>
     <string name="str_wizard_add_provider_title">📡 Προσθήκη παρόχου</string>
     <string name="str_wizard_done_title">🎉 Είστε έτοιμοι</string>
     <string name="str_wizard_step_template">Βήμα %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Το Ultra TV είναι μια native εφαρμογή IPTV για Android TV. Υποστηρίζει Xtream Codes, M3U / M3U8 και αρχεία M3U από τοπική αποθήκευση.</string>
+    <string name="str_wizard_intro1">Το Meu Player είναι μια native εφαρμογή IPTV για Android TV. Υποστηρίζει Xtream Codes, M3U / M3U8 και αρχεία M3U από τοπική αποθήκευση.</string>
     <string name="str_wizard_intro2">Χρησιμοποιεί Compose-TV για τη διεπαφή, Media3 / ExoPlayer για την αναπαραγωγή και Room για τον κατάλογο. Η πλοήγηση με D-pad λειτουργεί αμέσως.</string>
     <string name="str_wizard_two_paths">Δύο τρόποι:</string>
     <string name="str_wizard_path_manual">• Ρυθμίσεις → +Xtream / +URL M3U / +αρχείο M3U. Συμπληρώστε τη φόρμα.</string>
@@ -1307,7 +1307,7 @@
     <string name="str_pref_auto_play_next">Αυτόματη αναπαραγωγή επόμενου επεισοδίου</string>
     <string name="str_pref_auto_play_next_hint">Αυτόματη αναπαραγωγή του S0xE0y+1 όταν τελειώνει ένα επεισόδιο.</string>
     <string name="str_pref_launch_at_boot">Εκκίνηση με την ενεργοποίηση της συσκευής</string>
-    <string name="str_pref_launch_at_boot_hint">Αυτόματο άνοιγμα του Ultra TV όταν ολοκληρωθεί η εκκίνηση του box.</string>
+    <string name="str_pref_launch_at_boot_hint">Αυτόματο άνοιγμα του Meu Player όταν ολοκληρωθεί η εκκίνηση του box.</string>
     <string name="str_pref_auto_play_last">Αυτόματη αναπαραγωγή του τελευταίου περιεχομένου κατά την εκκίνηση</string>
     <string name="str_pref_auto_play_last_hint">Συνέχιση του τελευταίου καναλιού / ταινίας / επεισοδίου κατά την εκκίνηση της εφαρμογής.</string>
     <string name="str_pref_interval_launch">Σε κάθε εκκίνηση</string>
@@ -1419,8 +1419,8 @@
     <string name="wiz_step_source">Πηγή</string>
     <string name="wiz_step_ready">Έτοιμο</string>
     <string name="wiz_step_label">ΒΗΜΑ %d ΑΠΟ 3</string>
-    <string name="wiz_welcome_title">Καλώς ήρθατε στο Ultra TV</string>
-    <string name="wiz_welcome_tagline">Τα κανάλια, οι ταινίες και οι σειρές σας σε ένα μέρος. Προσθέστε την πηγή σας και το Ultra TV κάνει τα υπόλοιπα.</string>
+    <string name="wiz_welcome_title">Καλώς ήρθατε στο Meu Player</string>
+    <string name="wiz_welcome_tagline">Τα κανάλια, οι ταινίες και οι σειρές σας σε ένα μέρος. Προσθέστε την πηγή σας και το Meu Player κάνει τα υπόλοιπα.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">Λίστες M3U / M3U8, online ή ως αρχείο</string>
     <string name="wiz_start">Ας ξεκινήσουμε</string>
@@ -1523,7 +1523,7 @@
     <string name="mob_open_dashboard">Άνοιγμα του πίνακα ελέγχου</string>
     <string name="mob_dashboard_address">Διεύθυνση του πίνακα ελέγχου</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Βοηθήστε στη μετάφραση του Ultra TV</string>
+    <string name="translate_help">Βοηθήστε στη μετάφραση του Meu Player</string>
     <string name="translate_help_sub">Λείπει η γλώσσα σας ή υπάρχει λάθος;</string>
     <string name="translate_help_scan">Σαρώστε τον κωδικό QR με το τηλέφωνό σας για να μεταφράσετε στο πρόγραμμα περιήγησης.</string>
     <string name="translate_help_close">Κλείσιμο</string>
@@ -1662,7 +1662,7 @@
     <string name="ds_rec_single_connection">Μία σύνδεση: ο πάροχος μπορεί να απορρίψει την εγγραφή ή να διακόψει την αναπαραγωγή.</string>
     <string name="shortcuts_title">Συντομεύσεις</string>
     <string name="shortcuts_hint">Ενότητες της κάτω γραμμής. Πατήστε μία για να την αλλάξετε, ▲ ▼ για να τη μετακινήσετε.</string>
-    <string name="support_title">Υποστηρίξτε το Ultra TV</string>
+    <string name="support_title">Υποστηρίξτε το Meu Player</string>
     <string name="support_sub">Δωρεάν και χωρίς διαφημίσεις: μια δωρεά βοηθά στην κάλυψη του κόστους των διακομιστών.</string>
     <string name="support_scan">Σαρώστε τον κωδικό QR με το τηλέφωνό σας για να κάνετε δωρεά μέσω PayPal.</string>
     <string name="simple_back_full">Επιστροφή στην πλήρη λειτουργία</string>
@@ -1676,8 +1676,8 @@
     <string name="cat_channel_shown">Ορατό</string>
     <string name="cat_channel_hidden">Κρυφό</string>
     <string name="cat_order_hint">▸ Σειρά · Κανάλια</string>
-    <string name="back_hold_to_exit">Κρατήστε πατημένο το Πίσω για να κλείσετε το Ultra TV</string>
-    <string name="back_again_to_exit">Πατήστε ξανά Πίσω για να κλείσετε το Ultra TV</string>
+    <string name="back_hold_to_exit">Κρατήστε πατημένο το Πίσω για να κλείσετε το Meu Player</string>
+    <string name="back_again_to_exit">Πατήστε ξανά Πίσω για να κλείσετε το Meu Player</string>
     <string name="simple_size">Μέγεθος εμφάνισης</string>
     <string name="simple_size_small">Μικρό</string>
     <string name="simple_size_normal">Μεσαίο</string>
@@ -1693,7 +1693,7 @@
     <string name="fav_export_save">Αποθήκευση αρχείου</string>
     <string name="fav_export_share">Κοινοποίηση</string>
     <string name="fav_export_cancel">Ακύρωση</string>
-    <string name="fav_export_none">Κανένα αγαπημένο κανάλι δεν μπορεί να εξαχθεί: οι σύνδεσμοι αυτής της πηγής λειτουργούν μόνο μέσα στο Ultra TV.</string>
+    <string name="fav_export_none">Κανένα αγαπημένο κανάλι δεν μπορεί να εξαχθεί: οι σύνδεσμοι αυτής της πηγής λειτουργούν μόνο μέσα στο Meu Player.</string>
     <string name="fav_export_failed">Η εξαγωγή απέτυχε</string>
     <string name="fav_export_share_unavailable">Δεν υπάρχει διαθέσιμη εφαρμογή για κοινοποίηση του αρχείου</string>
     <string name="fav_export_done">Εξαγωγή ολοκληρώθηκε: %1$s</string>

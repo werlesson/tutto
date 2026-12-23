@@ -10,11 +10,11 @@ import java.io.IOException
  * bloquant *.workers.dev. Décision pure ici, interceptor OkHttp plus bas.
  */
 object WorkerFallbackLogic {
-    const val PRIMARY_HOST = "tv.weedy.dpdns.org"
+    const val PRIMARY_HOST = "nuvem-desativada.invalid"
     /** Ancienne adresse, fournie au build (secret LEGACY_WORKER_HOST). */
     const val LEGACY_HOST = com.ultratv.tv.nativeapp.BuildConfig.LEGACY_WORKER_HOST
     /** Site (tableau de bord, appairage par QR) : distinct de l'adresse de l'API, qui reste [PRIMARY_HOST]. */
-    const val SITE_HOST = "ultratv.dpdns.org"
+    const val SITE_HOST = "site-desativado.invalid"
 
     /** Adresse du site à AFFICHER (et à mettre dans le QR) pour une adresse d'API : nos deux hôtes → le site ; un Worker
      *  auto-hébergé garde la sienne. */

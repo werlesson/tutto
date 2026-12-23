@@ -187,7 +187,7 @@ class EspnNorthAmericaTest {
         val e = NaEspn { ExtResponse(200, "{}") }
         val w = NaWorker { ExtResponse(200, """{"events":[]}""") }
         val repo = LeagueRepository(w, e)
-        repo.schedule("top14", dec1); repo.live("f1", dec1); repo.table("ligue1", dec1)
+        repo.schedule("top14", dec1); repo.live("f1", dec1); repo.table("premrugby", dec1)
         assertTrue(e.calls.isEmpty())
         assertEquals(3, w.calls.size)
     }

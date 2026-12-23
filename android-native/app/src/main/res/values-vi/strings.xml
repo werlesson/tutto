@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier jet (traduction automatique relue), à relire sur Weblate --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Ressources Android historiques (manifeste, canaux de notification) : inchangées. -->
-    <string name="app_name">UTV</string>
+    <string name="app_name">Meu Player</string>
     <string name="nav_home">Trang chủ</string>
     <string name="nav_live">TV trực tiếp</string>
     <string name="nav_settings">Cài đặt</string>
@@ -115,8 +115,8 @@
     <string name="ds_update_default_body">Đã có phiên bản mới. Bản tải về được xác minh trước khi cài đặt.</string>
     <string name="ds_update_whats_new">Có gì mới</string>
     <string name="ds_update_failed">Không thể cài đặt bản cập nhật. Hãy thử lại sau.</string>
-    <string name="ds_update_signature_mismatch">Phiên bản này được ký bằng khóa mới: Android sẽ từ chối nó như một bản cập nhật. Hãy gỡ Ultra TV một lần, rồi cài phiên bản mới nhất (ultratv.dpdns.org/apk ; Downloader: mã 5189921). Các bản cập nhật sau sẽ cài đặt bình thường.</string>
-    <string name="ds_update_launched">Trình cài đặt của Android đã mở. Nếu báo xung đột, hãy gỡ Ultra TV rồi cài phiên bản mới nhất (ultratv.dpdns.org/apk ; Downloader: mã 5189921).</string>
+    <string name="ds_update_signature_mismatch">Phiên bản này được ký bằng khóa mới: Android sẽ từ chối nó như một bản cập nhật. Hãy gỡ Meu Player một lần, rồi cài phiên bản mới nhất (ultratv.dpdns.org/apk ; Downloader: mã 5189921). Các bản cập nhật sau sẽ cài đặt bình thường.</string>
+    <string name="ds_update_launched">Trình cài đặt của Android đã mở. Nếu báo xung đột, hãy gỡ Meu Player rồi cài phiên bản mới nhất (ultratv.dpdns.org/apk ; Downloader: mã 5189921).</string>
     <string name="ds_offline_title">Không có kết nối internet</string>
     <string name="ds_offline_body">Yêu thích, lịch phát sóng đã tải và các bản ghi vẫn dùng được. TV trực tiếp sẽ tiếp tục ngay khi có mạng trở lại.</string>
     <string name="ds_offline_banner">Không có kết nối internet — nội dung đã lưu vẫn dùng được.</string>
@@ -696,7 +696,7 @@
     <string name="remote_remote_step1">Kết nối điện thoại với cùng Wi-Fi với thiết bị này</string>
     <string name="remote_remote_step2">Quét mã QR, hoặc mở %1$s (liên kết chứa khóa riêng)</string>
     <string name="remote_remote_step3">Tìm kiếm, chạm vào kết quả để mở tại đây, rồi dùng thanh điều khiển</string>
-    <string name="remote_remote_only_foreground">Chỉ hoạt động khi Ultra TV đang hiện trên màn hình. Không có gì rời khỏi mạng nội bộ của bạn.</string>
+    <string name="remote_remote_only_foreground">Chỉ hoạt động khi Meu Player đang hiện trên màn hình. Không có gì rời khỏi mạng nội bộ của bạn.</string>
     <string name="remote_remote_enable">Bật</string>
     <string name="remote_remote_disable">Tắt</string>
     <string name="remote_remote_new_key">Khóa mới</string>
@@ -1012,7 +1012,7 @@
     <string name="dl_wifi_only">Chỉ tải xuống qua Wi-Fi</string>
     <string name="dl_wifi_only_hint">Tải xuống chờ mạng không giới hạn dữ liệu</string>
     <string name="dl_location">Vị trí tải xuống</string>
-    <string name="dl_location_hint">Tệp chỉ riêng cho Ultra TV</string>
+    <string name="dl_location_hint">Tệp chỉ riêng cho Meu Player</string>
     <string name="dl_location_external">Bộ nhớ ứng dụng (ngoài)</string>
     <string name="dl_location_internal">Bộ nhớ trong</string>
     <string name="dl_notif_channel">Tải xuống</string>
@@ -1165,7 +1165,7 @@
     <string name="str_nav_recordings">Bản ghi</string>
     <string name="str_nav_settings">Cài đặt</string>
     <string name="str_nav_account">Gói đăng ký</string>
-    <string name="str_home_welcome">Chào mừng đến với Ultra TV</string>
+    <string name="str_home_welcome">Chào mừng đến với Meu Player</string>
     <string name="str_home_subtitle">Bản native · hỗ trợ D-pad</string>
     <string name="str_home_continue_watching">Xem tiếp</string>
     <string name="str_home_recently_watched">Xem gần đây</string>
@@ -1201,11 +1201,11 @@
     <string name="str_categories_show">Hiện</string>
     <string name="str_categories_hide">Ẩn</string>
     <string name="str_categories_count_template">Tổng %1$d · hiện %2$d · ẩn %3$d</string>
-    <string name="str_wizard_welcome_title">👋 Chào mừng đến với Ultra TV</string>
+    <string name="str_wizard_welcome_title">👋 Chào mừng đến với Meu Player</string>
     <string name="str_wizard_add_provider_title">📡 Thêm nhà cung cấp</string>
     <string name="str_wizard_done_title">🎉 Đã sẵn sàng</string>
     <string name="str_wizard_step_template">Bước %1$d / %2$d</string>
-    <string name="str_wizard_intro1">Ultra TV là ứng dụng IPTV native cho Android TV. Hỗ trợ Xtream Codes, M3U / M3U8 và tệp M3U từ bộ nhớ cục bộ.</string>
+    <string name="str_wizard_intro1">Meu Player là ứng dụng IPTV native cho Android TV. Hỗ trợ Xtream Codes, M3U / M3U8 và tệp M3U từ bộ nhớ cục bộ.</string>
     <string name="str_wizard_intro2">Dùng Compose-TV cho giao diện, Media3 / ExoPlayer để phát, Room cho danh mục. Điều hướng bằng D-pad dùng được ngay.</string>
     <string name="str_wizard_two_paths">Hai cách:</string>
     <string name="str_wizard_path_manual">• Cài đặt → +Xtream / +URL M3U / +tệp M3U. Điền biểu mẫu.</string>
@@ -1291,7 +1291,7 @@
     <string name="str_pref_auto_play_next">Tự động phát tập tiếp theo</string>
     <string name="str_pref_auto_play_next_hint">Tự động phát S0xE0y+1 khi một tập kết thúc.</string>
     <string name="str_pref_launch_at_boot">Mở khi khởi động thiết bị</string>
-    <string name="str_pref_launch_at_boot_hint">Tự động mở Ultra TV khi đầu thu khởi động xong.</string>
+    <string name="str_pref_launch_at_boot_hint">Tự động mở Meu Player khi đầu thu khởi động xong.</string>
     <string name="str_pref_auto_play_last">Tự động phát nội dung xem gần nhất khi mở</string>
     <string name="str_pref_auto_play_last_hint">Phát tiếp kênh / phim / tập gần nhất khi ứng dụng khởi động.</string>
     <string name="str_pref_interval_launch">Mỗi lần mở</string>
@@ -1403,8 +1403,8 @@
     <string name="wiz_step_source">Nguồn</string>
     <string name="wiz_step_ready">Sẵn sàng</string>
     <string name="wiz_step_label">BƯỚC %d TRÊN 3</string>
-    <string name="wiz_welcome_title">Chào mừng đến với Ultra TV</string>
-    <string name="wiz_welcome_tagline">Kênh, phim và series của bạn ở một nơi. Hãy thêm nguồn và Ultra TV lo phần còn lại.</string>
+    <string name="wiz_welcome_title">Chào mừng đến với Meu Player</string>
+    <string name="wiz_welcome_tagline">Kênh, phim và series của bạn ở một nơi. Hãy thêm nguồn và Meu Player lo phần còn lại.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">Danh sách M3U / M3U8, trực tuyến hoặc dạng tệp</string>
     <string name="wiz_start">Bắt đầu</string>
@@ -1507,7 +1507,7 @@
     <string name="mob_open_dashboard">Mở bảng điều khiển</string>
     <string name="mob_dashboard_address">Địa chỉ bảng điều khiển</string>
     <!-- Lien « Aider à traduire » (Réglages › Langue) -->
-    <string name="translate_help">Giúp dịch Ultra TV</string>
+    <string name="translate_help">Giúp dịch Meu Player</string>
     <string name="translate_help_sub">Ngôn ngữ của bạn bị thiếu hoặc có lỗi?</string>
     <string name="translate_help_scan">Quét mã QR bằng điện thoại để dịch ngay trong trình duyệt.</string>
     <string name="translate_help_close">Đóng</string>
@@ -1644,7 +1644,7 @@
     <string name="ds_rec_single_connection">Kết nối duy nhất: nhà cung cấp có thể từ chối bản ghi hoặc dừng phát.</string>
     <string name="shortcuts_title">Phím tắt</string>
     <string name="shortcuts_hint">Các mục của thanh dưới. Chạm vào một mục để đổi, ▲ ▼ để di chuyển.</string>
-    <string name="support_title">Ủng hộ Ultra TV</string>
+    <string name="support_title">Ủng hộ Meu Player</string>
     <string name="support_sub">Miễn phí và không quảng cáo: khoản quyên góp giúp trả tiền máy chủ.</string>
     <string name="support_scan">Quét mã QR bằng điện thoại để quyên góp qua PayPal.</string>
     <string name="simple_back_full">Quay lại chế độ đầy đủ</string>
@@ -1658,8 +1658,8 @@
     <string name="cat_channel_shown">Hiện</string>
     <string name="cat_channel_hidden">Ẩn</string>
     <string name="cat_order_hint">▸ Thứ tự · Kênh</string>
-    <string name="back_hold_to_exit">Giữ Quay lại để đóng Ultra TV</string>
-    <string name="back_again_to_exit">Nhấn Quay lại lần nữa để đóng Ultra TV</string>
+    <string name="back_hold_to_exit">Giữ Quay lại để đóng Meu Player</string>
+    <string name="back_again_to_exit">Nhấn Quay lại lần nữa để đóng Meu Player</string>
     <string name="simple_size">Kích thước hiển thị</string>
     <string name="simple_size_small">Nhỏ</string>
     <string name="simple_size_normal">Vừa</string>
@@ -1675,7 +1675,7 @@
     <string name="fav_export_save">Lưu tệp</string>
     <string name="fav_export_share">Chia sẻ</string>
     <string name="fav_export_cancel">Hủy</string>
-    <string name="fav_export_none">Không có kênh yêu thích nào xuất được: liên kết của nguồn này chỉ dùng được trong Ultra TV.</string>
+    <string name="fav_export_none">Không có kênh yêu thích nào xuất được: liên kết của nguồn này chỉ dùng được trong Meu Player.</string>
     <string name="fav_export_failed">Xuất thất bại</string>
     <string name="fav_export_share_unavailable">Không có ứng dụng nào để chia sẻ tệp</string>
     <string name="fav_export_done">Đã xuất: %1$s</string>

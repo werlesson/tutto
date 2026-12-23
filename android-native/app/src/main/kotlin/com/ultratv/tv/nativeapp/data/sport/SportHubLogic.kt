@@ -13,6 +13,7 @@ object StandingZones {
     private val SPECS = mapOf(
         "ligue1" to Spec(3, 1, 3), "premier" to Spec(4, 1, 3), "liga" to Spec(4, 1, 3),
         "seriea" to Spec(4, 1, 3), "bundesliga" to Spec(4, 1, 2), "botola" to Spec(0, 0, 2),
+        "brasileirao" to Spec(0, 0, 4), "brasileiraob" to Spec(0, 0, 4),
     )
 
     fun of(leagueKey: String?, rank: Int?, size: Int, grouped: Boolean = false): Zone {

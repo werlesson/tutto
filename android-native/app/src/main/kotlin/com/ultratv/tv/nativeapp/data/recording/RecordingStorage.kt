@@ -45,7 +45,7 @@ object RecordingLocation {
     }
 
     /** Dossier du partage NAS qui reçoit les enregistrements. */
-    val NAS_DIR = listOf("Ultra TV")
+    val NAS_DIR = listOf("Meu Player")
 
     /** Nom de fichier sûr pour le partage (caractères interdits par SMB remplacés). */
     fun nasFileName(name: String): String = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "recording.ts" }

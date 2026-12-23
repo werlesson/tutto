@@ -1060,7 +1060,6 @@ private fun LanguagesPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         PrefRow(D.contentLanguages, if (selected.isEmpty()) D.allLanguages else selected.joinToString(" · ") { it.uppercase() }) { picker = true }
         if (AdvancedSettings.visible(p, AdvancedRow.INCLUDE_MULTI)) SwitchPrefRow(D.includeMulti, p.includeMulti) { panes.setIncludeMulti(it) }
         if (AdvancedSettings.visible(p, AdvancedRow.INCLUDE_UNKNOWN)) SwitchPrefRow(D.includeUnknown, p.includeUnknownLang) { panes.setIncludeUnknown(it) }
-        TranslateHelpRow(D)
     }
     // Les langues masquées ne sont pas chargées : plus rapide, moins de mémoire.
     androidx.tv.material3.Text(D.langHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 4)
@@ -1115,7 +1114,8 @@ private fun AboutPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app:
     PaneTitle(D.rubAbout, D.setDescAbout)
     SettingsCard {
         // Dons (PayPal) : en tête de la rubrique, discret (une ligne comme les autres).
-        SupportRow(D)
+        // Crédito ao projeto de origem (licença MIT) no lugar do pedido de doação ao autor.
+        PrefRow("Código de origem", "", hint = "Baseado no Ultra TV, projeto de código aberto (licença MIT)") {}
         PrefRow(D.version, com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME) { }
         PrefRow(D.checkUpdates, msg.orEmpty()) {
             scope.launch {
@@ -1130,7 +1130,6 @@ private fun AboutPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app:
         // Techniques (niveau Expert) : canal de mise à jour (toujours affiché sur le canal Pré-version) et diagnostic / journaux.
         if (showTechnical(pre || stays)) PrefRow(D.updateChannel, if (pre) D.updateChannelPre else D.updateChannelStable, hint = if (stays) D.updateChannelStay else D.updateChannelHint) { channelOpen = true }
         if (showTechnical()) PrefRow(D.diagnostic, "", hint = D.diagnosticHint) { onNavigate("diagnostic") }
-        SwitchPrefRow(D.telemetry, p.telemetryEnabled, hint = D.telemetryHint) { app.setTelemetry(it) }
     }
     if (channelOpen) {
         val ctx = androidx.compose.ui.platform.LocalContext.current

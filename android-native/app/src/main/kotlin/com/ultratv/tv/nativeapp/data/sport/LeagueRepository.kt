@@ -103,7 +103,7 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         return mutex.withLock {
             val months = monthsOf(now - WINDOW_BACK_MS, now + WINDOW_AHEAD_MS)
             val got = months.mapNotNull { m ->
-                (viaEspn("s/$league/$m", "$path/scoreboard?dates=$m&limit=$ESPN_LIMIT", SCHEDULE_MS, now) { EspnParser.events(it, league) } as? LeagueResult.Ok)?.value
+                (viaEspn("s/$league/$m", "$path/scoreboard?dates=$m&limit=$ESPN_LIMIT", SCHEDULE_MS, now) { EspnParser.events(it, ligaNoId(league)) } as? LeagueResult.Ok)?.value
             }
             if (got.isEmpty()) loadLocked("s/$league", "sports/league?id=$league&view=schedule", SCHEDULE_MS, now, LeagueParser::events)
             // Un mois sans réponse : calendrier partiel, signalé comme ancien (l'écran le dit) au lieu d'être tenu pour complet.
@@ -115,7 +115,7 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
     suspend fun live(league: String, now: Long = System.currentTimeMillis()): LeagueResult<List<LeagueMatch>> {
         val path = ESPN_SPORT[league] ?: return load("l/$league", "sports/league?id=$league&view=live", LIVE_MS, now, LeagueParser::events)
         return mutex.withLock {
-            viaEspn("l/$league", "$path/scoreboard?limit=$ESPN_LIMIT", LIVE_MS, now) { EspnParser.events(it, league) }
+            viaEspn("l/$league", "$path/scoreboard?limit=$ESPN_LIMIT", LIVE_MS, now) { EspnParser.events(it, ligaNoId(league)) }
                 ?: loadLocked("l/$league", "sports/league?id=$league&view=live", LIVE_MS, now, LeagueParser::events)
         }
     }
@@ -132,7 +132,7 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         val sport = ESPN_SPORT[league] ?: return load("t/$league", "sports/league?id=$league&view=table", TABLE_MS, now, LeagueParser::table)
         return mutex.withLock {
             // Le classement n'a pas la même racine que le calendrier : /apis/v2 et non /apis/site/v2.
-            viaEspn("t/$league", sport.replace("/apis/site/v2/", "/apis/v2/") + "/standings", TABLE_MS, now, EspnParser::table)
+            viaEspn("t/$league", sport.replace("/apis/site/v2/", "/apis/v2/") + "/standings", TABLE_MS, now) { EspnParser.table(it, futebol = ligaNoId(league) == null) }
                 ?: loadLocked("t/$league", "sports/league?id=$league&view=table", TABLE_MS, now, LeagueParser::table)
         }
     }
@@ -175,7 +175,15 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
             "nhl" to "/apis/site/v2/sports/hockey/nhl",
             "nfl" to "/apis/site/v2/sports/football/nfl",
             "mlb" to "/apis/site/v2/sports/baseball/mlb",
-        )
+        ) + mapOf(
+            "brasileirao" to "bra.1", "brasileiraob" to "bra.2", "copadobrasil" to "bra.copa_do_brazil",
+            "libertadores" to "conmebol.libertadores", "sudamericana" to "conmebol.sudamericana",
+            "ligue1" to "fra.1", "premier" to "eng.1", "liga" to "esp.1", "seriea" to "ita.1",
+            "bundesliga" to "ger.1", "ucl" to "uefa.champions",
+        ).mapValues { "/apis/site/v2/sports/soccer/${it.value}" }
+
+        /** Futebol usa ids « es-N » (iguais aos da lista do dia, com a mesma ficha de jogo); os demais, « es-nba-N ». */
+        private fun ligaNoId(league: String): String? = league.takeUnless { ESPN_SPORT[it].orEmpty().contains("/soccer/") }
 
         /** Mois (« AAAAMM », UTC) touchés par [from]..[to] : ESPN refuse parfois les plages de dates, jamais un mois. */
         internal fun monthsOf(from: Long, to: Long): List<String> {

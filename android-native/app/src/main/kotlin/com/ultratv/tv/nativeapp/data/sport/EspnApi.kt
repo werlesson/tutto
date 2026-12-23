@@ -46,7 +46,7 @@ class EspnHttpApi @Inject constructor(okHttp: OkHttpClient) : EspnApi {
 
     override suspend fun get(pathAndQuery: String): ExtResponse? = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(if (pathAndQuery.startsWith("/")) "${EspnApi.HOST}$pathAndQuery" else "${EspnApi.BASE}/$pathAndQuery")
-            .header("User-Agent", "UltraTV/${BuildConfig.VERSION_NAME} (Android)")
+            .header("User-Agent", "MeuPlayer/${BuildConfig.VERSION_NAME} (Android)")
             .header("Accept", "application/json")
             .get().build()
         http.newCall(req).execute().use { r -> ExtResponse(r.code, if (r.isSuccessful) r.body?.string() else null) }
@@ -123,7 +123,7 @@ object EspnParser {
      * Matchs d'une ligue nord-américaine (réponse de /scoreboard, jour ou mois entier) : tous les statuts, sans filtre.
      * [league] = clé du Worker (nba, nhl, nfl, mlb). Null si le corps est illisible ou n'a pas de tableau « events ».
      */
-    fun events(json: String?, league: String): List<LeagueMatch>? = runCatching {
+    fun events(json: String?, league: String?): List<LeagueMatch>? = runCatching {
         val a = org.json.JSONObject(json ?: return null).optJSONArray("events") ?: return null
         (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let { e -> scoreboardEvent(e, league) } }
     }.getOrNull()
@@ -143,18 +143,21 @@ object EspnParser {
         return null
     }
 
-    private fun standingsOf(node: org.json.JSONObject, group: String?, out: MutableList<StandingRow>) {
+    private fun standingsOf(node: org.json.JSONObject, group: String?, out: MutableList<StandingRow>, futebol: Boolean = false) {
         node.optJSONArray("children")?.let { ch ->
-            for (i in 0 until ch.length()) ch.optJSONObject(i)?.let { standingsOf(it, it.s("name", 40) ?: group, out) }
+            for (i in 0 until ch.length()) ch.optJSONObject(i)?.let {
+                // Pontos corridos: um único bloco (« 2026 … ») não é um grupo.
+                standingsOf(it, if (futebol && ch.length() == 1) group else it.s("name", 40) ?: group, out, futebol)
+            }
         }
         val entries = node.optJSONObject("standings")?.optJSONArray("entries") ?: return
         val rows = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }
         // Rang : tête de série de la conférence si ESPN la donne, sinon l'ordre du classement.
-        val ordered = rows.withIndex().sortedWith(compareBy({ stat(it.value, "playoffSeed")?.takeIf { s -> s > 0 } ?: Double.MAX_VALUE }, { it.index }))
+        val ordered = rows.withIndex().sortedWith(compareBy({ stat(it.value, if (futebol) "rank" else "playoffSeed")?.takeIf { s -> s > 0 } ?: Double.MAX_VALUE }, { it.index }))
         ordered.forEachIndexed { n, (_, e) ->
             val t = e.optJSONObject("team") ?: return@forEachIndexed
             val team = t.s("displayName") ?: t.s("name") ?: return@forEachIndexed
-            val seed = stat(e, "playoffSeed")?.toInt()?.takeIf { it > 0 }
+            val seed = stat(e, if (futebol) "rank" else "playoffSeed")?.toInt()?.takeIf { it > 0 }
             val w = stat(e, "wins")?.toInt()
             val l = stat(e, "losses")?.toInt()
             val otl = stat(e, "otLosses")?.toInt()
@@ -163,19 +166,19 @@ object EspnParser {
             out += StandingRow(
                 seed ?: (n + 1), team, logo(t), group,
                 stat(e, "gamesPlayed")?.toInt() ?: if (w != null && l != null) w + l + (otl ?: 0) + (ties ?: 0) else null,
-                w, if (hockey) otl else ties?.takeIf { it > 0 }, l,
+                w, if (hockey) otl else if (futebol) ties else ties?.takeIf { it > 0 }, l,
                 stat(e, "pointDifferential", "differential")?.toInt(),
-                if (hockey) stat(e, "points")?.toInt() else null,
+                if (hockey || futebol) stat(e, "points")?.toInt() else null,
                 statText(e, "streak"),
             )
         }
     }
 
     /** Classement (réponse de /apis/v2/sports/…/standings), une ligne par équipe, groupe = conférence. Null si illisible. */
-    fun table(json: String?): List<StandingRow>? = runCatching {
+    fun table(json: String?, futebol: Boolean = false): List<StandingRow>? = runCatching {
         val root = org.json.JSONObject(json ?: return null)
         val out = mutableListOf<StandingRow>()
-        standingsOf(root, null, out)
+        standingsOf(root, null, out, futebol)
         out.distinctBy { Triple(it.group, it.rank, it.team) } // clé de la liste du classement : une ligne répétée la faisait planter
     }.getOrNull()
 

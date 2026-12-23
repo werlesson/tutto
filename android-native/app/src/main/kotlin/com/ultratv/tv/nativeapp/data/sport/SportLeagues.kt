@@ -9,10 +9,15 @@ data class League(val key: String, val name: String, val kind: SportKind?)
 /** Catalogue des ligues (mêmes clés que `LEAGUES` du Worker) dans l'ordre par défaut. */
 object LeagueCatalog {
     val all: List<League> = listOf(
+        League("brasileirao", "Brasileirão Série A", SportKind.FOOTBALL),
+        League("brasileiraob", "Brasileirão Série B", SportKind.FOOTBALL),
+        League("copadobrasil", "Copa do Brasil", SportKind.FOOTBALL),
+        League("libertadores", "Libertadores", SportKind.FOOTBALL),
+        League("sudamericana", "Sul-Americana", SportKind.FOOTBALL),
         League("ligue1", "Ligue 1", SportKind.FOOTBALL),
         League("premier", "Premier League", SportKind.FOOTBALL),
         League("liga", "LaLiga", SportKind.FOOTBALL),
-        League("seriea", "Serie A", SportKind.FOOTBALL),
+        League("seriea", "Serie A (Itália)", SportKind.FOOTBALL),
         League("bundesliga", "Bundesliga", SportKind.FOOTBALL),
         League("ucl", "Champions League", SportKind.FOOTBALL),
         League("botola", "Botola Pro", SportKind.FOOTBALL),

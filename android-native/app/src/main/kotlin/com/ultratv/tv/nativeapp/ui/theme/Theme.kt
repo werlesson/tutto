@@ -14,7 +14,7 @@ import com.ultratv.tv.nativeapp.ui.design.OledPalette
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.paletteFor
 
-private val Accent = Color(0xFFFF3B47)
+private val Accent = Color(0xFF10B981)
 
 // Schémas Material (rares composants restants) alignés sur la palette v2 (Palette.kt).
 private val Dark = darkColorScheme(

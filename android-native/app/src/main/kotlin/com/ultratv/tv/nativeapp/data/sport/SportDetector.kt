@@ -63,7 +63,7 @@ object SportDetector {
     // ── Disciplines ──
     private val DISCIPLINES = Words(
         words = listOf(
-            "football", "foot", "soccer", "futbol", "fussball", "calcio", "basket", "nba", "nfl", "nhl", "mlb", "tennis", "tenis",
+            "football", "foot", "soccer", "futbol", "futebol", "fussball", "calcio", "basket", "nba", "nfl", "nhl", "mlb", "tennis", "tenis",
             "rugby", "f1", "motogp", "boxe", "boxing", "boxeo", "ufc", "mma", "cycling", "volley", "golf", "cricket", "baseball",
             "hockey", "nascar", "wta", "atp", "motocross", "snooker", "darts", "mecz", "meczu", "mecze", "pilka", "ekstraklasa",
             "koszykowka", "siatkowka", "zuzel", "baloncesto", "ciclismo", "balonmano", "automovilismo", "motociclismo", "automobilisme",
@@ -82,6 +82,8 @@ object SportDetector {
         phrases = listOf(
             "premier league", "champions league", "europa league", "conference league", "la liga", "liga mx", "liga portugal", "serie a",
             "ligue 1", "ligue 2", "ligue des champions", "ligue europa", "coupe du monde", "world cup", "copa america", "copa libertadores",
+            "brasileirao", "campeonato brasileiro", "copa do brasil", "libertadores", "sul americana", "sudamericana", "copa do nordeste",
+            "campeonato paulista", "campeonato carioca", "campeonato mineiro", "campeonato gaucho", "campeonato cearense", "copa do mundo",
             "copa del rey", "fa cup", "coupe de france", "carabao cup", "grand prix", "formula 1", "formule 1", "formula one", "tour de france",
             "roland garros", "us open", "australian open", "grand slam", "super bowl", "six nations", "top 14", "champions cup",
             "coupe d afrique", "africa cup", "jeux olympiques", "diamond league", "liga mistrzow", "puchar polski", "liga de campeones",
@@ -110,6 +112,8 @@ object SportDetector {
             "lille", "rennes", "nantes", "strasbourg", "bayern", "munich", "dortmund", "leverkusen", "schalke", "chelsea", "arsenal",
             "liverpool", "tottenham", "everton", "manchester", "newcastle", "wydad", "raja", "hassania", "berkane", "ahly", "zamalek",
             "esperance", "sevilla", "valencia", "betis", "villarreal", "porto", "benfica", "ajax", "galatasaray", "fenerbahce", "besiktas",
+            "flamengo", "palmeiras", "corinthians", "fluminense", "botafogo", "vasco", "gremio", "internacional", "cruzeiro", "santos", "bahia",
+            "fortaleza", "ceara", "coritiba", "athletico", "bragantino", "chapecoense", "mirassol", "juventude", "goias", "remo", "paysandu",
             "lakers", "celtics", "warriors", "knicks", "lech", "legia", "wisla", "gornik", "cracovia", "slask", "lechia",
             "الأهلي", "الزمالك", "الهلال", "النصر", "الوداد", "الرجاء", "ريال", "برشلونة",
         ),
@@ -122,14 +126,14 @@ object SportDetector {
             "dazn", "tsn", "ssc", "foot", "nba", "nfl", "nhl", "mlb", "ufc", "wwe", "golf", "tennis", "f1", "gol", "mutv", "arryadia", "alkass",
             "botola", "laliga", "bundesliga", "سبورت", "سبورتس", "الرياضية", "الرياضة",
         ),
-        prefixes = listOf("beinsport", "espn", "eurosport", "supersport", "dsport", "motorsport", "racing", "fight"),
+        prefixes = listOf("beinsport", "sportv", "premiere", "cazetv", "espn", "eurosport", "supersport", "dsport", "motorsport", "racing", "fight"),
         phrases = listOf("bein sport", "bein sports", "ligue 1", "premier league", "champions league", "serie a", "la liga"),
     )
 
     /** « beIN » seul est du sport, sauf ses chaînes de cinéma, séries, enfants et cuisine. */
     private val BEIN_NOT_SPORT = Words(listOf("movies", "drama", "series", "serie", "junior", "gourmet", "cinema", "box", "premium"))
 
-    private val VERSUS = Regex("^(.{2,60}?)\\s+(?:vs\\.?|versus|v/s)\\s+(.{2,60})$", RegexOption.IGNORE_CASE)
+    private val VERSUS = Regex("^(.{2,60}?)\\s+(?:vs\\.?|versus|v/s|x)\\s+(.{2,60})$", RegexOption.IGNORE_CASE)
     private val DASH = Regex("^(.{2,40}?)\\s+[-–—]\\s+(.{2,40}?)\\s*(?:\\(.*\\)|\\[.*\\])?\\s*$")
     private val LIVE_PREFIX = Regex("^\\s*(?:live|direct|en direct|en vivo|en directo|na zywo|na żywo|مباشر)\\s*[:|•\\-–]\\s*", RegexOption.IGNORE_CASE)
 
@@ -186,12 +190,12 @@ object SportDetector {
         "%sport%", "%football%", "%soccer%", "% vs %", "% vs. %", "live :%", "live:%", "direct :%", "direct:%", "%ligue 1%", "%league%",
         "%liga%", "%bundesliga%", "%serie a%", "%nba%", "%nfl%", "%nhl%", "%ufc%", "%mma%", "%tennis%", "%tenis%", "%rugby%", "%basket%",
         "%handball%", "%cyclisme%", "%formul%", "%motogp%", "%boxe%", "%boxing%", "%f_tbol%", "%mecz%", "%coupe du monde%", "%grand prix%",
-        "%botola%", "%derby%", "%كرة%", "%مباراة%", "%دوري%", "%رياض%",
+        "%botola%", "%derby%", "%futebol%", "%brasileir%", "%libertadores%", "%americana%", "%copa do%", "% x %", "%كرة%", "%مباراة%", "%دوري%", "%رياض%",
     )
 
     /** Motifs LIKE sur le nom d'une chaîne (pré-filtre ; le filtre exact reste [isSportChannel]). */
     val CHANNEL_LIKE: List<String> = listOf(
         "%sport%", "%bein%", "%dazn%", "%espn%", "%ssc%", "%tsn%", "%foot%", "%nba%", "%nfl%", "%ufc%", "%golf%", "%tennis%", "%racing%",
-        "%motor%", "%deport%", "%arryadia%", "%alkass%", "%رياض%", "%سبورت%",
+        "%motor%", "%deport%", "%premiere%", "%caze%", "%arryadia%", "%alkass%", "%رياض%", "%سبورت%",
     )
 }

@@ -112,7 +112,7 @@ object RemoteLog {
 
     /** Mirrors UserPrefs.telemetryEnabled; toggled at runtime from Settings.
      *  Defaults to true so the dashboard keeps catching crashes out of the box. */
-    @Volatile var telemetryEnabled: Boolean = true
+    @Volatile var telemetryEnabled: Boolean = false
 
     /** Nettoyage des identifiants (remplaçable par les tests pour vérifier sur quel fil il tourne). */
     @Volatile internal var sanitizer: (String) -> String = { LogSanitizer.sanitize(it) }

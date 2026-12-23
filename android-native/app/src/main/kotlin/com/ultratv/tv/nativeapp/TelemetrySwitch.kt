@@ -12,6 +12,6 @@ object TelemetrySwitch {
     /** Ouvert sur un vrai appareil ; fermé sous Robolectric ou sans empreinte. */
     fun allowedByDefault(fingerprint: String?): Boolean = fingerprint != null && fingerprint != "robolectric"
 
-    @Volatile var sendingAllowed: Boolean =
-        allowedByDefault(runCatching { android.os.Build.FINGERPRINT }.getOrNull())
+    /** Neste app a telemetria fica sempre desligada: nenhum dado de uso ou de falha sai do aparelho. */
+    @Volatile var sendingAllowed: Boolean = false
 }

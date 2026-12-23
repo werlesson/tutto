@@ -52,7 +52,7 @@ class SportLeaguesTest {
         assertEquals(listOf("nba", "liga"), p.order.take(2))
         assertTrue(p.isHidden("liga"))
         assertEquals(LeagueCatalog.all.size, p.order.size)
-        assertEquals(LeaguePrefs.DEFAULT, LeaguePrefs.DEFAULT.moved("ligue1", -1))
+        assertEquals(LeaguePrefs.DEFAULT, LeaguePrefs.DEFAULT.moved("brasileirao", -1))
         assertEquals(LeaguePrefs.DEFAULT, LeaguePrefs.DEFAULT.withHidden("inconnue", true))
     }
 

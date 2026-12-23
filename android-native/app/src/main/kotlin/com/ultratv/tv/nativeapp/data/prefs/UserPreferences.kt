@@ -95,7 +95,7 @@ data class UserPrefs(
      *  silently. Defaults to true because the app surfaces this in Settings
      *  and the diagnostic flow is what keeps the redesign honest; flipping
      *  it off stops the dashboard cold for that install. */
-    val telemetryEnabled: Boolean = true,
+    val telemetryEnabled: Boolean = false,
     /** Partage des langues et catégories affichées avec les autres appareils du compte cloud. */
     val syncDisplayPrefs: Boolean = true,
 
@@ -175,7 +175,7 @@ data class UserPrefs(
     /** Dernière rubrique ouverte (pour « Ouvrir sur › Dernier écran »). */
     val lastScreen: String = "",
     /** Rubrique Sport (entrée de menu + rangée d'accueil « Sport en direct ») : désactivée par défaut, activée dans Réglages › Affichage. */
-    val sportSection: Boolean = false,
+    val sportSection: Boolean = true,
     /** Chaînes de l'écran d'accueil Android TV (voir TvChannelsChoice) ; null = choix par défaut (les 3 historiques). */
     val tvHomeChannels: String? = null,
     /** Mode simple : grandes tuiles à la place de l'accueil (surchargé PAR PROFIL, voir ProfilePrefs.simpleMode). */
@@ -328,7 +328,7 @@ class UserPreferencesStore @Inject constructor(
             extraEpg = p[Keys.extraEpg] ?: com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.DEFAULT,
             extraEpgChosen = p[Keys.extraEpg] != null,
             configPassword = p[Keys.configPassword] ?: "",
-            telemetryEnabled = p[Keys.telemetry] ?: true,   // active par défaut ; le choix de l'utilisateur est respecté
+            telemetryEnabled = false,   // telemetria removida deste app
             syncDisplayPrefs = p[Keys.syncDisplayPrefs] ?: true,
             bufferSeconds = p[Keys.bufferSec] ?: 30,
             autoFrameRate = p[Keys.autoFrameRate] ?: true,
@@ -351,7 +351,7 @@ class UserPreferencesStore @Inject constructor(
             languages = p[Keys.languages] ?: "", includeMulti = p[Keys.includeMulti] ?: true, preferredQuality = p[Keys.preferredQuality] ?: "auto", includeUnknownLang = p[Keys.includeUnknown] ?: true,
             accent = p[Keys.accent] ?: "red", textSize = p[Keys.textSize] ?: "normal", uiSize = p[Keys.uiSize] ?: "normal", screenEdges = p[Keys.screenEdges] ?: "small", simpleSize = p[Keys.simpleSize] ?: "normal", animations = p[Keys.animations] ?: "auto",
             homeOrder = p[Keys.homeOrder] ?: "", homeHidden = p[Keys.homeHidden] ?: "", startScreen = p[Keys.startScreen] ?: "", lastScreen = p[Keys.lastScreen] ?: "",
-            sportSection = p[Keys.sportSection] ?: false,
+            sportSection = p[Keys.sportSection] ?: true,
             tvHomeChannels = p[Keys.tvHomeChannels],
             catalogSource = p[Keys.catalogSource] ?: "provider", catalogLayout = p[Keys.catalogLayout] ?: "split",
             catalogColumns = p[Keys.catalogColumns] ?: 0, catalogSort = p[Keys.catalogSort] ?: 0,

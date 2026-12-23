@@ -162,8 +162,8 @@ internal enum class SourceOption { XTREAM, STALKER, M3U_URL, M3U_FILE, CLOUD, PH
  * réservé à la TV / box (sur un téléphone, on saisit déjà sur l'appareil), comme dans Réglages.
  */
 internal fun sourceOptions(touch: Boolean): List<SourceOption> = buildList {
-    add(SourceOption.XTREAM); add(SourceOption.STALKER); add(SourceOption.M3U_URL); add(SourceOption.M3U_FILE); add(SourceOption.CLOUD)
-    if (!touch) add(SourceOption.PHONE)
+    add(SourceOption.XTREAM); add(SourceOption.STALKER); add(SourceOption.M3U_URL); add(SourceOption.M3U_FILE)
+    // CLOUD e PHONE dependem da nuvem do Ultra TV, desligada neste app.
 }
 
 @Composable

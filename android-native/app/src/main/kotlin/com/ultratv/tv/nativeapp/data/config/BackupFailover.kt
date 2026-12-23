@@ -5,7 +5,7 @@ package com.ultratv.tv.nativeapp.data.config
  * les annonces. Décisions pures ici ; l'interceptor est dans WorkerFallback.kt. Voir docs/plan-secours-vercel.md.
  */
 object BackupFailover {
-    const val HOST = "utv-backup.vercel.app"
+    const val HOST = "reserva-desativada.invalid"
     /** Le secours a un délai plus court que le principal : en panne, on ne fait pas attendre l'utilisateur. */
     const val TIMEOUT_SECONDS = 10
 

@@ -463,7 +463,7 @@ fun FormField(
 fun XtreamDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.repo.SourceEdit.Prefill? = null, busy: Boolean = false, onSubmit: (name: String, url: String, user: String, pass: String) -> Unit) {
     // [initial] : « Modifier » une source existante (formulaire prérempli, mot de passe masqué).
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var url by remember { mutableStateOf(initial?.url.orEmpty()) }
+    var url by remember { mutableStateOf(initial?.url ?: com.ultratv.tv.nativeapp.BuildConfig.SERVIDOR_PADRAO) }
     var user by remember { mutableStateOf(initial?.user.orEmpty()) }
     var pass by remember { mutableStateOf(initial?.password.orEmpty()) }
     val S = LocalStrings.current
