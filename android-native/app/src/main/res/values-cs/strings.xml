@@ -119,8 +119,8 @@
     <string name="ds_update_default_body">Je k dispozici nová verze. Stažený soubor se před instalací ověří.</string>
     <string name="ds_update_whats_new">Co je nového</string>
     <string name="ds_update_failed">Aktualizaci se nepodařilo nainstalovat. Zkuste to později.</string>
-    <string name="ds_update_signature_mismatch">Tato verze je podepsána novým klíčem: Android ji jako aktualizaci odmítne. Jednou odinstalujte Tutto+ a poté nainstalujte nejnovější verzi (ultratv.dpdns.org/apk ; Downloader: kód 5189921). Další aktualizace se budou instalovat normálně.</string>
-    <string name="ds_update_launched">Otevřel se instalátor Androidu. Pokud ohlásí konflikt, odinstalujte Tutto+ a nainstalujte nejnovější verzi (ultratv.dpdns.org/apk ; Downloader: kód 5189921).</string>
+    <string name="ds_update_signature_mismatch">Tato verze je podepsána novým klíčem: Android ji jako aktualizaci odmítne. Jednou odinstalujte Tutto+ a poté nainstalujte nejnovější verzi (github.com/werlesson/tutto ; Downloader: kód 5154243). Další aktualizace se budou instalovat normálně.</string>
+    <string name="ds_update_launched">Otevřel se instalátor Androidu. Pokud ohlásí konflikt, odinstalujte Tutto+ a nainstalujte nejnovější verzi (github.com/werlesson/tutto ; Downloader: kód 5154243).</string>
     <string name="ds_offline_title">Žádné připojení k internetu</string>
     <string name="ds_offline_body">Oblíbené, již načtený průvodce a nahrávky zůstávají dostupné. Živá TV se obnoví, jakmile bude síť zpět.</string>
     <string name="ds_offline_banner">Žádné připojení k internetu — uložený obsah zůstává dostupný.</string>

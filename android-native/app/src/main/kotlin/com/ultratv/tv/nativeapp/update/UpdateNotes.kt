@@ -6,7 +6,7 @@ package com.ultratv.tv.nativeapp.update
  * (Technique, Worker, Licences, Signature, Maintenance) et le lien « Full Changelog » sont ignorés.
  */
 object UpdateNotes {
-    private val USER_SECTIONS = listOf("nouveau", "ajouté", "amélior", "corrigé", "new", "added", "improved", "fixed")
+    private val USER_SECTIONS = listOf("novidade", "melhor", "corrig", "nouveau", "ajouté", "amélior", "corrigé", "new", "added", "improved", "fixed")
     private const val MAX_CHARS = 110
 
     fun summary(notes: String, max: Int = 4): List<String> {

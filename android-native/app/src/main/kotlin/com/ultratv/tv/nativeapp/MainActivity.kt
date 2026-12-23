@@ -249,29 +249,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // Auto-update flow: query GitHub Releases on launch and, if a newer
-        // version is found, download + fire the system install Intent without
-        // asking the user first. They still get the OS's "Install this app?"
-        // prompt — that one can't be skipped without device-owner privileges.
+        // Versão nova : só procura e avisa ; quem decide instalar é a pessoa (« Instalar agora » ou « Depois »). O pedido do
+        // Android não aparece sozinho no meio de um programa.
         lifecycleScope.launch {
-            // Pas pendant le démarrage : on laisse l'interface devenir interactive d'abord
-            // (et l'invite système d'installation ne vole pas le focus au lancement).
+            // Pas pendant le démarrage : on laisse l'interface devenir interactive d'abord.
             kotlinx.coroutines.delay(30_000)
-            val info = com.ultratv.tv.nativeapp.update.UpdateChecker.checkForUpdate()
-                ?: return@launch
-            com.ultratv.tv.nativeapp.RemoteLog.info(
-                "update",
-                "auto-installing ${info.tag}",
-            )
-            runCatching {
-                com.ultratv.tv.nativeapp.update.UpdateChecker
-                    .downloadAndInstall(this@MainActivity, info)
-            }.onFailure {
-                com.ultratv.tv.nativeapp.RemoteLog.warn(
-                    "update",
-                    "auto-install failed: ${it.javaClass.simpleName} ${it.message}",
-                )
-            }
+            com.ultratv.tv.nativeapp.update.UpdateChecker.checkForUpdate()
         }
     }
 
@@ -720,6 +703,9 @@ private fun UltraTvAppRoot(sidebarPosition: SidebarPosition, simpleHome: Boolean
         com.ultratv.tv.nativeapp.ui.common.HandoffHost()
         // Alertes de l’administrateur (tableau de bord) : pendant la lecture plein écran, seules les urgentes (en bandeau).
         com.ultratv.tv.nativeapp.ui.common.AnnouncementHost(suppressed = onPlayer)
+        // Versão nova encontrada ao abrir : uma vez por abertura, nunca por cima do vídeo.
+        var updateSeen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (!onPlayer && !updateSeen) com.ultratv.tv.nativeapp.update.UpdateDialog(onClose = { updateSeen = true })
         // Posé en DERNIER : les gestionnaires de Retour les plus récents passent d'abord (fenêtres, alertes, écrans), puis celui-ci,
         // puis le retour arrière du graphe, puis la règle de sortie de l'activité.
         if (layout == com.ultratv.tv.nativeapp.ui.mobile.NavLayout.TV_RAIL) {

@@ -86,4 +86,14 @@ class UpdateAssetsTest {
         // APK universel (repli) : jamais de .dm.
         assertNull(UpdateAssets.choose(withDm, "1.1.1", listOf("mips"))!!.dmName)
     }
+
+    /** Nomes do Tutto+ : sem a versão no nome, um por processador, conferidos pelo SHA256SUMS. */
+    @Test
+    fun tuttoPlus_escolheOApkDoProcessador() {
+        val a = listOf("TuttoPlus-Firestick-armeabi-v7a.apk", "TuttoPlus-celular-arm64-v8a.apk", "SHA256SUMS.txt").map { UpdateAssets.Asset(it, "https://x/$it") }
+        for (sdk in listOf(25, 28, 34)) assertEquals("TuttoPlus-Firestick-armeabi-v7a.apk", UpdateAssets.choose(a, "1.0.2", listOf("armeabi-v7a", "armeabi"), sdk)?.apkName)
+        assertEquals("TuttoPlus-celular-arm64-v8a.apk", UpdateAssets.choose(a, "1.0.2", listOf("arm64-v8a", "armeabi-v7a"), 34)?.apkName)
+        assertEquals("https://x/SHA256SUMS.txt", UpdateAssets.choose(a, "1.0.2", listOf("armeabi-v7a"), 28)?.sumsUrl)
+        assertEquals("sem soma de verificação, não instala", null, UpdateAssets.choose(a.dropLast(1), "1.0.2", listOf("armeabi-v7a"), 28))
+    }
 }

@@ -25,6 +25,12 @@ object UpdateAssets {
     fun choose(assets: List<Asset>, versionName: String, supportedAbis: List<String>, sdkInt: Int = 28): Choice? {
         fun find(n: String) = assets.firstOrNull { it.name.equals(n, ignoreCase = true) }
         val sums = find(SUMS)
+        // Tutto+ : « TuttoPlus-Firestick-armeabi-v7a.apk », « TuttoPlus-celular-arm64-v8a.apk ». O nome não leva a versão, para o
+        // link do Downloader continuar o mesmo ; a assinatura serve do Android 7.1 em diante.
+        if (sums != null) for (abi in supportedAbis) {
+            val apk = assets.firstOrNull { it.name.startsWith("TuttoPlus-", ignoreCase = true) && it.name.endsWith("-$abi.apk", ignoreCase = true) } ?: continue
+            return Choice(apk.name, apk.url, null, sums.url)
+        }
         if (sums != null) {
             if (sdkInt < 28) for (abi in supportedAbis) {
                 val apk = find("UltraTV-$versionName-$abi-android7.apk") ?: continue

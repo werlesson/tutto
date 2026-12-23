@@ -22,6 +22,17 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6
 
+      # Cada geração precisa de um número novo: é por ele que o app sabe que há atualização.
+      - name: Conferir o número da versão
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "::error::A versão $v já foi publicada. Aumente o arquivo VERSION."; exit 1; fi
+          grep -q "^## $v$" NOVIDADES.md || { echo "::error::Falta contar a versão $v em NOVIDADES.md."; exit 1; }
+          echo "VERSAO=$v" >> "$GITHUB_ENV"
+
       # Sem a chave certa, para aqui: um APK com outra chave não instala por cima do anterior.
       - name: Preparar a chave de assinatura
         working-directory: .
@@ -64,10 +75,11 @@ jobs:
           mkdir -p ../publicar
           cp app-armeabi-v7a-release.apk ../publicar/TuttoPlus-Firestick-armeabi-v7a.apk
           cp app-arm64-v8a-release.apk ../publicar/TuttoPlus-celular-arm64-v8a.apk
-          gh release create "apk-${{ github.run_number }}" ../publicar/*.apk \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Tutto+ (geração ${{ github.run_number }})" \
-            --notes "Firestick: TuttoPlus-Firestick-armeabi-v7a.apk"
+          (cd ../publicar && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "v$VERSAO" ../publicar/*.apk ../publicar/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Tutto+ $VERSAO" \
+            --notes-file "$GITHUB_WORKSPACE/NOVIDADES.md"
 
       - name: Testes de esportes
         run: ./gradlew testDebugUnitTest --tests "com.ultratv.tv.nativeapp.data.sport.*" --console=plain

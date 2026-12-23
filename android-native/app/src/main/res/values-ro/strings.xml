@@ -119,8 +119,8 @@
     <string name="ds_update_default_body">Este disponibilă o versiune nouă. Descărcarea este verificată înainte de instalare.</string>
     <string name="ds_update_whats_new">Ce este nou</string>
     <string name="ds_update_failed">Actualizarea nu a putut fi instalată. Încearcă din nou mai târziu.</string>
-    <string name="ds_update_signature_mismatch">Această versiune este semnată cu o cheie nouă: Android o va refuza ca actualizare. Dezinstalează o dată Tutto+, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921). Actualizările următoare se vor instala normal.</string>
-    <string name="ds_update_launched">Programul de instalare Android s-a deschis. Dacă raportează un conflict, dezinstalează Tutto+, apoi instalează ultima versiune (ultratv.dpdns.org/apk ; Downloader: cod 5189921).</string>
+    <string name="ds_update_signature_mismatch">Această versiune este semnată cu o cheie nouă: Android o va refuza ca actualizare. Dezinstalează o dată Tutto+, apoi instalează ultima versiune (github.com/werlesson/tutto ; Downloader: cod 5154243). Actualizările următoare se vor instala normal.</string>
+    <string name="ds_update_launched">Programul de instalare Android s-a deschis. Dacă raportează un conflict, dezinstalează Tutto+, apoi instalează ultima versiune (github.com/werlesson/tutto ; Downloader: cod 5154243).</string>
     <string name="ds_offline_title">Fără conexiune la internet</string>
     <string name="ds_offline_body">Favoritele, ghidul deja încărcat și înregistrările rămân disponibile. TV în direct reia imediat ce revine rețeaua.</string>
     <string name="ds_offline_banner">Fără conexiune la internet — conținutul salvat rămâne disponibil.</string>

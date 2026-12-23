@@ -117,8 +117,8 @@
     <string name="ds_update_default_body">Διατίθεται νέα έκδοση. Η λήψη επαληθεύεται πριν από την εγκατάσταση.</string>
     <string name="ds_update_whats_new">Τι νέο υπάρχει</string>
     <string name="ds_update_failed">Η ενημέρωση δεν μπόρεσε να εγκατασταθεί. Δοκιμάστε ξανά αργότερα.</string>
-    <string name="ds_update_signature_mismatch">Αυτή η έκδοση είναι υπογεγραμμένη με νέο κλειδί: το Android θα την απορρίψει ως ενημέρωση. Απεγκαταστήστε μία φορά το Tutto+ και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921). Οι επόμενες ενημερώσεις θα εγκαθίστανται κανονικά.</string>
-    <string name="ds_update_launched">Το πρόγραμμα εγκατάστασης του Android άνοιξε. Αν αναφέρει σύγκρουση, απεγκαταστήστε το Tutto+ και εγκαταστήστε την τελευταία έκδοση (ultratv.dpdns.org/apk ; Downloader: κωδικός 5189921).</string>
+    <string name="ds_update_signature_mismatch">Αυτή η έκδοση είναι υπογεγραμμένη με νέο κλειδί: το Android θα την απορρίψει ως ενημέρωση. Απεγκαταστήστε μία φορά το Tutto+ και εγκαταστήστε την τελευταία έκδοση (github.com/werlesson/tutto ; Downloader: κωδικός 5154243). Οι επόμενες ενημερώσεις θα εγκαθίστανται κανονικά.</string>
+    <string name="ds_update_launched">Το πρόγραμμα εγκατάστασης του Android άνοιξε. Αν αναφέρει σύγκρουση, απεγκαταστήστε το Tutto+ και εγκαταστήστε την τελευταία έκδοση (github.com/werlesson/tutto ; Downloader: κωδικός 5154243).</string>
     <string name="ds_offline_title">Χωρίς σύνδεση στο διαδίκτυο</string>
     <string name="ds_offline_body">Τα αγαπημένα σας, ο οδηγός που έχει ήδη φορτωθεί και οι εγγραφές παραμένουν διαθέσιμα. Η ζωντανή τηλεόραση συνεχίζεται μόλις επανέλθει το δίκτυο.</string>
     <string name="ds_offline_banner">Χωρίς σύνδεση στο διαδίκτυο — το αποθηκευμένο περιεχόμενο παραμένει διαθέσιμο.</string>

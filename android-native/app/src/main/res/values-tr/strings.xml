@@ -116,8 +116,8 @@
 <string name="ds_update_default_body">Yeni bir sürüm mevcut. İndirilen dosya kurulumdan önce doğrulanır.</string>
 <string name="ds_update_whats_new">Yenilikler</string>
 <string name="ds_update_failed">Güncelleme yüklenemedi. Daha sonra tekrar deneyin.</string>
-<string name="ds_update_signature_mismatch">Bu sürüm yeni bir anahtarla imzalandı: Android bunu güncelleme olarak reddeder. Tutto+\'yi bir kez kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921). Sonraki güncellemeler normal şekilde yüklenir.</string>
-<string name="ds_update_launched">Android yükleyicisi açıldı. Çakışma bildirirse Tutto+\'yi kaldırın, ardından son sürümü yükleyin (ultratv.dpdns.org/apk ; Downloader: kod 5189921).</string>
+<string name="ds_update_signature_mismatch">Bu sürüm yeni bir anahtarla imzalandı: Android bunu güncelleme olarak reddeder. Tutto+\'yi bir kez kaldırın, ardından son sürümü yükleyin (github.com/werlesson/tutto ; Downloader: kod 5154243). Sonraki güncellemeler normal şekilde yüklenir.</string>
+<string name="ds_update_launched">Android yükleyicisi açıldı. Çakışma bildirirse Tutto+\'yi kaldırın, ardından son sürümü yükleyin (github.com/werlesson/tutto ; Downloader: kod 5154243).</string>
 <string name="ds_offline_title">İnternet bağlantısı yok</string>
 <string name="ds_offline_body">Favorileriniz, yüklenmiş rehber ve kayıtlar kullanılabilir kalır. Ağ geri gelir gelmez canlı TV devam eder.</string>
 <string name="ds_offline_banner">İnternet bağlantısı yok — kayıtlı içerik kullanılabilir.</string>

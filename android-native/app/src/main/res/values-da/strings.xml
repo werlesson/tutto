@@ -117,8 +117,8 @@
     <string name="ds_update_default_body">En ny version er tilgængelig. Downloaden verificeres før installation.</string>
     <string name="ds_update_whats_new">Hvad er nyt</string>
     <string name="ds_update_failed">Opdateringen kunne ikke installeres. Prøv igen senere.</string>
-    <string name="ds_update_signature_mismatch">Denne version er signeret med en ny nøgle: Android afviser den som opdatering. Afinstaller Tutto+ én gang, og installer derefter den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921). Senere opdateringer installeres som normalt.</string>
-    <string name="ds_update_launched">Android-installationsprogrammet er åbnet. Hvis det melder en konflikt, skal du afinstallere Tutto+ og derefter installere den nyeste version (ultratv.dpdns.org/apk ; Downloader: kode 5189921).</string>
+    <string name="ds_update_signature_mismatch">Denne version er signeret med en ny nøgle: Android afviser den som opdatering. Afinstaller Tutto+ én gang, og installer derefter den nyeste version (github.com/werlesson/tutto ; Downloader: kode 5154243). Senere opdateringer installeres som normalt.</string>
+    <string name="ds_update_launched">Android-installationsprogrammet er åbnet. Hvis det melder en konflikt, skal du afinstallere Tutto+ og derefter installere den nyeste version (github.com/werlesson/tutto ; Downloader: kode 5154243).</string>
     <string name="ds_offline_title">Ingen internetforbindelse</string>
     <string name="ds_offline_body">Dine favoritter, den allerede indlæste guide og optagelser forbliver tilgængelige. Live-tv genoptages, så snart netværket er tilbage.</string>
     <string name="ds_offline_banner">Ingen internetforbindelse — gemt indhold er stadig tilgængeligt.</string>

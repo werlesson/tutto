@@ -66,3 +66,9 @@ diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendad
 No fim do filme: até três parecidos e "Voltar à página do filme". Nada começa sozinho. Entre episódios, depois de 3 seguidos ou de
 90 minutos sem ninguém mexer no controle, o próximo espera a resposta a "Ainda está assistindo?". Sem resposta em 5 minutos,
 volta para a página da série. Pode ser desligado em Configurações.
+
+## Ícone na tela inicial do Firestick
+
+O Firestick põe o ícone quadrado no centro de um bloco cinza e ignora a arte larga de app instalado por fora da loja. Por isso a
+TV usa um ícone sem fundo (`mipmap-television-nodpi`): símbolo e nome direto no cinza, com sombra leve. No celular vale o ícone
+de sempre. O banner continua para Android TV e Google TV.

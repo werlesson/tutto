@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Prova a atualização de ponta a ponta: um Tutto+ antigo instalado avisa da versão publicada, baixa, confere e instala.
+# Uso: atualizar.sh <apk antigo> <nome>
+P=app.tutto.tv; N="$2"
+versao() { adb shell dumpsys package $P | grep -m1 versionName | tr -d '\r' | sed 's/.*=//'; }
+foto() {
+  adb exec-out screencap -p > "$N-$1.png"
+  python3 - "$N-$1.png" "$N-$1" <<'P'
+import base64,io,sys
+from PIL import Image
+im=Image.open(sys.argv[1]).convert('RGB'); im.thumbnail((1280,1280)); b=io.BytesIO(); im.save(b,'JPEG',quality=70)
+t=base64.b64encode(b.getvalue()).decode()
+for i in range(0,len(t),3000): print(f'FOTO|{sys.argv[2]}.png|{i//3000}|{t[i:i+3000]}')
+P
+}
+# Toca no primeiro texto da tela que combinar com a expressão.
+tocar() {
+  adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1
+  local xy; xy=$(python3 - "$1" <<'P'
+import re,sys
+s=open('t.xml',encoding='utf-8').read()
+for m in re.finditer(r'<node[^>]*>',s):
+    t=re.search(r'\btext="([^"]*)"',m[0]); b=re.search(r'bounds="\[(\d+),(\d+)]\[(\d+),(\d+)]"',m[0])
+    if t and b and re.fullmatch(sys.argv[1],t[1],re.I): x=list(map(int,b.groups())); print((x[0]+x[2])//2,(x[1]+x[3])//2); break
+P
+)
+  [ -n "$xy" ] && { echo "== toque em $1: $xy"; adb shell input tap $xy; } || { echo "== não achei $1"; grep -oE 'text="[^"]+"' t.xml | head -20; return 1; }
+}
+echo "== Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
+adb install -r "$1" || exit 1
+ANTES=$(versao); echo "== instalado: $ANTES"
+adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+adb logcat -c
+adb shell am start -W -n $P/com.ultratv.tv.nativeapp.MainActivity
+sleep 50; foto aviso
+tocar "Install now|Instalar agora" || { echo "RESULTADO|$N|sem aviso"; exit 1; }
+for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" && break; done
+sleep 20; foto instalado
+DEPOIS=$(versao); echo "== agora: $DEPOIS"
+adb logcat -d | grep -iE "UltraTV|update|AndroidRuntime" | grep -vi "webview\|gms" | tail -20
+[ -n "$DEPOIS" ] && [ "$DEPOIS" != "$ANTES" ] && echo "RESULTADO|$N|atualizou de $ANTES para $DEPOIS" || { echo "RESULTADO|$N|não atualizou"; exit 1; }
