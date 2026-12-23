@@ -505,7 +505,7 @@
     <string name="dsb1_trakt_recommended">Recomendados para você (Trakt)</string>
     <string name="dsb1_trakt_trending">Em alta (Trakt)</string>
     <string name="dsb1_trakt_popular">Populares (Trakt)</string>
-    <string name="dsb1_trakt_watched">Assistidos</string>
+    <string name="dsb1_trakt_watched">Visto</string>
     <string name="dsb1_kind_stalker">Portal Stalker</string>
     <string name="dsb1_form_sub_stalker">Endereço do portal e MAC</string>
     <string name="dsb1_field_portal_url">Endereço do portal</string>

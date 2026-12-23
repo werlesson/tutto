@@ -39,3 +39,27 @@ Lista (não "fonte"), Buscar (não "pesquisar"), Configurações (não "ajustes"
 
 São duas formas de ver a mesma coisa e dividem uma só entrada do menu. O topo é a peça `LiveHeader` (título e, ao lado, a troca
 Canais | Guia), igual e no mesmo ponto nas duas. Na lista de canais, Direita leva direto à troca.
+
+A prévia do canal fica sempre na tela, à direita, em 16:9: o vídeo quando toca, senão o logo do canal. Vem ligada e pode ser
+desligada em Configurações.
+
+## Cartaz (filme e série)
+
+Selos em cima: `Novo` em verde e, embaixo, o áudio (Dublado, Legendado, Dual áudio) ou, se a lista não diz, o idioma; `4K` à
+direita. O pé fica livre para o andamento e "Visto". Sem capa, o nome aparece no próprio cartaz. O selo só diz o que a lista
+diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendado" some se houver outra cópia do mesmo filme.
+
+## Gestos do controle
+
+| Onde | Gesto | O que faz |
+| --- | --- | --- |
+| Canal em tela cheia | OK | Lista de canais |
+| Canal em tela cheia | Segurar OK | Volta ao canal anterior |
+| Linhas do Início | Segurar OK | Opções da linha, a primeira tira o título dali |
+| Jogo em Esportes | Segurar OK | Lances e outros canais |
+
+## Depois de assistir
+
+No fim do filme: até três parecidos e "Voltar à página do filme". Nada começa sozinho. Entre episódios, depois de 3 seguidos ou de
+90 minutos sem ninguém mexer no controle, o próximo espera a resposta a "Ainda está assistindo?". Sem resposta em 5 minutos,
+volta para a página da série. Pode ser desligado em Configurações.

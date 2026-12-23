@@ -929,7 +929,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.PosterTagsLayer(item: P
     val audio = item.tags.firstNotNullOfOrNull { com.ultratv.tv.nativeapp.ui.detail.soundLabel(it, D) }
     Column(Modifier.align(Alignment.TopStart).padding(8.design), verticalArrangement = Arrangement.spacedBy(6.design)) {
         if (com.ultratv.tv.nativeapp.data.repo.PosterTag.NEW in item.tags) PosterTagChip(D.tuttoTagNew, Ux.Accent, Ux.OnAccent)
-        if (audio != null) PosterTagChip(audio) else com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang)
+        val label = audio ?: item.lang.takeIf { it.isNotBlank() }?.uppercase()
+        if (label != null) PosterTagChip(label)
     }
     if (com.ultratv.tv.nativeapp.data.repo.PosterTag.UHD in item.tags) PosterTagChip("4K", modifier = Modifier.align(Alignment.TopEnd).padding(8.design))
 }

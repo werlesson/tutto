@@ -24,7 +24,7 @@ object PosterTags {
     private const val E = """(?![\p{L}\p{N}])"""
     private val subWord = Regex("""(?i)${L}legendad[oa]s?$E""")
     private val dubWord = Regex("""(?i)${L}dublad[oa]s?$E""")
-    private val dualWord = Regex("""(?i)${L}(?:dual[ ._-]?[aá]udio|dublad[oa]s?\s*(?:e|/|\+)\s*legendad[oa]s?)$E""")
+    private val dualWord = Regex("""(?i)${L}(?:dual[ ._-]?[aáAÁ]udio|dublad[oa]s?\s*(?:e|/|\+)\s*legendad[oa]s?)$E""")
     private val subMark = Regex("""(?i)[\[(]\s*(?:L|LEG)\s*[])]""")
     private val dubMark = Regex("""(?i)[\[(]\s*(?:D|DUB)\s*[])]""")
     private val dualMark = Regex("""(?i)[\[(]\s*(?:DUAL|D/L|DUB/LEG)\s*[])]""")
@@ -60,7 +60,7 @@ object PosterTags {
     }
 
     /** Marca de áudio no fim do nome, que o selo já mostra : « Matrix [L] », « Matrix (Legendado) », « Matrix - Dublado ». */
-    private val tail = Regex("""(?i)\s*(?:[-–|]\s*)?(?:[\[(]\s*(?:L|D|LEG|DUB|DUAL|DUAL ?[AÁ]UDIO|LEGENDAD[OA]S?|DUBLAD[OA]S?)\s*[])]|(?<=[-–|]\s{0,2})(?:LEGENDAD[OA]|DUBLAD[OA]))\s*$""")
+    private val tail = Regex("""(?i)\s*(?:[-–|]\s*)?(?:[\[(]\s*(?:L|D|LEG|DUB|DUAL|DUAL ?[AÁaá]UDIO|LEGENDAD[OA]S?|DUBLAD[OA]S?)\s*[])]|(?<=[-–|]\s{0,2})(?:LEGENDAD[OA]|DUBLAD[OA]))\s*$""")
     fun withoutSoundMark(title: String): String = title.replace(tail, "").trim().ifEmpty { title }
 }
 

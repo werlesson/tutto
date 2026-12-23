@@ -248,7 +248,9 @@ fun VodCard(
                     DIcon(Icons.Heart, 22.design, Ux.AccentInk, fill = true)
                 }
             }
-            Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // Folga do contorno do foco, que envolve capa e nome : sem ela a primeira letra ficava cortada.
+                modifier = Modifier.padding(start = 12.design, end = 12.design, bottom = 12.design))
         }
     }
 }
