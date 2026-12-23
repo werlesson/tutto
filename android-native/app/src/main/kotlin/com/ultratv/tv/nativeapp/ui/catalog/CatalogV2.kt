@@ -126,7 +126,7 @@ internal fun CatalogRowsTv(
     val leaveRows = Modifier.onFocusChanged { if (it.hasFocus) browsed = null }
     val rowSpec = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
     val pivotPx = with(androidx.compose.ui.platform.LocalDensity.current) { BROWSE_PIVOT.design.toPx() }
-    val listSpec = remember(rowSpec, pivotPx) { BrowseSpec(rowSpec, pivotPx) { artOf != null && browsed != null } }
+    val listSpec = com.ultratv.tv.nativeapp.ui.common.quietWhileComingBack(remember(rowSpec, pivotPx) { BrowseSpec(rowSpec, pivotPx) { artOf != null && browsed != null } })
     var heroFocused by remember { mutableStateOf(false) }
     // Na TV, a lista rola para deixar o item em foco a um terço da tela, e isso escondia as categorias. Com o foco no destaque,
     // o topo inteiro (categorias, filtros e destaque) cabe: volta ao começo.

@@ -109,7 +109,7 @@ fun RequestInitialFocus(
  * Enveloppe le contenu d'un écran : groupe de focus + focus initial + restauration
  * du dernier élément focalisé quand on y revient.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ScreenFocusHost(
     modifier: Modifier = Modifier,
@@ -136,7 +136,12 @@ fun ScreenFocusHost(
             .focusRestorer(if (entry.attached) entry.requester else FocusRequester.Default)
             .focusRequester(requester)
             .focusGroup(),
-    ) { androidx.compose.runtime.CompositionLocalProvider(LocalScreenFocus provides requester, LocalScreenEntry provides entry) { content() } }
+    ) {
+        val scroll = quietWhileComingBack(androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current, entry)
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalScreenFocus provides requester, LocalScreenEntry provides entry, androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll,
+        ) { content() }
+    }
     // Écran courant connu hors de son sous-arbre (menu latéral) : un focus perdu y revient, sur l'élément mémorisé.
     androidx.compose.runtime.DisposableEffect(requester) {
         CurrentScreenFocus.requester = requester
@@ -462,6 +467,22 @@ class ScreenEntry(private val opener: androidx.compose.runtime.MutableState<Int?
 
     private companion object { const val BACK_WAIT_NS = 1_200_000_000L; const val BACK_WAIT_FRAMES = 30 }
 }
+
+/**
+ * Rolagem até o item em foco, parada enquanto o foco volta ao item que abriu a outra tela : o Android dá antes o foco ao
+ * primeiro botão da tela, e a lista corria para ele e perdia o lugar.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun quietWhileComingBack(base: androidx.compose.foundation.gestures.BringIntoViewSpec, entry: ScreenEntry? = LocalScreenEntry.current): androidx.compose.foundation.gestures.BringIntoViewSpec =
+    remember(base, entry) {
+        if (entry == null) base else object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+            override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = base.scrollAnimationSpec
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                if (entry.comingBack) 0f else base.calculateScrollDistance(offset, size, containerSize)
+        }
+    }
 
 val LocalScreenEntry = androidx.compose.runtime.compositionLocalOf<ScreenEntry?> { null }
 

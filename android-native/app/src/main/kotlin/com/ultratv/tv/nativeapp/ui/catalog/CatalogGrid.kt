@@ -716,7 +716,7 @@ private fun PosterGridScrollSpec(margin: androidx.compose.ui.unit.Dp, content: @
                 CatalogLayoutRules.scrollWithMargin(offset, size, containerSize, marginPx)
         }
     }
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides com.ultratv.tv.nativeapp.ui.common.quietWhileComingBack(spec), content = content)
 }
 
 /** Bande horizontale de catégories (sans état : testée à part). La catégorie choisie porte [selReq] ; la bande entière, [listReq]. */
