@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.i18n.tuttoApplyAllChannels
 import com.ultratv.tv.nativeapp.i18n.tuttoAudioSubs
 import com.ultratv.tv.nativeapp.i18n.tuttoNextAt
