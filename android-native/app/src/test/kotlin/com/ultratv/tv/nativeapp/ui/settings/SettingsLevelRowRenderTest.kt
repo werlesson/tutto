@@ -120,7 +120,10 @@ class SettingsLevelRowRenderTest {
 
             // Positions en px (racine) : les dp des nœuds dépendent de la densité de la taille d'interface.
             // 2) La carte reste sous le titre (marge du haut), même avec le focus sur la dernière rubrique.
-            rule.runOnIdle { rubFocus.last().requestFocus() }
+            // Entrer dans la colonne mène à la rubrique ouverte (la 7e) ; de là, on descend jusqu'à la dernière.
+            rule.runOnIdle { rubFocus[6].requestFocus() }
+            rule.waitForIdle()
+            for (i in 7..rubs.lastIndex) { rule.runOnIdle { rubFocus[i].requestFocus() }; rule.waitForIdle() }
             rule.waitForIdle()
             val title = rule.onNodeWithTag(SETTINGS_TITLE_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val card = rule.onNodeWithTag(SETTINGS_LEVEL_TAG).fetchSemanticsNode().boundsInRoot

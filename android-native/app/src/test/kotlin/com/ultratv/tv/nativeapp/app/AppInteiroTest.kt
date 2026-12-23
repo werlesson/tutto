@@ -90,7 +90,11 @@ class AppInteiroTest {
 
     private fun lista() {
         val agora = System.currentTimeMillis()
-        val db = DatabaseModule.provideDb(ctx)
+        // O app também abre o banco ao iniciar: se os dois abrirem no mesmo instante, um espera o outro.
+        val db = (1..20).firstNotNullOf { n ->
+            val d = DatabaseModule.provideDb(ctx)
+            runCatching { runBlocking(kotlinx.coroutines.Dispatchers.IO) { d.openHelper.writableDatabase }; d }.getOrElse { e -> if (n == 20) throw e; runCatching { d.close() }; Thread.sleep(250); null }
+        }
         runBlocking(kotlinx.coroutines.Dispatchers.IO) {
             val pid = db.providerDao().upsert(
                 ProviderEntity(name = "Minha lista", kind = "XTREAM", baseUrl = "http://lista-ficticia.invalid:8080", username = "teste", password = "teste",
