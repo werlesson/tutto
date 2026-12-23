@@ -112,6 +112,7 @@ import com.ultratv.tv.nativeapp.ui.common.ModalFocusScope
 import com.ultratv.tv.nativeapp.ui.common.Toaster
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.i18n.typeMovie
+import com.ultratv.tv.nativeapp.i18n.tuttoChannelNumber
 import com.ultratv.tv.nativeapp.ui.design.DIcon
 import com.ultratv.tv.nativeapp.ui.mobile.lockOrientation
 import com.ultratv.tv.nativeapp.ui.mobile.MobileControls

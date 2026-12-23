@@ -899,7 +899,7 @@ internal fun PosterCell(
 ) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     // TV : affiche v2 (contour + titre au focus) ; tactile : cellule d'origine.
-    if (!touch) { PosterCellTv(item, modifier, kind, imageWidth, onClick); return }
+    if (!touch) { PosterCellTv(item, modifier, kind, imageWidth, onClick = onClick); return }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 12.design)) {
         FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedBg = BADGE_INK, modifier = Modifier.fillMaxWidth().aspectRatio23()) {
             Box(Modifier.fillMaxSize()) {
