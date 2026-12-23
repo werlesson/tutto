@@ -199,7 +199,12 @@ fun SeriesDetailTvContent(
     val titleKey = series.groupKey.ifBlank { series.remoteId }
     var targetSeen by remember(titleKey) { mutableStateOf(false) }
     if (data.target != null) targetSeen = true
-    RequestInitialFocus(if (data.target != null) playRequester else firstBtn, hasFocus = { playFocused }, key = titleKey to targetSeen)
+    // Episódios ainda chegando : o botão de assistir já está no lugar, com o foco nele, e só ganha o número do episódio depois.
+    val playShown = data.target != null || (data.loading && data.episodes.isEmpty())
+    var pageFocused by remember { mutableStateOf(false) }
+    RequestInitialFocus(if (playShown) playRequester else firstBtn, hasFocus = { playFocused }, key = titleKey to targetSeen)
+    // A série não tem episódios : o botão saiu e levou o foco junto.
+    LaunchedEffect(playShown) { if (!playShown) { androidx.compose.runtime.withFrameNanos { }; if (!pageFocused) runCatching { firstBtn.requestFocus() } } }
 
     val shown = remember(data.episodes, data.activeSeason) { data.episodes.filter { it.season == data.activeSeason } }
     val T = TitleCleaner
@@ -226,7 +231,7 @@ fun SeriesDetailTvContent(
             delay(40)
         }
     }
-    fun focusTop(): Boolean = runCatching { (if (data.target != null) playRequester else firstBtn).requestFocus() }.getOrDefault(false)
+    fun focusTop(): Boolean = runCatching { (if (playShown) playRequester else firstBtn).requestFocus() }.getOrDefault(false)
 
     // Nouvelle saison : la rangée repart de son point d'entrée (la reprise si elle y est, sinon le début).
     LaunchedEffect(data.activeSeason, shown.isEmpty()) { if (shown.isNotEmpty()) listState.scrollToItem(entryNow) }
@@ -248,7 +253,7 @@ fun SeriesDetailTvContent(
     val rowSpec = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
     val bg = Ux.Bg
 
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(bg)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(bg).onFocusChanged { pageFocused = it.hasFocus }) {
         val lowerMin = maxHeight - SeriesLayout.TABS_TOP.design
         DetailBackdrop(series.backdrop, series.poster, T.tidy(series.title), posterAlign = Alignment.TopEnd, posterTop = 70.design)
         // Véus : texto legível à esquerda, passagem suave para os episódios embaixo ; escurece mais ao descer.
@@ -292,13 +297,13 @@ fun SeriesDetailTvContent(
                             Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                         Row(Modifier.padding(top = 6.design).focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
-                            if (data.target != null) V2Pill(
-                                if (data.resuming) D.resumeEpisode(data.target.season, data.target.episode) else D.playEpisodeLabel(data.target.season, data.target.episode),
-                                onPlayTarget, primary = true, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
+                            if (playShown) V2Pill(
+                                data.target.let { t -> if (t == null) D.watch else if (data.resuming) D.resumeEpisode(t.season, t.episode) else D.playEpisodeLabel(t.season, t.episode) },
+                                { if (data.target != null) onPlayTarget() }, primary = true, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
                                 modifier = Modifier.testTag("dt-primary").focusRequester(playRequester).onFocusChanged { playFocused = it.isFocused },
                             )
-                            if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.isFocused })
-                            Box(if (trailerKey == null) Modifier.focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.hasFocus }.focusGroup() else Modifier) { favorite() }
+                            if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (!playShown) playFocused = it.isFocused })
+                            Box(if (trailerKey == null) Modifier.focusRequester(firstBtn).onFocusChanged { if (!playShown) playFocused = it.hasFocus }.focusGroup() else Modifier) { favorite() }
                             trakt()
                         }
                         // Versions : « Version · N disponibles » sous les boutons, puis la note (rien s'il n'y a qu'une copie).

@@ -66,7 +66,7 @@ class ScreenReturnTest {
     }
 
     private fun tag() = rule.onNode(isFocused()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.TestTag)
-    private fun press(vararg k: Key) { for (x in k) { rule.onRoot().performKeyInput { pressKey(x) }; rule.waitForIdle(); rule.mainClock.advanceTimeBy(500); rule.waitForIdle() } }
+    private fun press(k: Key, times: Int = 1) { repeat(times) { rule.onRoot().performKeyInput { pressKey(k) }; rule.waitForIdle(); rule.mainClock.advanceTimeBy(500); rule.waitForIdle() } }
 
     @Test fun oFocoVoltaParaOItemQueAbriuATela() {
         rule.setContent {
@@ -81,8 +81,7 @@ class ScreenReturnTest {
         }
         rule.waitForIdle(); rule.mainClock.advanceTimeBy(1_000); rule.waitForIdle()
         assertEquals("topo", tag())
-        press(Key.DirectionDown, Key.DirectionDown, Key.DirectionDown)
-        repeat(9) { press(Key.DirectionRight) }
+        press(Key.DirectionDown, 3); press(Key.DirectionRight, 9)
         val where = tag()
         assertEquals("2-9", where)
         press(Key.DirectionCenter)

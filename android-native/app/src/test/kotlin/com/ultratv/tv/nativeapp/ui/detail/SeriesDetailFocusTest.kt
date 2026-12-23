@@ -122,6 +122,27 @@ class SeriesDetailFocusTest {
         press(Key.DirectionUp); focused("bande")
     }
 
+    @Test fun enquantoOsEpisodiosChegamOFocoJaEstaEmAssistir() {
+        I18n.init(ApplicationProvider.getApplicationContext())
+        val full = data(false); val state = androidx.compose.runtime.mutableStateOf(SeriesDetailData(full.series, emptyList(), emptyList(), null, null, false, emptyMap(), emptySet(), null, full.trailerUrl, emptyMap(), loading = true))
+        rule.setContent {
+            CompositionLocalProvider(LocalDs provides designStringsFor(AppLang.French), LocalStrings provides stringsFor(AppLang.French)) {
+                val inputMode = LocalInputModeManager.current
+                SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
+                SeriesDetailTvContent(state.value, {}, {}, {}, {}, {}, {}, "Télécharger", {}, favorite = {}, trakt = {})
+            }
+        }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        focused("Regarder")
+        rule.runOnIdle { state.value = SeriesDetailData(full.series, full.episodes, full.seasons, 1, full.episodes.first(), false, emptyMap(), emptySet(), null, full.trailerUrl, emptyMap(), loading = false) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        focused("S1"); press(Key.DirectionDown); focused("Titre1")
+        // Sem episódio nenhum : o foco passa para o primeiro botão que sobrou.
+        rule.runOnIdle { state.value = SeriesDetailData(full.series, emptyList(), emptyList(), null, null, false, emptyMap(), emptySet(), null, full.trailerUrl, emptyMap(), loading = false) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        focused("bande")
+    }
+
     @Test fun ordemDeCimaParaBaixo() {
         show(false, seasonCount = 4, active = 2)
         press(Key.DirectionDown); focused("Titre1"); visible()
