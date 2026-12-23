@@ -192,6 +192,26 @@ class AppInteiroTest {
         assertTrue(erros.joinToString("\n"), erros.isEmpty())
     }
 
+    /** Abrir uma série de uma fileira de baixo e voltar : mesma capa em foco, à vista, com a fileira no lugar. */
+    @Test fun c_voltarDaFichaNaoPerdeOLugar() {
+        abre(comLista = true)
+        fun foco(): androidx.compose.ui.geometry.Rect? = rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes(false).firstOrNull()?.let { androidx.compose.ui.geometry.Rect(it.positionInRoot, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
+        vai(Routes.SERIES)
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN, 2); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); anda(1_500)
+        val antes = foco(); foto("antes-da-ficha")
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(2_500)
+        foto("ficha-da-serie")
+        cena.onActivity { a -> for (k in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) a.dispatchKeyEvent(KeyEvent(k, KeyEvent.KEYCODE_BACK)) }
+        val passos = StringBuilder()
+        repeat(40) { anda(48); passos.append(foco()?.let { "${it.left.toInt()},${it.top.toInt()} " } ?: "- ") }
+        anda(1_500)
+        val depois = foco(); foto("volta-da-ficha")
+        println("TELA|volta|$antes|$depois|$passos")
+        cena.close()
+        assertTrue("antes $antes, depois $depois ; $passos", antes != null && depois != null && kotlin.math.abs(antes.top - depois.top) < 4f && kotlin.math.abs(antes.left - depois.left) < 4f)
+        assertTrue("à vista : $depois", depois!!.top > 400f && depois.bottom < 1080f)
+    }
+
     @Test fun a_primeiraAbertura() {
         abre(comLista = false)
         foto("boas-vindas")
