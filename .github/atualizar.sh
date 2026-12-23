@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prova a atualização de ponta a ponta: um Tutto+ antigo instalado avisa da versão publicada, baixa, confere e instala.
-# Uso: atualizar.sh <apk antigo> <nome>
-P=app.tutto.tv; N="$2"
+# Uso: atualizar.sh <apk antigo> <nome> [MB livres a deixar no aparelho]
+P=app.tutto.tv; N="$2"; LIVRE="$3"
 versao() { adb shell dumpsys package $P | grep -m1 versionName | tr -d '\r' | sed 's/.*=//'; }
 foto() {
   adb exec-out screencap -p > "$N-$1.png"
@@ -29,6 +29,11 @@ P
 echo "== Android $(adb shell getprop ro.build.version.release | tr -d '\r')"
 adb install -r "$1" || exit 1
 ANTES=$(versao); echo "== instalado: $ANTES"
+adb shell df -h /data | tail -1
+if [ -n "$LIVRE" ]; then
+  T=$(adb shell df -k /data | tail -1 | awk '{print int($4/1024)}'); adb shell "fallocate -l $(( (T-LIVRE) ))M /data/local/tmp/cheio || dd if=/dev/zero of=/data/local/tmp/cheio bs=1048576 count=$((T-LIVRE))" 2>&1 | tail -1
+  echo "== enchi o aparelho"; adb shell df -h /data | tail -1
+fi
 adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 adb logcat -c
 adb shell am start -W -n $P/com.ultratv.tv.nativeapp.MainActivity
@@ -36,8 +41,10 @@ adb shell am start -W -n $P/com.ultratv.tv.nativeapp.MainActivity
 for i in 1 2 3 4 5; do sleep 8; tocar "Skip for now|Agora não|Pular por enquanto|Configurar depois|Fazer depois" && break; done
 sleep 45; foto aviso
 tocar "Install now|Instalar agora" || { echo "RESULTADO|$N|sem aviso"; exit 1; }
-for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" && break; done
-sleep 20; foto instalado
-DEPOIS=$(versao); echo "== agora: $DEPOIS"
-adb logcat -d | grep -iE "UltraTV|update|AndroidRuntime" | grep -vi "webview\|gms" | tail -20
+textos() { adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1; grep -oE 'text="[^"]+"' t.xml | sort -u | tr '\n' ' ' | cut -c1-600; echo; }
+for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" > /dev/null && { echo "== confirmado"; break; }; done
+for i in 1 2 3 4 5 6; do sleep 4; textos; done
+foto instalado
+DEPOIS=$(versao); echo "== agora: $DEPOIS"; adb shell df -h /data | tail -1; adb shell "run-as $P ls -l files/updates 2>/dev/null"
+adb logcat -d | grep -iE "PackageInstaller|INSTALL_FAILED|UltraTV|PackageManager: (Fail|Not enough)|AndroidRuntime.*FATAL|not enough space|allocat" | grep -vi "webview\|gms" | tail -25 | cut -c1-260
 [ -n "$DEPOIS" ] && [ "$DEPOIS" != "$ANTES" ] && echo "RESULTADO|$N|atualizou de $ANTES para $DEPOIS" || { echo "RESULTADO|$N|não atualizou"; exit 1; }

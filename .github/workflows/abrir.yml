@@ -78,45 +78,41 @@ jobs:
           disable-animations: true
           script: bash .github/abrir.sh tutto.apk android-25
 
-  # Um Tutto+ antigo (0.9.0, mesma chave) precisa avisar da versão publicada e se atualizar sozinho.
+  # Uma versão já publicada precisa avisar da mais nova e se atualizar sozinha: com folga de espaço e com o aparelho quase cheio.
   atualizar:
     if: inputs.so == '' || inputs.so == 'atualizar'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 28, livre: "" }
+          - { api: 30, livre: "" }
+          - { api: 28, livre: "400" }
+          - { api: 28, livre: "220" }
+          - { api: 28, livre: "120" }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
-      - name: Preparar a chave de assinatura
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: bash .github/chave.sh
-      - name: Gerar a versão antiga
-        working-directory: android-native
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
-          echo 0.9.0 > ../VERSION
-          chmod +x gradlew; ./gradlew assembleRelease --console=plain
-          cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk ../antigo.apk
       - name: Preparar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install --quiet --break-system-packages pillow
+          DE=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=5" --jq '[.[]|select(.draft|not)][1].tag_name'); echo "de $DE"
+          curl -sSfL -o antigo.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$DE/TuttoPlus-Firestick-armeabi-v7a.apk"
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
-          api-level: 28
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86
           profile: tv_1080p
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash .github/atualizar.sh antigo.apk atualizar-28
+          script: bash .github/atualizar.sh antigo.apk atualizar-${{ matrix.api }}-${{ matrix.livre || 'folga' }} ${{ matrix.livre }}
 
   # O app inteiro em uso, com o controle: Séries, ficha, episódios e troca de canal, com uma lista inventada. Grava a tela.
   demo:
