@@ -374,19 +374,20 @@ private fun PosterZoomLayer(z: PosterZoom, glide: FocusGlide) {
                 }
                 .drawBehind { drawRect(bg) },
         ) {
-            SlotImage(s.url, "", Modifier.fillMaxSize().graphicsLayer { alpha = z.poster }, RectangleShape, SlotFit.Crop, Color.Transparent, decodeSize = s.decode)
+            SlotImage(s.url, "", Modifier.fillMaxSize().graphicsLayer { alpha = z.poster }, RectangleShape, SlotFit.Crop, Color.Transparent, decodeSize = s.decode, alignment = FACES)
         }
     }
 }
 
 /** Entrada da ficha : os textos sobem e aparecem uma vez ; voltar do player não repete. */
 @Composable
-fun Modifier.riseIn(delayMs: Long = 140L): Modifier {
+fun Modifier.riseIn(): Modifier {
     if (!LocalAnimations.current.motion || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) return this
     var played by rememberSaveable { mutableStateOf(false) }
     val p = remember { mutableFloatStateOf(if (played) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (!played) { played = true; delay(delayMs); runMotion(420) { p.floatValue = it } }
+        // O começo fica vazio : é o tempo de a capa terminar de crescer.
+        if (!played) { played = true; runMotion(560) { p.floatValue = MotionMath.part(it, 0.25f, 1f) } }
         p.floatValue = 1f
     }
     return graphicsLayer {

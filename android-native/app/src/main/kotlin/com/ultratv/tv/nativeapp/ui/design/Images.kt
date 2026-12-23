@@ -144,7 +144,7 @@ fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Ra
 }
 
 /** Capa vertical num quadro deitado : fica a parte de cima, onde estão os rostos, e não o meio. Imagem já deitada não muda. */
-private val FACES = androidx.compose.ui.BiasAlignment(0f, -0.5f)
+internal val FACES = androidx.compose.ui.BiasAlignment(0f, -0.5f)
 
 /** Vignette 16:9 (Reprendre, épisodes) : `Crop`. */
 @Composable

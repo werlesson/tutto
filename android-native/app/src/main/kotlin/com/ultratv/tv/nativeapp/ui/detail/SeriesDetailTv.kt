@@ -331,15 +331,15 @@ fun SeriesDetailTvContent(
                                 // Épisode envoyé deux fois par le fournisseur (même saison, numéro et identifiant) : clés départagées.
                                 val epKeys = remember(shown) { com.ultratv.tv.nativeapp.ui.common.uniqueKeys(shown) { e -> "${e.season}:${e.episode}:${e.remoteId}" } }
                                 LazyRow(
-                                    Modifier.fillMaxWidth().focusProperties {
-                                        exit = { dir ->
-                                            when (dir) {
-                                                // Cima : a temporada, se houver o que escolher ; senão, o topo.
-                                                FocusDirection.Up -> { scope.launch { if (data.seasons.size < 2 || !runCatching { seasonEntry.requestFocus() }.getOrDefault(false)) focusTop() }; FocusRequester.Cancel }
-                                                FocusDirection.Down -> barReq
-                                                else -> FocusRequester.Default
-                                            }
+                                    Modifier.fillMaxWidth().onPreviewKeyEvent { ev ->
+                                        val up = ev.key == Key.DirectionUp
+                                        if (!up && ev.key != Key.DirectionDown) return@onPreviewKeyEvent false
+                                        if (ev.type == KeyEventType.KeyDown) {
+                                            if (!up) runCatching { barReq.requestFocus() }
+                                            // Cima : a temporada, se houver o que escolher ; senão, o topo.
+                                            else if (data.seasons.size < 2 || !runCatching { seasonEntry.requestFocus() }.getOrDefault(false)) focusTop()
                                         }
+                                        true
                                     }.focusGroup(),
                                     state = listState, horizontalArrangement = Arrangement.spacedBy(24.design),
                                     contentPadding = PaddingValues(start = SeriesLayout.SIDE.design, end = 96.design),

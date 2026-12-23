@@ -45,6 +45,8 @@ class ZapCurtainTest {
         rule.mainClock.advanceTimeBy(100)
     }
 
+    private fun now(change: () -> Unit) { rule.runOnIdle(change); rule.waitForIdle() }
+
     private fun shot(file: String): Bitmap {
         val b = rule.onRoot().captureToImage().asAndroidBitmap()
         File(outDir, file).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -56,20 +58,20 @@ class ZapCurtainTest {
     @Test fun capture_troca_de_canal() {
         show()
         assertTrue("canal já no ar : sem cortina", !curtain())
-        key = "b"; name = "Canal da Praia"
+        now { key = "b"; name = "Canal da Praia" }
         rule.mainClock.advanceTimeBy(130); assertTrue(curtain()); shot("canal-fechando-tv-pt.png")
-        loading = true
+        now { loading = true }
         rule.mainClock.advanceTimeBy(900); val closed = shot("canal-esperando-tv-pt.png")
         assertTrue(rule.onAllNodes(hasText("Canal da Praia")).fetchSemanticsNodes().isNotEmpty())
         assertTrue("imagem antiga escondida", Color(closed.getPixel(960, 60)).red < 0.1f && Color(closed.getPixel(960, 1000)).green < 0.12f)
-        loading = false
+        now { loading = false }
         rule.mainClock.advanceTimeBy(190); shot("canal-abrindo-tv-pt.png")
         rule.mainClock.advanceTimeBy(900); assertTrue("imagem nova inteira", !curtain())
     }
 
     @Test fun seNadaCarregarACortinaAbre() {
         show()
-        key = "b"
+        now { key = "b" }
         rule.mainClock.advanceTimeBy(500); assertTrue(curtain())
         rule.mainClock.advanceTimeBy(CurtainMath.WAIT_MS + 1_200); assertTrue(!curtain())
     }
@@ -78,7 +80,7 @@ class ZapCurtainTest {
         loading = true
         show()
         assertTrue(curtain())
-        loading = false
+        now { loading = false }
         rule.mainClock.advanceTimeBy(1_200); assertTrue(!curtain())
     }
 

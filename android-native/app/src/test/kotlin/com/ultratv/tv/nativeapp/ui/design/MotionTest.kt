@@ -114,7 +114,7 @@ class MotionTest {
         }
         focus(a); rule.mainClock.advanceTimeBy(500)
         assertTrue(glide() != null)
-        on.value = false; rule.mainClock.advanceTimeBy(200)
+        rule.runOnIdle { on.value = false }; rule.waitForIdle(); rule.mainClock.advanceTimeBy(200)
         assertTrue("sem dono", glide() == null)
     }
 

@@ -254,7 +254,7 @@ private fun androidx.compose.foundation.layout.BoxScope.BrowsePanelTv(item: Post
     val bg = Ux.Bg
     Box(
         Modifier.align(Alignment.TopStart).fillMaxWidth().height(PANEL_H.design).graphicsLayer { alpha = on }.testTag("catalog-browse")
-            .drawBehind { drawRect(Brush.verticalGradient(0f to bg, 0.87f to bg, 1f to bg.copy(alpha = 0f))) },
+            .drawBehind { drawRect(Brush.verticalGradient(0f to bg, 0.95f to bg, 1f to bg.copy(alpha = 0f))) },
     ) {
         val u = url
         if (u != null) {
