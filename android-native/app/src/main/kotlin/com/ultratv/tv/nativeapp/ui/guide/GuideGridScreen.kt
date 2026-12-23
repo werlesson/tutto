@@ -559,7 +559,7 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
 }
 
 /** Altura do destaque do Guia: com o título e a troca « Canais | Guia » em cima, cinco canais continuam cabendo embaixo. */
-internal const val GUIDE_HERO_PX = 252
+internal const val GUIDE_HERO_PX = 256
 
 /**
  * Panneau du programme sélectionné (maquette) : intitulé « MAINTENANT · CHAÎNE · horaire », titre, progression, description,
@@ -575,7 +575,7 @@ internal fun ProgramInfo(
     // Zone de HAUTEUR FIXE ([GUIDE_HERO_PX], agrandie avec la taille de texte) : pas de passage à la ligne automatique (le titre long passait sur deux lignes et
     // rognait « Regarder » / « Enregistrer »), et les boutons sont mesurés AVANT le contenu secondaire.
     // Pire cas (unités de maquette, taille de texte × 1) : boutons 6 + 56, progression du chargement 33, deux écarts de 8
-    // → 111 ; le reste (141) va à l'intitulé (33), au titre (une ligne, « … », 58), à la barre « en cours » (33) et à leurs
+    // → 111 ; le reste (145) va à l'intitulé (32), au titre (une ligne, « … », 56), à la barre « en cours » (32) et à leurs
     // écarts, puis à la description, qui cède la première (2 lignes, 1 ligne, rien).
     com.ultratv.tv.nativeapp.ui.design.NoTextWrap {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.design, Alignment.CenterVertically)) {
@@ -588,14 +588,14 @@ internal fun ProgramInfo(
         val head = (if (isNow) "${D.nowBadge} · " else "") + "${ch.title} · ${EpgClock.range(p.startMs, p.endMs)}"
         Column(Modifier.weight(1f, fill = false).clipToBounds(), verticalArrangement = Arrangement.spacedBy(8.design)) {
             Text(
-                head.uppercase(), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp,
+                head.uppercase(), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, letterSpacing = 0.5.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
             Text(p.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, lineHeight = Txt.line(Txt.HEADLINE).spx, letterSpacing = (-1).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isNow) Row(Modifier.widthIn(max = 900.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(p.startMs, p.endMs, clock, heightDp = 4f) }
-                Text(D.minutesRemaining(com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(p.endMs, nowMs)), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
+                Text(D.minutesRemaining(com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(p.endMs, nowMs)), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false)
             }
             // La description prend la place qui reste : deux lignes si elles tiennent, une sinon, et rien plutôt que coupée.
             p.description?.takeIf { it.isNotBlank() }?.let { desc -> FittingDescription(desc, Modifier.weight(1f, fill = false)) }
