@@ -11,6 +11,8 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 adb logcat -c
 C=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c $TV $P | tail -1 | tr -d '\r')
 case "$C" in */*) ;; *) C="$P/com.ultratv.tv.nativeapp.MainActivity";; esac
+adb shell "screenrecord --time-limit 7 --bit-rate 6000000 /sdcard/abertura.mp4" & 
+sleep 1
 adb shell am start -W -a android.intent.action.MAIN -c $TV -n "$C"
 foto() {
   adb exec-out screencap -p > "$N-$1.png"
@@ -23,6 +25,7 @@ for i in range(0,len(t),3000): print(f'FOTO|{sys.argv[2]}.png|{i//3000}|{t[i:i+3
 P
 }
 sleep 25; foto abriu
+adb pull /sdcard/abertura.mp4 "$N.mp4" >/dev/null 2>&1 && base64 -w 3000 "$N.mp4" | awk -v n="$N.mp4" '{print "FOTO|" n "|" NR-1 "|" $0}'
 echo "== processo: $(adb shell pidof $P || adb shell ps | grep $P)"
 echo "== erros"
 adb logcat -d -b crash | tail -80

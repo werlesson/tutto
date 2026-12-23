@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tutto+ v1.0.0: barras de sinal e play. -->
+<!-- Símbolo apagado : é a primeira imagem da abertura (abertura.xml), que o acende no mesmo lugar e tamanho. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="288dp" android:height="288dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="18" android:translateY="18" android:scaleX="0.140625" android:scaleY="0.140625">
-        <path android:pathData="M78 248H142V388H78ZM174 124H238V388H174Z" android:fillColor="#12CE8C"/>
-        <path android:pathData="M270 124V388L434 256Z" android:fillColor="#F4F7F6"/>
+        <path android:pathData="M78 248H142V388H78ZM174 124H238V388H174Z" android:fillColor="#17241F"/>
+        <path android:pathData="M270 124V388L434 256Z" android:fillColor="#1D2825"/>
     </group>
 </vector>

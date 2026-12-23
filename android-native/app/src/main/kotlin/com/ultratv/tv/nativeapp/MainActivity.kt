@@ -329,6 +329,7 @@ class MainActivity : ComponentActivity() {
     private var backLongFired = false
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) com.ultratv.tv.nativeapp.ui.design.StartupSeen.skip()
         if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
             val long = event.isLongPress || com.ultratv.tv.nativeapp.ui.common.BackHold.isLong(event.eventTime, event.downTime)
             if (event.action == android.view.KeyEvent.ACTION_DOWN) {
@@ -568,8 +569,8 @@ private fun Root(vm: AppViewModel = hiltViewModel()) {
             // Horaires de visionnage et temps d'écran du profil : blocage et avertissement par-dessus tout, sauf pendant « Qui regarde ? » et l'assistant.
             com.ultratv.tv.nativeapp.ui.screentime.ScreenTimeOverlay(active = askProfile == false && showOnboarding == false)
         }
-        // Animation d'ouverture (700 ms) : posée AU-DESSUS de l'application, déjà en cours de chargement derrière.
-        com.ultratv.tv.nativeapp.ui.design.StartupAnimation()
+        // Abertura : por cima do app, que já carrega por trás.
+        com.ultratv.tv.nativeapp.ui.design.StartupAnimation(userOff = com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(prefs.animations) == com.ultratv.tv.nativeapp.ui.design.AnimationLevel.OFF)
         }
     }
 }

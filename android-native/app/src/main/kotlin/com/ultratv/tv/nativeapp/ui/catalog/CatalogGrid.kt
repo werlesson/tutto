@@ -135,6 +135,8 @@ private data class Target(val cat: String?, val source: CategorySource)
 private const val ROW_SIZE = 20
 /** Le choix d'une catégorie suit le focus de la liste, après cette pause : un défilement rapide ne lance pas une requête par ligne. */
 private const val PREVIEW_DELAY_MS = 280L
+/** Espera pela arte do destaque (a ficha vem da lista, às vezes devagar). */
+private const val ART_WAIT_MS = 8_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -182,6 +184,12 @@ class CatalogGridViewModel @Inject constructor(
         _filter.value = f
         if (sortChanged) viewModelScope.launch { prefs.setCatalogSort(f.sortCode) }
     }
+
+    /** Arte do título em destaque ; sem resposta em [ART_WAIT_MS], vale a capa inteira. */
+    suspend fun featuredArt(k: CatalogKind, id: Long): CatalogRepository.FeaturedArt =
+        com.ultratv.tv.nativeapp.ui.common.uiAttempt("catalog", "arte-destaque") {
+            kotlinx.coroutines.withTimeoutOrNull(ART_WAIT_MS) { catalog.featuredArt(k == CatalogKind.MOVIES, id) }
+        }.getOrNull() ?: CatalogRepository.FeaturedArt(null, null)
 
     fun setSource(s: CategorySource) { _selected.value = null; viewModelScope.launch { prefs.setCatalogSource(s.key) } }
     fun setLayout(l: CatalogLayout) { viewModelScope.launch { prefs.setCatalogLayout(l.key) } }
@@ -496,7 +504,13 @@ private fun CatalogHeroHost(
     // Hero : premier titre de la première rangée (déjà en cache pour la rangée elle-même).
     val firstKey = chips.firstOrNull()?.remoteId.orEmpty()
     val firstRow by remember(firstKey) { vm.rowItems(firstKey) }.collectAsState()
-    val hero = remember(firstRow) { firstRow?.firstOrNull()?.let(::heroOf) }
+    val base = remember(firstRow) { firstRow?.firstOrNull()?.let(::heroOf) }
+    // A arte deitada chega depois (pode pedir uma consulta à lista) ; até lá o destaque fica só com o texto, sem trocar de imagem.
+    val art by androidx.compose.runtime.produceState<com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?>(null, kind, base?.id) {
+        value = null
+        value = base?.id?.let { vm.featuredArt(kind, it) }
+    }
+    val hero = remember(base, art) { base?.copy(art = art, synopsis = art?.synopsis) }
     val tabs = buildList {
         add(CatalogTabUi(null, D.allChip))
         chips.forEach { add(CatalogTabUi(it.remoteId, if (it.isGenre) D.genreName(it.remoteId) else it.name)) }

@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -50,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.data.tmdb.TmdbKind
 import com.ultratv.tv.nativeapp.ui.common.design
-import com.ultratv.tv.nativeapp.ui.design.BackdropImage
 import com.ultratv.tv.nativeapp.ui.design.DIcon
 import com.ultratv.tv.nativeapp.ui.design.FocusSurface
 import com.ultratv.tv.nativeapp.ui.design.Icons
@@ -72,7 +72,14 @@ import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Hero : construit à partir du premier titre de la première rangée (seuls champs réels de la source). */
 @Immutable
-data class CatalogHero(val id: Long, val title: String, val meta: String, val image: String?, val synopsis: String? = null)
+data class CatalogHero(
+    val id: Long, val title: String, val meta: String,
+    /** Capa vertical. */
+    val image: String?,
+    val synopsis: String? = null,
+    /** Arte deitada ; null enquanto é procurada. */
+    val art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null,
+)
 
 fun heroOf(p: PosterItem): CatalogHero = CatalogHero(
     id = p.id, title = p.title,
@@ -113,8 +120,13 @@ internal fun CatalogRowsTv(
     // Na TV, a lista rola para deixar o item em foco a um terço da tela, e isso escondia as categorias. Com o foco no destaque,
     // o topo inteiro (categorias, filtros e destaque) cabe: volta ao começo.
     androidx.compose.runtime.LaunchedEffect(heroFocused) { if (heroFocused) { androidx.compose.runtime.withFrameNanos { }; state.animateScrollToItem(0) } }
+    // Arte que não carregou (endereço morto na lista) : volta para a capa inteira.
+    var broken by remember { mutableStateOf<String?>(null) }
+    val landscape = hero?.art?.landscape?.takeIf { it != broken }
+    Box(modifier.fillMaxSize()) {
+    if (landscape != null) CatalogHeroArtTv(landscape, state) { broken = landscape }
     LazyColumn(
-        modifier.fillMaxSize(), state = state,
+        Modifier.fillMaxSize(), state = state,
         verticalArrangement = Arrangement.spacedBy(28.design),
         contentPadding = PaddingValues(top = 54.design, bottom = 54.design),
     ) {
@@ -127,7 +139,7 @@ internal fun CatalogRowsTv(
         item(key = "filters", contentType = "filters") { Box(Modifier.padding(start = 72.design, end = 96.design)) { filters() } }
         if (hero != null) item(key = "hero", contentType = "hero") {
             // Foco inicial em « Assistir »: com ele na primeira fileira, a lista rolava e escondia as abas e o destaque.
-            CatalogHeroTv(hero, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> heroFocused = f.isFocused; onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
+            CatalogHeroTv(hero, hero.art != null && landscape == null, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> heroFocused = f.isFocused; onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
         }
         // Identifiant de catégorie ou d'affiche répété par le fournisseur : clés départagées (règle commune).
         val rowKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
@@ -165,24 +177,55 @@ internal fun CatalogRowsTv(
             }
         }
     }
+    }
+}
+
+/** Largeur da arte do destaque (px da maquete) ; a altura segue 16:9, então a imagem aparece inteira. */
+private const val HERO_ART_W = 1152
+
+/**
+ * Arte do destaque, inteira, no canto superior direito e por trás das categorias. Some em degradê para a esquerda (texto) e para
+ * baixo (primeira fileira), e sobe junto quando a lista rola.
+ */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.CatalogHeroArtTv(url: String, state: androidx.compose.foundation.lazy.LazyListState, onFail: () -> Unit) {
+    val bg = Ux.Bg
+    val rest = remember(state) { intArrayOf(Int.MIN_VALUE) }
+    Box(
+        Modifier.align(Alignment.TopEnd).width(HERO_ART_W.design).aspectRatio(16f / 9f)
+            .graphicsLayer {
+                val hero = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "hero" }
+                if (hero != null && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) rest[0] = hero.offset
+                if (hero == null) alpha = 0f else if (rest[0] != Int.MIN_VALUE) translationY = (hero.offset - rest[0]).toFloat()
+            }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.horizontalGradient(0f to bg, 0.2f to bg.copy(alpha = 0.78f), 0.42f to bg.copy(alpha = 0.22f), 0.58f to bg.copy(alpha = 0f)))
+                drawRect(Brush.verticalGradient(0f to bg.copy(alpha = 0.55f), 0.3f to bg.copy(alpha = 0f), 0.6f to bg.copy(alpha = 0f), 0.84f to bg.copy(alpha = 0.6f), 1f to bg))
+            },
+    ) {
+        com.ultratv.tv.nativeapp.ui.design.SlotImage(
+            url, "", Modifier.fillMaxSize(), androidx.compose.ui.graphics.RectangleShape, com.ultratv.tv.nativeapp.ui.design.SlotFit.Crop, Color.Transparent,
+            onFail = onFail, decodeSize = DpSize(HERO_ART_W.design, (HERO_ART_W * 9 / 16).design),
+        )
+    }
 }
 
 /** Même valeur que la taille d'une rangée du ViewModel (20) : au-delà, « Voir tout ». */
 private const val ROW_SIZE_TV = 20
 
-/** Hero : image à droite (voile vers la gauche et le bas), pastille « À la une », titre, boutons. */
+/** Hero : (arte atrás, em [CatalogHeroArtTv]) pastille « À la une », titre, boutons. */
 @Composable
-private fun CatalogHeroTv(hero: CatalogHero, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) =
-    com.ultratv.tv.nativeapp.ui.design.NoTextWrap { CatalogHeroTvBody(hero, featured, watch, watchModifier, onWatch, extra) }
+private fun CatalogHeroTv(hero: CatalogHero, showPoster: Boolean, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) =
+    com.ultratv.tv.nativeapp.ui.design.NoTextWrap { CatalogHeroTvBody(hero, showPoster, featured, watch, watchModifier, onWatch, extra) }
 
 @Composable
-private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) {
-    val bg = Ux.Bg
+private fun CatalogHeroTvBody(hero: CatalogHero, showPoster: Boolean, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().height(400.design)) {
-        BackdropImage(hero.image, Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.62f).fillMaxHeight(), decodeSize = DpSize(400.dp, 440.dp))
-        // Voile de lisibilité : plein à gauche, atténué sur l'image (35 %), puis fondu vers le fond en bas.
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to bg, 0.38f to bg, 1f to bg.copy(alpha = 0.35f))))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.7f to Color.Transparent, 1f to bg)))
+        // Sem arte deitada : a capa inteira, nunca um pedaço dela.
+        if (showPoster && !hero.image.isNullOrBlank()) PosterImage(
+            hero.image, hero.title, Modifier.align(Alignment.CenterEnd).padding(end = 96.design).height(400.design).aspectRatio(2f / 3f), radius = Radius.CARD, decodeSize = DpSize(267.design, 400.design),
+        )
         Column(
             Modifier.align(Alignment.CenterStart).padding(start = 72.design).width(780.design),
             verticalArrangement = Arrangement.spacedBy(16.design),

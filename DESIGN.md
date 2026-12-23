@@ -72,3 +72,15 @@ volta para a página da série. Pode ser desligado em Configurações.
 O Firestick põe o ícone quadrado no centro de um bloco cinza e ignora a arte larga de app instalado por fora da loja. Por isso a
 TV usa um ícone sem fundo (`mipmap-television-nodpi`): símbolo e nome direto no cinza, com sombra leve. No celular vale o ícone
 de sempre. O banner continua para Android TV e Google TV.
+
+## Destaque de Filmes e Séries
+
+A arte deitada aparece inteira (16:9), no canto direito, do topo da tela até a primeira fileira, com degradê para o texto. Se a
+lista não tem essa arte, entra a capa inteira. Capa vertical nunca é recortada em faixa. Onde ela precisa caber num quadro deitado
+pequeno (Continuar assistindo), fica a parte de cima, onde estão os rostos.
+
+## Abertura
+
+Menos de 2 segundos, por cima do app já carregando; qualquer botão dispensa. O símbolo apagado da tela do sistema acende, as barras
+viram os dois "t" e o play entra no "o". O desenho sai de `.github/abertura.py` (`python3 .github/abertura.py avd
+android-native/app/src/main/res/drawable/abertura.xml`).

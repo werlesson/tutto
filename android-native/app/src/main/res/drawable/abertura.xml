@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Abertura do Tutto+ (gerado por .github/abertura.py; não editar à mão). As barras do símbolo viram os dois « t » e o play entra no « o ».
+     Desenho animado do sistema: roda na linha de desenho da TV, então não engasga enquanto o app carrega por trás. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="480dp" android:height="288dp" android:viewportWidth="960" android:viewportHeight="576">
+                <path android:name="ap1" android:pathData="M346.5,282L394.5,282L394.5,387L346.5,387Z" android:fillColor="#17241F"/>
+                <path android:name="ap2" android:pathData="M418.5,189L466.5,189L466.5,387L418.5,387Z" android:fillColor="#17241F"/>
+                <path android:name="ap3" android:pathData="M490.5,189L613.5,288L490.5,387Z" android:fillColor="#1D2825"/>
+                <group android:name="gd" android:pivotX="670.24" android:pivotY="320.48" android:scaleX="0.4" android:scaleY="0.4"><path android:name="disco" android:pathData="M605.28,320.48a64.96,64.96 0 1,0 129.92,0a64.96,64.96 0 1,0 -129.92,0Z" android:fillColor="#F4F7F6" android:fillAlpha="0"/></group>
+                <path android:name="b1" android:pathData="M346.5,387L394.5,387L394.5,387L346.5,387Z" android:fillColor="#12CE8C"/>
+                <path android:name="b2" android:pathData="M418.5,387L466.5,387L466.5,387L418.5,387Z" android:fillColor="#12CE8C"/>
+                <path android:name="play" android:pathData="M490.5,189L490.5,288L490.5,387Z" android:fillColor="#F4F7F6"/>
+                <path android:name="u" android:pathData="M248,257.84V320.48a48.72,48.72 0 0,0 97.44,0V257.84" android:strokeColor="#F4F7F6" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <path android:name="t" android:pathData="M155.2,225.36V339.04a30.16,30.16 0 0,0 30.16,30.16H203.92" android:strokeColor="#F4F7F6" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <path android:name="tc" android:pathData="M122.72,274.08H203.92" android:strokeColor="#F4F7F6" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <path android:name="p1" android:pathData="M428.96,339.04a30.16,30.16 0 0,0 30.16,30.16H477.68" android:strokeColor="#12CE8C" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <path android:name="p2" android:pathData="M528.72,339.04a30.16,30.16 0 0,0 30.16,30.16H577.44" android:strokeColor="#12CE8C" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <path android:name="cr" android:pathData="M396.48,274.08H577.44" android:strokeColor="#12CE8C" android:strokeWidth="32.48" android:strokeAlpha="0" android:trimPathEnd="0"/>
+                <group android:name="gm" android:pivotX="800.16" android:pivotY="274.08" android:scaleX="0" android:scaleY="0"><path android:name="mais" android:pathData="M763.04,257.84L837.28,257.84L837.28,290.32L763.04,290.32ZM783.92,236.96L816.4,236.96L816.4,311.2L783.92,311.2Z" android:fillColor="#12CE8C" android:fillAlpha="0"/></group>
+        </vector>
+    </aapt:attr>
+    <target android:name="ap1"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="360" android:duration="160" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="ap2"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="460" android:duration="160" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="ap3"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="560" android:duration="160" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="gd"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="scaleX" android:startOffset="1000" android:duration="260" android:valueFrom="0.4" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+        <objectAnimator android:propertyName="scaleY" android:startOffset="1000" android:duration="260" android:valueFrom="0.4" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+    </set></aapt:attr></target>
+    <target android:name="disco"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="1000" android:duration="60" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="b1"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="pathData" android:startOffset="60" android:duration="360" android:valueFrom="M346.5,387L394.5,387L394.5,387L346.5,387Z" android:valueTo="M346.5,282L394.5,282L394.5,387L346.5,387Z" android:valueType="pathType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+        <objectAnimator android:propertyName="pathData" android:startOffset="720" android:duration="380" android:valueFrom="M346.5,282L394.5,282L394.5,387L346.5,387Z" android:valueTo="M412.72,225.36L445.2,225.36L445.2,340.2L412.72,340.2Z" android:valueType="pathType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+    </set></aapt:attr></target>
+    <target android:name="b2"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="pathData" android:startOffset="160" android:duration="400" android:valueFrom="M418.5,387L466.5,387L466.5,387L418.5,387Z" android:valueTo="M418.5,189L466.5,189L466.5,387L418.5,387Z" android:valueType="pathType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+        <objectAnimator android:propertyName="pathData" android:startOffset="760" android:duration="380" android:valueFrom="M418.5,189L466.5,189L466.5,387L418.5,387Z" android:valueTo="M512.48,176.64L544.96,176.64L544.96,340.2L512.48,340.2Z" android:valueType="pathType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+    </set></aapt:attr></target>
+    <target android:name="play"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="pathData" android:startOffset="300" android:duration="360" android:valueFrom="M490.5,189L490.5,288L490.5,387Z" android:valueTo="M490.5,189L613.5,288L490.5,387Z" android:valueType="pathType" android:interpolator="@android:interpolator/linear_out_slow_in"/>
+        <objectAnimator android:propertyName="pathData" android:startOffset="780" android:duration="380" android:valueFrom="M490.5,189L613.5,288L490.5,387Z" android:valueTo="M649.36,283.36L712,320.48L649.36,357.6Z" android:valueType="pathType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="fillColor" android:startOffset="1040" android:duration="110" android:valueFrom="#F4F7F6" android:valueTo="#0A0E0D" android:valueType="colorType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="u"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="880" android:duration="360" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="880" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="t"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="820" android:duration="340" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="820" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="tc"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="960" android:duration="220" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="960" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="p1"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="1060" android:duration="180" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="1060" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="p2"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="1100" android:duration="180" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="1100" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="cr"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="trimPathEnd" android:startOffset="1000" android:duration="280" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        <objectAnimator android:propertyName="strokeAlpha" android:startOffset="1000" android:duration="1" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+    <target android:name="gm"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="scaleX" android:startOffset="1160" android:duration="320" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/overshoot"/>
+        <objectAnimator android:propertyName="scaleY" android:startOffset="1160" android:duration="320" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/overshoot"/>
+    </set></aapt:attr></target>
+    <target android:name="mais"><aapt:attr name="android:animation"><set android:ordering="together">
+        <objectAnimator android:propertyName="fillAlpha" android:startOffset="1160" android:duration="60" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/linear"/>
+    </set></aapt:attr></target>
+</animated-vector>

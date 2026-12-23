@@ -69,6 +69,8 @@ fun SlotImage(
     decodeSize: DpSize? = null,
     /** Sem imagem, mostra o nome inteiro em vez das iniciais: pôster cujo título não aparece embaixo. */
     showName: Boolean = false,
+    /** Parte da imagem que fica quando ela não cabe inteira (Crop). */
+    alignment: Alignment = Alignment.Center,
 ) {
     val lowRam = LocalLowRam.current
     // Synthèse des images introuvables de l'écran (null hors des écrans qui la fournissent) : lue une fois par image.
@@ -107,7 +109,7 @@ fun SlotImage(
                 model = request,
                 contentDescription = null,
                 contentScale = if (fit == SlotFit.Crop) ContentScale.Crop else ContentScale.Fit,
-                alignment = Alignment.Center,
+                alignment = alignment,
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 onSuccess = { loaded = true; failed = false },
                 onError = { loaded = false; failed = true; failures?.note(url); onFail?.invoke() },
@@ -141,10 +143,13 @@ fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Ra
     )
 }
 
+/** Capa vertical num quadro deitado : fica a parte de cima, onde estão os rostos, e não o meio. Imagem já deitada não muda. */
+private val FACES = androidx.compose.ui.BiasAlignment(0f, -0.5f)
+
 /** Vignette 16:9 (Reprendre, épisodes) : `Crop`. */
 @Composable
 fun ThumbImage(url: String?, name: String, modifier: Modifier, radius: Int = Radius.ROW, decodeSize: DpSize? = null) =
-    SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Crop, Ux.Surface2, initialsSize = 40, decodeSize = decodeSize)
+    SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Crop, Ux.Surface2, initialsSize = 40, decodeSize = decodeSize, alignment = FACES)
 
 /** Logo de chaîne : boîte fixe, `Fit` centré avec marge intérieure, fond de la surface. */
 @Composable

@@ -215,6 +215,25 @@ class CatalogRepository @Inject constructor(
         episodeDao.replaceForSeries(seriesId, eps)
     }
 
+    /** Arte deitada (16:9) e resumo do título em destaque ; [landscape] null : a lista não tem essa arte. */
+    data class FeaturedArt(val landscape: String?, val synopsis: String?)
+
+    /**
+     * Arte do destaque de Filmes / Séries : a que a lista já trouxe, senão a da ficha na própria lista (uma consulta, guardada),
+     * senão a do TMDB. A capa vertical nunca é recortada para fazer esse papel.
+     */
+    suspend fun featuredArt(movie: Boolean, id: Long): FeaturedArt {
+        fun String?.url() = this?.trim()?.takeIf { it.startsWith("http") }
+        if (movie) {
+            val m = movieDao.byId(id) ?: return FeaturedArt(null, null)
+            val info = if (m.backdrop.url() == null || m.plot.isNullOrBlank()) vodInfo(m) else null
+            return FeaturedArt(m.backdrop.url() ?: info?.backdrop.url() ?: resolveTmdbBackdrop(m).url(), m.plot?.takeIf { it.isNotBlank() } ?: info?.plot)
+        }
+        val s = seriesDao.byId(id) ?: return FeaturedArt(null, null)
+        val full = if (s.backdrop.url() != null) s else { loadEpisodes(id); seriesDao.byId(id) ?: s }
+        return FeaturedArt(full.backdrop.url() ?: tmdb.forSeries(full)?.backdropUrl.url(), full.plot?.takeIf { it.isNotBlank() })
+    }
+
     private val episodesFetchedAt = java.util.concurrent.ConcurrentHashMap<Long, Long>()
 
     /**

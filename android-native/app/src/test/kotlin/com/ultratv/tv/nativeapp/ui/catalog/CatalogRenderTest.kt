@@ -69,7 +69,17 @@ class CatalogRenderTest {
         )
     }
 
-    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String) {
+    /** Arte de teste 1280 × 720 : moldura vermelha na borda e um círculo em cada canto. Se algo for cortado, a foto mostra. */
+    private fun testArt(): String {
+        val b = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        c.drawColor(0xFF2A5D8F.toInt())
+        p.color = 0xFFF2C14E.toInt(); for (x in listOf(90f, 640f, 1190f)) for (y in listOf(90f, 360f, 630f)) c.drawCircle(x, y, 60f, p)
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 16f; p.color = 0xFFE0473E.toInt(); c.drawRect(8f, 8f, 1272f, 712f, p)
+        val f = File.createTempFile("arte", ".png"); f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return f.absolutePath
+    }
+
+    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String, art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null) {
         I18n.init(ApplicationProvider.getApplicationContext())
         val pt = lang == AppLang.PortugueseBr
         val chips = if (pt) listOf(CategoryChip("action", "Lançamentos", 120), CategoryChip("comedie", "Comédia", 90), CategoryChip("familial", "Família", 60))
@@ -85,7 +95,7 @@ class CatalogRenderTest {
                     androidx.compose.runtime.SideEffect { inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
                     val D = LocalDs.current
                     Box(Modifier.fillMaxSize().background(Ux.Bg)) {
-                        val hero = remember { heroOf(data.getValue("action").first()).copy(synopsis = if (pt) "Uma engenheira presa em uma estação à deriva tem seis horas para trazer a equipe de volta à Terra." else "Une ingénieure coincée dans une station en perdition a six heures pour ramener son équipage sur Terre.") }
+                        val hero = remember { heroOf(data.getValue("action").first()).copy(synopsis = if (pt) "Uma engenheira presa em uma estação à deriva tem seis horas para trazer a equipe de volta à Terra." else "Une ingénieure coincée dans une station en perdition a six heures pour ramener son équipage sur Terre.", art = art) }
                         CatalogRowsTv(
                             tabs = listOf(CatalogTabUi(null, D.allChip)) + chips.map { CatalogTabUi(it.remoteId, it.name) },
                             selectedKey = null, onTab = {}, filters = {},
@@ -103,6 +113,11 @@ class CatalogRenderTest {
             rule.waitForIdle()
             rule.runOnIdle { focus.requestFocus() }
             rule.waitForIdle()
+            // A arte é decodificada fora da linha principal : espera o amarelo dela aparecer na metade direita.
+            if (art?.landscape != null) rule.waitUntil(15_000) {
+                val b = rule.onRoot().captureToImage().asAndroidBitmap()
+                (1000 until 1900 step 10).any { x -> (40 until 600 step 10).any { y -> val c = b.getPixel(x, y); android.graphics.Color.red(c) > 200 && android.graphics.Color.green(c) in 150..215 && android.graphics.Color.blue(c) < 110 } }
+            }
             val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
             File(outDir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             println("Catalogue capture : ${File(outDir, file).absolutePath} (${bmp.width}x${bmp.height})")
@@ -117,6 +132,14 @@ class CatalogRenderTest {
 
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filmes() { render(AppLang.PortugueseBr, light = false, series = false, file = "filmes-tv-pt.png") }
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_series() { render(AppLang.PortugueseBr, light = false, series = true, file = "series-tv-pt.png") }
+
+    /** A arte do destaque aparece inteira : borda e cantos à vista, sem recorte. */
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_arte_inteira() =
+        render(AppLang.PortugueseBr, light = false, series = true, file = "destaque-arte-tv-pt.png", art = com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(testArt(), null))
+
+    /** Sem arte deitada : a capa inteira, com o nome quando nem capa há. */
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_sem_arte() =
+        render(AppLang.PortugueseBr, light = false, series = true, file = "destaque-capa-tv-pt.png", art = com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(null, null))
 
     @Test fun capture_dimensions() {
         render(AppLang.French, light = false, series = false, file = "movies-tv-fr-dark.png")
