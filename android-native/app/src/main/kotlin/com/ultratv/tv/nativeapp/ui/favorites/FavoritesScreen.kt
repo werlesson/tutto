@@ -261,7 +261,7 @@ fun FavoritesScreen(
             val vc = if (touch) com.ultratv.tv.nativeapp.ui.mobile.gridColumns(usable, 110f) else 6
             LazyVerticalGrid(GridCells.Fixed(cc * vc), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 20.design), verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 20.design), contentPadding = PaddingValues(vertical = 8.design)) {
                 fun header(title: String, n: Int) = item(key = "h-$title", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                    Text("$title  $n", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 16.sp else Txt.BODY.spx, modifier = Modifier.padding(top = if (touch) 8.dp else 16.design))
+                    Text("$title · $n", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 16.sp else Txt.SUBTITLE.spx, modifier = Modifier.padding(top = if (touch) 8.dp else 16.design))
                 }
                 if (channels.isNotEmpty()) {
                     header(D.channelsWord, channels.size)
@@ -301,8 +301,10 @@ fun FavoritesScreen(
                 onCancel = { pinFor = null },
             )
         }
-        if (channels.isNotEmpty() && tab <= 1) FavoritesExportButton(vm)
-        Text(D.favHint, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, modifier = if (touch) Modifier.padding(bottom = 8.dp) else Modifier)
+        val hint: @Composable () -> Unit = { Text(D.favHint, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, modifier = if (touch) Modifier.padding(bottom = 8.dp) else Modifier) }
+        if (touch) { if (channels.isNotEmpty() && tab <= 1) FavoritesExportButton(vm); hint() }
+        // Na TV os dois ficam na mesma linha: sobra altura para os pôsteres.
+        else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) { if (channels.isNotEmpty() && tab <= 1) FavoritesExportButton(vm); hint() }
     }
 }
 

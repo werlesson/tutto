@@ -395,10 +395,10 @@ private fun MiniTable(D: DesignStrings, hub: HubState, modifier: Modifier = Modi
     val key = lg.selected
     val league = key?.let { LeagueCatalog.of(it) }
     Column(modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Card).padding(28.design), verticalArrangement = Arrangement.spacedBy(18.design)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.design)) {
             Text(D.sportLgTable, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, softWrap = false)
             val round = lg.table?.let { SportHubLogic.roundOf(it) }
-            if (league != null) Text(listOfNotNull(league.name, round?.let { D.sportMatchRound(it) }).joinToString(" · "), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.design))
+            if (league != null) Text(listOfNotNull(league.name, round?.let { D.sportMatchRound(it) }).joinToString(" · "), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val hidden = key != null && !SpoilerLogic.showTable(lg.noSpoiler, key, lg.revealedTables)
         val rows = lg.table
@@ -410,7 +410,8 @@ private fun MiniTable(D: DesignStrings, hub: HubState, modifier: Modifier = Modi
             }
             rows == null -> Text(if (lg.status == LeagueStatus.NOT_PAIRED) D.sportLgNotPaired else if (lg.status == LeagueStatus.UNAVAILABLE) D.sportLgUnavailable else D.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
             rows.isEmpty() -> Text(D.sportLgEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
-            else -> Column {
+            // Na TV a altura é fixa: a tabela fica com o que sobra e o botão de baixo nunca é cortado.
+            else -> Column(if (hint) Modifier else Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth().padding(start = 6.design, end = 6.design, bottom = 10.design), verticalAlignment = Alignment.CenterVertically) {
                     Head("#", Modifier.width(48.design), TextAlign.Start)
                     Head(D.sportTblTeam, Modifier.weight(1f), TextAlign.Start)
@@ -421,13 +422,12 @@ private fun MiniTable(D: DesignStrings, hub: HubState, modifier: Modifier = Modi
                 for (r in rows.take(MINI_ROWS)) MiniRow(r, StandingZones.of(key, r.rank, rows.size, grouped))
             }
         }
-        Spacer(Modifier.weight(1f, fill = false))
         if (rows != null && !hidden) SportPill(D.sportFullTable, hub.onFullTable)
         if (hint) Text(D.sportOkHint, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-internal const val MINI_ROWS = 9
+internal const val MINI_ROWS = 8
 
 /** Icône « cloche » du bouton « Me rappeler » (maquette). */
 private const val BELL = "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"
