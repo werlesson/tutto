@@ -37,6 +37,8 @@ import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.common.isTelevision
 import com.ultratv.tv.nativeapp.ui.design.*
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Ouvre l'adresse dans le navigateur ; false s'il n'y en a aucun (le dialogue QR prend alors le relais). */
 internal fun openTranslateLink(ctx: Context): Boolean = try {
@@ -65,17 +67,17 @@ fun TranslateHelpRow(D: DesignStrings = LocalDs.current) {
 fun TranslateQrDialog(D: DesignStrings, onClose: () -> Unit) {
     ModalFocusScope(onBack = onClose, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.design),
         ) {
-            Text(D.translateHelp, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 2, textAlign = TextAlign.Center)
-            Text(D.translateHelpScan, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 3, textAlign = TextAlign.Center)
+            Text(D.translateHelp, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 2, textAlign = TextAlign.Center)
+            Text(D.translateHelpScan, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 3, textAlign = TextAlign.Center)
             QrCode(TRANSLATE_URL, 260.design)
-            Text(TRANSLATE_URL, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 2, textAlign = TextAlign.Center)
+            Text(TRANSLATE_URL, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, textAlign = TextAlign.Center)
             val req = remember { FocusRequester() }
             var f by remember { mutableStateOf(false) }
             RequestInitialFocus(req, hasFocus = { f })
-            PillButton(D.translateHelpClose, onClick = onClose, heightPx = 68, hPadPx = 40, fontPx = 24, weight = FontWeight.Bold, bg = Ux.Cta, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
+            PillButton(D.translateHelpClose, onClick = onClose, heightPx = 68, hPadPx = 40, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
         }
     }
 }

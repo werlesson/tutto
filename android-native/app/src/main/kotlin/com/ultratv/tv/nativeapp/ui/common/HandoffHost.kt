@@ -40,6 +40,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 @HiltViewModel
 class HandoffViewModel @Inject constructor(
@@ -70,12 +71,12 @@ fun HandoffHost(vm: HandoffViewModel = hiltViewModel()) {
     val r = pending.firstOrNull()?.first ?: return
     val first = remember(r.id) { FocusRequester() }
     LaunchedEffect(r.id) { runCatching { first.requestFocus() } }
-    ModalFocusScope(onBack = { vm.no(r) }, modifier = Modifier.background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+    ModalFocusScope(onBack = { vm.no(r) }, modifier = Modifier.background(Ux.Scrim), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 1100.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.design)) {
-            Text(D.handoffTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(D.handoffBody(r.fromName.ifBlank { "·" }, r.title), color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(D.handoffTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(D.handoffBody(r.fromName.ifBlank { "·" }, r.title), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(24.design)) {
-                PillButton(D.handoffYes, { vm.yes(r) { Toaster.err(D.handoffNotFound) } }, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
+                PillButton(D.handoffYes, { vm.yes(r) { Toaster.err(D.handoffNotFound) } }, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
                 PillButton(D.handoffNo, { vm.no(r) })
             }
         }

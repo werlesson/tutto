@@ -42,6 +42,7 @@ import com.ultratv.tv.nativeapp.ui.design.PrefRow
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /**
  * Saisie d'une adresse de guide XMLTV à la télécommande (même champ texte que les dialogues d'ajout de source), vérifiée
@@ -98,11 +99,11 @@ fun GuideAddressDialog(
         if (perSource) PrefRow(D.sourceGuideModeLabel, D.sourceGuideMode(mode), hint = D.sourceGuideModeHint(mode)) {
             mode = if (mode == GuideMode.REPLACE) GuideMode.COMPLETE else GuideMode.REPLACE
         }
-        if (busy) Text(D.guideVerifying, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text2, maxLines = 1, modifier = Modifier.testTag("guide-verifying"))
-        failure?.let { f -> D.guideCheckMessage(f)?.let { Text(it, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Err, maxLines = 3, modifier = Modifier.testTag("guide-error")) } }
-        if (onPhone != null) FocusSurface(onClick = onPhone, shape = RoundedCornerShape(36.design), bg = Ux.Surface2, modifier = Modifier.height(72.design)) { f ->
+        if (busy) Text(D.guideVerifying, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text2, maxLines = 1, modifier = Modifier.testTag("guide-verifying"))
+        failure?.let { f -> D.guideCheckMessage(f)?.let { Text(it, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Err, maxLines = 3, modifier = Modifier.testTag("guide-error")) } }
+        if (onPhone != null) FocusSurface(onClick = onPhone, shape = RoundedCornerShape(50), bg = Ux.Surface2, modifier = Modifier.height(72.design)) { f ->
             Box(Modifier.height(72.design).padding(horizontal = 36.design), contentAlignment = Alignment.Center) {
-                Text(D.guideFromPhone, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+                Text(D.guideFromPhone, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, color = if (f) Ux.TextOnLight else Ux.Text)
             }
         }
     }

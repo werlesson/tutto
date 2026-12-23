@@ -65,6 +65,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.ultratv.tv.nativeapp.ui.design.Text
+import com.ultratv.tv.nativeapp.ui.design.Ux
+import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.trailerBack10
@@ -85,6 +87,7 @@ import com.ultratv.tv.nativeapp.ui.design.QrCode
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import kotlinx.coroutines.delay
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 private const val ICON_PLAY = "M7 4v16l13-8z"
 private const val ICON_PAUSE = "M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"
@@ -239,14 +242,14 @@ private fun Controls(
         // Bas : progression puis boutons. Composé AVANT le haut pour que Lecture / Pause soit le premier focalisable.
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Ux.Veil)))
                 .padding(horizontal = sz(touch, 96, 20), vertical = sz(touch, 48, 16)),
             verticalArrangement = Arrangement.spacedBy(sz(touch, 24, 12)),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sz(touch, 20, 10))) {
-                Text(trailerClock(state.positionS), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else (24 / 2f).sp)
+                Text(trailerClock(state.positionS), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx)
                 ProgressBar(progressRatio(state.positionS, state.durationS), touch, Modifier.weight(1f), onSeek)
-                Text(trailerClock(state.durationS), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else (24 / 2f).sp)
+                Text(trailerClock(state.durationS), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(ICON_REW, D.trailerBack10, sz(touch, 96, 48), sz(touch, 40, 22), onBack)
@@ -262,12 +265,12 @@ private fun Controls(
         // Haut : titre et Fermer.
         Row(
             Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color(0xCC000000), Color.Transparent)))
+                .background(Brush.verticalGradient(listOf(Ux.Veil, Color.Transparent)))
                 .padding(horizontal = sz(touch, 96, 16), vertical = sz(touch, 40, 12)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                title, color = Color.White, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else (36 / 2f).sp,
+                title, color = Color.White, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.SUBTITLE.spx,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(sz(touch, 24, 12)))
@@ -282,11 +285,11 @@ private fun RoundButton(
     icon: String, label: String, box: Dp, glyph: Dp, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Boolean = false,
 ) {
     FocusSurface(
-        onClick = onClick, shape = CircleShape, bg = if (fill) Color.White else Color(0xB31C1C21), focusedBg = Color.White,
+        onClick = onClick, shape = CircleShape, bg = if (fill) Color.White else Ux.Veil, focusedBg = Color.White,
         modifier = modifier.size(box).semantics { contentDescription = label },
     ) { focused ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            DIcon(icon, glyph, if (fill || focused) Color(0xFF0A0A0C) else Color.White, fill = fill, strokeWidth = 2.2f)
+            DIcon(icon, glyph, if (fill || focused) Ux.TextOnLight else Color.White, fill = fill, strokeWidth = 2.2f)
         }
     }
 }
@@ -300,7 +303,7 @@ private fun ProgressBar(ratio: Float, touch: Boolean, modifier: Modifier, onSeek
             .then(if (touch) Modifier.pointerInput(Unit) { detectTapGestures { o -> onSeek(o.x / size.width.toFloat()) } } else Modifier),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.fillMaxWidth().height(h).background(Color(0x55FFFFFF), RoundedCornerShape(h)))
+        Box(Modifier.fillMaxWidth().height(h).background(Ux.Glass, RoundedCornerShape(h)))
         Box(Modifier.fillMaxWidth(ratio).height(h).background(Color.White, RoundedCornerShape(h)))
     }
 }
@@ -317,7 +320,7 @@ private fun TrailerError(kind: TrailerErrorKind, qrUrl: String, showQr: Boolean,
     ) {
         Text(
             D.trailerError(kind), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
-            fontSize = if (touch) 16.sp else (32 / 2f).sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(if (touch) 1f else 0.6f),
+            fontSize = if (touch) 16.sp else Txt.SUBTITLE.spx, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(if (touch) 1f else 0.6f),
         )
         Spacer(Modifier.height(sz(touch, 40, 20)))
         Row(horizontalArrangement = Arrangement.spacedBy(sz(touch, 24, 12)), verticalAlignment = Alignment.CenterVertically) {
@@ -328,7 +331,7 @@ private fun TrailerError(kind: TrailerErrorKind, qrUrl: String, showQr: Boolean,
             Spacer(Modifier.height(sz(touch, 40, 20)))
             QrCode(qrUrl, sz(touch, 320, 180))
             Spacer(Modifier.height(sz(touch, 16, 8)))
-            Text(D.trailerQrHint, color = Color(0xFFC4C4CC), fontFamily = Manrope, fontSize = if (touch) 13.sp else (24 / 2f).sp, textAlign = TextAlign.Center)
+            Text(D.trailerQrHint, color = Ux.OnImage2, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, textAlign = TextAlign.Center)
         }
     }
 }
@@ -336,11 +339,11 @@ private fun TrailerError(kind: TrailerErrorKind, qrUrl: String, showQr: Boolean,
 @Composable
 private fun PillAction(label: String, touch: Boolean, onClick: () -> Unit) {
     val h = sz(touch, 76, 48)
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(h / 2), bg = Color(0xFF26262D), focusedBg = Color.White, modifier = Modifier.height(h)) { focused ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(h / 2), bg = Ux.Surface2, focusedBg = Color.White, modifier = Modifier.height(h)) { focused ->
         Box(Modifier.fillMaxHeight().padding(horizontal = sz(touch, 40, 20)), contentAlignment = Alignment.Center) {
             Text(
-                label, color = if (focused) Color(0xFF0A0A0C) else Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
-                fontSize = if (touch) 14.sp else (28 / 2f).sp, maxLines = 1,
+                label, color = if (focused) Ux.TextOnLight else Color.White, fontFamily = Manrope, fontWeight = FontWeight.SemiBold,
+                fontSize = if (touch) 14.sp else Txt.BODY.spx, maxLines = 1,
             )
         }
     }

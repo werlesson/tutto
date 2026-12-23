@@ -332,7 +332,7 @@ private fun MobileNotice(title: String, hint: String?, action: String?, onAction
         if (hint != null) Text(hint, color = Ux.Text2, fontFamily = Manrope, fontSize = 14.sp)
         // Pourcentage lu ici seulement (lecture différée) : seule cette carte se recompose pendant la synchro.
         if (percent != null || action == null) ProgressLine((percent?.invoke() ?: 0) / 100f, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)), heightPx = 8, track = Ux.Surface2)
-        if (action != null) PillButton(action, onAction, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        if (action != null) PillButton(action, onAction, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         if (secondary != null) PillButton(secondary.first, secondary.second, modifier = Modifier.fillMaxWidth())
     }
 }

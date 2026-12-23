@@ -92,6 +92,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class MovieDetailViewModel @Inject constructor(
@@ -479,7 +481,7 @@ private fun MovieDetailBody(
     )
     val similarSlot: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(16.design)) {
-            SectionTitle(D.similarTitles, 28)
+            SectionTitle(D.similarTitles, Txt.BODY)
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(20.design)) {
                 val simKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(similar) { it.id }
                 items(similar.size, key = { simKeys[it] }, contentType = { "similar" }) { si ->
@@ -547,7 +549,7 @@ fun DetailVisual(backdrop: String?, poster: String?, title: String) {
             val art = poster ?: backdrop
             Box(Modifier.align(Alignment.CenterEnd).width(1100.design).fillMaxHeight()) {
                 BlurredFill(art, Modifier.fillMaxSize())
-                PosterImage(art, title, Modifier.align(Alignment.Center).padding(start = 220.design).height(760.design).aspectRatio(2f / 3f), radius = 22)
+                PosterImage(art, title, Modifier.align(Alignment.Center).padding(start = 220.design).height(760.design).aspectRatio(2f / 3f), radius = Radius.ROW)
             }
         }
     }
@@ -556,7 +558,7 @@ fun DetailVisual(backdrop: String?, poster: String?, title: String) {
 /** Barre de remplissage de même taille que le contenu attendu : aucun saut de mise en page à l'arrivée des détails. */
 @Composable
 fun Skeleton(modifier: Modifier, circle: Boolean = false) {
-    Box(modifier.clip(if (circle) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(8.design)).background(Ux.Surface))
+    Box(modifier.clip(if (circle) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface))
 }
 
 /** Fond flou de l'image (API 31+, hors petites box) ; sinon simple aplat — le voile de lisibilité fait le reste. */

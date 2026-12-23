@@ -64,7 +64,7 @@ class PlexClientTest {
         assertEquals(listOf("1" to "movies", "2" to "tvshows"), l.map { it.id to it.type })
         val req = seen.first()
         assertEquals(token, req.getHeader("X-Plex-Token")); assertEquals("dev-1", req.getHeader("X-Plex-Client-Identifier"))
-        assertEquals("Ultra TV", req.getHeader("X-Plex-Product")); assertEquals("application/json", req.getHeader("Accept"))
+        assertEquals("Tutto+", req.getHeader("X-Plex-Product")); assertEquals("application/json", req.getHeader("Accept"))
         // Le jeton ne voyage jamais dans l'adresse.
         assertTrue(seen.none { it.requestUrl.toString().contains(token) })
     }

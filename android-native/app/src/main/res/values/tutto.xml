@@ -2,6 +2,8 @@
 <!-- Tutto+: new texts of this app (kept apart from strings.xml, inherited from Ultra TV). Other languages fall back to English. -->
 <resources>
     <!-- Player -->
+    <string name="tutto_pause">Pause</string>
+    <string name="tutto_play">Play</string>
     <string name="tutto_audio_subs">Audio and subtitles</string>
     <string name="tutto_picture">Picture</string>
     <string name="tutto_picture_size">Picture size</string>

@@ -92,6 +92,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Onglets de la recherche : tout, puis un onglet par type (masqué quand il ne contient rien). */
 enum class SearchTab { ALL, MOVIES, SERIES, CHANNELS, PROGRAMS }
@@ -490,7 +492,7 @@ private fun SearchingPane(text: String) {
     Box(Modifier.fillMaxSize().padding(56.design), contentAlignment = Alignment.TopStart) {
         Row(Modifier.padding(top = 60.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.design)) {
             androidx.compose.material3.CircularProgressIndicator(color = Ux.Accent, strokeWidth = 4.design, modifier = Modifier.size(36.design))
-            Text(text, color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx)
+            Text(text, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx)
         }
     }
 }
@@ -498,7 +500,7 @@ private fun SearchingPane(text: String) {
 @Composable
 private fun Message(text: String) {
     Box(Modifier.fillMaxSize().padding(56.design), contentAlignment = Alignment.TopStart) {
-        Text(text, color = Ux.Text3, fontFamily = Manrope, fontSize = 26.spx, modifier = Modifier.padding(top = 60.design))
+        Text(text, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, modifier = Modifier.padding(top = 60.design))
     }
 }
 
@@ -529,18 +531,18 @@ private fun KeyboardColumn(
     ) {
         SectionTitle(scopedTitle(S.navSearch, vm.scope.collectAsState().value), 44)
         Row(
-            Modifier.fillMaxWidth().height(80.design).clip(RoundedCornerShape(20.design)).background(Ux.SurfaceDeep).border(3.design, Ux.Accent, RoundedCornerShape(20.design)).padding(horizontal = 24.design),
+            Modifier.fillMaxWidth().height(80.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).border(3.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 24.design),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design),
         ) {
             DIcon(Icons.Search, 30.design, Ux.Text3, strokeWidth = 2.2f)
             if (systemInput) SystemSearchField(q, S.searchPlaceholder, { vm.setQuery(it) }, close, Modifier.weight(1f))
             else Text(
                 q.ifEmpty { S.searchPlaceholder }, color = if (q.isEmpty()) Ux.Muted else Ux.Text,
-                fontFamily = Manrope, fontWeight = if (q.isEmpty()) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (q.isEmpty()) 26.spx else 32.spx,
+                fontFamily = Manrope, fontWeight = if (q.isEmpty()) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (q.isEmpty()) Txt.BODY.spx else Txt.SUBTITLE.spx,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
-            if (q.isNotBlank() && view.total > 0) Text("${view.total}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 20.spx, maxLines = 1)
+            if (q.isNotBlank() && view.total > 0) Text("${view.total}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
         // Grille arabe disposée de droite à gauche, quelle que soit la langue de l'appli.
         val dir = if (layout == KeyLayout.ARABIC) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.platform.LocalLayoutDirection.current
@@ -567,7 +569,7 @@ private fun KeyboardColumn(
                 Key(D.searchSystemKeyboard, Modifier.weight(3f).focusRequester(systemKey), small = true, onClick = { onSystemInput(true) })
             }
         }
-        Text(D.searchInputHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 19.spx, lineHeight = 28.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(D.searchInputHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -590,7 +592,7 @@ private fun SystemSearchField(q: String, hint: String, onChange: (String) -> Uni
         keyboard?.show()
     }
     val style = androidx.compose.ui.text.TextStyle(
-        color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 32.spx,
+        color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx,
         textDirection = androidx.compose.ui.text.style.TextDirection.Content,
     )
     androidx.compose.foundation.text.BasicTextField(
@@ -603,7 +605,7 @@ private fun SystemSearchField(q: String, hint: String, onChange: (String) -> Uni
             .onFocusChanged { if (it.isFocused) hadFocus = true else if (hadFocus) onClose(false) },
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (value.text.isEmpty()) Text(hint, color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1)
+                if (value.text.isEmpty()) Text(hint, color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
                 inner()
             }
         },
@@ -612,9 +614,9 @@ private fun SystemSearchField(q: String, hint: String, onChange: (String) -> Uni
 
 @Composable
 private fun Key(label: String, modifier: Modifier, small: Boolean = false, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(14.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = modifier.height(62.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.TILE.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = modifier.height(62.design)) { f ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (small) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (small) 20.spx else 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (small) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (small) Txt.CAPTION.spx else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -623,7 +625,7 @@ private fun Key(label: String, modifier: Modifier, small: Boolean = false, onCli
 @Composable
 private fun Chip(label: String, count: Int?, selected: Boolean, small: Boolean = false, onClick: () -> Unit) {
     val h = if (small) 44 else 52
-    val shape = RoundedCornerShape(if (small) 12.design else 26.design)
+    val shape = RoundedCornerShape(if (small) Radius.TILE.design else Radius.CARD.design)
     FocusSurface(
         onClick = onClick, shape = shape, bg = if (selected) Ux.Tone else Color.Transparent, ringWidth = 4.design, focusedScale = 1f,
         modifier = Modifier.height(h.design).then(if (!selected && !small) Modifier.border(2.design, Ux.Tone, shape) else Modifier),
@@ -631,7 +633,7 @@ private fun Chip(label: String, count: Int?, selected: Boolean, small: Boolean =
         Row(Modifier.height(h.design).padding(horizontal = if (small) 16.design else 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
             val ink = if (f) Ux.TextOnLight else if (selected) Ux.Text else if (small) Ux.Text3 else Ux.Text2
             Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (small) 18 else 21).spx, maxLines = 1)
-            if (count != null) Text("$count", color = ink.copy(alpha = 0.75f), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1)
+            if (count != null) Text("$count", color = ink.copy(alpha = 0.75f), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
         if (selected && !f) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.design).background(Ux.Accent))
     }
@@ -653,7 +655,7 @@ private fun TabsBar(q: String?, view: SearchView, tab: SearchTab, sort: SearchSo
         }
         if (tab != SearchTab.PROGRAMS) {
             item(key = "sortLabel", contentType = "label") {
-                Text(D.searchSort, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, modifier = Modifier.padding(start = 24.design, end = 4.design))
+                Text(D.searchSort, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, modifier = Modifier.padding(start = 24.design, end = 4.design))
             }
             val sorts = if (tab == SearchTab.CHANNELS) listOf(SearchSort.RELEVANCE, SearchSort.TITLE) else SearchSort.entries
             for (s in sorts) item(key = "s-${s.name}", contentType = "sort") { Chip(D.searchSortName(s), null, s == sort, small = true) { vm.setSort(s) } }
@@ -665,11 +667,11 @@ private fun TabsBar(q: String?, view: SearchView, tab: SearchTab, sort: SearchSo
 @Composable
 private fun QueryChip(q: String, onClick: () -> Unit) {
     val D = LocalDs.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(16.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(56.design).width(340.design).border(2.design, Ux.Tone, RoundedCornerShape(16.design))) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(56.design).width(340.design).border(2.design, Ux.Tone, RoundedCornerShape(Radius.ROW.design))) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 20.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
             DIcon(Icons.Search, 24.design, if (f) Ux.TextOnLight else Ux.Text3, strokeWidth = 2.2f)
-            Text(q, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text("◀ " + D.searchKeyboard, color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1)
+            Text(q, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text("◀ " + D.searchKeyboard, color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -679,11 +681,11 @@ private fun QueryChip(q: String, onClick: () -> Unit) {
 private fun SectionHeader(title: String, range: Pair<Int, Int>?, total: Int, onSeeAll: (() -> Unit)?) {
     val D = LocalDs.current
     Row(Modifier.fillMaxWidth().padding(end = 72.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-        Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = 2.sp, maxLines = 1, modifier = Modifier.weight(1f))
-        if (range != null) Text(D.searchRange(range.first, range.second, total), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 19.spx, maxLines = 1)
-        if (onSeeAll != null) FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(12.design), bg = Color.Transparent, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(44.design)) { f ->
+        Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp, maxLines = 1, modifier = Modifier.weight(1f))
+        if (range != null) Text(D.searchRange(range.first, range.second, total), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+        if (onSeeAll != null) FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(Radius.TILE.design), bg = Color.Transparent, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(44.design)) { f ->
             Box(Modifier.height(44.design).padding(horizontal = 14.design), contentAlignment = Alignment.Center) {
-                Text(D.searchSeeAll + " →", color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.spx, maxLines = 1)
+                Text(D.searchSeeAll + " →", color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -766,10 +768,10 @@ private fun AllPane(
 private fun PeopleRow(people: List<String>, onOpen: (String) -> Unit) {
     val D = LocalDs.current
     ResultRow(D.personSearchTitle(people.size), people, { it }, null, spacing = 16) { name ->
-        FocusSurface(onClick = { onOpen(name) }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.width(340.design).height(84.design)) { f ->
+        FocusSurface(onClick = { onOpen(name) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.width(340.design).height(84.design)) { f ->
             Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(name.take(1).uppercase(), color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 32.spx, maxLines = 1)
-                Text(name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(name.take(1).uppercase(), color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
+                Text(name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -794,14 +796,14 @@ private fun BestResult(b: Any, openMovie: (MovieEntity) -> Unit, openSeries: (Se
     ).joinToString("  ·  ")
     val plot = (m?.plot ?: s?.plot)?.takeIf { it.isNotBlank() }
     Row(Modifier.fillMaxWidth().padding(end = 72.design), horizontalArrangement = Arrangement.spacedBy(32.design), verticalAlignment = Alignment.CenterVertically) {
-        if (!backdrop.isNullOrBlank()) BackdropImage(backdrop, Modifier.width(480.design).height(270.design).clip(RoundedCornerShape(20.design)))
-        else PosterImage(poster, title, Modifier.width(180.design).height(270.design), radius = 20, kind = kind, year = year)
+        if (!backdrop.isNullOrBlank()) BackdropImage(backdrop, Modifier.width(480.design).height(270.design).clip(RoundedCornerShape(Radius.ROW.design)))
+        else PosterImage(poster, title, Modifier.width(180.design).height(270.design), radius = Radius.ROW, kind = kind, year = year)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.design)) {
-            Text(D.searchBest, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.spx, letterSpacing = 1.8.sp, maxLines = 1)
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 44.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 20.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (plot != null) Text(plot, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, lineHeight = 29.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            PillButton(D.searchDetails, onClick = { if (m != null) openMovie(m) else if (s != null) openSeries(s) }, heightPx = 56, hPadPx = 28, fontPx = 21, weight = FontWeight.Bold, ringWidth = 4.design, modifier = Modifier.padding(top = 6.design))
+            Text(D.searchBest, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.8.sp, maxLines = 1)
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (plot != null) Text(plot, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            PillButton(D.searchDetails, onClick = { if (m != null) openMovie(m) else if (s != null) openSeries(s) }, heightPx = 56, hPadPx = 28, fontPx = Txt.CAPTION, weight = FontWeight.Bold, ringWidth = 4.design, modifier = Modifier.padding(top = 6.design))
         }
     }
 }
@@ -869,13 +871,13 @@ private fun LetterRail(letters: Map<Char, Int>, current: Char?, onJump: (Int) ->
             val idx = letters[c]
             if (idx == null) {
                 if (c != '#') Box(Modifier.width(44.design).height(28.design), contentAlignment = Alignment.Center) {
-                    Text(c.toString(), color = Ux.Muted2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.spx)
+                    Text(c.toString(), color = Ux.Muted2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx)
                 }
             } else {
                 val on = c == current
-                FocusSurface(onClick = { onJump(idx) }, shape = RoundedCornerShape(8.design), bg = if (on) Ux.Accent else Color.Transparent, ringWidth = 3.design, focusedScale = 1f, modifier = Modifier.width(44.design).height(28.design)) { f ->
+                FocusSurface(onClick = { onJump(idx) }, shape = RoundedCornerShape(Radius.BADGE.design), bg = if (on) Ux.Accent else Color.Transparent, ringWidth = 3.design, focusedScale = 1f, modifier = Modifier.width(44.design).height(28.design)) { f ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(c.toString(), color = if (f) Ux.TextOnLight else if (on) Ux.OnAccent else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.spx, textAlign = TextAlign.Center)
+                        Text(c.toString(), color = if (f) Ux.TextOnLight else if (on) Ux.OnAccent else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -892,13 +894,13 @@ private fun StartPane(recent: List<String>, latest: List<Any>, vm: SearchViewMod
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 56.design, top = 64.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(44.design)) {
         if (recent.isNotEmpty()) item(key = "recent", contentType = "recent") {
             Column(Modifier.padding(end = 72.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(S.searchRecent.trimEnd(':', ' ').uppercase(D.locale), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = 2.sp)
+                Text(S.searchRecent.trimEnd(':', ' ').uppercase(D.locale), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.design), verticalArrangement = Arrangement.spacedBy(12.design), maxLines = 3) {
                     recent.take(10).forEach { rec ->
-                        FocusSurface(onClick = { vm.setQuery(rec) }, shape = RoundedCornerShape(26.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(52.design)) { f ->
+                        FocusSurface(onClick = { vm.setQuery(rec) }, shape = RoundedCornerShape(50), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(52.design)) { f ->
                             Row(Modifier.height(52.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
                                 DIcon("M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 8v4l3 2", 20.design, if (f) Ux.TextOnLight else Ux.Text3)
-                                Text(rec, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 21.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(rec, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -908,7 +910,7 @@ private fun StartPane(recent: List<String>, latest: List<Any>, vm: SearchViewMod
         }
         if (latest.isNotEmpty()) item(key = "latest", contentType = "row") {
             Column(verticalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(D.searchRecentlyAdded, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = 2.sp)
+                Text(D.searchRecentlyAdded, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(20.design), contentPadding = PaddingValues(start = 6.design, end = 72.design, top = 8.design, bottom = 8.design)) {
                     val latestKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(latest) { if (it is MovieEntity) "m${it.id}" else "s${(it as SeriesEntity).id}" }
                     items(latest.size, key = { latestKeys[it] }, contentType = { "poster" }) { i ->
@@ -921,7 +923,7 @@ private fun StartPane(recent: List<String>, latest: List<Any>, vm: SearchViewMod
             }
         }
         if (recent.isEmpty() && latest.isEmpty()) item(key = "start") {
-            Text(D.searchStart, color = Ux.Text3, fontFamily = Manrope, fontSize = 26.spx, modifier = Modifier.padding(end = 72.design))
+            Text(D.searchStart, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, modifier = Modifier.padding(end = 72.design))
         }
     }
 }
@@ -939,11 +941,11 @@ private fun FuzzyPane(q: String, view: SearchView, vm: SearchViewModel, openMovi
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 56.design, top = 96.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(36.design)) {
         item(key = "head") {
             Column(Modifier.padding(end = 72.design), verticalArrangement = Arrangement.spacedBy(18.design)) {
-                Text(D.searchNoExact(q), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(D.searchNoExact(q), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (sugg != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                    Text(D.searchDidYouMean, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1)
-                    PillButton(sugg, onClick = { vm.setQuery(sugg.lowercase(D.locale)) }, heightPx = 64, hPadPx = 28, fontPx = 30, weight = FontWeight.Bold, ringWidth = 4.design)
-                    Text("?", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx)
+                    Text(D.searchDidYouMean, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
+                    PillButton(sugg, onClick = { vm.setQuery(sugg.lowercase(D.locale)) }, heightPx = 64, hPadPx = 28, fontPx = Txt.BODY, weight = FontWeight.Bold, ringWidth = 4.design)
+                    Text("?", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx)
                 }
             }
         }
@@ -963,10 +965,10 @@ private fun ChannelCard(c: ChannelEntity, modifier: Modifier, onClick: () -> Uni
     val fav = LocalSearchFav.current
     val isFav = fav?.has(c.providerId, "LIVE", c.remoteId) == true
     val badge = LocalSearchSources.current?.get(c.providerId)
-    FocusSurface(onClick = onClick, onLongClick = fav?.let { f -> { f.toggle(c.providerId, "LIVE", c.remoteId, c.title) } }, shape = RoundedCornerShape(18.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.height(96.design)) { f ->
+    FocusSurface(onClick = onClick, onLongClick = fav?.let { f -> { f.toggle(c.providerId, "LIVE", c.remoteId, c.title) } }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.height(96.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
-            LogoBox(c.logo, c.title, Modifier.width(64.design).height(44.design), radius = 10, pad = 4, bg = if (f) Ux.Surface else Ux.Surface2)
-            Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, lineHeight = 28.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            LogoBox(c.logo, c.title, Modifier.width(64.design).height(44.design), radius = Radius.TILE, pad = 4, bg = if (f) Ux.Surface else Ux.Surface2)
+            Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (badge != null) SourcePill(badge, f)
             if (isFav) DIcon(Icons.Heart, 26.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
         }
@@ -975,12 +977,12 @@ private fun ChannelCard(c: ChannelEntity, modifier: Modifier, onClick: () -> Uni
 
 @Composable
 private fun ProgramCard(h: ProgramHit, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, modifier: Modifier, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(18.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.height(96.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.height(96.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
-            LogoBox(h.channel.logo, h.channel.title, Modifier.width(64.design).height(44.design), radius = 10, pad = 4, bg = if (f) Ux.Surface else Ux.Surface2)
+            LogoBox(h.channel.logo, h.channel.title, Modifier.width(64.design).height(44.design), radius = Radius.TILE, pad = 4, bg = if (f) Ux.Surface else Ux.Surface2)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(h.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(h.channel.title + " · " + programWhen(h, D), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(h.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(h.channel.title + " · " + programWhen(h, D), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (h.live) LiveBadge(D.live)
         }
@@ -1123,7 +1125,7 @@ private fun TouchChip(label: String, selected: Boolean, small: Boolean = false, 
 private fun TouchVodRow(title: String, poster: String?, kind: TmdbKind, year: Int?, meta: String, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(12.dp), bg = Color.Transparent, modifier = Modifier.fillMaxWidth().height(90.dp)) { _ ->
         Row(Modifier.fillMaxSize().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PosterImage(poster, title, Modifier.width(52.dp).height(78.dp), radius = 16, kind = kind, year = year)
+            PosterImage(poster, title, Modifier.width(52.dp).height(78.dp), radius = Radius.ROW, kind = kind, year = year)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (meta.isNotEmpty()) Text(meta, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
@@ -1137,7 +1139,7 @@ private fun TouchVodRow(title: String, poster: String?, kind: TmdbKind, year: In
 private fun TouchChannelHit(c: ChannelEntity, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(14.dp), bg = Ux.SurfaceDeep, modifier = Modifier.fillMaxWidth().height(60.dp)) { _ ->
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LogoBox(c.logo, c.title, Modifier.width(48.dp).height(32.dp), radius = 12, pad = 4)
+            LogoBox(c.logo, c.title, Modifier.width(48.dp).height(32.dp), radius = Radius.TILE, pad = 4)
             Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             LocalSearchSources.current?.get(c.providerId)?.let { SourcePill(it, false) }
         }
@@ -1156,7 +1158,7 @@ private fun SourcePill(name: String, focused: Boolean) {
 private fun TouchProgramHit(h: ProgramHit, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(14.dp), bg = Ux.SurfaceDeep, modifier = Modifier.fillMaxWidth().height(64.dp)) { _ ->
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LogoBox(h.channel.logo, h.channel.title, Modifier.width(48.dp).height(32.dp), radius = 12, pad = 4)
+            LogoBox(h.channel.logo, h.channel.title, Modifier.width(48.dp).height(32.dp), radius = Radius.TILE, pad = 4)
             Column(Modifier.weight(1f)) {
                 Text(h.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(h.channel.title + " · " + programWhen(h, D), color = Ux.Text3, fontFamily = Manrope, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

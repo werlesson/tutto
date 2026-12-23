@@ -32,6 +32,8 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.settings.AddProviderDialog
 import com.ultratv.tv.nativeapp.ui.settings.FormField
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Résultat du formulaire : champs saisis et catégorie choisie (identifiant fournisseur, ou [ManualChannels.CUSTOM_CAT]). */
 data class ManualChannelForm(val name: String, val url: String, val logo: String, val epg: String, val categoryId: String)
@@ -81,24 +83,24 @@ fun ManualChannelDialog(
         // Sélecteur de catégorie : OK passe à la suivante (boucle), un seul élément focalisable.
         FocusSurface(
             onClick = { val i = choices.indexOfFirst { it.first == cat }; cat = choices[(i + 1) % choices.size].first },
-            shape = RoundedCornerShape(16.design), bg = Ux.SurfaceDeep, ringWidth = 3.design, focusedScale = 1.0f, focusedBg = Ux.SurfaceDeep,
+            shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 3.design, focusedScale = 1.0f, focusedBg = Ux.SurfaceDeep,
             modifier = Modifier.fillMaxWidth().height(72.design).testTag("field-category"),
         ) { f ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(M.category, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
-                Text(choices.firstOrNull { it.first == cat }?.second.orEmpty(), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (f) Text(M.catHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                Text(M.category, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(choices.firstOrNull { it.first == cat }?.second.orEmpty(), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (f) Text(M.catHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
         if (existing != null && onDelete != null) {
             // Suppression en deux temps : le premier OK demande confirmation (libellé en rouge), le second supprime.
             FocusSurface(
                 onClick = { if (confirmDelete) onDelete() else confirmDelete = true },
-                shape = RoundedCornerShape(36.design), bg = if (confirmDelete) Ux.Err else Ux.Surface2,
+                shape = RoundedCornerShape(50), bg = if (confirmDelete) Ux.Err else Ux.Surface2,
                 modifier = Modifier.height(72.design).testTag("manual-delete"),
             ) { f ->
                 Box(Modifier.height(72.design).padding(horizontal = 36.design), contentAlignment = Alignment.Center) {
-                    Text(M.delete + if (confirmDelete) " ?" else "", fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, color = if (f) Ux.TextOnLight else Ux.Text, maxLines = 1)
+                    Text(M.delete + if (confirmDelete) " ?" else "", fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, color = if (f) Ux.TextOnLight else Ux.Text, maxLines = 1)
                 }
             }
         }

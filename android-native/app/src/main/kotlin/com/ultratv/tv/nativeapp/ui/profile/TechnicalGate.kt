@@ -18,6 +18,7 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.parental.PinPad
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /**
  * Réglages techniques (sources, synchro, lecteur, à propos) : libres hors profil Enfants ; sinon le code parental
@@ -38,7 +39,7 @@ fun TechnicalGate(onDeny: () -> Unit, vm: ProfileViewModel = hiltViewModel(), co
             PaneTitle(S.kidsLocked, S.kidsNeedPin)
         }
         else -> {
-            Text(S.kidsLocked, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx)
+            Text(S.kidsLocked, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
             PinPad(
                 title = S.kidsLocked, subtitle = "",
                 onComplete = { pin -> scope.launch { if (vm.checkParentalPin(pin)) verified = true else { error = S.wrongPin; attempt++ } } },

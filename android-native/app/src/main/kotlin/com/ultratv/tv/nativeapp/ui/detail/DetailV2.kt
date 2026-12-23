@@ -70,6 +70,8 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.startToEndBrush
 import com.ultratv.tv.nativeapp.ui.movies.Skeleton
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Fiches film / série de la nouvelle interface (maquettes FicheFilm, FicheSerie), rendu TV.
@@ -147,13 +149,13 @@ fun V2BackButton(description: String, onBack: () -> Unit, modifier: Modifier = M
 @Composable
 fun V2Pill(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = false,
-    heightPx: Int = 64, fontPx: Int = 20, hPadPx: Int = 28, iconPath: String? = null, iconFill: Boolean = false,
+    heightPx: Int = 64, fontPx: Int = Txt.CAPTION, hPadPx: Int = 28, iconPath: String? = null, iconFill: Boolean = false,
 ) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape((heightPx / 2).design), bg = if (primary) Ux.Cta else Ux.Button,
+        onClick = onClick, shape = RoundedCornerShape((heightPx / 2).design), bg = if (primary) Ux.Accent else Ux.Button,
         focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 4.design, modifier = modifier.height(heightPx.designT),
     ) { f ->
-        val ink = if (primary || f) Ux.TextOnLight else Ux.Text
+        val ink = if (primary) Ux.primaryInk(f) else if (f) Ux.TextOnLight else Ux.Text
         Row(Modifier.padding(horizontal = hPadPx.design).height(heightPx.designT), verticalAlignment = Alignment.CenterVertically) {
             if (iconPath != null) {
                 DIcon(iconPath, (fontPx + 2).design, ink, fill = iconFill, strokeWidth = 2.2f)
@@ -189,7 +191,7 @@ fun FavoriteIconButton(kind: String, remoteId: String, sizePx: Int = 64, vm: Fav
 @Composable
 private fun V2Chip(text: String) {
     Text(
-        text, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 17.spx, maxLines = 1,
+        text, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1,
         modifier = Modifier.clip(CircleShape).background(Ux.Card).padding(horizontal = 14.design, vertical = 7.design),
     )
 }
@@ -200,8 +202,8 @@ private fun V2RatingsRow(cells: List<RatingCell>) {
         cells.forEachIndexed { i, c ->
             if (i > 0) Box(Modifier.width(2.design).height(44.design).background(Ux.Text.copy(alpha = 0.15f)))
             Column {
-                Text(c.value, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1)
-                Text(c.label, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.spx, maxLines = 1)
+                Text(c.value, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
+                Text(c.label, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -215,10 +217,10 @@ fun V2CastRow(
 ) {
     if (people.isEmpty()) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.design)) {
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(16.design)) {
             for (p in people) FocusSurface(
-                onClick = { onOpenPerson(p.name) }, shape = RoundedCornerShape(20.design), bg = Color.Transparent, focusedBg = Ux.Button,
+                onClick = { onOpenPerson(p.name) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Ux.Button,
                 focusedScale = 1f, ringWidth = 0.dp, modifier = Modifier.width(cellPx.design).testTag("dt-cast-${p.name}"),
             ) { _ ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.design)) {
@@ -278,23 +280,23 @@ fun MovieDetailTv(
                     if (m.skeleton) Skeleton(Modifier.width(420.design).height(34.design))
                     else if (m.chips.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(10.design)) { m.chips.forEach { V2Chip(it) } }
                     TitleLogo(m.logo, m.title, maxWidth = 760.design, maxHeight = 200.design) {
-                        Text(m.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 84.spx, lineHeight = 82.spx, letterSpacing = (-1.25).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(m.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1.25).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (!m.skeleton && m.ratings.isNotEmpty()) V2RatingsRow(m.ratings)
                     if (m.skeleton) Column(verticalArrangement = Arrangement.spacedBy(12.design)) {
                         Skeleton(Modifier.fillMaxWidth(0.9f).height(24.design)); Skeleton(Modifier.fillMaxWidth(0.9f).height(24.design)); Skeleton(Modifier.width(520.design).height(24.design))
                     } else m.synopsis?.let {
-                        Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 23.spx, lineHeight = 36.spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
                     if (m.progressLine != null) Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
                         if (m.progress > 0f) ProgressLine(m.progress, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = Ux.Text.copy(alpha = 0.12f))
-                        Text(m.progressLine, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 17.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(m.progressLine, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     // Rangée qui passe à la ligne : en ligne simple, le dernier bouton (Télécharger) était écrasé jusqu'à « Té… »
                     // dans la colonne de 880 px, en toutes langues. Chaque libellé reste entier ; ▲ ▼ suivent la géométrie.
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.design), verticalArrangement = Arrangement.spacedBy(12.design), itemVerticalAlignment = Alignment.CenterVertically) {
                         V2Pill(
-                            m.primaryLabel, onPrimary, primary = true, heightPx = 64, fontPx = 21, hPadPx = 32, iconPath = Icons.Play, iconFill = true,
+                            m.primaryLabel, onPrimary, primary = true, heightPx = 64, fontPx = Txt.CAPTION, hPadPx = 32, iconPath = Icons.Play, iconFill = true,
                             modifier = Modifier.testTag("dt-primary").focusRequester(playRequester).onFocusChanged { onPlayFocusChanged(it.isFocused) },
                         )
                         if (m.fromStartLabel != null) V2Pill(m.fromStartLabel, onFromStart, Modifier.testTag("dt-from-start"))

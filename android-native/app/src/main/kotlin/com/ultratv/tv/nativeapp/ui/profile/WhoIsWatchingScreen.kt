@@ -54,6 +54,7 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.parental.PinPad
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Focus initial de « Qui regarde ? » (logique pure, testée). */
 object ProfileFocus {
@@ -107,7 +108,7 @@ fun WhoIsWatchingContent(
             .then(if (touch) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp) else Modifier.padding(horizontal = 96.design, vertical = 54.design)),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (touch) 32.dp else 64.design, Alignment.CenterVertically),
     ) {
-        Text(S.whoWatching, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else 72.spx, maxLines = 2, textAlign = TextAlign.Center)
+        Text(S.whoWatching, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else Txt.DISPLAY.spx, maxLines = 2, textAlign = TextAlign.Center)
         @Composable fun tiles() {
             profiles.forEach { p ->
                 ProfileTile(
@@ -123,7 +124,7 @@ fun WhoIsWatchingContent(
         }
         if (touch) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(16.dp)) { tiles() }
         else Row(horizontalArrangement = Arrangement.spacedBy(48.design)) { tiles() }
-        if (onManage != null) PillButton(S.manage, onManage, heightPx = 64, hPadPx = 32, fontPx = 22, bg = Ux.Surface)
+        if (onManage != null) PillButton(S.manage, onManage, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, bg = Ux.Surface)
     }
 }
 
@@ -132,8 +133,8 @@ private fun ProfileTile(initial: String, color: Int, label: String, hint: String
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(48.design), bg = Color.Transparent, focusedBg = Color.Transparent, focusedScale = 1.08f, ringWidth = 6.design, modifier = modifier.width(240.design)) { f ->
         Column(Modifier.fillMaxWidth().padding(bottom = 12.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.design)) {
             ProfileAvatar(initial, color, 200)
-            Text(label, color = if (f) Color.White else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, textAlign = TextAlign.Center)
-            Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+            Text(label, color = if (f) Color.White else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, textAlign = TextAlign.Center)
+            Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }

@@ -31,6 +31,8 @@ import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.ui.design.*
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Nom lisible d'un code de la colonne `lang` : « fr » → « Français » ; « MULTI » → « Multilingue » ; « » → « Non déterminé ». */
 fun langLabel(code: String, D: DesignStrings): String = when (code) {
@@ -54,29 +56,29 @@ fun LangViewPanel(counts: List<LangCount>, view: LangView, onToggle: (String) ->
     val rows = counts.filter { it.n > 0 }.sortedWith(compareBy<LangCount> { it.lang == "" }.thenByDescending { it.n })
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim), contentAlignment = Alignment.CenterEnd) {
         Column(Modifier.fillMaxHeight().width(640.design).background(Ux.Rail).border(1.design, Ux.Surface2).padding(horizontal = 56.design, vertical = 54.design), verticalArrangement = Arrangement.spacedBy(18.design)) {
-            Text(D.langPanelTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 1)
-            Text(D.langPanelHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 3)
+            Text(D.langPanelTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1)
+            Text(D.langPanelHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 item(key = "all") { CheckRow(D.langAll, "", view.useLang == 0) { onClear() } }
                 uniqueItems(rows, key = { it.lang }) { r ->
                     CheckRow(langLabel(r.lang, D), java.text.NumberFormat.getIntegerInstance(D.locale).format(r.n), view.selected?.contains(r.lang) == true) { onToggle(r.lang) }
                 }
             }
-            PillButton(D.close, onDismiss, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            PillButton(D.close, onDismiss, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         }
     }
 }
 
 @Composable
 private fun CheckRow(label: String, count: String, checked: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(16.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(64.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(64.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
             Box(
-                Modifier.size(32.design).clip(RoundedCornerShape(8.design)).background(if (checked) Ux.Accent else Ux.Surface2),
+                Modifier.size(32.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (checked) Ux.Accent else Ux.Surface2),
                 contentAlignment = Alignment.Center,
             ) { if (checked) DIcon(Icons.Check, 22.design, Ux.OnAccent, strokeWidth = 3f) }
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (count.isNotEmpty()) Text(count, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (count.isNotEmpty()) Text(count, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -91,8 +93,8 @@ fun LangBadge(lang: String, focused: Boolean = false, modifier: Modifier = Modif
     val darkRow = (if (focused) Ux.Cta else Ux.SurfaceDeep).luminance() < 0.4f
     val chip = com.ultratv.tv.nativeapp.ui.design.BadgePalette.lang(darkRow, multi)
     Text(
-        if (multi) "MULTI" else lang.uppercase(), color = androidx.compose.ui.graphics.Color(chip.fg), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1, softWrap = false,
-        modifier = modifier.clip(RoundedCornerShape(6.design)).background(androidx.compose.ui.graphics.Color(chip.bg)).padding(horizontal = 10.design, vertical = 3.design),
+        if (multi) "MULTI" else lang.uppercase(), color = androidx.compose.ui.graphics.Color(chip.fg), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
+        modifier = modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(androidx.compose.ui.graphics.Color(chip.bg)).padding(horizontal = 10.design, vertical = 3.design),
     )
 }
 

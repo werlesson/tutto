@@ -16,10 +16,11 @@ class OnboardingRulesTest {
 }
 
 class SourceOptionsTest {
-    @Test fun tv_proposeStalkerEtTelephone() {
+    @Test fun tv_proposeStalker_maisPasTelephone() {
         val o = sourceOptions(touch = false)
         assertTrue(SourceOption.STALKER in o)
-        assertTrue(SourceOption.PHONE in o)
+        // Envio pelo celular e pela nuvem dependem do servidor do Ultra TV, desligado no Tutto+.
+        assertFalse(SourceOption.PHONE in o); assertFalse(SourceOption.CLOUD in o)
         assertTrue(o.size == o.toSet().size)
     }
 

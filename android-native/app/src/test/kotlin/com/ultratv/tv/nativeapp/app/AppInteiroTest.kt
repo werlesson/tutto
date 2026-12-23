@@ -90,7 +90,7 @@ class AppInteiroTest {
     private fun lista() {
         val agora = System.currentTimeMillis()
         val db = DatabaseModule.provideDb(ctx)
-        runBlocking {
+        runBlocking(kotlinx.coroutines.Dispatchers.IO) {
             val pid = db.providerDao().upsert(
                 ProviderEntity(name = "Minha lista", kind = "XTREAM", baseUrl = "http://lista-ficticia.invalid:8080", username = "teste", password = "teste",
                     lastLiveSyncAt = agora, lastVodSyncAt = agora, lastSeriesSyncAt = agora, lastEpgSyncAt = agora),
@@ -137,6 +137,8 @@ class AppInteiroTest {
 
     private fun abre(comLista: Boolean) {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        // O aparelho é uma TV: sem isto o app abre o layout de celular.
+        org.robolectric.Shadows.shadowOf(ctx.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK, true)
         if (comLista) { lista(); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
         rule.mainClock.autoAdvance = false
         cena = ActivityScenario.launch(Intent(ctx, MainActivity::class.java))

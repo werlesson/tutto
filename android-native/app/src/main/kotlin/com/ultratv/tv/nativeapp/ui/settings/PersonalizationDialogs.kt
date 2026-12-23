@@ -65,6 +65,8 @@ import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.home.HomeBlock
 import com.ultratv.tv.nativeapp.ui.home.HomeLayout
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Choix de la couleur d'accent : pastille de la couleur devant chaque nom, la couleur active cochée. */
 @Composable
@@ -72,17 +74,17 @@ internal fun AccentDialog(current: AccentChoice, onPick: (AccentChoice) -> Unit,
     val D = LocalDs.current
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 560.design, max = 1320.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.widthIn(min = 560.design, max = 1320.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(10.design),
         ) {
-            Text(D.accentColor, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.design))
+            Text(D.accentColor, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.design))
             // 12 couleurs : deux colonnes de 6 (une seule dépasserait la hauteur de l'écran).
             Row(horizontalArrangement = Arrangement.spacedBy(20.design)) {
                 AccentChoice.entries.chunked((AccentChoice.entries.size + 1) / 2).forEach { col ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.design)) {
                         col.forEach { a ->
-                            ChoiceRow(D.accentName(a), a == current, { onPick(a) }, heightPx = 68, fontPx = 24, bg = Ux.Surface, selectedBg = Ux.Surface2, ringWidth = 5.design, leading = {
-                                Box(Modifier.size(32.design).clip(CircleShape).background(Color(a.argb)).border(2.design, Color(0x33FFFFFF), CircleShape))
+                            ChoiceRow(D.accentName(a), a == current, { onPick(a) }, heightPx = 68, fontPx = Txt.CAPTION, bg = Ux.Surface, selectedBg = Ux.Surface2, ringWidth = 5.design, leading = {
+                                Box(Modifier.size(32.design).clip(CircleShape).background(Color(a.argb)).border(2.design, Ux.LineKey, CircleShape))
                             })
                         }
                     }
@@ -117,27 +119,27 @@ internal fun HomeRowsDialog(initial: HomeLayout, onSave: (HomeLayout) -> Unit, o
 
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 720.design, max = 980.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.widthIn(min = 720.design, max = 980.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            Text(D.homeRows, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.homeRowsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
+            Text(D.homeRows, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.homeRowsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
             Column(Modifier.heightIn(max = 620.design).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 layout.order.forEachIndexed { i, b ->
                     val (main, up, down) = focus.getValue(b)
                     val visible = layout.isVisible(b)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
                         FocusSurface(
-                            onClick = { update(layout.toggle(b)) }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+                            onClick = { update(layout.toggle(b)) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
                             modifier = Modifier.weight(1f).height(68.designT).focusRequester(main),
                         ) { f ->
                             Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically) {
-                                Text("${i + 1}", color = if (f) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, modifier = Modifier.width(44.design))
+                                Text("${i + 1}", color = if (f) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.width(44.design))
                                 Text(
                                     D.homeBlockName(b), color = if (f) Ux.TextOnLight else if (visible) Ux.Text else Ux.Text3, fontFamily = Manrope,
-                                    fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                                    fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                                 )
-                                Text(if (visible) D.rowShown else D.rowHidden, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                                Text(if (visible) D.rowShown else D.rowHidden, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                                 Spacer(Modifier.width(14.design))
                                 Switch(visible, inverted = f)
                             }
@@ -148,8 +150,8 @@ internal fun HomeRowsDialog(initial: HomeLayout, onSave: (HomeLayout) -> Unit, o
                 }
             }
             Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(D.resetDefault, { update(HomeLayout.DEFAULT) }, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(D.resetDefault, { update(HomeLayout.DEFAULT) }, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }
@@ -159,7 +161,7 @@ internal fun HomeRowsDialog(initial: HomeLayout, onSave: (HomeLayout) -> Unit, o
 @Composable
 private fun MoveButton(icon: String, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+        onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
         modifier = modifier.size(68.designT).semantics { contentDescription = label },
     ) { f ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -190,23 +192,23 @@ internal fun ShortcutsDialog(tabs: List<String>, sportOn: Boolean, onSave: (List
 
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 640.design, max = 980.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.widthIn(min = 640.design, max = 980.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            Text(D.shortcutsTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.shortcutsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 3, modifier = Modifier.padding(bottom = 6.design))
+            Text(D.shortcutsTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.shortcutsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 3, modifier = Modifier.padding(bottom = 6.design))
             order.forEachIndexed { i, route ->
                 val (main, up, down) = focus[i]
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
                     FocusSurface(
-                        onClick = { picking = i }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+                        onClick = { picking = i }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
                         modifier = Modifier.weight(1f).height(68.designT).focusRequester(main),
                     ) { f ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1}", color = if (f) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, modifier = Modifier.width(44.design))
+                            Text("${i + 1}", color = if (f) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.width(44.design))
                             Text(
                                 com.ultratv.tv.nativeapp.ui.mobile.bottomTabLabel(route), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope,
-                                fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                                fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
                             DIcon("M9 6l6 6-6 6", 26.design, if (f) Ux.TextOnLight else Ux.Text3, strokeWidth = 2.6f)
                         }
@@ -220,8 +222,8 @@ internal fun ShortcutsDialog(tabs: List<String>, sportOn: Boolean, onSave: (List
                 }
             }
             Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(D.resetDefault, { update(com.ultratv.tv.nativeapp.ui.mobile.DEFAULT_BOTTOM_TABS) }, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(D.resetDefault, { update(com.ultratv.tv.nativeapp.ui.mobile.DEFAULT_BOTTOM_TABS) }, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }

@@ -57,6 +57,8 @@ import com.ultratv.tv.nativeapp.ui.design.PosterImage
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Taille de décodage unique du fond de fiche : 1280×720 px suffisent (la source TMDB fait 1280 px) et ménagent la mémoire d'une box 32 bits. */
 private const val BACKDROP_W = 1280
@@ -84,7 +86,7 @@ fun DetailBackdrop(backdrop: String?, poster: String?, title: String) {
         }
         if (portrait) {
             val art = poster ?: backdrop
-            PosterImage(art, title, Modifier.align(Alignment.CenterEnd).padding(end = 150.design).testTag("dt-backdrop-poster").height(660.design).aspectRatio(2f / 3f), radius = 22, decodeSize = DpSize(220.dp, 330.dp))
+            PosterImage(art, title, Modifier.align(Alignment.CenterEnd).padding(end = 150.design).testTag("dt-backdrop-poster").height(660.design).aspectRatio(2f / 3f), radius = Radius.ROW, decodeSize = DpSize(220.dp, 330.dp))
         }
     }
 }
@@ -119,9 +121,9 @@ fun TitleLogo(logo: String?, title: String, maxWidth: androidx.compose.ui.unit.D
 /** Pastille cliquable (réalisateur, acteur) vers la page de la personne. */
 @Composable
 fun PersonPill(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(26.design), bg = Ux.Surface2, ringWidth = 4.design, focusedScale = 1.03f, modifier = modifier.height(52.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.Surface2, ringWidth = 4.design, focusedScale = 1.03f, modifier = modifier.height(52.design)) { f ->
         Box(Modifier.height(52.design).padding(horizontal = 24.design), contentAlignment = Alignment.Center) {
-            Text(name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 300.design))
+            Text(name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 300.design))
         }
     }
 }

@@ -175,6 +175,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
@@ -1813,15 +1815,15 @@ private val PORTRAIT_HIDDEN = setOf(OsdActionId.CHANNELS, OsdActionId.HISTORY, O
 @Composable
 private fun SkipChip(label: String, okHint: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.height(64.design).clip(CircleShape).background(Color(0xFFF4F5F7)).clickable(onClick = onClick)
+        modifier.height(64.design).clip(CircleShape).background(Ux.Cta).clickable(onClick = onClick)
             .padding(horizontal = 28.design),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DIcon("M5 5l7 7-7 7M13 5l7 7-7 7", 22.design, Color(0xFF0A0C10), strokeWidth = 2.2f)
-        Text(label, color = Color(0xFF0A0C10), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1,
+        DIcon("M5 5l7 7-7 7M13 5l7 7-7 7", 22.design, Ux.TextOnLight, strokeWidth = 2.2f)
+        Text(label, color = Ux.TextOnLight, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1,
             modifier = Modifier.padding(start = 12.design))
-        if (okHint) Text("OK", color = Color(0xFF0A0C10), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx,
-            modifier = Modifier.padding(start = 16.design).clip(RoundedCornerShape(6.design)).background(Color(0x1F0A0C10)).padding(horizontal = 8.design, vertical = 2.design))
+        if (okHint) Text("OK", color = Ux.TextOnLight, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
+            modifier = Modifier.padding(start = 16.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.TrackOnFocus).padding(horizontal = 8.design, vertical = 2.design))
     }
 }
 
@@ -1853,12 +1855,12 @@ private fun LoadingVisual(logo: String?, name: String) {
                 modifier = Modifier.fillMaxSize().blur(48.dp).alpha(0.45f),
             )
         }
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x660A0A0C), Color(0xE60A0A0C)))))
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Ux.VeilSoft, Ux.VeilStrong))))
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(36.design)) {
-            LogoBox(logo, name, Modifier.width(360.design).height(240.design), radius = 28, pad = 20, bg = Color(0x33FFFFFF))
-            Text(name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 1200.design))
+            LogoBox(logo, name, Modifier.width(360.design).height(240.design), radius = Radius.CARD, pad = 20, bg = Ux.Glass)
+            Text(name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 1200.design))
             androidx.compose.material3.LinearProgressIndicator(
-                color = Ux.Accent, trackColor = Color(0x33FFFFFF),
+                color = Ux.Accent, trackColor = Ux.Glass,
                 modifier = Modifier.width(320.design).height(6.design).clip(RoundedCornerShape(3.design)),
             )
         }
@@ -1890,13 +1892,13 @@ internal fun ErrorPanel(kind: PlayErrorKind, canNext: Boolean, D: DesignStrings,
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Box(Modifier.fillMaxSize().background(Color(0xE60A0A0C)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Ux.VeilStrong), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.design), modifier = Modifier.widthIn(max = 1000.design)) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(hint, color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            code?.let { Text(it, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1) }
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(hint, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            code?.let { Text(it, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             Row(horizontalArrangement = Arrangement.spacedBy(24.design)) {
-                PillButton(LocalDs.current.retry, onRetry, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
+                PillButton(LocalDs.current.retry, onRetry, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
                 if (canNext) PillButton(D.nextChannel, onNext)
                 PillButton(D.close, onClose)
             }
@@ -1909,8 +1911,8 @@ private fun StatsCard(session: PlaybackSession, D: DesignStrings, modifier: Modi
     var s by remember { mutableStateOf(session.engine?.stats()) }
     LaunchedEffect(Unit) { while (true) { s = session.engine?.stats(); delay(1_000) } }
     val st by session.state.collectAsState()
-    Column(modifier.width(520.design).clip(RoundedCornerShape(20.design)).background(Color(0xE60F0F12)).padding(28.design), verticalArrangement = Arrangement.spacedBy(8.design)) {
-        Text(D.statsLabel.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 2.sp(), maxLines = 1)
+    Column(modifier.width(520.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.VeilStrong).padding(28.design), verticalArrangement = Arrangement.spacedBy(8.design)) {
+        Text(D.statsLabel.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp(), maxLines = 1)
         val x = s
         fun row(k: String, v: String?) { }
         listOf(
@@ -1922,8 +1924,8 @@ private fun StatsCard(session: PlaybackSession, D: DesignStrings, modifier: Modi
             "kbps" to (x?.videoBitrateKbps?.toString() ?: "—"), "⚠" to (x?.droppedFrames?.toString() ?: "—"),
         ).forEach { (k, v) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
-                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1)
+                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -1941,7 +1943,7 @@ private fun OptionRow(label: String, hint: String?, selected: Boolean, onClick: 
 @Composable
 private fun OptionGroup(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
-        Text(title.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = 2.sp(), maxLines = 1)
+        Text(title.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp(), maxLines = 1)
         Column(verticalArrangement = Arrangement.spacedBy(8.design)) { content() }
     }
 }
@@ -1973,15 +1975,15 @@ private fun PlayerSidePanel(
                     val sel = t == tab
                     // Onglet courant : fond surface + texte accent gras + soulignement accent ; focus : fond clair (comme partout).
                     // Avant, l'onglet courant ÉTAIT un fond clair : impossible de le distinguer de l'onglet focalisé.
-                    FocusSurface(onClick = { tab = t }, shape = RoundedCornerShape(26.design), bg = if (sel) Ux.Surface2 else Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(52.designT)) { f ->
+                    FocusSurface(onClick = { tab = t }, shape = RoundedCornerShape(50), bg = if (sel) Ux.Surface2 else Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(52.designT)) { f ->
                         Box(Modifier.height(52.designT).padding(horizontal = 18.design), contentAlignment = Alignment.Center) {
-                            Text(l, color = if (f) Ux.TextOnLight else if (sel) Ux.AccentInk else Ux.Text2, fontFamily = Manrope, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1)
+                            Text(l, color = if (f) Ux.TextOnLight else if (sel) Ux.AccentInk else Ux.Text2, fontFamily = Manrope, fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             if (sel) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.design).width(28.design).height(4.design).clip(RoundedCornerShape(2.design)).background(if (f) Ux.TextOnLight else Ux.Accent))
                         }
                     }
                 }
             }
-            Text(D.forThisChannel(title), color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(D.forThisChannel(title), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(22.design)) {
                 when (tab) {
                     SideTab.TRACKS -> {
@@ -1993,7 +1995,7 @@ private fun PlayerSidePanel(
                             OptionRow(D.off, null, subs.none { it.selected }) { e?.selectSubtitle(null); onSubsChoice(false); onClose() }
                             subs.forEach { t -> OptionRow(t.label, null, t.selected) { e?.selectSubtitle(t.id); onSubsChoice(true); onClose() } }
                             // Direct sans aucune piste (ex. chaîne sans sous-titres codés) : on l'explique au lieu de laisser un « Off » seul.
-                            if (isLive && subs.isEmpty()) Text(com.ultratv.tv.nativeapp.ui.player.playerExtras().liveNoSubtitles, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, lineHeight = 26.spx, maxLines = 5)
+                            if (isLive && subs.isEmpty()) Text(com.ultratv.tv.nativeapp.ui.player.playerExtras().liveNoSubtitles, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 5)
                         }
                     }
                     SideTab.DISPLAY -> {
@@ -2048,8 +2050,8 @@ private fun PlayerSidePanel(
                 vm.setEngine("auto"); vm.setDecoder("auto"); onBuffer(BufferPreset.AUTO)
                 onSwitch(Combo(state.combo.engine, DecoderMode.AUTO))
             }
-            if (tab == SideTab.PLAYER) PillButton(D.backToAuto, onClick = backToAuto, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-            else PillButton(D.close, onClose, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            if (tab == SideTab.PLAYER) PillButton(D.backToAuto, onClick = backToAuto, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+            else PillButton(D.close, onClose, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -2072,8 +2074,8 @@ private fun StatsRows(session: PlaybackSession, D: DesignStrings) {
             D.statDropped to (x?.droppedFrames?.toString() ?: "—"),
         ).forEach { (k, v) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
-                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -2091,8 +2093,8 @@ private fun StreamDiagnosticBlock(session: PlaybackSession, D: DesignStrings) {
     LaunchedEffect(Unit) { while (true) { d = session.diagnosticInput(); delay(1_000) } }
     val g = StreamDiagnostic.grade(d)
     val color = when (g) {
-        StreamDiagnostic.Grade.GOOD -> androidx.compose.ui.graphics.Color(0xFF3DDC84)
-        StreamDiagnostic.Grade.FAIR -> androidx.compose.ui.graphics.Color(0xFFFFB020)
+        StreamDiagnostic.Grade.GOOD -> Ux.AccentInk
+        StreamDiagnostic.Grade.FAIR -> Ux.Warn
         StreamDiagnostic.Grade.POOR -> Ux.Err
         StreamDiagnostic.Grade.UNKNOWN -> Ux.Text3
     }
@@ -2100,9 +2102,9 @@ private fun StreamDiagnosticBlock(session: PlaybackSession, D: DesignStrings) {
     val low = d.variants.minByOrNull { it.height }
     val playedH = d.resolution?.substringAfter('×', "")?.toIntOrNull()
     Column(Modifier.padding(top = 18.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
-        Text(X.diagTitle.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = 2.sp(), maxLines = 1)
-        Text(X.diagGrade(g), color = color, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 30.spx, maxLines = 1)
-        Text(X.diagCause(StreamDiagnostic.cause(d)), color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx)
+        Text(X.diagTitle.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp(), maxLines = 1)
+        Text(X.diagGrade(g), color = color, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.BODY.spx, maxLines = 1)
+        Text(X.diagCause(StreamDiagnostic.cause(d)), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
         listOf(
             X.diagFirstFrame to (d.firstFrameMs?.let { statDecimal(D.locale, "%.1f s", it / 1000.0) } ?: "—"),
             X.diagThroughput to (StreamInfoFormat.bitrate(d.bandwidthKbps) ?: "—"),
@@ -2112,15 +2114,15 @@ private fun StreamDiagnosticBlock(session: PlaybackSession, D: DesignStrings) {
             D.engine to (d.engine + if (d.fellBack) " · " + X.diagFallback else ""),
         ).forEach { (k, v) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
-                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         PillButton(X.diagCopy, {
             val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
             cm.setPrimaryClip(android.content.ClipData.newPlainText("Tutto+", StreamDiagnostic.report(session.diagnosticInput(), com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME)))
             Toaster.ok(X.diagCopied)
-        }, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
     }
 }
 

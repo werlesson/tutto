@@ -83,20 +83,20 @@ class ThemeResolutionTest {
 
     @Test fun paletteSombre_valeursDeLaMaquette() {
         val p = DarkPalette
-        assertEquals(Color(0xFF0A0C10), p.bg); assertEquals(Color(0xFF0E1117), p.rail)
-        assertEquals(Color(0xFF161A22), p.card); assertEquals(Color(0xFF12151C), p.card2)
-        assertEquals(Color(0xFF1C2029), p.button); assertEquals(Color(0xFF2A3140), p.tile)
-        assertEquals(Color(0xFFF4F5F7), p.text); assertEquals(Color(0xFFFF3B47), p.accent)
-        assertEquals(Color(0xFFFF8088), p.accentText); assertEquals(Color(0xFF2A1418), p.nowTint)
-        assertEquals(Color(0xFFF4F5F7), p.focusFill); assertEquals(Color(0xFF0A0C10), p.focusText)
+        assertEquals(Color(0xFF0A0E0D), p.bg); assertEquals(Color(0xFF0E1412), p.rail)
+        assertEquals(Color(0xFF161F1C), p.card); assertEquals(Color(0xFF121917), p.card2)
+        assertEquals(Color(0xFF1C2724), p.button); assertEquals(Color(0xFF2A3833), p.tile)
+        assertEquals(Color(0xFFF4F7F6), p.text); assertEquals(Color(0xFF12CE8C), p.accent)
+        assertEquals(Color(0xFF6EE7B7), p.accentText); assertEquals(Color(0xFF0E2A1E), p.nowTint)
+        assertEquals(Color(0xFFF4F7F6), p.focusFill); assertEquals(Color(0xFF0A0E0D), p.focusText)
     }
 
     @Test fun paletteClaire_valeursDeLaMaquette() {
         val p = LightPalette
         assertEquals(Color(0xFFF5F6F8), p.bg); assertEquals(Color(0xFFFFFFFF), p.rail)
         assertEquals(Color(0xFFE8EBF0), p.button); assertEquals(Color(0xFFDCE1EA), p.tile)
-        assertEquals(Color(0xFF12141A), p.text); assertEquals(Color(0xFFE0202C), p.accent)
-        assertEquals(Color(0xFFC4161F), p.accentText); assertEquals(Color(0xFFFBE3E5), p.nowTint)
+        assertEquals(Color(0xFF12141A), p.text); assertEquals(Color(0xFF067A51), p.accent)
+        assertEquals(Color(0xFF065F46), p.accentText); assertEquals(Color(0xFFD9F2E8), p.nowTint)
         assertEquals(Color(0xFF12141A), p.focusFill); assertEquals(Color(0xFFF5F6F8), p.focusText)
     }
 

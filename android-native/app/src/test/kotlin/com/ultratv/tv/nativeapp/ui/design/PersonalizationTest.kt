@@ -105,9 +105,9 @@ class PersonalizationTest {
         }
     }
 
-    @Test fun accentParse_valeurInconnueOuVide_rougeParDefaut() {
-        assertEquals(AccentChoice.RED, AccentChoice.parse(null))
-        assertEquals(AccentChoice.RED, AccentChoice.parse("turquoise"))
+    @Test fun accentParse_valeurInconnueOuVide_vertParDefaut() {
+        assertEquals(AccentChoice.EMERALD, AccentChoice.parse(null))
+        assertEquals(AccentChoice.EMERALD, AccentChoice.parse("turquoise"))
         assertEquals(AccentChoice.BLUE, AccentChoice.parse("BLUE"))
     }
 

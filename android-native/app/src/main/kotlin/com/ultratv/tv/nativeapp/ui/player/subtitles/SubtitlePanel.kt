@@ -59,6 +59,8 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
 import com.ultratv.tv.nativeapp.ui.player.engine.TrackInfo
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 private enum class Page { MAIN, AUDIO_LANGS, TEXT_LANGS, SEARCH }
 
@@ -87,7 +89,7 @@ fun SubtitlePanel(
             Modifier.fillMaxHeight().then(if (touch) Modifier.width(360.dp) else Modifier.width(640.design)).background(Ux.Rail).border(1.design, Ux.Surface2).padding(start = 56.design, end = 56.design, top = 54.design, bottom = 96.design),
             verticalArrangement = Arrangement.spacedBy(14.design),
         ) {
-            Text(X.subtitlesTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1)
+            Text(X.subtitlesTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.design)) {
                 when (page) {
                     Page.MAIN -> {
@@ -112,13 +114,13 @@ fun SubtitlePanel(
             // Direct : pas de recherche en ligne (un fichier de sous-titres ne se cale pas sur un flux continu) ; on indique
             // plutôt d'où viennent les sous-titres d'une chaîne.
             if (page == Page.MAIN && isLive) {
-                if (tracks.isEmpty()) Text(X.liveNoSubtitles, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, lineHeight = 26.spx, maxLines = 4)
+                if (tracks.isEmpty()) Text(X.liveNoSubtitles, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 4)
             } else if (page == Page.MAIN) {
                 val canSearch = online && isMovie
-                PillButton(X.searchOnline, { if (canSearch) { vm.search(movieTitle); page = Page.SEARCH } }, heightPx = 64, hPadPx = 36, fontPx = 22, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().alpha(if (canSearch) 1f else 0.45f))
-                if (!canSearch) Text(if (!isMovie) X.searchMoviesOnly else if (vm.serviceMissing) X.subtitlesNotConfigured else X.searchNeedsProxy, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, lineHeight = 26.spx, maxLines = 2)
+                PillButton(X.searchOnline, { if (canSearch) { vm.search(movieTitle); page = Page.SEARCH } }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().alpha(if (canSearch) 1f else 0.45f))
+                if (!canSearch) Text(if (!isMovie) X.searchMoviesOnly else if (vm.serviceMissing) X.subtitlesNotConfigured else X.searchNeedsProxy, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2)
             }
-            PillButton(if (page == Page.MAIN) X.close else X.back, { if (page == Page.MAIN) onClose() else page = Page.MAIN }, heightPx = 64, hPadPx = 36, fontPx = 22, modifier = Modifier.fillMaxWidth())
+            PillButton(if (page == Page.MAIN) X.close else X.back, { if (page == Page.MAIN) onClose() else page = Page.MAIN }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -130,7 +132,7 @@ fun SubtitlePreview(style: SubtitleStyle, text: String) {
     Text(
         text, textAlign = TextAlign.Center,
         style = TextStyle(color = Color(0xFF000000.toInt() or style.color.rgb), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = style.size.px1080.spx, lineHeight = (style.size.px1080 * 1.3f).spx, shadow = outline),
-        modifier = Modifier.background(Color.Black.copy(alpha = style.background.alpha), RoundedCornerShape(8.design)).padding(horizontal = 18.design, vertical = 8.design),
+        modifier = Modifier.background(Color.Black.copy(alpha = style.background.alpha), RoundedCornerShape(Radius.BADGE.design)).padding(horizontal = 18.design, vertical = 8.design),
     )
 }
 
@@ -140,15 +142,15 @@ private val Float.spx get() = androidx.compose.ui.unit.TextUnit(this / 2f, andro
 @Composable
 private fun ValueRow(label: String, value: String, enabled: Boolean = true, onStep: (Int) -> Unit) {
     FocusSurface(
-        onClick = { if (enabled) onStep(1) }, onLongClick = { if (enabled) onStep(-1) }, shape = RoundedCornerShape(16.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f,
+        onClick = { if (enabled) onStep(1) }, onLongClick = { if (enabled) onStep(-1) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f,
         modifier = Modifier.fillMaxWidth().height(72.design).onPreviewKeyEvent { ev ->
             if (ev.type != KeyEventType.KeyDown) false
             else when (ev.key) { Key.DirectionLeft -> { if (enabled) onStep(-1); true }; Key.DirectionRight -> { if (enabled) onStep(1); true }; else -> false }
         },
     ) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = if (f) Ux.TextOnLight else if (enabled) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1)
-            Text("‹ $value ›", color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = if (f) Ux.TextOnLight else if (enabled) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+            Text("‹ $value ›", color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -156,7 +158,7 @@ private fun ValueRow(label: String, value: String, enabled: Boolean = true, onSt
 /** Liste ordonnée : l'ordre de sélection est l'ordre de préférence (rang affiché). */
 @Composable
 private fun LangPicker(X: PlayerExtraStrings, selected: List<String>, onChange: (List<String>) -> Unit) {
-    Text(X.langOrderHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+    Text(X.langOrderHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
     SubtitleLogic.LANGUAGES.forEach { code ->
         val rank = selected.indexOf(code)
         ValueRow(java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.forLanguageTag(code)).replaceFirstChar { it.uppercase() }, if (rank >= 0) "#${rank + 1}" else "—") { onChange(SubtitleLogic.toggleLanguage(selected, code)) }
@@ -170,8 +172,8 @@ private fun SearchPage(X: PlayerExtraStrings, vm: SubtitleViewModel, onDownloade
     var busy by remember { mutableStateOf(false) }
     val found = hits
     when {
-        found == null -> Text(X.searching, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx)
-        found.isEmpty() -> Text(if (vm.serviceMissing) X.subtitlesNotConfigured else X.noSubtitleFound, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx)
+        found == null -> Text(X.searching, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
+        found.isEmpty() -> Text(if (vm.serviceMissing) X.subtitlesNotConfigured else X.noSubtitleFound, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
         else -> found.take(15).forEach { h: SubtitleHit ->
             ValueRow(h.release.ifBlank { h.id }, h.language.uppercase(), enabled = !busy) {
                 busy = true

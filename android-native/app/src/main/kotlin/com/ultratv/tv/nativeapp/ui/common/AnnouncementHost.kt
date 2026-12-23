@@ -51,6 +51,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Admin announcements are fetched at launch, on foreground entry, and every 15 minutes while the app is visible (a 5-minute poll tripled a request family already ~7% of the Worker quota).
@@ -156,7 +158,7 @@ class AnnouncementViewModel @Inject constructor(
 
 private fun accentOf(level: String): Color = when (level) {
     AnnouncementPlan.URGENT -> Ux.Accent
-    "warning" -> Color(0xFFD4A72C)
+    "warning" -> Ux.Warn
     else -> Ux.Text2
 }
 
@@ -202,8 +204,8 @@ private fun AnnouncementBanner(shown: Announcement, vm: AnnouncementViewModel, k
     val accent = accentOf(shown.level)
     Box(Modifier.fillMaxSize().padding(end = 96.design, top = 54.design), contentAlignment = Alignment.TopEnd) {
         Column(
-            Modifier.width(620.design).clip(RoundedCornerShape(22.design)).background(Ux.Surface)
-                .border(2.design, accent, RoundedCornerShape(22.design))
+            Modifier.width(620.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.Surface)
+                .border(2.design, accent, RoundedCornerShape(Radius.ROW.design))
                 .then(if (touch) Modifier.clickable { close() } else Modifier),
         ) {
         Row(
@@ -212,9 +214,9 @@ private fun AnnouncementBanner(shown: Announcement, vm: AnnouncementViewModel, k
         ) {
             DIcon(Icons.Info, 40.design, accent, strokeWidth = 2.2f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(shown.title.ifBlank { D.announcementTitle }, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(shown.message, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                if (!touch) Text(D.announcementCloseHint, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, modifier = Modifier.padding(top = 4.design))
+                Text(shown.title.ifBlank { D.announcementTitle }, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(shown.message, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                if (!touch) Text(D.announcementCloseHint, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, modifier = Modifier.padding(top = 4.design))
             }
         }
         Box(Modifier.fillMaxWidth(left.value).height(4.design).background(accent))
@@ -229,20 +231,20 @@ private fun AnnouncementDialog(shown: Announcement, vm: AnnouncementViewModel) {
     val accent = accentOf(shown.level)
     ModalFocusScope(onBack = { vm.dismiss(shown) }, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 560.design, max = 900.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(44.design),
+            Modifier.widthIn(min = 560.design, max = 900.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(44.design),
             verticalArrangement = Arrangement.spacedBy(20.design),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 DIcon(Icons.Info, 40.design, accent, strokeWidth = 2.2f)
-                Text(shown.title.ifBlank { D.announcementTitle }, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 2)
+                Text(shown.title.ifBlank { D.announcementTitle }, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 2)
             }
-            Text(shown.message, color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, lineHeight = 36.spx)
+            Text(shown.message, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx)
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 if (shown.action == AnnouncementPlan.ACTION_UPDATE) {
-                    PillButton(D.announcementUpdate, onClick = { vm.act(shown) { v -> Toaster.ok(S.settingsUpToDateTemplate.format(v)) } }, bg = Ux.Cta, weight = FontWeight.Bold)
+                    PillButton(D.announcementUpdate, onClick = { vm.act(shown) { v -> Toaster.ok(S.settingsUpToDateTemplate.format(v)) } }, bg = Ux.Accent, weight = FontWeight.Bold)
                     PillButton(D.announcementOk, onClick = { vm.dismiss(shown) })
                 } else {
-                    PillButton(D.announcementOk, onClick = { vm.dismiss(shown) }, bg = Ux.Cta, weight = FontWeight.Bold)
+                    PillButton(D.announcementOk, onClick = { vm.dismiss(shown) }, bg = Ux.Accent, weight = FontWeight.Bold)
                 }
             }
         }
@@ -269,31 +271,31 @@ fun AnnouncementHistoryPane(vm: AnnouncementMessagesViewModel = hiltViewModel())
         PillButton(label, onClick = { vm.refreshNow(if (touch) "mobile" else "tv") }, bg = if (ui.refreshing) Ux.Surface else Ux.Surface2)
         ui.lastCheckAt?.let { at ->
             // EpgClock.wall : chiffres latins dans toutes les langues (arabe compris).
-            Text(D.messagesLastCheck(com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(at)), color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+            Text(D.messagesLastCheck(com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(at)), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
     ui.error?.let { e ->
         Text(
             if (e == RefreshError.OFFLINE) D.messagesOffline else D.messagesUnreachable,
-            color = Ux.Accent, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx,
+            color = Ux.Accent, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx,
             modifier = Modifier.padding(bottom = 18.design),
         )
     }
     if (list.isEmpty()) {
-        Text(D.noMessages, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx)
+        Text(D.noMessages, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.design)) {
         list.forEach { m ->
             // Focalisable (sans action) : la télécommande fait défiler la liste ligne par ligne.
-            com.ultratv.tv.nativeapp.ui.design.FocusSurface(onClick = {}, shape = RoundedCornerShape(18.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth()) { f ->
+            com.ultratv.tv.nativeapp.ui.design.FocusSurface(onClick = {}, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth()) { f ->
                 Column(Modifier.padding(horizontal = 28.design, vertical = 20.design), verticalArrangement = Arrangement.spacedBy(6.design)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(14.design), verticalAlignment = Alignment.CenterVertically) {
                         DIcon(Icons.Info, 28.design, if (f) Ux.TextOnLight else accentOf(m.level), strokeWidth = 2.2f)
-                        Text(m.title.ifBlank { D.announcementTitle }, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text(fmt.format(java.util.Date(m.at)) + ", " + com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(m.at), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                        Text(m.title.ifBlank { D.announcementTitle }, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(fmt.format(java.util.Date(m.at)) + ", " + com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(m.at), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                     }
-                    Text(m.message, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx)
+                    Text(m.message, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)
                 }
             }
         }

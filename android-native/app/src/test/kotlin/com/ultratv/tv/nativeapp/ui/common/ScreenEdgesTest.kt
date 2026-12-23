@@ -32,9 +32,9 @@ class ScreenEdgesTest {
 
     @After fun reset() { Ux.screenEdges = ScreenEdges.DEFAULT }
 
-    @Test fun reglage_defautPetit_valeursConnues() {
-        assertEquals(ScreenEdges.SMALL, ScreenEdges.parse(null))
-        assertEquals(ScreenEdges.SMALL, ScreenEdges.parse("enorme"))
+    @Test fun reglage_defautTelaInteira_valeursConnues() {
+        assertEquals(ScreenEdges.NONE, ScreenEdges.parse(null))
+        assertEquals(ScreenEdges.NONE, ScreenEdges.parse("enorme"))
         assertEquals(listOf(0f, 0.025f, 0.05f, 0.075f), ScreenEdges.entries.map { it.fraction })
         assertEquals(IntOffset.Zero, screenInsetPx(1920, 1080, 0f))
         assertEquals(IntOffset(144, 81), screenInsetPx(1920, 1080, 0.075f))

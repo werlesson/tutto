@@ -104,6 +104,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
@@ -309,16 +311,16 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     DIcon("M15 6l-6 6 6 6", 20.design, Ux.Text3, strokeWidth = 2.5f)
                     Spacer(Modifier.width(8.design))
-                    Text(D.settingsTitle, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                    Text(D.settingsTitle, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
-                Text(D.manageCategories, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.manageCategories, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                 for ((k, label) in listOf("LIVE" to D.directTitle, "MOVIE" to D.moviesTitle, "SERIES" to D.seriesTitle)) {
                     val sel = kind == k
-                    FocusSurface(onClick = { vm.kind.value = k; moving = null }, shape = RoundedCornerShape(28.design), bg = if (sel) Ux.Cta else Ux.Surface, modifier = Modifier.height(56.design)) { f ->
+                    FocusSurface(onClick = { vm.kind.value = k; moving = null }, shape = RoundedCornerShape(50), bg = Ux.pickBg(sel), modifier = Modifier.height(56.design)) { f ->
                         Box(Modifier.padding(horizontal = 28.design).height(56.design), contentAlignment = Alignment.Center) {
-                            Text("$label · ${tabs[k] ?: 0}", color = if (f || sel) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1)
+                            Text("$label · ${tabs[k] ?: 0}", color = Ux.pickInk(f, sel), fontFamily = Manrope, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                         }
                     }
                 }
@@ -326,24 +328,24 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.design), verticalAlignment = Alignment.CenterVertically) {
             FilterField(q, { vm.query.value = it }, D.filterHint, Modifier.weight(1f))
-            PillButton(D.enableAll, { vm.setAll(true) }, heightPx = 64, hPadPx = 26, fontPx = 20, weight = FontWeight.Bold, bg = Ux.Surface)
-            PillButton(D.disableAll, { vm.setAll(false) }, heightPx = 64, hPadPx = 26, fontPx = 20, weight = FontWeight.Bold, bg = Ux.Surface)
-            PillButton(if (sortedAz) D.catalogSortName(com.ultratv.tv.nativeapp.ui.catalog.CatalogFilter.Sort.PROVIDER) else D.catSortAz, { vm.sortAz() }, heightPx = 64, hPadPx = 26, fontPx = 20, weight = FontWeight.Bold, bg = Ux.Surface)
-            if (kind == "LIVE") PillButton(manualStrings.add, { manualCat = null; manualEdit = "" }, heightPx = 64, hPadPx = 26, fontPx = 20, weight = FontWeight.Bold, bg = Ux.Surface)
+            PillButton(D.enableAll, { vm.setAll(true) }, heightPx = 64, hPadPx = 26, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Surface)
+            PillButton(D.disableAll, { vm.setAll(false) }, heightPx = 64, hPadPx = 26, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Surface)
+            PillButton(if (sortedAz) D.catalogSortName(com.ultratv.tv.nativeapp.ui.catalog.CatalogFilter.Sort.PROVIDER) else D.catSortAz, { vm.sortAz() }, heightPx = 64, hPadPx = 26, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Surface)
+            if (kind == "LIVE") PillButton(manualStrings.add, { manualCat = null; manualEdit = "" }, heightPx = 64, hPadPx = 26, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Surface)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 28.design)) {
-            Text("${D.categoryCol} · ${shown.size}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 1.4.sp, maxLines = 1, modifier = Modifier.weight(1f))
-            Box(Modifier.width(180.design), contentAlignment = Alignment.Center) { Text(D.activeCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 1.4.sp, maxLines = 1) }
+            Text("${D.categoryCol} · ${shown.size}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1, modifier = Modifier.weight(1f))
+            Box(Modifier.width(180.design), contentAlignment = Alignment.Center) { Text(D.activeCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1) }
             Spacer(Modifier.width(40.design))
-            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.orderCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 1.4.sp, maxLines = 1) }
+            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.orderCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1) }
             if (kind == "LIVE") {
                 Spacer(Modifier.width(12.design))
-                Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catChannels, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1) }
+                Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catChannels, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             }
             Spacer(Modifier.width(12.design))
-            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text("★", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1) }
+            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text("★", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             Spacer(Modifier.width(12.design))
-            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catLockCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1) }
+            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catLockCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
         }
         val state = rememberLazyListState()
         val firstRow = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -380,9 +382,9 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(if (unsupported) D.noFilterSupport else D.categoriesFooter + " " + D.catHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(if (unsupported) D.noFilterSupport else D.categoriesFooter + " " + D.catHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(24.design))
-            if (moving != null) Text(D.moveHint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1) else Row(horizontalArrangement = Arrangement.spacedBy(28.design), verticalAlignment = Alignment.CenterVertically) { KeyHint("OK", D.toggle); Text(D.catOrderHint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1) }
+            if (moving != null) Text(D.moveHint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1) else Row(horizontalArrangement = Arrangement.spacedBy(28.design), verticalAlignment = Alignment.CenterVertically) { KeyHint("OK", D.toggle); Text(D.catOrderHint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
         }
     }
 }
@@ -401,20 +403,20 @@ internal fun FilterField(value: String, onChange: (String) -> Unit, hint: String
     LaunchedEffect(editing) { if (editing) runCatching { requester.requestFocus() } }
     val fm = androidx.compose.ui.platform.LocalFocusManager.current
     if (!editing) {
-        FocusSurface(onClick = { editing = true }, shape = RoundedCornerShape(16.design), bg = Ux.SurfaceDeep, ringWidth = 3.design, focusedScale = 1.0f, focusedBg = Ux.SurfaceDeep, modifier = modifier.height(64.design)) { f ->
+        FocusSurface(onClick = { editing = true }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 3.design, focusedScale = 1.0f, focusedBg = Ux.SurfaceDeep, modifier = modifier.height(64.design)) { f ->
             Box(Modifier.fillMaxSize().padding(horizontal = 24.design), contentAlignment = Alignment.CenterStart) {
-                Text(value.ifEmpty { hint }, color = if (value.isEmpty()) Ux.Text3 else Ux.Text, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(value.ifEmpty { hint }, color = if (value.isEmpty()) Ux.Text3 else Ux.Text, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     } else {
-        Box(modifier.height(64.design).clip(RoundedCornerShape(16.design)).background(Ux.SurfaceDeep).border(3.design, Ux.Accent, RoundedCornerShape(16.design)).padding(horizontal = 24.design), contentAlignment = Alignment.CenterStart) {
+        Box(modifier.height(64.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).border(3.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 24.design), contentAlignment = Alignment.CenterStart) {
             BasicTextField(
                 value = value, onValueChange = onChange, singleLine = true,
-                textStyle = TextStyle(color = Ux.Text, fontFamily = Manrope, fontSize = 22.spx), cursorBrush = SolidColor(Ux.Accent),
+                textStyle = TextStyle(color = Ux.Text, fontFamily = Manrope, fontSize = Txt.CAPTION.spx), cursorBrush = SolidColor(Ux.Accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrect = false),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { editing = false; fm.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(requester).leaveOnVerticalDpad().onFocusChanged { if (it.isFocused) hadFocus = true else if (hadFocus && editing) editing = false },
-                decorationBox = { inner -> if (value.isEmpty()) Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1); inner() },
+                decorationBox = { inner -> if (value.isEmpty()) Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1); inner() },
             )
         }
     }
@@ -441,25 +443,25 @@ private fun CategoryLine(
         FocusSurface(
             onClick = { if (isMoving) onConfirmMove() else onToggle() },
             onLongClick = { if (!isMoving) onStartMove() },
-            shape = RoundedCornerShape(18.design),
+            shape = RoundedCornerShape(Radius.ROW.design),
             bg = if (isMoving) Ux.Accent.copy(alpha = 0.22f) else if (r.enabled) Ux.SurfaceDeep else Ux.Rail, ringWidth = 5.design, focusedScale = 1.0f,
             // Ligne en cours de déplacement : bordure d'accent bien visible, même quand le focus est sur sa poignée.
-            modifier = rowModifier.weight(1f).fillMaxHeight().then(if (isMoving) Modifier.border(4.design, Ux.Accent, RoundedCornerShape(18.design)) else Modifier).then(moveKeys),
+            modifier = rowModifier.weight(1f).fillMaxHeight().then(if (isMoving) Modifier.border(4.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)) else Modifier).then(moveKeys),
         ) { f ->
             Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                    Text(r.label, color = if (f) Ux.TextOnLight else if (r.enabled) Ux.Text else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    Text(r.label, color = if (f) Ux.TextOnLight else if (r.enabled) Ux.Text else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
-                    Text(count, color = if (f) Ux.OnFocus2 else if (r.enabled) Ux.Text3 else Ux.Muted2, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                    Text(count, color = if (f) Ux.OnFocus2 else if (r.enabled) Ux.Text3 else Ux.Muted2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
                 // Place pendant le déplacement : « 12 / 878 ».
-                if (isMoving && movePos != null) Text(movePos, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, modifier = Modifier.padding(end = 16.design))
+                if (isMoving && movePos != null) Text(movePos, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.padding(end = 16.design))
                 Box(Modifier.width(180.design), contentAlignment = Alignment.Center) { Switch(r.enabled, inverted = f) }
             }
         }
         // Poignée d'ordre : un vrai bouton (Droite puis OK), plus seulement l'appui long caché.
         FocusSurface(
-            onClick = { if (isMoving) onConfirmMove() else onStartMove() }, shape = RoundedCornerShape(18.design),
+            onClick = { if (isMoving) onConfirmMove() else onStartMove() }, shape = RoundedCornerShape(Radius.ROW.design),
             bg = if (isMoving) Ux.Accent else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
             modifier = Modifier.width(110.design).fillMaxHeight().then(moveKeys).semantics { contentDescription = D.orderCol },
         ) { f ->
@@ -468,7 +470,7 @@ private fun CategoryLine(
             }
         }
         if (onChannels != null) FocusSurface(
-            onClick = onChannels, shape = RoundedCornerShape(18.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
+            onClick = onChannels, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
             modifier = Modifier.width(110.design).fillMaxHeight().semantics { contentDescription = D.catChannels },
         ) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -477,16 +479,16 @@ private fun CategoryLine(
         }
         // Étoile : catégorie favorite (remonte en tête de la liste, sur tous les appareils).
         if (onFav != null) FocusSurface(
-            onClick = onFav, shape = RoundedCornerShape(18.design), bg = if (r.fav) Ux.Accent.copy(alpha = 0.22f) else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
+            onClick = onFav, shape = RoundedCornerShape(Radius.ROW.design), bg = if (r.fav) Ux.Accent.copy(alpha = 0.22f) else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
             modifier = Modifier.width(110.design).fillMaxHeight().testTag("cat-fav-${r.remoteId}").semantics { contentDescription = if (r.fav) D.catUnfav else D.catFav },
         ) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(if (r.fav) "★" else "☆", color = if (f) Ux.TextOnLight else if (r.fav) Ux.AccentInk else Ux.Text3, fontSize = 30.spx, maxLines = 1)
+                Text(if (r.fav) "★" else "☆", color = if (f) Ux.TextOnLight else if (r.fav) Ux.AccentInk else Ux.Text3, fontSize = Txt.BODY.spx, maxLines = 1)
             }
         }
         // Cadenas : catégorie entière verrouillée par le code parental (fermé et sur fond d'accent quand elle l'est).
         if (onLock != null) FocusSurface(
-            onClick = onLock, shape = RoundedCornerShape(18.design), bg = if (r.locked) Ux.Accent.copy(alpha = 0.22f) else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
+            onClick = onLock, shape = RoundedCornerShape(Radius.ROW.design), bg = if (r.locked) Ux.Accent.copy(alpha = 0.22f) else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
             modifier = Modifier.width(110.design).fillMaxHeight().testTag("cat-lock-${r.remoteId}").semantics { contentDescription = if (r.locked) D.catUnlock else D.catLock },
         ) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -512,12 +514,12 @@ private fun CategoryChannelsDialog(vm: CategoriesViewModel, cat: String, label: 
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     com.ultratv.tv.nativeapp.ui.common.ModalFocusScope(onBack = onClose, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = if (touch) 0.design else 760.design, max = 1000.design).fillMaxWidth(if (touch) 0.94f else 1f).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(36.design),
+            Modifier.widthIn(min = if (touch) 0.design else 760.design, max = 1000.design).fillMaxWidth(if (touch) 0.94f else 1f).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(36.design),
             verticalArrangement = Arrangement.spacedBy(14.design),
         ) {
-            Text(D.catChannelsTitle(label), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 2)
-            Text(D.catChannelsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 3)
-            Text(D.catChannelsProfileHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 3)
+            Text(D.catChannelsTitle(label), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 2)
+            Text(D.catChannelsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
+            Text(D.catChannelsProfileHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
             val list = items
             val arrowFocus = remember(cat) { mutableMapOf<String, Pair<androidx.compose.ui.focus.FocusRequester, androidx.compose.ui.focus.FocusRequester>>() }
             var refocus by remember { mutableStateOf<Pair<String, Int>?>(null) }
@@ -550,15 +552,15 @@ private fun CategoryChannelsDialog(vm: CategoriesViewModel, cat: String, label: 
                     val isManual = com.ultratv.tv.nativeapp.data.repo.ManualChannels.isManual(ch.id)
                     FocusSurface(
                         // Chaîne manuelle : OK ouvre sa fiche (modifier / supprimer) ; l'interrupteur « masquée » ne s'applique pas.
-                        onClick = { if (isManual) onEditManual(ch.id) else vm.setChannelVisible(ch, !visible) }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+                        onClick = { if (isManual) onEditManual(ch.id) else vm.setChannelVisible(ch, !visible) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
                         modifier = Modifier.weight(1f).height(72.design).then(if (idx == 0) Modifier.focusRequester(first).onFocusChanged { firstFocused = it.isFocused } else Modifier),
                     ) { f ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically) {
-                            Text(ch.name, color = if (f) Ux.TextOnLight else if (visible) Ux.Text else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                            Text(ch.name, color = if (f) Ux.TextOnLight else if (visible) Ux.Text else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                                 style = TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
-                            if (isManual) Text(M.badge + " · " + M.edit, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                            if (isManual) Text(M.badge + " · " + M.edit, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             else {
-                            Text(if (visible) D.catChannelShown else D.catChannelHidden, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                            Text(if (visible) D.catChannelShown else D.catChannelHidden, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             Spacer(Modifier.width(14.design))
                             Switch(visible, inverted = f)
                             }
@@ -567,14 +569,14 @@ private fun CategoryChannelsDialog(vm: CategoriesViewModel, cat: String, label: 
                     for ((which, icon, delta) in listOf(Triple(1, "M6 15l6-6 6 6", -1), Triple(2, "M6 9l6 6 6-6", 1))) {
                         val enabled = visible && (if (delta < 0) pos > 0 else pos in 0 until orderable.lastIndex)
                         FocusSurface(
-                            onClick = { if (enabled) move(delta) }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+                            onClick = { if (enabled) move(delta) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
                             modifier = Modifier.size(72.design).focusRequester(if (which == 1) reqs.first else reqs.second),
                         ) { f -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DIcon(icon, 28.design, when { f -> Ux.TextOnLight; enabled -> Ux.Text; else -> Ux.Muted2 }, strokeWidth = 2.6f) } }
                     }
                     }
                 }
             }
-            PillButton(D.doneLabel, onClose, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
+            PillButton(D.doneLabel, onClose, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
         }
     }
 }

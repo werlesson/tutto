@@ -45,6 +45,8 @@ import com.ultratv.tv.nativeapp.ui.common.ModalFocusScope
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.*
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Durée de validité d'un code d'appairage (le serveur l'annonce à 10 minutes). */
 private const val CODE_TTL_MS = 10 * 60_000L
@@ -79,8 +81,8 @@ fun CloudPairingDialog(state: PairingUi, onCancel: () -> Unit, onRetry: () -> Un
             }
             val pairBody: @Composable (Modifier) -> Unit = { codeModifier ->
                 Column(Modifier.responsiveWidth(760), verticalArrangement = Arrangement.spacedBy(if (touch) 20.dp else 40.design)) {
-                    Text(D.pairEyebrow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = TextUnit(3f, TextUnitType.Sp), maxLines = 1)
-                    Text(D.pairTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else 64.spx, lineHeight = if (touch) 32.sp else 67.spx, maxLines = 3)
+                    Text(D.pairEyebrow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = TextUnit(3f, TextUnitType.Sp), maxLines = 1)
+                    Text(D.pairTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else Txt.DISPLAY.spx, lineHeight = if (touch) 32.sp else Txt.line(Txt.DISPLAY).spx, maxLines = 3)
                     val host = (state as? PairingUi.ShowCode)?.workerBase?.let { hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(it)).substringAfter("://") }.orEmpty()
                     if (touch && host.isNotEmpty()) {
                         // Téléphone / tablette : on est déjà sur l'appareil, donc un bouton plutôt qu'un QR.
@@ -88,7 +90,7 @@ fun CloudPairingDialog(state: PairingUi, onCancel: () -> Unit, onRetry: () -> Un
                         val ctxOpen = androidx.compose.ui.platform.LocalContext.current
                         val base = (state as? PairingUi.ShowCode)?.workerBase.orEmpty()
                         Text(Mo.dashboardAddress.uppercase() + " · " + host, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2)
-                        PillButton(Mo.openDashboard, onClick = { ctxOpen.openInBrowser(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(base)) }, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+                        PillButton(Mo.openDashboard, onClick = { ctxOpen.openInBrowser(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(base)) }, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(22.design)) {
                         Step(1, D.pairStep1(host))
@@ -97,7 +99,7 @@ fun CloudPairingDialog(state: PairingUi, onCancel: () -> Unit, onRetry: () -> Un
                             // on scanne, on se connecte si besoin, on confirme — rien à recopier.
                             val sc = state as PairingUi.ShowCode
                             QrCode(pairingUrl(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(sc.workerBase), sc.code), 160.design)
-                            Text(D.pairScanAuto, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 3, modifier = Modifier.width(300.design))
+                            Text(D.pairScanAuto, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 3, modifier = Modifier.width(300.design))
                         }
                         Step(2, D.pairStep2)
                         Step(3, D.pairStep3)
@@ -106,27 +108,27 @@ fun CloudPairingDialog(state: PairingUi, onCancel: () -> Unit, onRetry: () -> Un
                         val req = remember { FocusRequester() }
                         var f by remember { androidx.compose.runtime.mutableStateOf(false) }
                         RequestInitialFocus(req, hasFocus = { f })
-                        PillButton(D.pairNewCode, onClick = onRetry, heightPx = 76, hPadPx = 40, fontPx = 26, weight = FontWeight.Bold, bg = Ux.Cta, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
-                        PillButton(LocalStrings.current.cancel, onClick = onCancel, heightPx = 76, hPadPx = 36, fontPx = 24)
+                        PillButton(D.pairNewCode, onClick = onRetry, heightPx = 76, hPadPx = 40, fontPx = Txt.BODY, weight = FontWeight.Bold, bg = Ux.Accent, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
+                        PillButton(LocalStrings.current.cancel, onClick = onCancel, heightPx = 76, hPadPx = 36, fontPx = Txt.CAPTION)
                     }
                 }
                 Column(
-                    codeModifier.clip(RoundedCornerShape(32.design)).background(Ux.SurfaceDeep).padding(if (touch) 20.dp else 64.design),
+                    codeModifier.clip(RoundedCornerShape(Radius.DIALOG.design)).background(Ux.SurfaceDeep).padding(if (touch) 20.dp else 64.design),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(32.design),
                 ) {
-                    Text(D.pairYourCode, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = TextUnit(2.2f, TextUnitType.Sp), maxLines = 1)
+                    Text(D.pairYourCode, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = TextUnit(2.2f, TextUnitType.Sp), maxLines = 1)
                     when (state) {
-                        PairingUi.Requesting -> Text(D.pairRequesting, color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx)
+                        PairingUi.Requesting -> Text(D.pairRequesting, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx)
                         is PairingUi.ShowCode -> {
                             CodeBoxes(groupPairingCode(state.code))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
                                 Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Accent))
-                                Text(D.pairWaiting(formatRemaining(CODE_TTL_MS - (now - shownAt))), color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1)
+                                Text(D.pairWaiting(formatRemaining(CODE_TTL_MS - (now - shownAt))), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             }
-                            Text(D.pairDevice(listOf(android.os.Build.MODEL ?: "Android TV", state.deviceLabel).filter { it.isNotBlank() }.joinToString(" · ")), color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                            Text(D.pairDevice(listOf(android.os.Build.MODEL ?: "Android TV", state.deviceLabel).filter { it.isNotBlank() }.joinToString(" · ")), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                         }
                         // Jamais le message brut du service : il peut contenir une adresse.
-                        is PairingUi.Failed -> Text(D.pairFailed, color = Ux.Err, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center)
+                        is PairingUi.Failed -> Text(D.pairFailed, color = Ux.Err, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
                         PairingUi.Idle -> Unit
                     }
                 }
@@ -140,8 +142,8 @@ fun CloudPairingDialog(state: PairingUi, onCancel: () -> Unit, onRetry: () -> Un
 @Composable
 internal fun Step(n: Int, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(20.design), verticalAlignment = Alignment.Top) {
-        Text("$n", color = Ux.AccentInk, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx)
-        Text(text, color = Ux.Text, fontFamily = Manrope, fontSize = 28.spx, lineHeight = 36.spx, maxLines = 2)
+        Text("$n", color = Ux.AccentInk, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
+        Text(text, color = Ux.Text, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2)
     }
 }
 
@@ -161,10 +163,10 @@ internal fun CodeBoxes(code: String) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
             code.forEach { ch ->
                 if (ch == '-') Box(Modifier.width(dashW), contentAlignment = Alignment.Center) {
-                    Text("-", color = Ux.Muted2, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 56.spx * scale)
+                    Text("-", color = Ux.Muted2, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx * scale)
                 }
-                else Box(Modifier.width(boxW).height(boxW * (120f / 72f)).clip(RoundedCornerShape(20.design * scale)).background(Ux.Surface), contentAlignment = Alignment.Center) {
-                    Text(ch.toString(), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 60.spx * scale, maxLines = 1, softWrap = false)
+                else Box(Modifier.width(boxW).height(boxW * (120f / 72f)).clip(RoundedCornerShape(Radius.ROW.design * scale)).background(Ux.Surface), contentAlignment = Alignment.Center) {
+                    Text(ch.toString(), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx * scale, maxLines = 1, softWrap = false)
                 }
             }
         }

@@ -58,6 +58,8 @@ import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import com.ultratv.tv.nativeapp.ui.player.engine.AspectMode
 import com.ultratv.tv.nativeapp.ui.mobile.PlayerPill
 import com.ultratv.tv.nativeapp.ui.mobile.PlayerRoundButton
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Chaîne regardée : logo (sinon son numéro en pastille), numéro et nom. */
 data class OsdChannelInfo(val logo: String?, val number: Int?, val name: String, val badge: String? = null, val quality: String? = null, val hdr: String? = null)
@@ -113,8 +115,8 @@ class LiveOsdFocus {
     val recents = FocusRequester()
 }
 
-private val PILL_BG = Color(0xF22C2C34)
-private val PILL_EDGE = Color(0x38FFFFFF)
+private val PILL_BG: Color get() = Ux.VeilStrong
+private val PILL_EDGE: Color get() = Ux.GlassEdge
 
 /** Tailles TV (maquette 1920, px de conception) ou tactile (dp) selon le mode. */
 private class Sz(val touch: Boolean) {
@@ -184,15 +186,15 @@ fun LiveOsd(
         TopStage(state, sz, backDescription, onBack, topEnd, Modifier.align(Alignment.TopStart))
         if (state.expanded) Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
             Column(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60A0A0C)))).padding(top = sz.d(60, 24)),
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Ux.VeilStrong))).padding(top = sz.d(60, 24)),
             ) {
                 if (state.recents.isNotEmpty()) RecentsRow(state, focus, sz, onRecent, onStage)
                 ControlBar(state, focus, sz, onAction, onStage)
             }
         } else if (state.hint != null && !touch) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             Text(
-                state.hint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1,
-                modifier = Modifier.padding(bottom = 54.design).clip(RoundedCornerShape(30.design)).background(Color(0xCC0A0A0C)).padding(horizontal = 28.design, vertical = 14.design),
+                state.hint, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1,
+                modifier = Modifier.padding(bottom = 54.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Veil).padding(horizontal = 28.design, vertical = 14.design),
             )
         }
     }
@@ -216,7 +218,7 @@ private fun MinimalTouchOsd(
     Box(modifier.fillMaxSize()) {
         // Haut : retour, programme en cours + chaîne, rotation.
         Row(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xB80A0A0C), Color.Transparent))).padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.align(Alignment.TopStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Ux.Veil, Color.Transparent))).padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) PlayerRoundButton(com.ultratv.tv.nativeapp.ui.mobile.MobileIcons.Back, backDescription, onBack)
@@ -242,10 +244,10 @@ private fun MinimalTouchOsd(
 @Composable
 private fun MinimalRoundButton(icon: String, description: String, size: Dp, iconSize: Dp, fill: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(Color(0x66000000)).clickable(onClickLabel = description, onClick = onClick)
+        Modifier.size(size).clip(CircleShape).background(Ux.VeilSoft).clickable(onClickLabel = description, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { DIcon(icon, iconSize, Color(0xFFF5F5F7), strokeWidth = 2.2f, fill = fill) }
+    ) { DIcon(icon, iconSize, Ux.OnImage, strokeWidth = 2.2f, fill = fill) }
 }
 
 // ───────────────────────── Étage haut ─────────────────────────
@@ -254,7 +256,7 @@ private fun MinimalRoundButton(icon: String, description: String, size: Dp, icon
 private fun TopStage(state: LiveOsdState, sz: Sz, backDescription: String, onBack: (() -> Unit)?, topEnd: (@Composable () -> Unit)?, modifier: Modifier) {
     val ch = state.channel
     val prog = state.programme
-    val bg = if (sz.touch) Color(0xB80A0A0C) else Color(0xD10A0A0C)
+    val bg = if (sz.touch) Ux.Veil else Ux.Veil
     Row(
         modifier.fillMaxWidth().heightIn(min = sz.d(200, 0)).background(bg)
             .padding(horizontal = sz.d(96, 12), vertical = sz.d(40, 8)),
@@ -266,34 +268,34 @@ private fun TopStage(state: LiveOsdState, sz: Sz, backDescription: String, onBac
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sz.d(8, 3))) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sz.d(14, 8))) {
                 if (state.badge.timeshift) Text(
-                    state.badge.text, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(22, 11), letterSpacing = 1.2.sp, maxLines = 1,
+                    state.badge.text, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.CAPTION, 11), letterSpacing = 1.2.sp, maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(sz.d(8, 4))).background(Ux.Surface2).padding(horizontal = sz.d(14, 8), vertical = sz.d(6, 2)),
                 ) else LiveBadge(state.badge.text)
                 // Un seul titre : avec un programme du guide la chaîne passe en petit ; sans guide son nom EST le titre.
                 if (prog != null) Text(
-                    channelLine(ch), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(22, 12), maxLines = 1,
+                    channelLine(ch), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.CAPTION, 12), maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 ch.badge?.let { b ->
-                    Text(b, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(22, 11),
+                    Text(b, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.CAPTION, 11),
                         modifier = Modifier.clip(RoundedCornerShape(sz.d(6, 4))).background(Ux.Surface2).padding(horizontal = sz.d(8, 6), vertical = sz.d(2, 1)))
                 }
             }
             Text(
-                prog?.title ?: ch.name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = sz.s(44, 18), lineHeight = sz.s(48, 22),
+                prog?.title ?: ch.name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.TITLE, 18), lineHeight = sz.s(48, 22),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             prog?.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = sz.s(24, 12), lineHeight = sz.s(32, 16), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = sz.s(Txt.CAPTION, 12), lineHeight = sz.s(32, 16), maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = sz.d(1200, 600)))
             }
             prog?.progress?.let { p -> ProgressLine(prog.timeRange, p, sz) }
             prog?.thenLine?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(24, 12), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(Txt.CAPTION, 12), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(sz.d(16, 8)), verticalAlignment = Alignment.Top) {
-            Text(state.clock, color = Color(0xFFE4E4E7), fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = sz.s(36, 16), maxLines = 1)
+            Text(state.clock, color = Ux.OnImage2, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = sz.s(Txt.SUBTITLE, 16), maxLines = 1)
             if (sz.touch) topEnd?.invoke()
         }
     }
@@ -305,14 +307,14 @@ private fun channelLine(ch: OsdChannelInfo): String = listOfNotNull(ch.number?.t
 @Composable
 private fun ChannelMark(ch: OsdChannelInfo, sz: Sz) {
     if (!ch.logo.isNullOrBlank()) {
-        LogoBox(ch.logo, ch.name, Modifier.width(sz.d(168, 64)).height(sz.d(104, 44)), radius = 14, pad = 8, bg = Color(0x33FFFFFF))
+        LogoBox(ch.logo, ch.name, Modifier.width(sz.d(168, 64)).height(sz.d(104, 44)), radius = Radius.TILE, pad = 8, bg = Ux.Glass)
     } else {
         Box(
-            Modifier.width(sz.d(168, 64)).height(sz.d(104, 44)).clip(RoundedCornerShape(sz.d(14, 8))).background(Color(0x33FFFFFF)),
+            Modifier.width(sz.d(168, 64)).height(sz.d(104, 44)).clip(RoundedCornerShape(sz.d(14, 8))).background(Ux.Glass),
             contentAlignment = Alignment.Center,
         ) {
             val text = ch.number?.takeIf { it > 0 }?.toString() ?: ch.name.take(2).uppercase()
-            Text(text, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = sz.s(48, 20), maxLines = 1)
+            Text(text, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.HEADLINE, 20), maxLines = 1)
         }
     }
 }
@@ -322,7 +324,7 @@ private fun ChannelMark(ch: OsdChannelInfo, sz: Sz) {
 private fun ProgressLine(range: String?, p: OsdProgress, sz: Sz) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sz.d(20, 8)), modifier = Modifier.widthIn(max = sz.d(1100, 600))) {
         val left = range ?: listOf(p.startLabel, p.endLabel).filter { it.isNotEmpty() }.joinToString(" – ")
-        if (left.isNotEmpty()) Text(left, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(22, 11), maxLines = 1, softWrap = false)
+        if (left.isNotEmpty()) Text(left, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(Txt.CAPTION, 11), maxLines = 1, softWrap = false)
         BoxWithConstraints(Modifier.weight(1f).height(sz.d(28, 12))) {
             Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().height(sz.d(10, 4)).clip(RoundedCornerShape(sz.d(5, 2))).background(Ux.Line))
             Box(Modifier.align(Alignment.CenterStart).fillMaxWidth(p.fraction.coerceIn(0f, 1f)).height(sz.d(10, 4)).clip(RoundedCornerShape(sz.d(5, 2))).background(Ux.Accent))
@@ -330,8 +332,8 @@ private fun ProgressLine(range: String?, p: OsdProgress, sz: Sz) {
                 Modifier.align(Alignment.CenterStart).offset(x = maxWidth * p.fraction.coerceIn(0f, 1f) - sz.d(14, 6)).size(sz.d(28, 12)).clip(CircleShape).background(Color.White),
             )
         }
-        p.directMark?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = sz.s(22, 11), maxLines = 1) }
-        p.remainingLabel?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(22, 11), maxLines = 1, softWrap = false) }
+        p.directMark?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = sz.s(Txt.CAPTION, 11), maxLines = 1) }
+        p.remainingLabel?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = sz.s(Txt.CAPTION, 11), maxLines = 1, softWrap = false) }
     }
 }
 
@@ -346,7 +348,7 @@ private fun RecentsRow(state: LiveOsdState, focus: LiveOsdFocus, sz: Sz, onRecen
         verticalArrangement = Arrangement.spacedBy(sz.d(14, 4)),
     ) {
         Text(
-            state.recentsTitle, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = sz.s(22, 11), maxLines = 1,
+            state.recentsTitle, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = sz.s(Txt.CAPTION, 11), maxLines = 1,
             modifier = Modifier.padding(horizontal = sz.d(96, 12)),
         )
         LazyRow(
@@ -366,12 +368,12 @@ private fun RecentCard(r: OsdRecent, sz: Sz, modifier: Modifier, onClick: () -> 
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(sz.d(18, 12)), bg = Ux.Surface2, ringWidth = sz.d(5, 2), modifier = modifier.width(sz.d(268, 150)).height(sz.d(136, 60))) { f ->
         Column(Modifier.fillMaxSize().padding(sz.d(16, 8)), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sz.d(12, 6))) {
-                LogoBox(r.logo, r.name, Modifier.width(sz.d(64, 28)).height(sz.d(40, 20)), radius = 8, pad = 4, bg = if (f) Color(0xFFE4E4E7) else Ux.Surface)
-                if ((r.number ?: 0) > 0) Text(r.number.toString(), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(22, 11), maxLines = 1)
+                LogoBox(r.logo, r.name, Modifier.width(sz.d(64, 28)).height(sz.d(40, 20)), radius = Radius.BADGE, pad = 4, bg = if (f) Ux.TileOnFocus else Ux.Surface)
+                if ((r.number ?: 0) > 0) Text(r.number.toString(), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = sz.s(Txt.CAPTION, 11), maxLines = 1)
                 if (sz.touch) Text(r.name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (!sz.touch) Text(r.name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(r.now.orEmpty(), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = sz.s(22, 10), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!sz.touch) Text(r.name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(r.now.orEmpty(), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = sz.s(Txt.CAPTION, 10), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -380,7 +382,7 @@ private fun RecentCard(r: OsdRecent, sz: Sz, modifier: Modifier, onClick: () -> 
 
 @Composable
 private fun ControlBar(state: LiveOsdState, focus: LiveOsdFocus, sz: Sz, onAction: (OsdActionId) -> Unit, onStage: (OsdStage) -> Unit) {
-    val bg = if (sz.touch) Color(0xB80A0A0C) else Color(0xF20A0A0C)
+    val bg = if (sz.touch) Ux.Veil else Ux.VeilStrong
     LazyRow(
         Modifier.fillMaxWidth().background(bg).onFocusChanged { if (it.hasFocus) onStage(OsdStage.CONTROLS) },
         horizontalArrangement = Arrangement.spacedBy(sz.d(14, 8)),
@@ -407,10 +409,10 @@ private fun ActionPill(a: OsdAction, sz: Sz, modifier: Modifier, onClick: () -> 
     // Pilule lisible depuis le canapé : fond opaque, libellé blanc 24 px gras ; focus = fond clair + texte foncé + anneau accent ;
     // [active] (favori, veille armée, replay…) = fond accent visible sans focus.
     val bg = if (a.active) Ux.Accent else PILL_BG
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(32.design), bg = bg, ringWidth = 5.design, modifier = modifier.height(64.designT)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = bg, ringWidth = 5.design, modifier = modifier.height(64.designT)) { f ->
         val ink = when { f -> Ux.TextOnLight; a.active -> Ux.OnAccent; else -> Color.White }
         Row(
-            Modifier.then(if (!f && !a.active) Modifier.border(2.design, PILL_EDGE, RoundedCornerShape(32.design)) else Modifier)
+            Modifier.then(if (!f && !a.active) Modifier.border(2.design, PILL_EDGE, RoundedCornerShape(50)) else Modifier)
                 .padding(horizontal = 24.design).height(64.designT),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -418,8 +420,8 @@ private fun ActionPill(a: OsdAction, sz: Sz, modifier: Modifier, onClick: () -> 
                 DIcon(a.icon, 26.design, ink, strokeWidth = 2.4f, fill = a.fillIcon)
                 Spacer(Modifier.width(12.design))
             }
-            Text(a.label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
-            a.detail?.let { Text("  ·  $it", color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, softWrap = false) }
+            Text(a.label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
+            a.detail?.let { Text("  ·  $it", color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false) }
         }
     }
 }

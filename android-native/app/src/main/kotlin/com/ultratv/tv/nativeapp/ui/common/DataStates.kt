@@ -77,7 +77,7 @@ fun NoDataStateCard(modifier: Modifier = Modifier, vm: DataStateViewModel = hilt
         if (!online) {
             StateCard(
                 D.offlineTitle, D.offlineBody, StateIcons.Offline, D.retry,
-                onPrimary = { vm.retry(f?.providerId) }, badge = androidx.compose.ui.graphics.Color(0xFF52525B),
+                onPrimary = { vm.retry(f?.providerId) }, badge = Ux.Muted2,
                 secondaryLabel = D.seeRecordings, onSecondary = { StartupNav.pendingRoute.value = "recordings" },
                 modifier = Modifier.responsiveWidth(820),
             )

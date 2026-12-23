@@ -38,12 +38,12 @@ import com.ultratv.tv.nativeapp.ui.common.design
 fun Switch(on: Boolean, inverted: Boolean = false) {
     val onDarkFocus = Ux.Cta == Color.White   // focus blanc (thème sombre) ; encre en thème clair
     val track = when {
-        on -> if (inverted && onDarkFocus) Color(0xFF0A0A0C) else Ux.Accent
-        inverted -> if (onDarkFocus) Color(0xFFD4D4D8) else Color(0xFF52525B)
+        on -> if (inverted && onDarkFocus) DarkPalette.focusText else Ux.Accent
+        inverted -> Ux.TrackOnFocus
         else -> Ux.Line
     }
-    Box(Modifier.width(64.design).height(36.design).clip(RoundedCornerShape(18.design)).background(track)) {
-        Box(Modifier.padding(start = if (on) 32.design else 4.design, top = 4.design).width(28.design).height(28.design).clip(RoundedCornerShape(14.design)).background(Color.White))
+    Box(Modifier.width(64.design).height(36.design).clip(RoundedCornerShape(50)).background(track)) {
+        Box(Modifier.padding(start = if (on) 32.design else 4.design, top = 4.design).width(28.design).height(28.design).clip(RoundedCornerShape(50)).background(Color.White))
     }
 }
 
@@ -60,7 +60,7 @@ val LocalSettingsCard = androidx.compose.runtime.compositionLocalOf { false }
 fun SettingsCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val divider = Ux.Line.copy(alpha = if (Ux.palette.light) 0.8f else 0.5f)
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(26.design)).background(divider),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.CARD.design)).background(divider),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         androidx.compose.runtime.CompositionLocalProvider(LocalSettingsCard provides true) { content() }
@@ -70,7 +70,7 @@ fun SettingsCard(modifier: Modifier = Modifier, content: @Composable androidx.co
 /** Forme d'une ligne de réglage : à plat dans une carte, arrondie sinon. */
 @Composable
 fun settingsRowShape(): androidx.compose.ui.graphics.Shape =
-    if (LocalSettingsCard.current) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(18.design)
+    if (LocalSettingsCard.current) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(Radius.ROW.design)
 
 /** Anneau de focus d'une ligne : aucun dans une carte (le fond suffit), 5 px sinon. */
 @Composable
@@ -89,11 +89,11 @@ fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: S
     ) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(16.design))
-            Text(value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = if (touch) androidx.compose.ui.text.style.TextAlign.End else null, modifier = Modifier.widthIn(max = if (touch) 300.design else 420.design))
+            Text(value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = if (touch) androidx.compose.ui.text.style.TextAlign.End else null, modifier = Modifier.widthIn(max = if (touch) 300.design else 420.design))
             Spacer(Modifier.width(12.design))
             DIcon(CHEVRON, 20.design, if (f) Ux.OnFocus2 else Ux.Text3, strokeWidth = 2.5f)
         }
@@ -107,8 +107,8 @@ fun SwitchPrefRow(label: String, on: Boolean, modifier: Modifier = Modifier, hin
     FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, 84)) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             if (touch) Spacer(Modifier.width(12.design))
             Switch(on, inverted = f)
@@ -131,13 +131,13 @@ private fun settingsRowInner(touch: Boolean): Modifier =
 fun PaneTitle(title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
         val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-        if (subtitle != null) Text(subtitle, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = if (touch) 4 else 2, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle != null) Text(subtitle, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 4 else 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-fun GroupLabel(text: String) = Text(text.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
+fun GroupLabel(text: String) = Text(text.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
 
 /**
  * Ligne de choix partagée (panneaux du lecteur, boîtes de choix des réglages). L'option ACTIVE porte une coche ✓ et un
@@ -152,7 +152,7 @@ fun ChoiceRow(
     modifier: Modifier = Modifier,
     hint: String? = null,
     heightPx: Int = 64,
-    fontPx: Int = 22,
+    fontPx: Int = Txt.CAPTION,
     bg: Color = Ux.SurfaceDeep,
     selectedBg: Color = Ux.Surface,
     ringWidth: androidx.compose.ui.unit.Dp = 4.design,
@@ -165,7 +165,7 @@ fun ChoiceRow(
     // carte. Sinon les coins arrondis et le fond plus clair du choix coché laissaient voir le fond de la carte entre les lignes.
     val inCard = LocalSettingsCard.current
     FocusSurface(
-        onClick = onClick, shape = if (inCard) settingsRowShape() else RoundedCornerShape(16.design),
+        onClick = onClick, shape = if (inCard) settingsRowShape() else RoundedCornerShape(Radius.ROW.design),
         bg = if (selected && !inCard) selectedBg else bg, ringWidth = if (inCard) settingsRowRing() else ringWidth, focusedScale = 1f,
         modifier = modifier.fillMaxWidth().settingsRowHeight(touch, heightPx),
     ) { f ->
@@ -212,12 +212,12 @@ fun <T> ChoiceDialog(title: String, options: List<Pair<T, String>>, selected: T?
         repeat(10) { if (runCatching { selectedFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; kotlinx.coroutines.delay(50) }
     }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.design))
+        Column(Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.design))
             LazyColumn(Modifier.heightIn(max = 640.design), state = listState, verticalArrangement = Arrangement.spacedBy(10.design)) {
                 items(options.size, key = { keys[it] }) { i ->
                     val (key, label) = options[i]
-                    ChoiceRow(label, key == selected, { onPick(key) }, heightPx = 68, fontPx = 24, bg = Ux.Surface, selectedBg = Ux.Surface2, ringWidth = 5.design,
+                    ChoiceRow(label, key == selected, { onPick(key) }, heightPx = 68, fontPx = Txt.CAPTION, bg = Ux.Surface, selectedBg = Ux.Surface2, ringWidth = 5.design,
                         modifier = if (key == selected) Modifier.focusRequester(selectedFocus) else Modifier)
                 }
             }
@@ -237,18 +237,18 @@ fun VodCard(
     badge: String? = null,
     onClick: () -> Unit,
 ) {
-    FocusSurface(onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(16.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f, modifier = modifier) { _ ->
+    FocusSurface(onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f, modifier = modifier) { _ ->
         Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
             Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-                PosterImage(poster, title, Modifier.fillMaxSize(), radius = 16, kind = kind, year = year)
-                if (badge != null) Box(Modifier.align(Alignment.TopStart).padding(10.design).clip(RoundedCornerShape(8.design)).background(Color(0xCC0A0A0C)).padding(horizontal = 10.design, vertical = 4.design)) {
-                    Text(badge, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1)
+                PosterImage(poster, title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind, year = year)
+                if (badge != null) Box(Modifier.align(Alignment.TopStart).padding(10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 10.design, vertical = 4.design)) {
+                    Text(badge, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
-                if (favorite) Box(Modifier.align(Alignment.TopEnd).padding(10.design).size(40.design).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xCC0A0A0C)), contentAlignment = Alignment.Center) {
+                if (favorite) Box(Modifier.align(Alignment.TopEnd).padding(10.design).size(40.design).clip(androidx.compose.foundation.shape.CircleShape).background(Ux.Veil), contentAlignment = Alignment.Center) {
                     DIcon(Icons.Heart, 22.design, Ux.AccentInk, fill = true)
                 }
             }
-            Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -283,20 +283,20 @@ fun StateCard(
     /** Fond de la carte (défaut : surface profonde du thème). */
     surface: Color = Ux.SurfaceDeep,
 ) {
-    Column(modifier.clip(RoundedCornerShape(28.design)).background(surface).padding(44.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
-        Box(Modifier.width(80.design).height(80.design).clip(RoundedCornerShape(40.design)).background(badge), contentAlignment = Alignment.Center) {
+    Column(modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(surface).padding(44.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
+        Box(Modifier.width(80.design).height(80.design).clip(RoundedCornerShape(50)).background(badge), contentAlignment = Alignment.Center) {
             DIcon(iconPath, 40.design, if (badge == Ux.Accent) Ux.OnAccent else Ux.White, strokeWidth = 2f)
         }
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 38.spx, lineHeight = 42.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, lineHeight = Txt.line(Txt.TITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 4, overflow = TextOverflow.Ellipsis)
         if (details.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
-            if (detailsTitle != null) Text(detailsTitle, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx)
-            details.forEach { Text("•  $it", color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            if (detailsTitle != null) Text(detailsTitle, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx)
+            details.forEach { Text("•  $it", color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
-        if (progress != null) ProgressLine(progress, Modifier.fillMaxWidth().clip(RoundedCornerShape(5.design)), heightPx = 10, track = Ux.Surface2)
+        if (progress != null) ProgressLine(progress, Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.BADGE.design)), heightPx = 10, track = Ux.Surface2)
         Row(horizontalArrangement = Arrangement.spacedBy(16.design), modifier = Modifier.padding(top = 4.design)) {
-            PillButton(primaryLabel, onPrimary, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta, modifier = if (primaryFocus != null) Modifier.focusRequester(primaryFocus) else Modifier)
-            if (secondaryLabel != null) PillButton(secondaryLabel, onSecondary, heightPx = 64, hPadPx = 30, fontPx = 22)
+            PillButton(primaryLabel, onPrimary, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent, modifier = if (primaryFocus != null) Modifier.focusRequester(primaryFocus) else Modifier)
+            if (secondaryLabel != null) PillButton(secondaryLabel, onSecondary, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
         }
     }
 }

@@ -90,6 +90,8 @@ import com.ultratv.tv.nativeapp.ui.movies.movieDuration
 import com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Tout ce dont la fiche série (télécommande) a besoin, déjà calculé par l'écran parent. */
 class SeriesDetailData(
@@ -246,7 +248,7 @@ fun SeriesDetailTvContent(
             V2BackButton(M.a11yBack, onBack, Modifier.testTag("dt-back"))
             Spacer(Modifier.height(18.design))
             TitleLogo(data.logo, T.tidy(series.title), maxWidth = 620.design, maxHeight = 170.design) {
-                Text(T.tidy(series.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 64.spx, lineHeight = 64.spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(T.tidy(series.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             val line = remember(series.id, series.year, series.genre, data.seasons.size, data.episodes.size, data.ratings, series.rating, D.lang) {
                 buildInfoLine(
@@ -256,10 +258,10 @@ fun SeriesDetailTvContent(
                 )
             }
             val meta = (line.texts + listOfNotNull(line.imdb, line.rt?.let { "🍅 $it" }, series.lang.takeIf { it.isNotBlank() }?.uppercase(), versions?.selected?.badge?.let { D.versionEpisodesSuffix(it) })).joinToString(" · ")
-            if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            data.episodeLine?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            data.episodeLine?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             T.presentable(series.plot)?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 21.spx, lineHeight = 32.spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             // Une ligne = un focusGroup : Droite/Gauche restent dans la ligne (jamais de descente vers une autre ligne) et,
             // depuis le dernier élément, mènent à l'épisode d'entrée (exception voulue : la géométrie choisirait l'épisode le plus
@@ -267,12 +269,12 @@ fun SeriesDetailTvContent(
             if (data.target != null) Box(rowExit) {
                 V2Pill(
                     if (data.resuming) D.resumeEpisode(data.target.season, data.target.episode) else D.playEpisodeLabel(data.target.season, data.target.episode),
-                    onPlayTarget, primary = true, heightPx = 62, fontPx = 20, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
+                    onPlayTarget, primary = true, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 28, iconPath = Icons.Play, iconFill = true,
                     modifier = Modifier.testTag("dt-primary").focusRequester(playRequester).onFocusChanged { playFocused = it.isFocused },
                 )
             }
             Row(rowExit, horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
-                if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = 19, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.isFocused })
+                if (trailerKey != null) V2Pill(D.trailerLabel, { trailerOpen = true }, heightPx = 62, fontPx = Txt.CAPTION, hPadPx = 26, modifier = Modifier.testTag("dt-trailer").focusRequester(firstBtn).onFocusChanged { if (data.target == null) playFocused = it.isFocused })
                 favorite()
                 trakt()
             }
@@ -314,9 +316,9 @@ fun SeriesDetailTvContent(
                 // Ordre vertical de la colonne : onglets → « Télécharger la saison » → épisodes (Haut remonte dans le même ordre).
                 val toFirst = Modifier.focusProperties { down = firstEp; up = seasonEntry }
                 // « Aller à l'épisode » retiré (sans utilité réelle, la liste se parcourt directement) : seul « Télécharger la saison ».
-                V2Pill(downloadLabel, onDownloadSeason, heightPx = 52, fontPx = 18, hPadPx = 22, iconPath = com.ultratv.tv.nativeapp.ui.downloads.DownloadIcons.Download, modifier = toFirst.testTag("dt-download").focusRequester(barReq))
+                V2Pill(downloadLabel, onDownloadSeason, heightPx = 52, fontPx = Txt.CAPTION, hPadPx = 22, iconPath = com.ultratv.tv.nativeapp.ui.downloads.DownloadIcons.Download, modifier = toFirst.testTag("dt-download").focusRequester(barReq))
             }
-            if (shown.isNotEmpty()) Text(D.longPressDownload, color = Ux.Text3, fontFamily = Manrope, fontSize = 17.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (shown.isNotEmpty()) Text(D.longPressDownload, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             when {
                 shown.isEmpty() -> EpisodesEmptyState(data.loading, data.episodesError.takeIf { data.episodes.isEmpty() }, onRetryEpisodes)
                 else -> LazyColumn(
@@ -414,8 +416,8 @@ private fun SeasonTabs(
         itemsIndexed(seasons, key = { _, n -> n }, contentType = { _, _ -> "season" }) { idx, n ->
             val sel = n == active
             FocusSurface(
-                onClick = { onSeason(n); onEnterEpisodes() }, shape = RoundedCornerShape(26.design),
-                bg = if (sel) Ux.Cta else Ux.Card, focusedBg = if (sel) Ux.Cta else Ux.Button, ringWidth = 4.design, focusedScale = 1f,
+                onClick = { onSeason(n); onEnterEpisodes() }, shape = RoundedCornerShape(Radius.CARD.design),
+                bg = Ux.pickBg(sel, Ux.Card), ringWidth = 4.design, focusedScale = 1f,
                 modifier = Modifier.height(52.designT).testTag("dt-season-$n")
                     .then(if (sel) Modifier.focusRequester(seasonEntry) else Modifier)
                     .focusRequester(reqs[idx])
@@ -429,9 +431,9 @@ private fun SeasonTabs(
                     }
                     .onFocusChanged { if (it.isFocused) pending = n }
                     .semantics { selected = sel },
-            ) { _ ->
+            ) { f ->
                 Box(Modifier.height(52.designT).padding(horizontal = 24.design), contentAlignment = Alignment.Center) {
-                    Text(D.seasonLabel(n), color = if (sel) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.spx, maxLines = 1)
+                    Text(D.seasonLabel(n), color = Ux.pickInk(f, sel), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
             }
         }
@@ -455,21 +457,21 @@ private fun EpisodeCard(
     val state = if (done) D.watchedLabel.replaceFirstChar { it.uppercase() } else left
     val meta = listOfNotNull(length, state).joinToString(" · ")
     FocusSurface(
-        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(22.design), bg = Ux.Card2, focusedBg = Ux.Cta,
+        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card2, focusedBg = Ux.Cta,
         ringWidth = 4.design, focusedScale = 1f, modifier = modifier.fillMaxWidth(),
     ) { f ->
         Row(Modifier.fillMaxWidth().padding(14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.design)) {
-            ThumbImage(ep.image ?: fallbackImage, "", Modifier.width(220.design).aspectRatio(16f / 9f), radius = 16, decodeSize = DpSize(110.dp, 62.dp))
+            ThumbImage(ep.image ?: fallbackImage, "", Modifier.width(220.design).aspectRatio(16f / 9f), radius = Radius.ROW, decodeSize = DpSize(110.dp, 62.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
                 Text(
                     if (title.isEmpty()) D.episodeWord(ep.episode) else "${ep.episode}. $title",
-                    color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 // Méta : rouge foncé sur le fond clair du focus (thème sombre), rose clair sur le fond encre (thème clair).
-                val metaInk = if (f) (if (Ux.palette.light) DarkPalette.accentText else Color(0xFFB3121D)) else Ux.Text3
-                if (meta.isNotEmpty()) Text(meta, color = metaInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1)
+                val metaInk = if (f) Ux.OnFocus2 else Ux.Text3
+                if (meta.isNotEmpty()) Text(meta, color = metaInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 ep.plot?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 17.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (fraction > 0f) ProgressLine(
                     fraction, Modifier.fillMaxWidth().padding(top = 4.design).clip(RoundedCornerShape(2.design)), heightPx = 4,

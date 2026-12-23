@@ -88,6 +88,8 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.common.peekOrNull
 import com.ultratv.tv.nativeapp.ui.common.getOrNull
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Direct (maquette Direct.dc.html) : catégories avec compteurs · liste des chaînes · aperçu.
@@ -244,7 +246,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             Modifier.width(340.design).fillMaxHeight().padding(start = 48.design, end = 24.design, top = 54.design),
             verticalArrangement = Arrangement.spacedBy(10.design),
         ) {
-            Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 44.spx, modifier = Modifier.padding(bottom = 10.design), maxLines = 1)
+            Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, modifier = Modifier.padding(bottom = 10.design), maxLines = 1)
             val markMoved = Modifier.onPreviewKeyEvent { e -> if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) userMoved = true; false }
             val focus = LocalFocusManager.current
             // OK sur une catégorie : le focus passe aux chaînes, à droite en LTR, à GAUCHE en arabe (sinon il partait vers le menu).
@@ -281,13 +283,13 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             // nom long est coupé (…) sans jamais masquer le compteur. Sections affichées seulement s'il y en a plusieurs.
             Row(Modifier.fillMaxWidth().padding(bottom = 4.design), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
                     "  ·  " + D.liveHeaderCount(current?.count ?: 0, current?.sections ?: 0),
-                    color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, softWrap = false,
+                    color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
                 )
             }
             ChannelList(channels, locked, favs, nowNext, selected, vm, clock,
@@ -336,7 +338,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         // font la même chose au toucher. « Valider » reçoit le focus à l'ouverture (premier bouton).
         ModalFocusScope(onBack = { vm.cancelMove() }, modifier = Modifier.background(Ux.Scrim)) {
             Column(
-                Modifier.clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design)
+                Modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(48.design)
                     .onPreviewKeyEvent { e ->
                         val dir = when (e.key) { androidx.compose.ui.input.key.Key.DirectionUp -> -1; androidx.compose.ui.input.key.Key.DirectionDown -> 1; else -> 0 }
                         if (dir == 0) false
@@ -344,8 +346,8 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                     },
                 verticalArrangement = Arrangement.spacedBy(16.design),
             ) {
-                Text(orderStrings.title + " · " + m.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
-                Text(orderStrings.hint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 3, modifier = Modifier.width(560.design))
+                Text(orderStrings.title + " · " + m.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
+                Text(orderStrings.hint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, modifier = Modifier.width(560.design))
                 PillButton(orderStrings.done, onClick = { vm.commitMove() }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 PillButton(orderStrings.up, onClick = { vm.moveStep(-1) }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 PillButton(orderStrings.down, onClick = { vm.moveStep(1) }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
@@ -361,8 +363,8 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         LaunchedEffect(ch.id) { variants = vm.variantsOf(ch) }
         if (variantPicker) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.otherQualities, variants.map { it.id }.zip(variantLabels(variants.map { it.quality to it.title })), ch.id, { id -> variants.firstOrNull { it.id == id }?.let { play(it, exact = true) }; variantPicker = false; actionsFor = null }, { variantPicker = false })
         else ModalFocusScope(onBack = { actionsFor = null }, modifier = Modifier.background(Ux.Scrim)) {
-            Column(Modifier.clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(ch.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
+            Column(Modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(48.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
+                Text(ch.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
                 PillButton(if (isFav) D.removeFavorite else D.addFavorite, onClick = { vm.toggleFavorite(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 PillButton(if (isLocked) D.unlockChannel else D.lockChannel, onClick = { vm.toggleLock(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 if (variants.size > 1) PillButton(D.otherQualities, onClick = { variantPicker = true }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
@@ -383,7 +385,7 @@ private fun Float.dp1() = androidx.compose.ui.unit.Dp(this)
 @Composable
 internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: Boolean, onFocus: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(16.design),
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design),
         // Escolhida: verde-escuro, como em todo o app; o fundo claro é só do foco.
         bg = if (selected) Ux.NowTint else Color.Transparent,
         ringWidth = 5.design,
@@ -395,11 +397,11 @@ internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: B
                 Text(
                     (if (locked) "🔒 " else "") + label,
                     color = if (f) Ux.TextOnLight else if (selected) Ux.AccentInk else Ux.Text2,
-                    fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, lineHeight = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                    fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 )
                 Spacer(Modifier.width(8.design))
-                Text(com.ultratv.tv.nativeapp.ui.home.formatCount(count, LocalDs.current.locale), color = if (f) Ux.OnFocus2 else if (selected) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1)
+                Text(com.ultratv.tv.nativeapp.ui.home.formatCount(count, LocalDs.current.locale), color = if (f) Ux.OnFocus2 else if (selected) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -477,7 +479,7 @@ private fun ChannelList(
     }
     var firstFocused by remember { mutableStateOf(false) }
     if (channels.itemCount == 0 && channels.loadState.refresh !is androidx.paging.LoadState.Loading) {
-        Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
         return
     }
     Column {
@@ -514,7 +516,7 @@ private fun SectionHeader(label: String) {
     Row(Modifier.fillMaxWidth().height(44.designT).padding(horizontal = 4.design), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(4.design).height(20.design).background(Ux.Accent))
         Spacer(Modifier.width(14.design))
-        Text(label.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, letterSpacing = 1.sp(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(label.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.sp(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(16.design))
         Box(Modifier.fillMaxWidth().height(0.5f.dp1()).background(Ux.Surface2))
     }
@@ -533,8 +535,8 @@ internal fun QualityBadge(quality: Int, focused: Boolean) {
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(chip.bg)).padding(horizontal = 7.dp, vertical = 3.dp))
         return
     }
-    Text(text, color = Color(chip.fg), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 24.spx, maxLines = 1, softWrap = false,
-        modifier = Modifier.clip(RoundedCornerShape(8.design)).background(Color(chip.bg)).padding(horizontal = 10.design, vertical = 3.design))
+    Text(text, color = Color(chip.fg), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
+        modifier = Modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(Color(chip.bg)).padding(horizontal = 10.design, vertical = 3.design))
 }
 
 /** Fond de la ligne qui porte les pastilles : focalisée = [Ux.Cta] (blanc en sombre, encre en clair), sinon [Ux.SurfaceDeep]. */
@@ -653,9 +655,9 @@ internal fun measuredTier(c: ChannelEntity): Int = com.ultratv.tv.nativeapp.data
 internal fun StreamBadges(quality: Int, flags: Int, focused: Boolean, variant: Int = 1) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.design), verticalAlignment = Alignment.CenterVertically) {
         // Flux de secours : même nom, même qualité, mêmes mentions que la ligne précédente → numéroté (« 2 », « 3 »…).
-        if (variant > 1) Text("#$variant", color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
+        if (variant > 1) Text("#$variant", color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         // Codec e quadros por segundo só na linha em foco: em todas, disputavam espaço com o nome do canal.
-        if (focused || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) flagsLabel(flags)?.let { Text(it, color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1) }
+        if (focused || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) flagsLabel(flags)?.let { Text(it, color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
         QualityBadge(quality, focused)
     }
 }
@@ -671,34 +673,34 @@ internal fun ChannelRow(
 ) {
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) { TouchChannelRow(c, position, locked, favorite, now, highlighted, onClick, onLongClick, variant); return }
     FocusSurface(
-        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(18.design), bg = Ux.SurfaceDeep,
+        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep,
         focusedScale = 1.03f, ringWidth = 5.design,
         modifier = modifier.fillMaxWidth().height(ROW_H.designT).onFocusChanged { if (it.isFocused) onFocus() },
     ) { f ->
         // Marge verticale : les pastilles (FR, HD, 4K, #2) ne touchent plus le bord haut de la carte.
         Row(Modifier.fillMaxSize().padding(horizontal = 20.design, vertical = 10.design), verticalAlignment = Alignment.CenterVertically) {
             if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) {
-                Text(position.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 52.design))
+                Text(position.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 52.design))
                 Spacer(Modifier.width(12.design))
             }
             // Logo à taille de décodage explicite ; sans logo : initiales sur fond neutre (SlotImage).
             if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) {
-                LogoBox(c.logo, c.title, Modifier.width(88.design).height(60.design), radius = 10, pad = 5, bg = if (f) Color(0xFFE4E4E7) else Ux.Surface2, decodeSize = androidx.compose.ui.unit.DpSize(88.design, 60.design))
+                LogoBox(c.logo, c.title, Modifier.width(88.design).height(60.design), radius = Radius.TILE, pad = 5, bg = if (f) Ux.TileOnFocus else Ux.Surface2, decodeSize = androidx.compose.ui.unit.DpSize(88.design, 60.design))
                 Spacer(Modifier.width(18.design))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.design)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Nom sur une ligne : retours à la ligne / espaces multiples du fournisseur ramenés à un espace.
-                    Text((if (locked) "🔒 " else "") + oneLine(c.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
-                    if (favorite) { Text("♥", color = Ux.Accent, fontSize = 26.spx, maxLines = 1); Spacer(Modifier.width(8.design)) }
+                    Text((if (locked) "🔒 " else "") + oneLine(c.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                    if (favorite) { Text("♥", color = Ux.Accent, fontSize = Txt.BODY.spx, maxLines = 1); Spacer(Modifier.width(8.design)) }
                     com.ultratv.tv.nativeapp.ui.common.LangBadge(c.lang, f)
                     Spacer(Modifier.width(8.design))
                     StreamBadges(measuredTier(c), c.flags, f, variant)
                 }
                 if (now != null) {
                     // Uma linha só, qualquer que seja o título (quebras de linha do guia incluídas): altura constante.
-                    Text(oneLine(now.title), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 30.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().testTag("live-now-title"))
-                    com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 3f, track = if (f) Color(0xFFD4D4D8) else Ux.Surface2)
+                    Text(oneLine(now.title), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().testTag("live-now-title"))
+                    com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 3f, track = if (f) Ux.TrackOnFocus else Ux.Surface2)
                 }
             }
         }
@@ -747,43 +749,43 @@ internal fun Preview(
     Column(modifier.padding(start = 32.design, end = 72.design, top = 54.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
         if (onGoGuide != null) com.ultratv.tv.nativeapp.ui.components.LiveGuideSwitch(guide = false, onChannels = {}, onGuide = onGoGuide, modifier = Modifier.align(Alignment.End))
         if (channel == null) return@Column
-        if (withVideo) Box(Modifier.fillMaxWidth().height(310.design).clip(RoundedCornerShape(24.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
-            video?.invoke { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = 24, pad = 80, bg = Ux.Tone) }
+        if (withVideo) Box(Modifier.fillMaxWidth().height(310.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
+            video?.invoke { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
             if (!withVideo) {
-                if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) LogoBox(channel.logo, channel.title, Modifier.width(96.design).height(64.design), radius = 12, pad = 6, bg = Ux.Tone, decodeSize = androidx.compose.ui.unit.DpSize(96.design, 64.design))
-                else com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel)?.let { Text(it.toString(), color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, softWrap = false) }
+                if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) LogoBox(channel.logo, channel.title, Modifier.width(96.design).height(64.design), radius = Radius.TILE, pad = 6, bg = Ux.Tone, decodeSize = androidx.compose.ui.unit.DpSize(96.design, 64.design))
+                else com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel)?.let { Text(it.toString(), color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false) }
             }
             if (now != null) LiveBadge(D.live)
             Text(
                 if (now != null) channel.title + "  ·  " + EpgClock.range(now.startMs, now.endMs) else channel.title,
-                color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
         }
         Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = (if (withVideo) 40 else 56).spx, lineHeight = (if (withVideo) 46 else 62).spx, maxLines = if (withVideo) 2 else 3, overflow = TextOverflow.Ellipsis)
         if (now != null) {
             now.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, lineHeight = 36.spx, maxLines = if (withVideo) 3 else 5, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = if (withVideo) 3 else 5, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(EpgClock.hm(now.startMs), color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1)
+                Text(EpgClock.hm(now.startMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 4f) }
-                Text(EpgClock.hm(now.endMs), color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1)
+                Text(EpgClock.hm(now.endMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
             }
         } else {
-            Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+            Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
         }
         // Hauteur fixe : le titre réserve toujours deux lignes (une seule ligne laisse l'espace en bas), cartes de même taille.
         if (upcoming.isNotEmpty()) Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(top = 4.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
             upcoming.forEachIndexed { i, p ->
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.design)).background(Ux.SurfaceDeep).border(1.dp, Ux.Line, RoundedCornerShape(16.design)).padding(horizontal = 20.design, vertical = 14.design),
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).border(1.dp, Ux.Line, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 20.design, vertical = 14.design),
                     verticalArrangement = Arrangement.spacedBy(6.design),
                 ) {
-                    Text(if (i == 0) "${D.nextWord} · ${EpgClock.hm(p.startMs)}" else EpgClock.hm(p.startMs), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1)
-                    Text(p.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, lineHeight = 34.spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(if (i == 0) "${D.nextWord} · ${EpgClock.hm(p.startMs)}" else EpgClock.hm(p.startMs), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
+                    Text(p.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -818,10 +820,10 @@ private fun TouchChannelRow(c: ChannelEntity, position: Int, locked: Boolean, fa
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Réglage « Numéros de chaîne » désactivé : ni numéro ni colonne réservée.
             if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) Text(position.toString(), color = if (selected) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false, modifier = Modifier.width(30.dp))
-            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) LogoBox(c.logo, c.title, Modifier.width(48.dp).height(32.dp), radius = 12, pad = 4, bg = if (selected) Color(0xFFE4E4E7) else Ux.Surface2)
+            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) LogoBox(c.logo, c.title, Modifier.width(48.dp).height(32.dp), radius = Radius.TILE, pad = 4, bg = if (selected) Ux.TileOnFocus else Ux.Surface2)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text((if (locked) "🔒 " else "") + c.title, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
-                if (frac != null) ProgressLine(frac, Modifier.fillMaxWidth().clip(RoundedCornerShape(2.dp)), heightPx = 6, track = if (selected) Color(0xFFD4D4D8) else Ux.Surface2)
+                if (frac != null) ProgressLine(frac, Modifier.fillMaxWidth().clip(RoundedCornerShape(2.dp)), heightPx = 6, track = if (selected) Ux.TrackOnFocus else Ux.Surface2)
                 Text(now?.title.orEmpty(), color = sub, fontFamily = Manrope, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (favorite) Text("♥", color = Ux.Accent, fontSize = 13.sp, maxLines = 1)
@@ -876,9 +878,9 @@ private fun MobileLiveLayout(
 
 @Composable
 private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.dp), bg = if (selected) Ux.Cta else Ux.Surface, modifier = Modifier.height(40.dp).semantics { this.selected = selected; role = androidx.compose.ui.semantics.Role.Tab }) { _ ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.dp), bg = Ux.pickBg(selected), modifier = Modifier.height(40.dp).semantics { this.selected = selected; role = androidx.compose.ui.semantics.Role.Tab }) { f ->
         Box(Modifier.padding(horizontal = 14.dp).height(40.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = if (selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -901,9 +903,9 @@ private fun MobilePreview(channel: ChannelEntity?, now: EpgEntity?, favorite: Bo
         now?.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 15.sp, lineHeight = 23.sp, maxLines = 6, overflow = TextOverflow.Ellipsis) }
             ?: Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = 15.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PillButton(D.watch, { onWatch(channel) }, heightPx = 88, hPadPx = 40, fontPx = 30, weight = FontWeight.Bold, bg = Ux.Cta, iconPath = com.ultratv.tv.nativeapp.ui.design.Icons.Play, iconFill = true)
-            PillButton(if (favorite == true) D.removeFavorite else D.addFavorite, onFavorite, heightPx = 88, hPadPx = 36, fontPx = 28)
-            PillButton("⋯", onMore, heightPx = 88, hPadPx = 32, fontPx = 28)
+            PillButton(D.watch, { onWatch(channel) }, heightPx = 88, hPadPx = 40, fontPx = Txt.BODY, weight = FontWeight.Bold, bg = Ux.Accent, iconPath = com.ultratv.tv.nativeapp.ui.design.Icons.Play, iconFill = true)
+            PillButton(if (favorite == true) D.removeFavorite else D.addFavorite, onFavorite, heightPx = 88, hPadPx = 36, fontPx = Txt.BODY)
+            PillButton("⋯", onMore, heightPx = 88, hPadPx = 32, fontPx = Txt.BODY)
         }
     }
 }

@@ -49,6 +49,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Actions de la rubrique. */
 enum class MemoryAction { ALL, IMAGES, TEMP, COMPACT, HISTORY, RESUME, TIMESHIFT }
@@ -164,7 +166,7 @@ fun MemoryPane(vm: MemoryViewModel = hiltViewModel()) {
             PrefRow(S.ramAvailable, if (ram == null) S.calculating else S.ramValue(ram.available, ram.total)) { }
             PrefRow(S.device, if (ui.limited) S.deviceLimited else S.deviceComfortable) { }
         }
-        if (ui.limited) Text(S.limitedNote, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, modifier = Modifier.padding(top = 4.design))
+        if (ui.limited) Text(S.limitedNote, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, modifier = Modifier.padding(top = 4.design))
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
@@ -260,14 +262,14 @@ private fun ActionRow(label: String, hint: String, busy: Boolean, S: MemoryStrin
 private fun ConfirmDialog(title: String, body: String, confirmLabel: String, cancelLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.responsiveWidth(760).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.responsiveWidth(760).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(16.design),
         ) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 3)
-            Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx)
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 3)
+            Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(cancelLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(confirmLabel, onConfirm, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(cancelLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(confirmLabel, onConfirm, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }

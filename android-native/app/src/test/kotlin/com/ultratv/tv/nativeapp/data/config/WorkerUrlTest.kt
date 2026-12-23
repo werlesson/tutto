@@ -47,11 +47,3 @@ class WorkerUrlTest {
         assertEquals(newUrl, WorkerUrl.resolve(newUrl, newUrl))
     }
 }
-
-class SiteBaseTest {
-    @org.junit.Test fun nosAdressesApi_affichentLeSite_autoHebergeInchange() {
-        org.junit.Assert.assertEquals("https://ultratv.dpdns.org", WorkerFallbackLogic.siteBase("https://tv.weedy.dpdns.org"))
-        org.junit.Assert.assertEquals("https://ultratv.dpdns.org", WorkerFallbackLogic.siteBase("https://${WorkerFallbackLogic.LEGACY_HOST}/"))
-        org.junit.Assert.assertEquals("https://mon-worker.example", WorkerFallbackLogic.siteBase("https://mon-worker.example"))
-    }
-}

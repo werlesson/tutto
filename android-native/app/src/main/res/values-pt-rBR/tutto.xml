@@ -2,6 +2,8 @@
 <!-- Tutto+: textos novos deste app (separados do strings.xml, que veio do Ultra TV). -->
 <resources>
     <!-- Player -->
+    <string name="tutto_pause">Pausar</string>
+    <string name="tutto_play">Continuar</string>
     <string name="tutto_audio_subs">Áudio e legenda</string>
     <string name="tutto_picture">Imagem</string>
     <string name="tutto_picture_size">Tamanho da imagem</string>

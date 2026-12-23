@@ -34,6 +34,8 @@ import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Fiche « programme » en surimpression (touche Info). Direct : programme en cours puis les deux suivants ; VOD : titre, année,
@@ -51,38 +53,38 @@ internal fun InfoCard(vm: PlayerViewModel, session: com.ultratv.tv.nativeapp.ui.
     val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
     val close = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { close.requestFocus() } }
-    ModalFocusScope(onBack = onClose, modifier = Modifier.background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+    ModalFocusScope(onBack = onClose, modifier = Modifier.background(Ux.Scrim), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.widthIn(max = 1100.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design),
+            Modifier.widthIn(max = 1100.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(48.design),
             verticalArrangement = Arrangement.spacedBy(14.design),
         ) {
             if (isLive) {
                 val n = nowProg
-                Text(X.infoNow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1)
-                Text(n?.title ?: title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, lineHeight = 46.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(X.infoNow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(n?.title ?: title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, lineHeight = Txt.line(Txt.TITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (n != null) {
                     val len = ProgrammeInfo.durationLabel(n.endMs - n.startMs)
-                    Text(EpgClock.range(n.startMs, n.endMs) + (len?.let { " · $it" } ?: ""), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1)
-                    n.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 6, overflow = TextOverflow.Ellipsis) }
-                } else Text(X.infoNoGuide, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+                    Text(EpgClock.range(n.startMs, n.endMs) + (len?.let { " · $it" } ?: ""), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                    n.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 6, overflow = TextOverflow.Ellipsis) }
+                } else Text(X.infoNoGuide, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
                 upcoming.forEach { u ->
                     Column(Modifier.padding(top = 8.design), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                        Text("$thenLabel ${EpgClock.hm(u.startMs)}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1)
-                        Text(u.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("$thenLabel ${EpgClock.hm(u.startMs)}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                        Text(u.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             } else {
-                Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, lineHeight = 46.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, lineHeight = Txt.line(Txt.TITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(facts?.year?.toString(), ProgrammeInfo.durationLabel(durMs), facts?.genre?.takeIf { it.isNotBlank() }).joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                facts?.plot?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 8, overflow = TextOverflow.Ellipsis) }
+                if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                facts?.plot?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 8, overflow = TextOverflow.Ellipsis) }
             }
             val resLabel = StreamInfoFormat.resolutionFromLabel(stats?.resolution)
             val brLabel = StreamInfoFormat.bitrate(stats?.videoBitrateKbps)
             Column(Modifier.padding(top = 8.design), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                Text(D.streamInfoTitle, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1)
-                Text("${D.streamInfoResolution} : ${resLabel ?: "—"}", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1)
-                Text("${D.streamInfoBitrate} : ${brLabel ?: "—"}", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1)
+                Text(D.streamInfoTitle, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text("${D.streamInfoResolution} : ${resLabel ?: "—"}", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text("${D.streamInfoBitrate} : ${brLabel ?: "—"}", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
             PillButton(X.close, onClose, modifier = Modifier.padding(top = 12.design).focusRequester(close))
         }

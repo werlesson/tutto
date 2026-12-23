@@ -31,6 +31,7 @@ import com.ultratv.tv.nativeapp.ui.parental.PinPad
 import com.ultratv.tv.nativeapp.ui.settings.AddProviderDialog
 import com.ultratv.tv.nativeapp.ui.settings.FormField
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 private enum class ProfileAction { RENAME, COLOR, KIDS, SIMPLE, SOURCES, SCREEN_TIME, PIN, PIN_REMOVE, DELETE }
 
@@ -75,9 +76,9 @@ fun ProfilesPane(vm: ProfileViewModel = hiltViewModel()) {
                 ) { menuFor = p }
             }
         }
-        if (ProfileRules.canAdd(profiles.size)) PillButton(S.newProfile, { creating = true }, heightPx = 64, hPadPx = 32, fontPx = 22, bg = Ux.Surface2, iconPath = "M12 5v14M5 12h14")
+        if (ProfileRules.canAdd(profiles.size)) PillButton(S.newProfile, { creating = true }, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, bg = Ux.Surface2, iconPath = "M12 5v14M5 12h14")
     }
-    com.ultratv.tv.nativeapp.ui.design.Text(ST.sub, color = Ux.Text3, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope, fontSize = 20.spx)
+    com.ultratv.tv.nativeapp.ui.design.Text(ST.sub, color = Ux.Text3, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope, fontSize = Txt.CAPTION.spx)
     com.ultratv.tv.nativeapp.ui.design.SettingsCard { PrefRow(S.startup, if (startup == StartupMode.ALWAYS_ASK) S.alwaysAsk else S.lastProfile) { startupDialog = true } }
 
     if (startupDialog) ChoiceDialog(S.startup, listOf(StartupMode.ALWAYS_ASK to S.alwaysAsk, StartupMode.LAST_PROFILE to S.lastProfile), startup, { vm.setStartupMode(it); startupDialog = false }, { startupDialog = false })

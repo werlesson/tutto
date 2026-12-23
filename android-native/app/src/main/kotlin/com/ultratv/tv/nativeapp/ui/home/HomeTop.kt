@@ -63,16 +63,18 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.startToEndBrush
 import com.ultratv.tv.nativeapp.ui.player.osd.OsdText
 import com.ultratv.tv.nativeapp.ui.sport.TeamCrest
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Alto do Início na TV (Tutto+): marca e hora, último canal, jogo do dia ou destaque do catálogo. */
 
-internal val HomeTopShape get() = RoundedCornerShape(28.design)
+internal val HomeTopShape get() = RoundedCornerShape(50)
 
 @Composable
 internal fun HomeHeader(clock: State<Long>) {
     Row(Modifier.fillMaxWidth().height(56.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Wordmark(50)
-        Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 38.spx, maxLines = 1, softWrap = false)
+        Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
     }
 }
 
@@ -96,15 +98,15 @@ internal fun LastChannelHero(card: ChannelCardUi, takeFocus: Boolean, onFocused:
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 LiveBadge(D.live)
-                if (card.nowTitle != null) Text(c.title, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (card.nowTitle != null) Text(c.title, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
-                card.nowTitle ?: c.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, lineHeight = 58.spx,
+                card.nowTitle ?: c.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, lineHeight = Txt.line(Txt.HEADLINE).spx,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            Text(D.tuttoLastChannel, color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.tuttoLastChannel, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             PillButton(
-                D.tuttoContinue, onClick = { onPlay(c) }, heightPx = 76, hPadPx = 34, fontPx = 30, weight = FontWeight.Bold, iconPath = Icons.Play, iconFill = true,
+                D.tuttoContinue, onClick = { onPlay(c) }, heightPx = 76, hPadPx = 34, fontPx = Txt.BODY, weight = FontWeight.Bold, iconPath = Icons.Play, iconFill = true,
                 modifier = Modifier.padding(top = 6.design).focusRequester(requester).onFocusChanged { focused = it.isFocused; if (it.isFocused) { onFocused(); onFocusTop() } },
             )
         }
@@ -114,9 +116,9 @@ internal fun LastChannelHero(card: ChannelCardUi, takeFocus: Boolean, onFocused:
 /** Logo grande do canal; sem logo, as iniciais. */
 @Composable
 private fun ChannelMark(c: ChannelEntity, modifier: Modifier) {
-    if (!c.logo.isNullOrBlank()) LogoBox(c.logo, c.title, modifier, radius = 28, pad = 28, bg = Ux.Tile, decodeSize = DpSize(300.design, 220.design))
+    if (!c.logo.isNullOrBlank()) LogoBox(c.logo, c.title, modifier, radius = Radius.CARD, pad = 28, bg = Ux.Tile, decodeSize = DpSize(300.design, 220.design))
     else Box(modifier.clip(HomeTopShape).background(Ux.Tile), contentAlignment = Alignment.Center) {
-        Text(OsdText.initials(c.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 80.spx, maxLines = 1)
+        Text(OsdText.initials(c.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, maxLines = 1)
     }
 }
 
@@ -130,10 +132,10 @@ internal fun GameCard(g: GameOfDay, hideScore: Boolean, clock: State<Long>, modi
         val soft = if (f) Ux.OnFocus2 else Ux.Text2
         Column(Modifier.fillMaxSize().padding(horizontal = 30.design, vertical = 32.design), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-                Text(g.league, color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(g.league, color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (g.live) {
                     Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Live))
-                    Text(SportHubLogic.minuteOf(m) ?: D.live, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, softWrap = false)
+                    Text(SportHubLogic.minuteOf(m) ?: D.live, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(24.design)) {
@@ -141,7 +143,7 @@ internal fun GameCard(g: GameOfDay, hideScore: Boolean, clock: State<Long>, modi
                 TeamLine(m.home.orEmpty(), m.homeBadge, m.homeScore.takeIf { scores }, ink)
                 TeamLine(m.away.orEmpty(), m.awayBadge, m.awayScore.takeIf { scores }, ink)
             }
-            Text(gameFooter(D, g, clock.value), color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, lineHeight = 34.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(gameFooter(D, g, clock.value), color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -150,8 +152,8 @@ internal fun GameCard(g: GameOfDay, hideScore: Boolean, clock: State<Long>, modi
 private fun TeamLine(name: String, badge: String?, score: Int?, ink: Color) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
         TeamCrest(name, badge, 56.design)
-        Text(name, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (score != null) Text(score.toString(), color = ink, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 44.spx, maxLines = 1, softWrap = false)
+        Text(name, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (score != null) Text(score.toString(), color = ink, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
     }
 }
 
@@ -170,7 +172,7 @@ private fun sameDay(a: Long, b: Long): Boolean {
     return day(a) == day(b)
 }
 
-private val FeaturedScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Color(0xCC0A0E0D))
+private val FeaturedScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Ux.Veil)
 
 /** Sem jogo hoje: um filme ou série em destaque ocupa o lugar ao lado do último canal. */
 @Composable
@@ -178,12 +180,12 @@ internal fun FeaturedCard(h: HeroItem, modifier: Modifier, onClick: () -> Unit) 
     val D = LocalDs.current
     FocusSurface(onClick = onClick, shape = HomeTopShape, bg = Ux.Card, focusedBg = Ux.Card, focusedScale = 1.02f, ringWidth = 5.design, modifier = modifier) {
         val size = DpSize(420.design, 420.design)
-        if (h.backdrop != null) BackdropImage(h.backdrop, Modifier.fillMaxSize(), decodeSize = size) else if (h.poster != null) ThumbImage(h.poster, h.title, Modifier.fillMaxSize(), radius = 28, decodeSize = size)
+        if (h.backdrop != null) BackdropImage(h.backdrop, Modifier.fillMaxSize(), decodeSize = size) else if (h.poster != null) ThumbImage(h.poster, h.title, Modifier.fillMaxSize(), radius = Radius.CARD, decodeSize = size)
         Box(Modifier.fillMaxSize().background(FeaturedScrim))
         // Texto claro fixo: fica sobre a imagem escurecida, em qualquer tema.
         Column(Modifier.align(Alignment.BottomStart).padding(30.design), verticalArrangement = Arrangement.spacedBy(8.design)) {
-            Text(h.title, color = Color.White, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 34.spx, lineHeight = 40.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(D.tuttoDetails, color = Color(0xFFC9D2CE), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1)
+            Text(h.title, color = Color.White, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(D.tuttoDetails, color = Ux.OnImage2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
 }

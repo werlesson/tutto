@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /**
  * Garde-fou du premier écran : tant que « Qui regarde ? » ou l'assistant n'ont pas répondu, l'application ne reste jamais
@@ -178,15 +179,15 @@ private fun StartupErrorScreen(vm: StartupRecoveryViewModel = hiltViewModel()) {
             var focused by remember { mutableStateOf(false) }
             RequestInitialFocus(r, hasFocus = { focused })
             if (step == ResetConfirmation.Step.IDLE) {
-                Text(t.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, textAlign = TextAlign.Center)
-                Text(t.body, color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center)
-                PillButton(t.retry, vm::retry, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.focusRequester(r).onFocusChanged { focused = it.isFocused })
+                Text(t.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, textAlign = TextAlign.Center)
+                Text(t.body, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
+                PillButton(t.retry, vm::retry, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.focusRequester(r).onFocusChanged { focused = it.isFocused })
                 PillButton(t.reset, { step = ResetConfirmation.onResetPressed(step) })
             } else {
-                Text(t.reset, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, textAlign = TextAlign.Center)
-                Text(ResetConfirmation.body(t, paired), color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center)
+                Text(t.reset, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, textAlign = TextAlign.Center)
+                Text(ResetConfirmation.body(t, paired), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
                 // Le focus par défaut reste sur l'action sûre (Annuler) : un OK réflexe ne détruit rien.
-                PillButton(t.cancel, { step = ResetConfirmation.onCancel(step) }, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.focusRequester(r).onFocusChanged { focused = it.isFocused })
+                PillButton(t.cancel, { step = ResetConfirmation.onCancel(step) }, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.focusRequester(r).onFocusChanged { focused = it.isFocused })
                 PillButton(t.confirmYes, { if (ResetConfirmation.shouldReset(step)) vm.reset() })
             }
         }

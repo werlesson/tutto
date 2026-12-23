@@ -32,7 +32,7 @@ class MediaServerLogicTest {
 
     @Test fun enteteAuthorization_contientAppareilEtJeton_guillemetsRetires() {
         val h = MediaServer.authorization("dev\"1", token = "tok")
-        assertEquals("MediaBrowser Client=\"Ultra TV\", Device=\"Android\", DeviceId=\"dev1\", Version=\"1\", Token=\"tok\"", h)
+        assertEquals("MediaBrowser Client=\"Tutto+\", Device=\"Android\", DeviceId=\"dev1\", Version=\"1\", Token=\"tok\"", h)
         assertFalse(MediaServer.authorization("d").contains("Token"))
     }
 

@@ -24,15 +24,16 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Choix de la minuterie : 30 / 60 / 90 min, fin du programme (si le guide en connaît un), arrêt. */
 @Composable
 fun SleepMenu(X: PlayerExtraStrings, programmeEndMs: Long?, active: Boolean, onPick: (SleepChoice?) -> Unit, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    ModalFocusScope(onBack = onClose, modifier = Modifier.background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
+    ModalFocusScope(onBack = onClose, modifier = Modifier.background(Ux.Scrim), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(min = 620.design), verticalArrangement = Arrangement.spacedBy(18.design), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(X.sleepTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 1)
+            Text(X.sleepTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1)
             PillButton("30 min", { onPick(SleepChoice.Minutes(30)) }, modifier = Modifier.focusRequester(first))
             PillButton("60 min", { onPick(SleepChoice.Minutes(60)) })
             PillButton("90 min", { onPick(SleepChoice.Minutes(90)) })
@@ -48,12 +49,12 @@ fun SleepMenu(X: PlayerExtraStrings, programmeEndMs: Long?, active: Boolean, onP
 fun AreYouThereDialog(X: PlayerExtraStrings, secondsLeft: Int, onStay: () -> Unit, onStop: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    ModalFocusScope(onBack = onStay, modifier = Modifier.background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+    ModalFocusScope(onBack = onStay, modifier = Modifier.background(Ux.Scrim), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.design)) {
-            Text(X.stillThere, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, maxLines = 1)
-            Text(X.sleepStopsIn(secondsLeft), color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1)
+            Text(X.stillThere, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1)
+            Text(X.sleepStopsIn(secondsLeft), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
             Row(horizontalArrangement = Arrangement.spacedBy(24.design)) {
-                PillButton(X.imHere, onStay, bg = Ux.Cta, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
+                PillButton(X.imHere, onStay, bg = Ux.Accent, weight = FontWeight.Bold, modifier = Modifier.focusRequester(first))
                 PillButton(X.sleepNow, onStop)
             }
         }

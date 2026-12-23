@@ -67,6 +67,8 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.i18n.railSwitchSource
 import com.ultratv.tv.nativeapp.i18n.tuttoSpace
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Partes do menu: o que assistir e o que é da pessoa ficam juntos; os ajustes, embaixo. */
 internal enum class RailGroup { MAIN, FOOT }
@@ -239,7 +241,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                 val searchActive = route == "search"
                 FocusSurface(
                     onClick = { if (!searchActive) navController.navigate("search") { launchSingleTop = true } },
-                    shape = RoundedCornerShape(32.design),
+                    shape = RoundedCornerShape(Radius.DIALOG.design),
                     bg = if (searchActive) Ux.Accent else Ux.Surface,
                     focusedScale = 1.05f,
                     ringWidth = 5.design,
@@ -252,7 +254,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                         }
                         if (showLabels) {
                             Spacer(Modifier.width(16.design))
-                            Text(D.searchPill, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx,
+                            Text(D.searchPill, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx,
                                 color = when { focused -> Ux.TextOnLight; searchActive -> Ux.OnAccent; else -> Ux.Text2 }, maxLines = 1, softWrap = false,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.graphicsLayer { alpha = labelAlphaState.value })
                         }
@@ -287,7 +289,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                                     navController.navigateTopLevel(item.route)
                                 } else leaveRail()
                             },
-                            shape = RoundedCornerShape(16.design),
+                            shape = RoundedCornerShape(Radius.ROW.design),
                             // Page ouverte : fond teinté + barre d'accent (plus d'aplat plein) ; le focus garde la pastille claire.
                             bg = if (active) Ux.Accent.copy(alpha = 0.18f) else Color.Transparent,
                             focusedScale = 1.04f,
@@ -308,13 +310,13 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                                     val badge = railBadge(item.route, recCount) { D.railRecordingRunning(it) }
                                     Spacer(Modifier.width(16.design))
                                     Text(
-                                        item.labelD?.invoke(D) ?: item.label(S), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx,
+                                        item.labelD?.invoke(D) ?: item.label(S), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx,
                                         color = when { focused -> Ux.TextOnLight; active -> Ux.Text; else -> Ux.Text2 },
                                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = (if (badge != null) Modifier.weight(1f) else Modifier).padding(end = 12.design).graphicsLayer { alpha = labelAlphaState.value },
                                     )
                                     if (badge != null) Text(
-                                        badge, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx,
+                                        badge, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
                                         color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false,
                                         modifier = Modifier.padding(end = 16.design).graphicsLayer { alpha = labelAlphaState.value },
                                     )
@@ -342,7 +344,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                     Spacer(Modifier.height(16.design))
                     FocusSurface(
                         onClick = { pickingSource = true },
-                        shape = RoundedCornerShape(16.design), bg = Color.Transparent, focusedScale = 1.04f, ringWidth = 5.design,
+                        shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedScale = 1.04f, ringWidth = 5.design,
                         modifier = Modifier.height(56.design).fillMaxWidth().testTag("rail-source"),
                     ) { focused ->
                         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -353,9 +355,9 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                             if (showLabels) {
                                 Spacer(Modifier.width(16.design))
                                 Column(Modifier.graphicsLayer { alpha = labelAlphaState.value }) {
-                                    Text(sources.firstOrNull { it.active }?.name.orEmpty(), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx,
+                                    Text(sources.firstOrNull { it.active }?.name.orEmpty(), fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx,
                                         color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    Text(D.railSwitchSource, fontFamily = Manrope, fontSize = 18.spx, color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false)
+                                    Text(D.railSwitchSource, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false)
                                 }
                             }
                         }
@@ -371,7 +373,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                     // Arrondi = celui de la pastille (24 % de 56) + la marge de 4 : avec 28 et une marge seulement en haut à
                     // gauche, la zone rognait les coins de la pastille (profil « tronqué »).
                     onClick = { profileVm.requestSwitch() }, onLongClick = { if (prof != null) renaming = true },
-                    shape = RoundedCornerShape(18.design), bg = Color.Transparent,
+                    shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent,
                     focusedScale = 1.05f, ringWidth = 5.design,
                     modifier = Modifier.fillMaxWidth().testTag("rail-profile"),
                 ) { focused ->
@@ -380,8 +382,8 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                         if (showLabels) {
                             Spacer(Modifier.width(16.design))
                             Column(Modifier.graphicsLayer { alpha = labelAlphaState.value }, verticalArrangement = Arrangement.spacedBy(2.design)) {
-                                Text(prof?.name ?: D.railProfile, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, softWrap = false)
-                                Text(D.railSwitchProfile, fontFamily = Manrope, fontSize = 22.spx, color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false)
+                                Text(prof?.name ?: D.railProfile, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, softWrap = false)
+                                Text(D.railSwitchProfile, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -430,15 +432,15 @@ private fun SyncPill(
                 drawArc(track, 0f, 360f, false, style = stroke)
                 if (pct > 0) drawArc(accent, -90f, 360f * pct / 100f, false, style = stroke)
             }
-            Text("$pct", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 18.spx, color = Ux.Text, maxLines = 1)
+            Text("$pct", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, color = Ux.Text, maxLines = 1)
         }
         if (showLabels) {
             Spacer(Modifier.width(16.design))
             Column(Modifier.weight(1f).padding(end = 12.design).graphicsLayer { alpha = labelAlpha.value }, verticalArrangement = Arrangement.spacedBy(8.design)) {
                 Row {
-                    Text(syncing, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 20.spx, color = Ux.Text2, maxLines = 1,
+                    Text(syncing, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, color = Ux.Text2, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text("$pct %", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 20.spx, color = Ux.Text2, maxLines = 1)
+                    Text("$pct %", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, color = Ux.Text2, maxLines = 1)
                 }
                 Box(Modifier.fillMaxWidth().height(6.design).clip(RoundedCornerShape(3.design)).background(track)) {
                     Box(Modifier.fillMaxWidth(pct / 100f).height(6.design).background(accent))

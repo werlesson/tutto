@@ -22,6 +22,7 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Largeur de la colonne des noms de chaînes du Guide (réglage par profil). Défaut : Normale, plus large que l'ancienne colonne fixe. */
 enum class GuideNameWidth(val key: String, val tvPx: Int, val touchDp: Int) {
@@ -75,8 +76,8 @@ fun ChannelBigMark(c: ChannelEntity, number: Int?, modifier: Modifier, radius: I
     if (LocalChannelDisplay.current.showLogos) { LogoBox(c.logo, c.title, modifier, radius = radius, pad = pad, bg = bg); return }
     Box(modifier.background(bg, RoundedCornerShape(radius.design)).padding(horizontal = 24.design), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.design)) {
-            if (number != null) androidx.tv.material3.Text(number.toString(), color = Ux.Muted, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touchScale) 22.sp else 40.spx, maxLines = 1)
-            androidx.tv.material3.Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touchScale) 18.sp else 36.spx, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (number != null) androidx.tv.material3.Text(number.toString(), color = Ux.Muted, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touchScale) 22.sp else Txt.TITLE.spx, maxLines = 1)
+            androidx.tv.material3.Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touchScale) 18.sp else Txt.SUBTITLE.spx, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }

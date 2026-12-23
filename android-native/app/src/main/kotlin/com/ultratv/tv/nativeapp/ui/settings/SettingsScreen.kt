@@ -155,6 +155,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import com.ultratv.tv.nativeapp.ui.profile.TechnicalGate
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 private enum class OpenDialog { NONE, ADD_CHOOSER, XTREAM, M3U_URL, STALKER, JELLYFIN, EMBY, PLEX, NAS, MEDIA_FIND, MEDIA_KIND, CLOUD, PHONE, REMOTE, WORKER, SOURCE_ACTIONS, SOURCE_GUIDE, EDIT_SOURCE, WORKER_URL, SHARE, RENAME_DEVICE }
 /** [technicalOnly] : rubrique ENTIÈREMENT technique, masquée au niveau Simple (aucune aujourd'hui : chacune garde au moins un réglage simple). */
@@ -282,17 +284,17 @@ fun SettingsScreen(onNavigate: (String) -> Unit = {}, vm: SettingsViewModel = hi
 internal fun SettingsLevelRow(level: SettingsLevel, onClick: () -> Unit) {
     val D = LocalDs.current
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f,
         modifier = Modifier.fillMaxWidth().padding(bottom = 10.design).testTag(SETTINGS_LEVEL_TAG),
     ) { f ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.design, vertical = 12.design), verticalArrangement = Arrangement.spacedBy(2.design)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(D.settingsLevelLabel, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(D.settingsLevelName(level), color = if (f) Ux.TextOnLight else Ux.Accent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+                Text(D.settingsLevelLabel, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(D.settingsLevelName(level), color = if (f) Ux.TextOnLight else Ux.Accent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
             // Interligne explicite : sans lui, le texte (17 px) prenait celui du style par défaut du thème (près de deux fois sa taille), d'où un grand
             // vide entre les deux lignes. Hauteur libre : la phrase passe sur autant de lignes qu'il faut (langue, taille du texte).
-            Text(D.settingsLevelHint(level), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 17.spx, lineHeight = 23.spx, modifier = Modifier.testTag(SETTINGS_LEVEL_HINT_TAG))
+            Text(D.settingsLevelHint(level), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, modifier = Modifier.testTag(SETTINGS_LEVEL_HINT_TAG))
         }
     }
 }
@@ -335,7 +337,7 @@ internal fun SettingsTvLayout(
                 .focusProperties { enter = { rubFocus[selected] } }.focusGroup()
                 .padding(start = 32.design, end = 32.design, top = 48.design), // même marge que le Direct (72 laissait un vide après le menu)
         ) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, maxLines = 1, modifier = Modifier.padding(bottom = 20.design).testTag(SETTINGS_TITLE_TAG))
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1, modifier = Modifier.padding(bottom = 20.design).testTag(SETTINGS_TITLE_TAG))
             header()
             Column(
                 // Le focus fait défiler (rubrique amenée à l'écran) ; la dernière (« À propos ») reste atteignable.
@@ -345,16 +347,15 @@ internal fun SettingsTvLayout(
             rubs.forEachIndexed { i, r ->
                 val sel = selected == i
                 FocusSurface(
-                    onClick = { onSelect(i) }, shape = RoundedCornerShape(20.design), bg = if (sel) Ux.Cta else Color.Transparent, ringWidth = 0.design, focusedScale = 1.0f,
+                    onClick = { onSelect(i) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.pickBg(sel, Color.Transparent), ringWidth = 0.design, focusedScale = 1.0f,
                     modifier = Modifier.fillMaxWidth().height(76.designT).focusRequester(rubFocus[i]).onFocusChanged { if (it.isFocused && rubFollowsFocus(modalOpen)) onSelect(i) },
                 ) { f ->
-                    val on = f || sel
                     Row(Modifier.fillMaxSize().padding(horizontal = 18.design), verticalAlignment = Alignment.CenterVertically) {
-                        DIcon(r.icon, 28.design, if (on) Ux.TextOnLight else Ux.Text3)
+                        DIcon(r.icon, 28.design, Ux.pickInk(f, sel, Ux.Text3))
                         Spacer(Modifier.width(18.design))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                            Text(r.label, color = if (on) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(r.sub, color = if (on) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 18.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.label, color = Ux.pickInk(f, sel, Ux.Text), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.sub, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -481,14 +482,14 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.design)) {
         providers.forEach { p ->
-            FocusSurface(onClick = { selected = p; dialog = OpenDialog.SOURCE_ACTIONS }, shape = RoundedCornerShape(26.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(112.design)) { f ->
+            FocusSurface(onClick = { selected = p; dialog = OpenDialog.SOURCE_ACTIONS }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(112.design)) { f ->
                 Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(60.design).clip(RoundedCornerShape(16.design)).background(if (p.active) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(60.design).clip(RoundedCornerShape(Radius.ROW.design)).background(if (p.active) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
                         DIcon(when (p.kind) { "XTREAM", "STALKER", "JELLYFIN", "EMBY", "PLEX", "NAS" -> Icons.Monitor; "M3U_LOCAL" -> Icons.File; else -> Icons.List }, 30.design, if (p.active) Ux.OnAccent else Ux.White)
                     }
                     Spacer(Modifier.width(24.design))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                        Text(p.name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(p.name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val cloudTag = when {
                             p.kind != "XTREAM" && p.kind != "M3U" && p.kind != "STALKER" -> null
                             vm.cloudIdOf(p.id) != null -> C.cloudShared(vm.sharedWith(p.id).coerceAtLeast(1))
@@ -500,18 +501,18 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
                             value = if (com.ultratv.tv.nativeapp.data.mediaserver.MediaServer.isMediaKind(p.kind) || com.ultratv.tv.nativeapp.data.nas.Nas.isNasKind(p.kind)) runCatching { vm.mediaCounts(p.id) }.getOrNull() else null
                         }
                         val meta = listOfNotNull(kindName(S.wiz, p.kind) ?: (if (p.kind == "STALKER") D.kindStalker else D.unsupportedSource), cloudTag, if (p.id in disabledIds) D.sourceDisabled else null, if (p.active) D.active else null, if (p.active && counts.live > 0) D.channels(counts.live) else null, libCounts?.let { D.mlibCounts(it.first, it.second) }).joinToString(" · ")
-                        Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(D.edit, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+                    Text(D.edit, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
             }
         }
         // « Ajouter une source » : carte en pointillés de la maquette.
-        FocusSurface(onClick = { dialog = OpenDialog.ADD_CHOOSER }, shape = RoundedCornerShape(22.design), bg = Color.Transparent, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(96.design).border(2.design, Ux.Line, RoundedCornerShape(22.design))) { f ->
+        FocusSurface(onClick = { dialog = OpenDialog.ADD_CHOOSER }, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(96.design).border(2.design, Ux.Line, RoundedCornerShape(Radius.ROW.design))) { f ->
             Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically) {
                 DIcon("M12 5v14M5 12h14", 28.design, if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.5f)
                 Spacer(Modifier.width(20.design))
-                Text(D.addSource, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1)
+                Text(D.addSource, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -536,25 +537,25 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
         if (AdvancedSettings.visible(up0, AdvancedRow.WORKER_URL)) PrefRow(D.workerUrlTitle, hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase)).substringAfter("://")) { dialog = OpenDialog.WORKER_URL }
         if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) PrefRow(com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current.openDashboard, "", hint = hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase)).substringAfter("://")) { ctx.openInBrowser(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase)) }
     }
-    if (paired && connWarn) Text("⚠ " + C.connectionWarning, color = Ux.Err, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, modifier = Modifier.padding(horizontal = 8.design, vertical = 6.design))
+    if (paired && connWarn) Text("⚠ " + C.connectionWarning, color = Ux.Err, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, modifier = Modifier.padding(horizontal = 8.design, vertical = 6.design))
     // « Tableau de bord » : adresse en clair + QR à scanner avec le téléphone (le Worker choisi par l'utilisateur, sinon celui par défaut).
     if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         val dashQr = com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.dashboardQrTarget(workerBase, paired)
         val dashBody: @Composable () -> Unit = {
             com.ultratv.tv.nativeapp.ui.design.QrCode(dashQr, 132.design)
             Column(verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(if (paired) D.dashboardTitle else D.dashboardSendTitle, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 2)
-                Text(hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase)).substringAfter("://"), color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (paired) D.dashboardScan else D.dashboardSendHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 2)
+                Text(if (paired) D.dashboardTitle else D.dashboardSendTitle, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 2)
+                Text(hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase)).substringAfter("://"), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (paired) D.dashboardScan else D.dashboardSendHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
             }
         }
         if (paired) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.design)).background(Ux.SurfaceDeep).padding(24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) { dashBody() }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) { dashBody() }
         } else {
             // Sans compte : la carte est focusable ; OK lance l'envoi depuis le téléphone (même appel que « Depuis le téléphone »).
             com.ultratv.tv.nativeapp.ui.design.FocusSurface(
                 onClick = { vm.startWebSend(phoneReceived, stalkerFailed) },
-                shape = RoundedCornerShape(26.design), bg = Ux.SurfaceDeep, focusedScale = 1.0f,
+                shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.SurfaceDeep, focusedScale = 1.0f,
                 modifier = Modifier.fillMaxWidth(),
             ) { _ ->
                 Row(Modifier.fillMaxWidth().padding(24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) { dashBody() }
@@ -759,11 +760,11 @@ private fun SyncPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, onNav
     // en liste (libellé et description en entier) au lieu de quatre cartes côte à côte tronquées.
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     if (touch) {
-        Text(subtitle, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx)
-        PillButton(D.syncNow, { panes.syncNow() }, heightPx = 64, hPadPx = 32, fontPx = 22, weight = FontWeight.Bold, iconPath = "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", bg = Ux.Surface2)
+        Text(subtitle, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
+        PillButton(D.syncNow, { panes.syncNow() }, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, weight = FontWeight.Bold, iconPath = "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", bg = Ux.Surface2)
     } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
         Box(Modifier.weight(1f)) { PaneTitle(D.rubSync, subtitle) }
-        PillButton(D.syncNow, { panes.syncNow() }, heightPx = 64, hPadPx = 32, fontPx = 22, weight = FontWeight.Bold, iconPath = "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", bg = Ux.Surface2)
+        PillButton(D.syncNow, { panes.syncNow() }, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, weight = FontWeight.Bold, iconPath = "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5", bg = Ux.Surface2)
     }
     GroupLabel(D.whenToUpdate)
     val modes = listOf("auto" to (D.modeAuto to D.modeAutoDesc), "launch" to (D.modeLaunch to D.modeLaunchDesc), "scheduled" to (D.modeScheduled to D.modeScheduledDesc(p.syncHour)), "manual" to (D.modeManual to D.modeManualDesc))
@@ -819,8 +820,8 @@ private fun ContentRow(icon: String, label: String, meta: String, on: Boolean, o
             DIcon(icon, 28.design, if (f) Ux.TextOnLight else Ux.Text)
             Spacer(Modifier.width(20.design))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
-                Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Switch(on, inverted = f)
         }
@@ -1062,7 +1063,7 @@ private fun LanguagesPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         if (AdvancedSettings.visible(p, AdvancedRow.INCLUDE_UNKNOWN)) SwitchPrefRow(D.includeUnknown, p.includeUnknownLang) { panes.setIncludeUnknown(it) }
     }
     // Les langues masquées ne sont pas chargées : plus rapide, moins de mémoire.
-    androidx.tv.material3.Text(D.langHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 4)
+    androidx.tv.material3.Text(D.langHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 4)
     if (uiLang) ChoiceDialog(D.appLanguage, AppLang.entries.map { it.code to D.langName(it) }, p.language, { app.setLanguage(it); uiLang = false }, { uiLang = false })
     if (picker) LanguagePickerDialog(counts.filter { it.lang.isNotEmpty() && it.lang != "MULTI" }.sortedByDescending { it.n }.map { it.lang to it.n }, selected.toSet(), { panes.setLanguages(it.sorted().joinToString(",")) }, { picker = false })
 }
@@ -1074,9 +1075,9 @@ fun LanguagePickerDialog(languages: List<Pair<String, Int>>, selected: Set<Strin
     val fallback = listOf("fr", "en", "ar", "es", "de", "pt", "it", "tr", "nl", "el").map { it to 0 }
     val items = languages.ifEmpty { fallback }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.responsiveWidth(760).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
-            Text(D.contentLanguages, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, modifier = Modifier.padding(bottom = 8.design))
-            Text(D.langHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 3, modifier = Modifier.padding(bottom = 8.design))
+        Column(Modifier.responsiveWidth(760).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
+            Text(D.contentLanguages, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, modifier = Modifier.padding(bottom = 8.design))
+            Text(D.langHiddenNotLoaded, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, modifier = Modifier.padding(bottom = 8.design))
             androidx.compose.foundation.lazy.LazyColumn(Modifier.height(600.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 item { LangRow(D.allLanguages, "", selected.isEmpty()) { onChange(emptySet()) } }
                 items(items.size, key = { items[it].first }) { i ->
@@ -1091,10 +1092,10 @@ fun LanguagePickerDialog(languages: List<Pair<String, Int>>, selected: Set<Strin
 
 @Composable
 private fun LangRow(label: String, count: String, on: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(68.designT)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(68.designT)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, modifier = Modifier.weight(1f))
-            if (count.isNotEmpty()) Text(count, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.weight(1f))
+            if (count.isNotEmpty()) Text(count, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
             Spacer(Modifier.width(16.design))
             Switch(on, inverted = f)
         }
@@ -1140,11 +1141,11 @@ private fun AboutPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app:
         )
     }
     // Attribution exigée par les conditions d'utilisation de l'API TMDB.
-    androidx.tv.material3.Text(D.tmdbAttribution, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 3)
+    androidx.tv.material3.Text(D.tmdbAttribution, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
     // Sources des données : l'adresse est affichée en clair (sur TV un lien ne s'ouvre pas forcément) ; les lignes sont
     // focalisables, ce qui fait défiler la page à la télécommande.
     Spacer(Modifier.height(8.design))
-    androidx.tv.material3.Text(D.dataSources, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx)
+    androidx.tv.material3.Text(D.dataSources, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
     SettingsCard {
         PrefRow("TMDB", "themoviedb.org") { }
         PrefRow("Fanart.tv", "fanart.tv") { }

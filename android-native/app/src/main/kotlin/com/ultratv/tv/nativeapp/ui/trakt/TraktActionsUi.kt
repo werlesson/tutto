@@ -104,6 +104,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Œuvre affichée par la fiche (titre du catalogue, déjà nettoyé). */
 data class TraktTarget(val isShow: Boolean, val providerId: Long, val remoteId: String, val title: String, val year: Int?)
@@ -217,9 +219,9 @@ internal fun TraktMovieActionsRow(
         modifier, horizontalArrangement = Arrangement.spacedBy(20.design), verticalArrangement = Arrangement.spacedBy(16.design),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        PillButton(watchlistLabel, onWatchlist, heightPx = 64, fontPx = 22, iconPath = BOOKMARK, iconFill = inWatchlist)
-        PillButton(watchedLabel, onWatched, heightPx = 64, fontPx = 22, iconPath = Icons.Check)
-        PillButton(rateLabel, onRate, heightPx = 64, fontPx = 22, iconPath = STAR, iconFill = rated)
+        PillButton(watchlistLabel, onWatchlist, heightPx = 64, fontPx = Txt.CAPTION, iconPath = BOOKMARK, iconFill = inWatchlist)
+        PillButton(watchedLabel, onWatched, heightPx = 64, fontPx = Txt.CAPTION, iconPath = Icons.Check)
+        PillButton(rateLabel, onRate, heightPx = 64, fontPx = Txt.CAPTION, iconPath = STAR, iconFill = rated)
     }
 }
 
@@ -301,13 +303,13 @@ private fun TraktSeriesDialog(
     val refs = remember(eps) { eps.map { EpisodeRef(it.season, it.episode) }.distinct() }
     val seasonSeen = refs.isNotEmpty() && refs.all { it.key in st.episodes }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.widthIn(min = 560.design, max = 980.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-            Text("Trakt", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1)
+        Column(Modifier.widthIn(min = 560.design, max = 980.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
+            Text("Trakt", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
             ActionRow(if (st.inWatchlist) D.traktRemoveWatchlist else D.traktAddWatchlist, BOOKMARK, st.inWatchlist) { vm.toggleWatchlist(D) }
             ActionRow(ratingLabel(D, st.rating), STAR, st.rating != null, onClick = onRate)
             if (season != null && refs.isNotEmpty()) {
                 ActionRow(if (seasonSeen) D.traktSeasonUnwatched(season) else D.traktSeasonWatched(season), Icons.Check, seasonSeen) { vm.setEpisodes(D, refs, !seasonSeen) }
-                Text(D.traktEpisodesHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.design))
+                Text(D.traktEpisodesHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.design))
                 LazyColumn(Modifier.heightIn(max = 520.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                     val sortedEps = eps.sortedBy { it.episode }
                     val epKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(sortedEps) { "${it.season}:${it.episode}:${it.remoteId}" }
@@ -325,10 +327,10 @@ private fun TraktSeriesDialog(
 
 @Composable
 private fun ActionRow(label: String, icon: String, on: Boolean, compact: Boolean = false, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(16.design), bg = if (on) Ux.Surface2 else Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(if (compact) 64.design else 76.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (on) Ux.Surface2 else Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(if (compact) 64.design else 76.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
             DIcon(icon, 26.design, if (f) Ux.TextOnLight else if (on) Ux.Accent else Ux.Text3, strokeWidth = 2.6f, fill = on && icon != Icons.Check)
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -361,7 +363,7 @@ fun TraktSettingsSection(vm: TraktSettingsViewModel = hiltViewModel()) {
             SwitchPrefRow(D.traktAutoWatched, st.prefs.autoWatched, hint = if (st.prefs.autoWatched) D.traktAutoWatchedHintOn else D.traktAutoWatchedHint) { vm.setAutoWatched(it) }
         }
         if (st.lists.isNotEmpty()) {
-            Text(D.traktListsHome + " · " + D.traktListsHomeHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.design))
+            Text(D.traktListsHome + " · " + D.traktListsHomeHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.design))
             com.ultratv.tv.nativeapp.ui.design.SettingsCard {
                 for (l in st.lists) SwitchPrefRow(l.name, l.id !in st.prefs.hiddenLists) { vm.setListVisible(l.id, it) }
             }

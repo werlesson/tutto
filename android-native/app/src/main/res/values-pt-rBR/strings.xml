@@ -26,7 +26,7 @@
     <string name="ds_resume_episode">Continuar %1$s</string>
     <string name="ds_play_episode_label">Assistir %1$s</string>
     <string name="ds_watched_label">assistido</string>
-    <string name="ds_remaining_min">%1$s min restantes</string>
+    <string name="ds_remaining_min">faltam %1$s min</string>
     <string name="ds_key_space">Espaço</string>
     <string name="ds_key_voice">Voz</string>
     <string name="ds_key_delete">Apagar</string>
@@ -236,7 +236,7 @@
     <string name="ds_all_chip">Todos</string>
     <string name="ds_no_movies">Nenhum filme ainda — seu catálogo ainda está carregando.</string>
     <string name="ds_no_series">Nenhuma série ainda — seu catálogo ainda está carregando.</string>
-    <string name="ds_p_tracks">Faixas</string>
+    <string name="ds_p_tracks">Áudio</string>
     <string name="ds_p_display">Exibição</string>
     <string name="ds_p_record">Gravar</string>
     <string name="ds_p_channels">Canais</string>
@@ -921,7 +921,7 @@
     <string name="pex_then_word">A seguir</string>
     <string name="pex_audio_pill">Áudio</string>
     <string name="pex_settings_pill">Configurações</string>
-    <string name="pex_sleep_pill">Timer para dormir</string>
+    <string name="pex_sleep_pill">Timer</string>
     <string name="pex_banner_hint">"◀ ▶ Controles  ·  OK Canais  ·  ▲ ▼ Trocar"</string>
     <string name="pex_sleep_title">Timer de desligamento</string>
     <string name="pex_sleep_end_of_programme">Fim do programa</string>
@@ -1400,12 +1400,12 @@
     <string name="str_no_series">Nenhuma série — adicione um provedor em Configurações e sincronize de novo.</string>
     <string name="str_player_sleep">Soneca</string>
     <string name="str_player_stats">Estatísticas</string>
-    <string name="str_player_tracks">Faixas</string>
+    <string name="str_player_tracks">Áudio</string>
     <string name="str_player_display">Exibição</string>
     <string name="str_player_external">Player externo</string>
     <string name="str_player_cast">Transmitir</string>
     <string name="str_player_record">Gravar</string>
-    <string name="str_player_aspect">Proporção</string>
+    <string name="str_player_aspect">Imagem</string>
     <string name="str_player_speed">Velocidade</string>
     <string name="str_player_zap_hint">▲ ▼ para trocar de canal</string>
     <string name="str_search_placeholder">Digite para pesquisar canais, filmes, séries…</string>
@@ -1509,7 +1509,7 @@
     <string name="mob_volume">Volume</string>
     <string name="mob_pip">Janela flutuante</string>
     <string name="mob_channels">Canais</string>
-    <string name="mob_tracks">Faixas</string>
+    <string name="mob_tracks">Áudio</string>
     <string name="mob_from_start">Do início</string>
     <string name="mob_sleep">Soneca</string>
     <string name="mob_languages_label">Idiomas</string>

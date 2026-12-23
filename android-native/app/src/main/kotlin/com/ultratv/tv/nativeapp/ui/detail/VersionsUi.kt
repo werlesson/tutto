@@ -70,6 +70,7 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import kotlinx.coroutines.delay
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /*
  * Versions d'un titre : rangée « Version · N disponibles » et panneau « Toutes les versions », communs aux fiches film et série.
@@ -171,7 +172,7 @@ internal fun VersionGroup(
 ) {
     val D = LocalDs.current
     Column(modifier.testTag("dt-versions"), verticalArrangement = Arrangement.spacedBy(10.vd)) {
-        Text(D.versionsTitle(v.count), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.vs, maxLines = 1, softWrap = false)
+        Text(D.versionsTitle(v.count), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
         // Une seule rangée sur TV (jamais de retour à la ligne : une puce passait sous l'écran) ; le nombre de puces est réglé par
         // [buildVersionsUi] (emplacements), leur largeur par [chipMaxWidth]. En tactile, la rangée passe à la ligne.
         val content: @Composable () -> Unit = {
@@ -182,7 +183,7 @@ internal fun VersionGroup(
         }
         if (LocalTouch.current) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
         else Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.design)) { content() }
-        if (note != null) Text(note, color = Ux.Text3, fontFamily = Manrope, fontSize = 16.vs, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (note != null) Text(note, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.vs, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -204,14 +205,14 @@ private fun VersionChip(c: VersionUi, selected: Boolean, onClick: () -> Unit, ma
             // sa version courte (la langue seule) quand elle tient ; sinon « … ».
             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
             val density = androidx.compose.ui.platform.LocalDensity.current
-            val dStyle = TextStyle(fontFamily = Manrope, fontSize = 16.vs, fontWeight = FontWeight.Medium)
+            val dStyle = TextStyle(fontFamily = Manrope, fontSize = Txt.CAPTION.vs, fontWeight = FontWeight.Medium)
             val avail = with(density) { maxWidth.toPx() - (if (selected) (22.vd + 12.vd).toPx() else 0f) }
             val detail = remember(c, selected, maxWidth, density, dStyle) {
                 chipDetail(c) { measurer.measure(it, dStyle, softWrap = false, maxLines = 1).size.width <= avail }
             }
             Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.Center) {
-                Text(c.quality, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 21.vs, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                if (detail.isNotBlank()) Text(detail, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Medium, fontSize = 16.vs, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text(c.quality, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (detail.isNotBlank()) Text(detail, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Medium, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -229,7 +230,7 @@ private fun AllVersionsChip(label: String, onClick: () -> Unit) {
         modifier = Modifier.heightIn(min = 64.vd).testTag("dt-version-all"),
     ) { f ->
         Box(Modifier.heightIn(min = 64.vd).padding(horizontal = 22.vd), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.vs, maxLines = 1, softWrap = false)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -248,9 +249,9 @@ internal fun VersionPanel(v: VersionsUi, titleLine: String, seriesNoun: Boolean,
                 .padding(horizontal = if (touch) 20.dp else 56.design, vertical = if (touch) 24.dp else 54.design),
             verticalArrangement = Arrangement.spacedBy(10.vd),
         ) {
-            Text(titleLine, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 20.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.versionPanelTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 38.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.versionPanelCount(v.count, seriesNoun), color = Ux.Text3, fontFamily = Manrope, fontSize = 20.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(titleLine, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.versionPanelTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.versionPanelCount(v.count, seriesNoun), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val listState = rememberLazyListState()
             val selectedIdx = remember(v) { v.all.indexOfFirst { it.remoteId == v.selectedRemoteId }.coerceAtLeast(0) }
             val reqs = remember(v) { v.all.associate { it.remoteId to FocusRequester() } }
@@ -272,7 +273,7 @@ internal fun VersionPanel(v: VersionsUi, titleLine: String, seriesNoun: Boolean,
                     PanelRow(r, selected = r.remoteId == v.selectedRemoteId, onClick = { onPick(r.remoteId) }, modifier = Modifier.focusRequester(reqs.getValue(r.remoteId)))
                 }
             }
-            Text(D.versionPanelHint(seriesNoun), color = Ux.Text3, fontFamily = Manrope, fontSize = 18.vs, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(D.versionPanelHint(seriesNoun), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.vs, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -290,15 +291,15 @@ private fun PanelRow(r: VersionUi, selected: Boolean, onClick: () -> Unit, modif
             Box(Modifier.size(22.vd)) { if (selected) DIcon(Icons.Check, 22.vd, if (f) Ux.TextOnLight else Ux.AccentInk, strokeWidth = 2.6f) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.vd)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.vd)) {
-                    Text(r.quality, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.vs, maxLines = 1, softWrap = false)
+                    Text(r.quality, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
                     if (r.audio != null) Box(Modifier.clip(RoundedCornerShape(8.vd)).background(if (f) Ux.TextOnLight.copy(alpha = 0.12f) else Ux.Surface2).padding(horizontal = 10.vd, vertical = 2.vd)) {
-                        Text(r.audio, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.vs, maxLines = 1, softWrap = false)
+                        Text(r.audio, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
                     }
                 }
-                if (r.detail.isNotBlank()) Text(r.detail, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 19.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (r.detail.isNotBlank()) Text(r.detail, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.vs, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (r.seen != null) Text(r.seen, color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.vs, maxLines = 1, softWrap = false)
-            else if (r.duration != null) Text(r.duration, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 19.vs, maxLines = 1, softWrap = false)
+            if (r.seen != null) Text(r.seen, color = if (f) Ux.TextOnLight else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
+            else if (r.duration != null) Text(r.duration, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.vs, maxLines = 1, softWrap = false)
         }
     }
 }

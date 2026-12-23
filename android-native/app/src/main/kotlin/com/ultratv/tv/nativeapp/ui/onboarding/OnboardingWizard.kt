@@ -97,6 +97,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Règle d'affichage de l'assistant : première ouverture ET aucune playlist (ou assistant en cours). */
 internal fun shouldShowOnboarding(hasSeenOnboarding: Boolean, providerCount: Int, started: Boolean = false): Boolean =
@@ -241,12 +243,12 @@ private fun Stepper(W: WizardStrings, step: Step) {
                     contentAlignment = Alignment.Center,
                 ) {
                     if (past) DIcon(Icons.Check, 20.design, Ux.Text, strokeWidth = 3f)
-                    else Text("${i + 1}", fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx,
+                    else Text("${i + 1}", fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx,
                         color = if (current) Ux.Text else Ux.Text3)
                 }
                 if (!touch || current) {
                     Spacer(Modifier.width(12.design))
-                    Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else 22.spx,
+                    Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx,
                         color = if (current) Ux.Text else Ux.Text3, maxLines = 1)
                 }
             }
@@ -274,7 +276,7 @@ private fun PrimaryCta(label: String, iconPath: String, fillIcon: Boolean, onCli
     RequestInitialFocus(requester, hasFocus = { focused })
     FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(44.design),
+        shape = RoundedCornerShape(50),
         bg = Ux.Surface,
         modifier = Modifier.height(88.design).focusRequester(requester).onFocusChanged { focused = it.isFocused },
     ) { f ->
@@ -283,7 +285,7 @@ private fun PrimaryCta(label: String, iconPath: String, fillIcon: Boolean, onCli
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (fillIcon) { DIcon(iconPath, 28.design, if (f) Ux.TextOnLight else Ux.Text, fill = true); Spacer(Modifier.width(16.design)) }
-            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 32.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, color = if (f) Ux.TextOnLight else Ux.Text)
             if (!fillIcon) { Spacer(Modifier.width(16.design)); DIcon(iconPath, 28.design, if (f) Ux.TextOnLight else Ux.Text, strokeWidth = 2.5f) }
         }
     }
@@ -291,21 +293,21 @@ private fun PrimaryCta(label: String, iconPath: String, fillIcon: Boolean, onCli
 
 @Composable
 private fun SecondaryButton(label: String, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(36.design), bg = Ux.Surface, modifier = Modifier.height(72.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.Surface, modifier = Modifier.height(72.design)) { f ->
         Box(Modifier.padding(horizontal = 36.design).height(72.design), contentAlignment = Alignment.Center) {
-            Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+            Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, color = if (f) Ux.TextOnLight else Ux.Text)
         }
     }
 }
 
 @Composable
 private fun Eyebrow(text: String) =
-    Text(text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 3.sp, color = Ux.AccentInk)
+    Text(text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 3.sp, color = Ux.AccentInk)
 
 /** Taille du titre : 84 px de la maquette, réduite pour tenir sur UNE ligne si le texte est long. */
-internal fun fitTitleSizePx(text: String, basePx: Int = 84, maxWidthPx: Int = 1180): Int {
+internal fun fitTitleSizePx(text: String, basePx: Int = Txt.DISPLAY, maxWidthPx: Int = 1180): Int {
     val estimated = text.length * basePx * 0.56f
-    return if (estimated <= maxWidthPx) basePx else (basePx * maxWidthPx / estimated).toInt().coerceAtLeast(40)
+    return if (estimated <= maxWidthPx) basePx else (basePx * maxWidthPx / estimated).toInt().coerceAtLeast(Txt.TITLE)
 }
 
 // ───────────────────────── Étape 1 : Bienvenue ─────────────────────────
@@ -337,7 +339,7 @@ private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Uni
                     color = Ux.Text, maxLines = 1, softWrap = false,
                     modifier = Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true),
                 )
-                Text(W.welcomeTagline, fontFamily = Manrope, fontSize = 32.spx, lineHeight = 45.spx,
+                Text(W.welcomeTagline, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx,
                     color = Ux.Text2, modifier = Modifier.responsiveWidth(820))
             }
             Column(verticalArrangement = Arrangement.spacedBy(20.design)) {
@@ -360,11 +362,11 @@ private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Uni
 @Composable
 private fun Bullet(icon: String, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(52.design).clip(RoundedCornerShape(12.design)).background(Ux.Surface), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(52.design).clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Surface), contentAlignment = Alignment.Center) {
             DIcon(icon, 28.design, Ux.Text)
         }
         Spacer(Modifier.width(20.design))
-        Text(text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 28.spx, color = Ux.Text)
+        Text(text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, color = Ux.Text)
     }
 }
 
@@ -392,16 +394,16 @@ private fun PreviewGrid(raw: String, modifier: Modifier) {
                     val i = r * 3 + c
                     val (t, sub) = tiles.getOrElse(i) { "" to "" }
                     Column(
-                        Modifier.weight(1f).height(220.design).clip(RoundedCornerShape(20.design))
+                        Modifier.weight(1f).height(220.design).clip(RoundedCornerShape(Radius.ROW.design))
                             .background(when (tones[i]) { 2 -> Ux.Accent; 1 -> Ux.Surface2; else -> Ux.Surface })
                             .padding(20.design),
                         verticalArrangement = Arrangement.spacedBy(8.design, Alignment.Bottom),
                     ) {
                         if (i == 0) Box(Modifier.width(64.design).height(8.design).clip(RoundedCornerShape(4.design)).background(Ux.Accent))
                         if (i == 4) DIcon(Icons.Play, 40.design, Ux.White, fill = true)
-                        Text(t, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx,
+                        Text(t, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
                             color = Ux.White, maxLines = 1)
-                        if (sub.isNotEmpty()) Text(sub, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
+                        if (sub.isNotEmpty()) Text(sub, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                     }
                 }
             }
@@ -491,9 +493,9 @@ private fun SourceStep(W: WizardStrings, onAdded: () -> Unit, onXtreamAdded: (Lo
         Column(verticalArrangement = Arrangement.spacedBy(16.design)) {
             Eyebrow(W.stepLabel.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), 2))
             Text(W.sourceTitle, fontFamily = Sora, fontWeight = FontWeight.Bold,
-                fontSize = fitTitleSizePx(W.sourceTitle, basePx = 72).spx, color = Ux.Text, maxLines = 1, softWrap = false,
+                fontSize = fitTitleSizePx(W.sourceTitle, basePx = Txt.DISPLAY).spx, color = Ux.Text, maxLines = 1, softWrap = false,
                 modifier = Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true))
-            Text(W.sourceSubtitle, fontFamily = Manrope, fontSize = 30.spx, color = Ux.Text2)
+            Text(W.sourceSubtitle, fontFamily = Manrope, fontSize = Txt.BODY.spx, color = Ux.Text2)
         }
         Spacer(Modifier.height(40.design))
         // Trois cartes par ligne : six types de source sur TV / box.
@@ -556,19 +558,19 @@ private fun SourceCard(modifier: Modifier, icon: String, title: String, desc: St
     if (first) RequestInitialFocus(requester, hasFocus = { focused })
     FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(28.design),
+        shape = RoundedCornerShape(Radius.CARD.design),
         modifier = modifier.height(280.design)
             .then(if (first) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { focused = it.isFocused },
     ) { f ->
         Column(Modifier.fillMaxSize().padding(36.design), verticalArrangement = Arrangement.SpaceBetween) {
             Box(
-                Modifier.size(72.design).clip(RoundedCornerShape(18.design)).background(if (f) Ux.Accent else Ux.Surface2),
+                Modifier.size(72.design).clip(RoundedCornerShape(Radius.ROW.design)).background(if (f) Ux.Accent else Ux.Surface2),
                 contentAlignment = Alignment.Center,
             ) { DIcon(icon, 38.design, if (f) Ux.OnAccent else Ux.Text) }
             Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
-                Text(title, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 34.spx, color = if (f) Ux.TextOnLight else Ux.Text)
-                Text(desc, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, color = if (f) Ux.OnFocus2 else Ux.Text3)
+                Text(title, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+                Text(desc, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, color = if (f) Ux.OnFocus2 else Ux.Text3)
             }
         }
     }
@@ -601,13 +603,13 @@ private fun ReadyStep(W: WizardStrings, vm: OnboardingViewModel, onWatch: () -> 
             }
             Column(verticalArrangement = Arrangement.spacedBy(20.design)) {
                 Eyebrow(W.stepLabel.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), 3))
-                Text(W.readyTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 84.spx, color = Ux.Text, maxLines = 1, softWrap = false)
+                Text(W.readyTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, color = Ux.Text, maxLines = 1, softWrap = false)
                 val f = failure
                 if (f != null) {
-                    Text(LocalStrings.current.sync.messageFor(f.kind), fontFamily = Manrope, fontSize = 30.spx, lineHeight = 42.spx,
+                    Text(LocalStrings.current.sync.messageFor(f.kind), fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx,
                         color = Ux.Err, modifier = Modifier.responsiveWidth(820))
                 } else {
-                    Text(W.readyBody, fontFamily = Manrope, fontSize = 32.spx, lineHeight = 45.spx, color = Ux.Text2, modifier = Modifier.responsiveWidth(820))
+                    Text(W.readyBody, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx, color = Ux.Text2, modifier = Modifier.responsiveWidth(820))
                 }
             }
             Row(Modifier.padding(top = 8.design), verticalAlignment = Alignment.CenterVertically) {
@@ -624,18 +626,18 @@ private fun ReadyStep(W: WizardStrings, vm: OnboardingViewModel, onWatch: () -> 
 @Composable
 private fun SummaryCard(W: WizardStrings, s: SourceSummary?, percent: Int?, loading: Boolean, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design),
+        modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(48.design),
         verticalArrangement = Arrangement.spacedBy(28.design),
     ) {
-        Text(W.yourSource, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = 2.2.sp, color = Ux.Text3)
+        Text(W.yourSource, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.2.sp, color = Ux.Text3)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(64.design).clip(RoundedCornerShape(16.design)).background(Ux.Surface2), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(64.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.Surface2), contentAlignment = Alignment.Center) {
                 DIcon(when (s?.kind) { "XTREAM" -> Icons.Monitor; "M3U_LOCAL" -> Icons.File; else -> Icons.Link }, 34.design, Ux.Text)
             }
             Spacer(Modifier.width(20.design))
             Column(verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(s?.name ?: "…", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 32.spx, color = Ux.Text, maxLines = 1)
-                Text(kindLabel(W, s?.kind), fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3)
+                Text(s?.name ?: "…", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, color = Ux.Text, maxLines = 1)
+                Text(kindLabel(W, s?.kind), fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3)
             }
         }
         Box(Modifier.fillMaxWidth().height(2.design).background(Ux.Surface2))
@@ -646,10 +648,10 @@ private fun SummaryCard(W: WizardStrings, s: SourceSummary?, percent: Int?, load
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.design)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(W.epgGuide, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text2)
-                Text(if (loading) (percent?.let { "$it %" } ?: W.epgLoading) else W.epgReady, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text2)
+                Text(W.epgGuide, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text2)
+                Text(if (loading) (percent?.let { "$it %" } ?: W.epgLoading) else W.epgReady, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text2)
             }
-            Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(5.design)).background(Ux.Surface2)) {
+            Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface2)) {
                 val frac = if (!loading) 1f else ((percent ?: 0) / 100f).coerceIn(0f, 1f)
                 Box(Modifier.fillMaxWidth(frac).height(10.design).background(Ux.Accent))
             }
@@ -668,8 +670,8 @@ private fun kindLabel(W: WizardStrings, kind: String?) = when (kind) {
 @Composable
 private fun Stat(modifier: Modifier, value: Int?, label: String) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.design)) {
-        Text(value?.let { String.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), "%,d", it) } ?: "—", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, color = Ux.Text, maxLines = 1)
-        Text(label, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3)
+        Text(value?.let { String.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), "%,d", it) } ?: "—", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, color = Ux.Text, maxLines = 1)
+        Text(label, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3)
     }
 }
 
@@ -689,13 +691,13 @@ private fun LanguagesStep(pid: Long, vm: OnboardingViewModel, onDone: () -> Unit
     }
     val touchLang = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     Column(if (touchLang) Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()) else Modifier.fillMaxSize(), verticalArrangement = if (touchLang) Arrangement.Top else Arrangement.Center) {
-        Text(D.langQuestion, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touchLang) 28.sp else 64.spx, color = Ux.Text, maxLines = 1)
+        Text(D.langQuestion, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touchLang) 28.sp else Txt.DISPLAY.spx, color = Ux.Text, maxLines = 1)
         Spacer(Modifier.height(16.design))
-        Text(D.langHelp, fontFamily = Manrope, fontSize = if (touchLang) 15.sp else 28.spx, color = Ux.Text2)
+        Text(D.langHelp, fontFamily = Manrope, fontSize = if (touchLang) 15.sp else Txt.BODY.spx, color = Ux.Text2)
         Spacer(Modifier.height(40.design))
         val l = langs
         if (l == null) {
-            Text(D.langLoading, fontFamily = Manrope, fontSize = 28.spx, color = Ux.Text3)
+            Text(D.langLoading, fontFamily = Manrope, fontSize = Txt.BODY.spx, color = Ux.Text3)
         } else {
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(if (touchLang) 10.dp else 20.design), verticalArrangement = Arrangement.spacedBy(if (touchLang) 10.dp else 20.design)) {
                 LangTile(D.allLanguages, "", selected.isEmpty()) { selected = emptySet() }
@@ -713,11 +715,11 @@ private fun LanguagesStep(pid: Long, vm: OnboardingViewModel, onDone: () -> Unit
 
 @Composable
 private fun LangTile(label: String, count: String, on: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.design), bg = if (on) Ux.Surface2 else Ux.Surface, modifier = (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) Modifier.width(150.dp).height(64.dp) else Modifier.width(260.design).height(112.design))) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (on) Ux.Surface2 else Ux.Surface, modifier = (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) Modifier.width(150.dp).height(64.dp) else Modifier.width(260.design).height(112.design))) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, color = if (f) Ux.TextOnLight else Ux.Text)
-                if (count.isNotEmpty()) Text(count, fontFamily = Manrope, fontSize = 22.spx, color = if (f) Ux.OnFocus2 else Ux.Text3)
+                Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, color = if (f) Ux.TextOnLight else Ux.Text)
+                if (count.isNotEmpty()) Text(count, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = if (f) Ux.OnFocus2 else Ux.Text3)
             }
             if (on) DIcon(Icons.Check, 32.design, if (f) Ux.TextOnLight else Ux.Accent, strokeWidth = 2.5f)
         }

@@ -54,6 +54,8 @@ import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Réglages › Affichage › Chaînes sur l'écran d'accueil Android TV (TV seulement) : chaque chaîne s'active d'un clic
@@ -81,11 +83,11 @@ internal fun TvChannelsDialog(
 
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 720.design, max = 980.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.widthIn(min = 720.design, max = 980.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            Text(D.tvChannelsLabel, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.tvChannelsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
+            Text(D.tvChannelsLabel, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.tvChannelsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
             Column(Modifier.heightIn(max = 600.design).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 TvHomeChannel.entries.forEachIndexed { i, c ->
                     val needsSport = c == TvHomeChannel.SPORT_LIVE && !sportOn
@@ -96,18 +98,18 @@ internal fun TvChannelsDialog(
                         onClick = { if (!needsSport) update(choice.toggled(c)) },
                     )
                 }
-                Text(D.tvChannelsCategories, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, modifier = Modifier.padding(top = 10.design))
-                Text(D.tvChannelsCategoriesHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(D.tvChannelsCategories, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.padding(top = 10.design))
+                Text(D.tvChannelsCategoriesHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 for (ref in choice.categoriesFor(providerId)) {
                     ToggleLine(label = names[ref.categoryId] ?: ref.categoryId, hint = null, on = true, onClick = { update(choice.withoutCategory(ref)) })
                 }
                 if (providerId != null && choice.categoriesFor(providerId).size < TvChannelsChoice.MAX_CATEGORIES) {
-                    PillButton(D.tvChannelsAddCategory, { picking = true }, heightPx = 60, hPadPx = 30, fontPx = 22)
+                    PillButton(D.tvChannelsAddCategory, { picking = true }, heightPx = 60, hPadPx = 30, fontPx = Txt.CAPTION)
                 }
             }
             Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(D.resetDefault, { update(TvChannelsChoice.DEFAULT) }, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(D.resetDefault, { update(TvChannelsChoice.DEFAULT) }, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }
@@ -125,13 +127,13 @@ internal fun TvChannelsDialog(
 @Composable
 private fun ToggleLine(label: String, hint: String?, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
         modifier = modifier.fillMaxWidth().height(if (hint == null) 68.designT else 88.designT),
     ) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(label, color = if (f) Ux.TextOnLight else if (on) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 18.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else if (on) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(14.design))
             Switch(on, inverted = f)

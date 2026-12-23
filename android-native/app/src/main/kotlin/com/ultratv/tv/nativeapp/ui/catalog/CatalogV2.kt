@@ -60,6 +60,8 @@ import com.ultratv.tv.nativeapp.ui.design.PosterImage
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Catalogue Films / Séries, disposition TV de la nouvelle interface (maquettes « Films ») : onglets de catégories,
@@ -129,7 +131,7 @@ internal fun CatalogRowsTv(
             val listKeys = androidx.compose.runtime.remember(list) { list?.let { l -> com.ultratv.tv.nativeapp.ui.common.uniqueKeys(l) { it.id } }.orEmpty() }
             Column(verticalArrangement = Arrangement.spacedBy(18.design)) {
                 Text(
-                    labelOf(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    labelOf(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 72.design, end = 96.design),
                 )
                 if (list == null) { SkeletonRow(false); return@Column }
@@ -145,11 +147,11 @@ internal fun CatalogRowsTv(
                     }
                     if (list.size >= ROW_SIZE_TV) item(key = "more-${c.remoteId}") {
                         FocusSurface(
-                            onClick = { onSeeAll(c.remoteId) }, shape = RoundedCornerShape(20.design), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp,
+                            onClick = { onSeeAll(c.remoteId) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp,
                             modifier = Modifier.width(200.design).height(300.design),
                         ) { f ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(seeAllLabel, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx)
+                                Text(seeAllLabel, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx)
                             }
                         }
                     }
@@ -181,24 +183,24 @@ private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.design), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    featured.uppercase(), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 15.spx, letterSpacing = 0.5.sp, maxLines = 1,
+                    featured.uppercase(), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(Ux.Accent).padding(horizontal = 12.design, vertical = 5.design),
                 )
-                if (hero.meta.isNotBlank()) Text(hero.meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1)
+                if (hero.meta.isNotBlank()) Text(hero.meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
-            Text(hero.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 68.spx, lineHeight = 70.spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(hero.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             hero.synopsis?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 33.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
-                FocusSurface(onClick = onWatch, shape = CircleShape, bg = Ux.Cta, focusedBg = Ux.Accent, focusedScale = 1f, ringWidth = 0.dp, modifier = Modifier.height(60.design)) { f ->
+                FocusSurface(onClick = onWatch, shape = CircleShape, bg = Ux.Accent, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(60.design)) { f ->
                     Row(
                         Modifier.height(60.design).padding(horizontal = 30.design), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.design),
                     ) {
-                        val ink = if (f) Color.White else Ux.TextOnLight
+                        val ink = Ux.primaryInk(f)
                         DIcon(Icons.Play, 22.design, ink, fill = true)
-                        Text(watch, color = ink, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1, softWrap = false)
+                        Text(watch, color = ink, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
                     }
                 }
                 extra()
@@ -222,7 +224,7 @@ internal fun PosterCellTv(
 ) {
     val anim = LocalAnimations.current
     var f by remember { mutableStateOf(false) }
-    val outline = Ux.Cta
+    val outline = Ux.Accent
     // Focalisée : dessinée au-dessus de ses voisines (grille, rangée), sinon l'affiche suivante recouvre son contour agrandi.
     Column(modifier.zIndex(if (f) 1f else 0f).onFocusChanged { f = it.hasFocus }, verticalArrangement = Arrangement.spacedBy(10.design)) {
         Box(
@@ -239,19 +241,19 @@ internal fun PosterCellTv(
                 },
         ) {
             FocusSurface(
-                onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.Tone, focusedBg = Ux.Tone, focusedScale = 1f, ringWidth = 0.dp,
+                onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Tone, focusedBg = Ux.Tone, focusedScale = 1f, ringWidth = 0.dp,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(Modifier.fillMaxSize()) {
                     PosterImage(
-                        item.poster, item.title, Modifier.fillMaxSize(), radius = 20, kind = kind,
+                        item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
                         decodeSize = imageWidth?.let { DpSize(it, it * 1.5f) },
                     )
                     com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang, modifier = Modifier.align(Alignment.TopStart).padding(10.design))
                     if (item.watched) WatchedBadge(Modifier.align(Alignment.BottomEnd).padding(8.design))
                     if (item.progress > 0f) Box(
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 14.design, vertical = 12.design).height(5.design)
-                            .clip(RoundedCornerShape(3.design)).background(Color(0x80000000)),
+                            .clip(RoundedCornerShape(3.design)).background(Ux.VeilSoft),
                     ) { Box(Modifier.fillMaxHeight().fillMaxWidth(item.progress.coerceIn(0f, 1f)).background(Ux.Accent)) }
                 }
             }
@@ -261,8 +263,8 @@ internal fun PosterCellTv(
             if (f) {
                 val meta = remember(item.year, item.rating) { listOfNotNull(item.year?.toString(), item.rating?.let { "★ %.1f".format(java.util.Locale.ROOT, it) }).joinToString(" · ") }
                 Text(
-                    if (meta.isEmpty()) item.title else "${item.title} · $meta", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 18.spx,
-                    lineHeight = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 26.design),
+                    if (meta.isEmpty()) item.title else "${item.title} · $meta", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx,
+                    lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 26.design),
                 )
             }
         }

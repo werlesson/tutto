@@ -69,7 +69,7 @@ fun ProvideUiScale(content: @Composable () -> Unit) {
     // composition (LocalWindowInfo.containerSize renvoie 0 ici).
     val edges = if (tv) com.ultratv.tv.nativeapp.ui.design.Ux.screenEdges.fraction else 0f
     // Marge des bords : couleur de fond du thème (pas de cadre sombre autour d'un thème clair).
-    val frame = if (edges > 0f) com.ultratv.tv.nativeapp.ui.design.Ux.Bg else androidx.compose.ui.graphics.Color(0xFF0A0A0C)
+    val frame = if (edges > 0f) com.ultratv.tv.nativeapp.ui.design.Ux.Bg else com.ultratv.tv.nativeapp.ui.design.DarkPalette.bg
     androidx.compose.foundation.layout.BoxWithConstraints(
         androidx.compose.ui.Modifier.fillMaxSize().background(frame),
     ) {

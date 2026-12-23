@@ -50,6 +50,7 @@ import com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import com.ultratv.tv.nativeapp.ui.movies.Skeleton
 import kotlinx.coroutines.delay
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Nombre d'essais (toutes les 50 ms) de la demande de focus initial des états de fiche. */
 private const val STATE_FOCUS_ATTEMPTS = 30
@@ -121,17 +122,17 @@ private fun StateMessage(touch: Boolean, message: String, retryLabel: String?, b
     ) {
         Text(
             message, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            fontSize = if (touch) 20.sp else 44.spx, lineHeight = if (touch) 26.sp else 56.spx,
+            fontSize = if (touch) 20.sp else Txt.TITLE.spx, lineHeight = if (touch) 26.sp else Txt.line(Txt.TITLE).spx,
             modifier = Modifier.then(if (touch) Modifier.fillMaxWidth() else Modifier.widthIn(max = 1100.design)),
         )
         if (touch) Column(Modifier.fillMaxWidth().widthIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (retryLabel != null) PillButton(retryLabel, onRetry, Modifier.fillMaxWidth().testTag("dt-state-retry"), heightPx = 96, fontPx = 30, bg = Ux.Cta)
-            PillButton(backLabel, onBack, Modifier.fillMaxWidth().testTag("dt-state-back"), heightPx = 96, fontPx = 30)
+            if (retryLabel != null) PillButton(retryLabel, onRetry, Modifier.fillMaxWidth().testTag("dt-state-retry"), heightPx = 96, fontPx = Txt.BODY, bg = Ux.Accent)
+            PillButton(backLabel, onBack, Modifier.fillMaxWidth().testTag("dt-state-back"), heightPx = 96, fontPx = Txt.BODY)
         } else Row(horizontalArrangement = Arrangement.spacedBy(20.design), verticalAlignment = Alignment.CenterVertically) {
             if (retryLabel != null) {
-                PillButton(retryLabel, onRetry, firstMod.testTag("dt-state-retry"), heightPx = 64, fontPx = 22, bg = Ux.Cta, ringWidth = 4.design)
-                PillButton(backLabel, onBack, Modifier.testTag("dt-state-back"), heightPx = 64, fontPx = 22, ringWidth = 4.design)
-            } else PillButton(backLabel, onBack, firstMod.testTag("dt-state-back"), heightPx = 64, fontPx = 22, ringWidth = 4.design)
+                PillButton(retryLabel, onRetry, firstMod.testTag("dt-state-retry"), heightPx = 64, fontPx = Txt.CAPTION, bg = Ux.Accent, ringWidth = 4.design)
+                PillButton(backLabel, onBack, Modifier.testTag("dt-state-back"), heightPx = 64, fontPx = Txt.CAPTION, ringWidth = 4.design)
+            } else PillButton(backLabel, onBack, firstMod.testTag("dt-state-back"), heightPx = 64, fontPx = Txt.CAPTION, ringWidth = 4.design)
         }
     }
 }
@@ -146,7 +147,7 @@ fun EpisodesEmptyState(loading: Boolean, error: SyncErrorKind?, onRetry: () -> U
     val touch = LocalTouch.current
     val S = LocalStrings.current
     val D = LocalDs.current
-    val bodySize = if (touch) 14.sp else 24.spx
+    val bodySize = if (touch) 14.sp else Txt.CAPTION.spx
     if (loading || error == null) {
         Text(
             if (loading) S.detailLoading else S.seriesNoEpisodes, color = Ux.Text3, fontFamily = Manrope, fontSize = bodySize,
@@ -155,11 +156,11 @@ fun EpisodesEmptyState(loading: Boolean, error: SyncErrorKind?, onRetry: () -> U
         return
     }
     Column(modifier.testTag("dt-episodes-empty"), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 12.design)) {
-        Text(D.episodesLoadError, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 16.sp else 28.spx)
+        Text(D.episodesLoadError, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 16.sp else Txt.BODY.spx)
         Text(S.sync.messageFor(error), color = Ux.Text3, fontFamily = Manrope, fontSize = bodySize)
         PillButton(
             D.retry, onRetry, Modifier.testTag("dt-episodes-retry").then(if (touch) Modifier.fillMaxWidth() else Modifier),
-            heightPx = if (touch) 96 else 52, fontPx = if (touch) 30 else 18, bg = Ux.Cta, ringWidth = 4.design,
+            heightPx = if (touch) 96 else 52, fontPx = if (touch) 30 else Txt.CAPTION, bg = Ux.Accent, ringWidth = 4.design,
         )
     }
 }
@@ -211,22 +212,22 @@ fun LockedDetailPanel(lock: DetailLock, title: String, onUnlock: () -> Unit, onB
         ) {
             Text(
                 title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                fontSize = if (touch) 22.sp else 48.spx, lineHeight = if (touch) 28.sp else 60.spx,
+                fontSize = if (touch) 22.sp else Txt.HEADLINE.spx, lineHeight = if (touch) 28.sp else Txt.line(Txt.HEADLINE).spx,
                 modifier = Modifier.testTag("dt-lock-title").then(if (touch) Modifier.fillMaxWidth() else Modifier.widthIn(max = 1100.design)),
             )
             Text(
                 if (pin) S.parentalLockedTitle else D.detailHiddenForProfile, color = Ux.Text3, fontFamily = Manrope, textAlign = TextAlign.Center,
-                fontSize = if (touch) 16.sp else 28.spx,
+                fontSize = if (touch) 16.sp else Txt.BODY.spx,
                 modifier = if (touch) Modifier.fillMaxWidth() else Modifier.widthIn(max = 1100.design),
             )
             if (touch) Column(Modifier.fillMaxWidth().widthIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (pin) PillButton(S.parentalUnlock, onUnlock, Modifier.fillMaxWidth().testTag("dt-lock-unlock"), heightPx = 96, fontPx = 30, bg = Ux.Cta)
-                PillButton(M.a11yBack, onBack, Modifier.fillMaxWidth().testTag("dt-lock-back"), heightPx = 96, fontPx = 30)
+                if (pin) PillButton(S.parentalUnlock, onUnlock, Modifier.fillMaxWidth().testTag("dt-lock-unlock"), heightPx = 96, fontPx = Txt.BODY, bg = Ux.Accent)
+                PillButton(M.a11yBack, onBack, Modifier.fillMaxWidth().testTag("dt-lock-back"), heightPx = 96, fontPx = Txt.BODY)
             } else Row(horizontalArrangement = Arrangement.spacedBy(20.design), verticalAlignment = Alignment.CenterVertically) {
                 if (pin) {
-                    PillButton(S.parentalUnlock, onUnlock, firstMod.testTag("dt-lock-unlock"), heightPx = 64, fontPx = 22, bg = Ux.Cta, ringWidth = 4.design)
-                    PillButton(M.a11yBack, onBack, Modifier.testTag("dt-lock-back"), heightPx = 64, fontPx = 22, ringWidth = 4.design)
-                } else PillButton(M.a11yBack, onBack, firstMod.testTag("dt-lock-back"), heightPx = 64, fontPx = 22, ringWidth = 4.design)
+                    PillButton(S.parentalUnlock, onUnlock, firstMod.testTag("dt-lock-unlock"), heightPx = 64, fontPx = Txt.CAPTION, bg = Ux.Accent, ringWidth = 4.design)
+                    PillButton(M.a11yBack, onBack, Modifier.testTag("dt-lock-back"), heightPx = 64, fontPx = Txt.CAPTION, ringWidth = 4.design)
+                } else PillButton(M.a11yBack, onBack, firstMod.testTag("dt-lock-back"), heightPx = 64, fontPx = Txt.CAPTION, ringWidth = 4.design)
             }
         }
     }

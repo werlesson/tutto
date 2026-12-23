@@ -97,6 +97,8 @@ import com.ultratv.tv.nativeapp.ui.parental.PinPromptDialog
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Rubrique Replay : choix de la chaîne (chaînes à archive de la source active, filtrables par catégorie), du jour (aujourd'hui,
@@ -223,7 +225,7 @@ private fun ReplayTvContent(
 
     Column(Modifier.fillMaxSize().padding(start = 48.design, end = 48.design, top = 40.design, bottom = 24.design)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(D.replayNav, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 1)
+            Text(D.replayNav, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1)
             Spacer(Modifier.weight(1f))
             if (st.categories.isNotEmpty()) {
                 val name = if (st.category == ReplayRubric.ALL) D.replayAllChannels else st.categories.firstOrNull { it.id == st.category }?.name.orEmpty()
@@ -232,7 +234,7 @@ private fun ReplayTvContent(
                     modifier = Modifier.height(52.designT).testTag("replay-category"),
                 ) { f ->
                     Row(Modifier.padding(horizontal = 22.design).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(D.replayCategory + " · " + name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 20.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 520.design))
+                        Text(D.replayCategory + " · " + name, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 520.design))
                     }
                 }
             }
@@ -255,12 +257,12 @@ private fun ReplayTvContent(
                 val c = cs.channel
                 if (c == null) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(D.replayPickChannel, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx)
+                        Text(D.replayPickChannel, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                        Text(c.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        Text(D.replayArchiveDays(archiveDaysOf(c)), color = Ux.Text3, fontFamily = Manrope, fontSize = 18.spx, maxLines = 1)
+                        Text(c.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(D.replayArchiveDays(archiveDaysOf(c)), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                     }
                     Spacer(Modifier.height(14.design))
                     LazyRow(Modifier.fillMaxWidth().focusRestorer().focusGroup().testTag("replay-days"), horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(vertical = 6.design)) {
@@ -271,7 +273,7 @@ private fun ReplayTvContent(
                     }
                     Spacer(Modifier.height(14.design))
                     if (cs.rows.isEmpty()) {
-                        Text(D.replayNoProgrammes, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, modifier = Modifier.padding(top = 24.design))
+                        Text(D.replayNoProgrammes, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, modifier = Modifier.padding(top = 24.design))
                     } else {
                         LazyColumn(Modifier.fillMaxSize().focusRestorer().focusGroup().testTag("replay-programmes"), verticalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(vertical = 8.design)) {
                             itemsIndexed(cs.rows, key = { _, r -> r.prog.startMs }, contentType = { _, _ -> "prog" }) { _, r ->
@@ -290,15 +292,15 @@ private fun ReplayTvContent(
 private fun ReplayChannelRow(c: ChannelEntity, locked: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val D = LocalDs.current
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(18.design), bg = if (selected) Ux.NowTint else Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.02f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (selected) Ux.NowTint else Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.02f, ringWidth = 0.dp,
         modifier = modifier.fillMaxWidth().height(84.designT),
     ) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-            LogoBox(c.logo, c.title, Modifier.size(56.design), radius = 12, pad = 4, bg = if (f) Color(0xFFE4E4E7) else Ux.Tile, decodeSize = DpSize(56.design, 56.design))
+            LogoBox(c.logo, c.title, Modifier.size(56.design), radius = Radius.TILE, pad = 4, bg = if (f) Ux.TileOnFocus else Ux.Tile, decodeSize = DpSize(56.design, 56.design))
             Column(Modifier.weight(1f)) {
                 val num = if (c.num > 0 && com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) "${c.num} · " else ""
-                Text((if (locked) "🔒 " else "") + num + c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 21.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(D.replayArchiveDays(archiveDaysOf(c)), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 16.spx, maxLines = 1)
+                Text((if (locked) "🔒 " else "") + num + c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.replayArchiveDays(archiveDaysOf(c)), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -311,7 +313,7 @@ private fun ReplayDayChip(label: String, selected: Boolean, modifier: Modifier, 
         modifier = modifier.height(50.designT),
     ) { f ->
         Row(Modifier.padding(horizontal = 22.design).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = when { f -> Ux.TextOnLight; selected -> Ux.OnAccent; else -> Ux.Text }, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.spx, maxLines = 1)
+            Text(label, color = when { f -> Ux.TextOnLight; selected -> Ux.OnAccent; else -> Ux.Text }, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -320,26 +322,26 @@ private fun ReplayDayChip(label: String, selected: Boolean, modifier: Modifier, 
 private fun ReplayProgrammeRow(r: ReplayRow, D: DesignStrings, onClick: () -> Unit) {
     val p = r.prog
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(18.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 0.dp,
         modifier = Modifier.fillMaxWidth().heightIn(min = 96.designT),
     ) { f ->
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.design, vertical = 14.design).alpha(if (r.playable) 1f else 0.45f),
             verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(20.design),
         ) {
-            Text(EpgClock.hm(p.startMs), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, modifier = Modifier.width(96.design))
+            Text(EpgClock.hm(p.startMs), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.width(96.design))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                Text(p.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
-                    Text(EpgClock.range(p.startMs, p.endMs) + " · " + D.replayMinutes(ReplayUrls.durationMinutes(p)), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 16.spx, maxLines = 1)
+                    Text(EpgClock.range(p.startMs, p.endMs) + " · " + D.replayMinutes(ReplayUrls.durationMinutes(p)), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                     val badge = when { !r.playable -> D.replayUnavailable; r.onNow -> D.replayOnNow; else -> null }
                     if (badge != null) Text(
-                        badge, color = if (r.playable) Ux.OnAccent else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.spx, maxLines = 1,
+                        badge, color = if (r.playable) Ux.OnAccent else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(if (r.playable) Ux.Accent else Ux.Button).padding(horizontal = 10.design, vertical = 3.design),
                     )
                 }
                 val desc = p.description?.trim().orEmpty()
-                if (desc.isNotEmpty()) Text(desc, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 16.spx, lineHeight = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (desc.isNotEmpty()) Text(desc, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (r.playable) DIcon(Icons.Play, 26.design, if (f) Ux.TextOnLight else Ux.Text2)
         }
@@ -389,7 +391,7 @@ private fun ReplayTouchContent(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(14.dp)).background(Ux.Card).clickable { onOpen(ch) }.padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    LogoBox(ch.logo, ch.title, Modifier.size(44.dp), radius = 10, pad = 3, bg = Ux.Tile, decodeSize = DpSize(44.dp, 44.dp))
+                    LogoBox(ch.logo, ch.title, Modifier.size(44.dp), radius = Radius.TILE, pad = 3, bg = Ux.Tile, decodeSize = DpSize(44.dp, 44.dp))
                     Column(Modifier.weight(1f)) {
                         Text((if (channelKey(ch) in locked) "🔒 " else "") + ch.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(D.replayArchiveDays(archiveDaysOf(ch)), color = Ux.Text3, fontFamily = Manrope, fontSize = 12.sp, maxLines = 1)

@@ -33,6 +33,8 @@ import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Diagnostic (maquette Diagnostic.dc.html) : ce que l'app a mesuré (appareil, connexion) et les réglages automatiques appliqués. */
 @Composable
@@ -48,8 +50,8 @@ fun DiagnosticScreen(panes: SettingsPanesViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize().padding(start = 72.design, end = 96.design, top = 54.design), verticalArrangement = Arrangement.spacedBy(32.design)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
-                Text(D.diagnostic, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, maxLines = 1)
-                Text("Tutto+ ${com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME} · ${D.diagnosticHint}", color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.diagnostic, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1)
+                Text("Tutto+ ${com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME} · ${D.diagnosticHint}", color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                 PillButton(D.reevaluate, { panes.adaptive.reevaluate() }, bg = Ux.Surface2)
@@ -62,7 +64,7 @@ fun DiagnosticScreen(panes: SettingsPanesViewModel = hiltViewModel()) {
                 D.processor to "${i.cores} " + D.cores + " · " + (if (i.is64Bit) "64" else "32") + " bits",
                 D.hwDecoders to codecs, D.screen to "${i.screenWidth}×${i.screenHeight}", "Android" to "${i.sdk}",
             ))
-            Card(Modifier.weight(1f), D.connection, when (ad.quality) { NetQuality.POOR -> D.qPoor; NetQuality.FAIR -> D.qFair; NetQuality.GOOD -> D.qGood; NetQuality.EXCELLENT -> D.qExcellent }, Color(0xFF15803D), listOf(
+            Card(Modifier.weight(1f), D.connection, when (ad.quality) { NetQuality.POOR -> D.qPoor; NetQuality.FAIR -> D.qFair; NetQuality.GOOD -> D.qGood; NetQuality.EXCELLENT -> D.qExcellent }, Ux.Accent, listOf(
                 D.type to when (n.type) { NetType.ETHERNET -> "Ethernet"; NetType.WIFI -> "Wi-Fi"; NetType.MOBILE -> D.mobile; NetType.OTHER -> "—"; NetType.NONE -> "—" },
                 D.measuredRate to (n.measuredKbps?.let { "%.0f Mb/s".format(java.util.Locale.ROOT, it / 1000f) } ?: "—"),
                 D.latency to (n.ttfbMs?.let { "$it ms" } ?: "—"), D.cuts to "${n.rebuffersRecent}", D.metered to if (n.metered) D.yes else D.no,
@@ -81,15 +83,15 @@ fun DiagnosticScreen(panes: SettingsPanesViewModel = hiltViewModel()) {
 
 @Composable
 private fun Card(modifier: Modifier, title: String, badge: String, badgeColor: Color, rows: List<Pair<String, String>>) {
-    Column(modifier.clip(RoundedCornerShape(28.design)).background(Ux.Surface).padding(32.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
+    Column(modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Surface).padding(32.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(title.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
-            Box(Modifier.clip(RoundedCornerShape(20.design)).background(badgeColor).padding(horizontal = 16.design, vertical = 6.design)) { Text(badge.uppercase(), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1) }
+            Text(title.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
+            Box(Modifier.clip(RoundedCornerShape(Radius.ROW.design)).background(badgeColor).padding(horizontal = 16.design, vertical = 6.design)) { Text(badge.uppercase(), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
         }
         rows.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 8.design), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, modifier = Modifier.weight(1f))
-                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(v, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

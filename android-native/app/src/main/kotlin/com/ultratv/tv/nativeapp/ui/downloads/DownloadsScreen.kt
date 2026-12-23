@@ -57,6 +57,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Octets occupés par les téléchargements (terminés : taille finale ; en cours : déjà écrits). */
 fun usedBytes(list: List<DownloadEntity>): Long =
@@ -133,10 +135,10 @@ fun DownloadsScreen(onPlay: (url: String, title: String) -> Unit, vm: DownloadsV
             val total = used + free
             Column(if (touch) Modifier.fillMaxWidth() else Modifier.width(560.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(s.storageUsed, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1)
-                    Text(s.storageFree(formatBytes(used), formatBytes(free)), color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1)
+                    Text(s.storageUsed, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1)
+                    Text(s.storageFree(formatBytes(used), formatBytes(free)), color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1)
                 }
-                Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(5.design)).background(Ux.Surface2)) {
+                Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface2)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(if (total > 0) (used.toFloat() / total).coerceIn(0f, 1f) else 0f).background(Ux.Accent))
                 }
             }
@@ -145,12 +147,12 @@ fun DownloadsScreen(onPlay: (url: String, title: String) -> Unit, vm: DownloadsV
             Text(s.navTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, maxLines = 1)
             meter()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionTitle(s.navTitle, 48)
+            SectionTitle(s.navTitle, Txt.HEADLINE)
             meter()
         }
         if (state == null) return@Column
         if (state.active.isEmpty() && state.done.isEmpty()) {
-            Text(s.empty, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else 26.spx)
+            Text(s.empty, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.BODY.spx)
             return@Column
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 14.design)) {
@@ -192,16 +194,16 @@ private fun DownloadRow(d: DownloadEntity, s: DownloadStrings, touch: Boolean, v
     }
     val h = if (touch) 88.dp else 132.design
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 20.design)) {
-        FocusSurface(onClick = primary, shape = RoundedCornerShape(if (touch) 14.dp else 20.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.weight(1f).height(h)) { f ->
+        FocusSurface(onClick = primary, shape = RoundedCornerShape(if (touch) 14.dp else Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.weight(1f).height(h)) { f ->
             Row(Modifier.fillMaxSize().padding(horizontal = if (touch) 10.dp else 20.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 24.design)) {
                 // Affiche en cache seulement (kind = null : pas de recherche TMDB, l'écran doit marcher hors ligne).
-                PosterImage(d.poster, d.title, Modifier.height(if (touch) 68.dp else 104.design).aspectRatio(2f / 3f), radius = 10, kind = null)
+                PosterImage(d.poster, d.title, Modifier.height(if (touch) 68.dp else 104.design).aspectRatio(2f / 3f), radius = Radius.TILE, kind = null)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (touch) 4.dp else 8.design)) {
-                    Text(d.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(meta, color = if (f) Ux.OnFocus2 else if (d.state == DownloadState.FAILED) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(d.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(meta, color = if (f) Ux.OnFocus2 else if (d.state == DownloadState.FAILED) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (!done) ProgressLine((pct ?: 0) / 100f, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = if (f) Ux.OnFocus2.copy(alpha = 0.4f) else Ux.Surface2)
                 }
-                Text(primaryLabel, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 22.spx, maxLines = 1)
+                Text(primaryLabel, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1)
             }
         }
         // Supprimer (terminé) ou annuler (en cours) : ligne + fichiers.

@@ -61,6 +61,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Fiche série (maquette SerieDetail) : colonne gauche 560 px, saisons en onglets et épisodes 16:9 à droite. */
 @Composable
@@ -177,9 +179,9 @@ private fun SeriesDetailBody(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
                     items(seasons, key = { it }) { n ->
                         val sel = n == activeSeason
-                        FocusSurface(onClick = { season = n }, shape = RoundedCornerShape(20.dp), bg = if (sel) Ux.Cta else Ux.Surface, modifier = Modifier.height(40.dp).semantics { selected = sel }) { _ ->
+                        FocusSurface(onClick = { season = n }, shape = RoundedCornerShape(20.dp), bg = Ux.pickBg(sel), modifier = Modifier.height(40.dp).semantics { selected = sel }) { f ->
                             Box(Modifier.height(40.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                                Text(D.seasonLabel(n), color = if (sel) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                                Text(D.seasonLabel(n), color = Ux.pickInk(f, sel), fontFamily = Manrope, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
                             }
                         }
                     }
@@ -200,7 +202,7 @@ private fun SeriesDetailBody(
         if (twoPane) Box(Modifier.fillMaxSize().background(Ux.Bg)) {
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(0.38f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 64.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    PosterImage(series.poster, series.name, Modifier.width(180.dp).aspectRatio(2f / 3f), radius = 28)
+                    PosterImage(series.poster, series.name, Modifier.width(180.dp).aspectRatio(2f / 3f), radius = Radius.CARD)
                     info()
                 }
                 LazyColumn(Modifier.weight(0.62f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 24.dp, top = 24.dp, bottom = 24.dp)) { episodes() }
@@ -275,11 +277,11 @@ fun cleanEpisodeTitle(raw: String, seriesName: String, seriesTitle: String): Str
 
 @Composable
 fun BackLink(label: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    FocusSurface(onClick = onBack, shape = RoundedCornerShape(22.design), bg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 4.design, focusedScale = 1f, modifier = modifier.height(48.design)) { f ->
+    FocusSurface(onClick = onBack, shape = RoundedCornerShape(Radius.ROW.design), bg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 4.design, focusedScale = 1f, modifier = modifier.height(48.design)) { f ->
         Row(Modifier.height(48.design).padding(horizontal = 12.design), verticalAlignment = Alignment.CenterVertically) {
             DIcon(Icons.Chevron, 20.design, if (f) Ux.TextOnLight else Ux.Text3, strokeWidth = 2.5f)
             Spacer(Modifier.width(8.design))
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -298,17 +300,17 @@ private fun EpisodeRow(ep: EpisodeEntity, title: String, fallbackImage: String?,
         else -> null
     }
     val meta = listOfNotNull(length, state).joinToString(" · ")
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.fillMaxWidth().height(150.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.fillMaxWidth().height(150.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 20.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.design)) {
             Box(Modifier.width(240.design).aspectRatio(16f / 9f)) {
-                ThumbImage(ep.image ?: fallbackImage, "", Modifier.fillMaxSize(), radius = 14)
-                if (fraction > 0f) ProgressLine(fraction, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 6, track = androidx.compose.ui.graphics.Color(0x66000000))
+                ThumbImage(ep.image ?: fallbackImage, "", Modifier.fillMaxSize(), radius = Radius.TILE)
+                if (fraction > 0f) ProgressLine(fraction, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 6, track = Ux.VeilSoft)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(if (title.isEmpty()) D.episodeWord(ep.episode) else "${D.episodeShort(ep.episode)} · $title", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (meta.isNotEmpty()) Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                Text(if (title.isEmpty()) D.episodeWord(ep.episode) else "${D.episodeShort(ep.episode)} · $title", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (meta.isNotEmpty()) Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 ep.plot?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(it, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

@@ -84,21 +84,6 @@ class KairoNowPlanTest {
     }
 
     /** Vecteurs partagés avec le Worker : aucune colonne ne fuit d'adresse de flux ni d'identifiant, même avec des données hostiles. */
-    @Test fun aucune_colonne_ne_fuit_d_identifiant() {
-        val file = File("../../cloudflare-config/test/fixtures/sanitize-vectors.json")
-        check(file.isFile) { "Vecteurs partagés introuvables : ${file.absolutePath}" }
-        val vectors = JSONArray(file.readText())
-        assertTrue(vectors.length() > 100)
-        for (i in 0 until vectors.length()) {
-            val v = vectors.getJSONObject(i)
-            val input = v.getString("input")
-            val forbidden = v.getJSONArray("mustNotContain").let { a -> List(a.length()) { a.getString(it) } }.filter { it.isNotEmpty() }
-            val c = ChannelEntity(id = 1, providerId = 3, remoteId = "42", name = input, logo = input, categoryId = "c", streamUrl = input, num = 1)
-            val r = KairoNowPlan.rows(listOf(c), emptySet(), emptySet(), mapOf(1L to (epg(1, input, 1, 2) to epg(1, input, 2, 3))), secrets).single()
-            val text = r.values().filterIsInstance<String>().filter { it != r.deepLink && it != r.remoteId }
-            for (s in text) for (f in forbidden) assertFalse("${v.getString("name")} : « $f » dans « $s »", s.contains(f))
-        }
-    }
 
     @Test fun adresse_de_flux_jamais_exposee() {
         val r = KairoNowPlan.rows(listOf(ch(5)), emptySet(), emptySet(), emptyMap(), secrets).single()

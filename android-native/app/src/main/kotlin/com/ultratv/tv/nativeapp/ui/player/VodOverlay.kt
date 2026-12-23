@@ -61,6 +61,10 @@ import com.ultratv.tv.nativeapp.ui.design.ThumbImage
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import kotlinx.coroutines.delay
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
+import com.ultratv.tv.nativeapp.i18n.tuttoPause
+import com.ultratv.tv.nativeapp.i18n.tuttoPlay
 
 /**
  * Surcouche des films et épisodes (télécommande), disposition de la nouvelle interface (maquettes « Lecteur film » et
@@ -74,14 +78,14 @@ import kotlinx.coroutines.delay
  */
 private val P = DarkPalette
 
-private val DOCK_BG = Color(0x1FF4F5F7)
-private val PILL_EDGE = Color(0x59F4F5F7)
-private val TRACK = Color(0x2EF4F5F7)
-private val BUFFERED = Color(0x4DF4F5F7)
-private val MARK = Color(0x73FF8088)
-private val CARD_BG = Color(0xEB1C2029)
-private val TOP_SCRIM = Brush.verticalGradient(listOf(Color(0x990A0C10), Color.Transparent))
-private val BOTTOM_SCRIM = Brush.verticalGradient(0f to Color.Transparent, 0.2f to Color(0xBD0A0C10), 1f to Color(0xBD0A0C10))
+private val DOCK_BG: Color get() = Ux.VeilStrong
+private val PILL_EDGE: Color get() = Ux.GlassEdge
+private val TRACK: Color get() = Ux.Glass
+private val BUFFERED: Color get() = Ux.GlassEdge
+private val MARK: Color get() = Ux.Warn
+private val CARD_BG: Color get() = Ux.VeilStrong
+private val TOP_SCRIM = Brush.verticalGradient(listOf(Ux.VeilSoft, Color.Transparent))
+private val BOTTOM_SCRIM = Brush.verticalGradient(0f to Color.Transparent, 0.35f to Ux.Veil, 1f to Ux.VeilStrong)
 
 private fun letter(px: Float) = (px / 2f).sp
 
@@ -94,7 +98,7 @@ internal class VodLabels(
 )
 
 internal fun vodLabels(X: PlayerExtraStrings, S: Strings, D: DesignStrings) = VodLabels(
-    pause = X.statusPaused, play = X.statusPlaying, back10 = "−10 s", fwd10 = "+10 s", restart = X.fromStart,
+    pause = D.tuttoPause, play = D.tuttoPlay, back10 = "−10 s", fwd10 = "+10 s", restart = X.fromStart,
     nextEpisode = X.nextEpisode, previousEpisode = X.previousEpisode,
     tracks = S.playerTracks, subtitles = X.subsPill, speed = D.speed, format = S.playerAspect, sleep = X.sleepPill,
     loading = X.statusLoading, endsAt = { t -> X.endsAt(t) }, seekBar = X.seekBar,
@@ -133,11 +137,11 @@ internal fun VodOverlay(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.design)) {
                 if (kicker.isNotBlank()) Text(
-                    kicker, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 17.spx,
+                    kicker, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx,
                     letterSpacing = letter(1.5f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 48.spx, lineHeight = 54.spx,
+                    title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.HEADLINE.spx, lineHeight = Txt.line(Txt.HEADLINE).spx,
                     letterSpacing = letter(-1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -160,12 +164,12 @@ internal fun VodOverlay(
                     preview?.let { t ->
                         val d = dur()
                         val f = if (d > 0) (t.toFloat() / d).coerceIn(0f, 1f) else 0f
-                        val shape = RoundedCornerShape(14.design)
+                        val shape = RoundedCornerShape(Radius.TILE.design)
                         Box(
                             Modifier.align(BiasAlignment(2f * f - 1f, -1f)).offset(y = (-76).design).clip(shape).background(P.tile)
                                 .border(2.design, P.text, shape).padding(horizontal = 22.design, vertical = 12.design),
                         ) {
-                            Text(VodOverlayLogic.clock(t), color = P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1)
+                            Text(VodOverlayLogic.clock(t), color = P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                         }
                     }
                 }
@@ -200,7 +204,7 @@ internal fun VodOverlay(
 @Composable
 private fun OutlinePill(text: String) {
     Text(
-        text, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1,
+        text, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1,
         modifier = Modifier.border(0.75.dp, PILL_EDGE, CircleShape).padding(horizontal = 14.design, vertical = 6.design),
     )
 }
@@ -211,7 +215,7 @@ private fun WallClock() {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(15_000) } }
     Text(
-        com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(now), color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1,
+        com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(now), color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1,
         modifier = Modifier.padding(start = 14.design),
     )
 }
@@ -219,7 +223,7 @@ private fun WallClock() {
 /** Texte d'un temps : la lambda est lue ICI, donc seule cette fonction se recompose chaque seconde. */
 @Composable
 private fun ClockText(text: () -> String, color: Color, weight: FontWeight) {
-    Text(text(), color = color, fontFamily = Manrope, fontWeight = weight, fontSize = 19.spx, maxLines = 1)
+    Text(text(), color = color, fontFamily = Manrope, fontWeight = weight, fontSize = Txt.CAPTION.spx, maxLines = 1)
 }
 
 /** « −1:34:12 · Se termine à 23:16 » (heure de fin relue toutes les 15 s, pause comprise) ; « Chargement… » pendant la mise en mémoire. */
@@ -285,26 +289,26 @@ private fun BoxScope.ScrubBubble(dur: () -> Long, scrubTarget: () -> Long, scrub
     if (t < 0) return
     val d = dur()
     val f = if (d > 0) (t.toFloat() / d).coerceIn(0f, 1f) else 0f
-    val shape = RoundedCornerShape(14.design)
+    val shape = RoundedCornerShape(Radius.TILE.design)
     Box(
         Modifier.align(BiasAlignment(2f * f - 1f, -1f)).offset(y = (-76).design).clip(shape).background(P.tile)
             .border(2.design, Ux.Accent, shape).padding(horizontal = 22.design, vertical = 12.design),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.design), verticalAlignment = Alignment.CenterVertically) {
-            Text(VodOverlayLogic.clock(t), color = P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1)
-            Text(scrubDelta(), color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1)
+            Text(VodOverlayLogic.clock(t), color = P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+            Text(scrubDelta(), color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
 
-/** Bouton rond ; seul celui qui a le focus montre son libellé (fond accent). */
+/** Bouton rond ; seul celui qui a le focus montre son libellé. */
 @Composable
 private fun RoundButton(icon: String, label: String, modifier: Modifier = Modifier, fill: Boolean = false, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(32.design), bg = DOCK_BG, focusedBg = Ux.Accent, focusedScale = 1f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(50), bg = DOCK_BG, focusedScale = 1f, ringWidth = 4.design,
         modifier = modifier.height(64.design),
     ) { f ->
-        val ink = if (f) Color.White else P.text
+        val ink = if (f) Ux.TextOnLight else P.text
         Row(
             // Libellé lu par l'accessibilité même quand il n'est pas affiché (au focus, le texte visible le porte).
             Modifier.semantics { if (!f) contentDescription = label }.height(64.design)
@@ -313,7 +317,7 @@ private fun RoundButton(icon: String, label: String, modifier: Modifier = Modifi
             horizontalArrangement = if (f) Arrangement.spacedBy(10.design) else Arrangement.Center,
         ) {
             DIcon(icon, 26.design, ink, strokeWidth = 2f, fill = fill)
-            if (f) Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 20.spx, maxLines = 1, softWrap = false)
+            if (f) Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -322,16 +326,16 @@ private fun RoundButton(icon: String, label: String, modifier: Modifier = Modifi
 @Composable
 private fun DockPill(icon: String, label: String, active: Boolean = false, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(28.design), bg = DOCK_BG, focusedBg = Ux.Accent, focusedScale = 1f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(50), bg = DOCK_BG, focusedScale = 1f, ringWidth = 4.design,
         modifier = Modifier.height(56.design),
     ) { f ->
-        val ink = if (f) Color.White else if (active) P.accentText else P.text
+        val ink = Ux.pickInk(f, active, P.text)
         Row(
             Modifier.height(56.design).padding(horizontal = 20.design),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design),
         ) {
             DIcon(icon, 24.design, ink, strokeWidth = 2f)
-            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1, softWrap = false)
+            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -343,16 +347,16 @@ private fun DockPill(icon: String, label: String, active: Boolean = false, onCli
 @Composable
 internal fun NextEpisodeCard(tag: String, label: String, title: String, summary: String?, image: String?, fraction: Float, modifier: Modifier = Modifier) {
     Row(
-        modifier.width(620.design).clip(RoundedCornerShape(24.design)).background(CARD_BG).padding(16.design),
+        modifier.width(620.design).clip(RoundedCornerShape(Radius.CARD.design)).background(CARD_BG).padding(16.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design),
     ) {
         Box(Modifier.width(200.design).height(112.design)) {
-            ThumbImage(image, tag, Modifier.fillMaxSize(), radius = 14, decodeSize = DpSize(100.dp, 56.dp))
+            ThumbImage(image, tag, Modifier.fillMaxSize(), radius = Radius.TILE, decodeSize = DpSize(100.dp, 56.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-            Text(label, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 15.spx, letterSpacing = letter(1.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!summary.isNullOrBlank()) Text(summary, color = P.text3, fontFamily = Manrope, fontSize = 16.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = letter(1.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!summary.isNullOrBlank()) Text(summary, color = P.text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.fillMaxWidth().height(4.design).clip(RoundedCornerShape(2.design)).background(DOCK_BG)) {
                 Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(Ux.Accent))
             }

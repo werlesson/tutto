@@ -54,6 +54,8 @@ import com.ultratv.tv.nativeapp.i18n.locale
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class RecordingsViewModel @Inject constructor(
@@ -112,10 +114,10 @@ fun RecordingsScreen(
         @Composable fun meter() {
             Column(if (touch) Modifier.fillMaxWidth() else Modifier.width(520.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(D.storageUsed, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1)
-                    Text(D.storageOf(formatBytes(used), formatBytes(total)), color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1)
+                    Text(D.storageUsed, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1)
+                    Text(D.storageOf(formatBytes(used), formatBytes(total)), color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1)
                 }
-                Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(5.design)).background(Ux.Surface2)) {
+                Box(Modifier.fillMaxWidth().height(10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface2)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(if (total > 0) (used.toFloat() / total).coerceIn(0f, 1f) else 0f).background(Ux.Text))
                 }
             }
@@ -127,11 +129,11 @@ fun RecordingsScreen(
             }
             meter()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionTitle(S.recordingsTitle, 48)
+            SectionTitle(S.recordingsTitle, Txt.HEADLINE)
             meter()
         }
         if (list.isEmpty()) {
-            Text(S.recordingsEmpty, color = Ux.Text3, fontFamily = Manrope, fontSize = 26.spx)
+            Text(S.recordingsEmpty, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx)
             return@Column
         }
         if (active.isNotEmpty()) {
@@ -148,13 +150,13 @@ fun RecordingsScreen(
                 items(done, key = { it.id }) { r ->
                     FocusSurface(
                         onClick = { onPlayLocal(if (com.ultratv.tv.nativeapp.data.nas.Nas.NasLink.isNas(r.filePath)) r.filePath else "file://${r.filePath}", r.title) }, onLongClick = { vm.remove(r.id) },
-                        shape = RoundedCornerShape(18.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f,
+                        shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Color.Transparent, ringWidth = 5.design, focusedScale = 1f,
                     ) { _ ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
-                            ThumbImage(null, r.title, Modifier.fillMaxWidth().aspectRatio(16f / 9f), radius = 18)
-                            Text(r.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            ThumbImage(null, r.title, Modifier.fillMaxWidth().aspectRatio(16f / 9f), radius = Radius.ROW)
+                            Text(r.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val date = DateFormat.getDateInstance(DateFormat.MEDIUM, D.locale).format(Date(r.completedAt ?: r.createdAt))
-                            Text("$date · ${formatBytes(r.totalBytes)}", color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                            Text("$date · ${formatBytes(r.totalBytes)}", color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                         }
                     }
                 }
@@ -176,20 +178,20 @@ private fun ActiveRow(r: RecordingEntity, S: com.ultratv.tv.nativeapp.i18n.Strin
         r.status == "cancelled" -> S.recordingStatusCancelled
         else -> S.recordingStatusQueued
     }
-    FocusSurface(onClick = onAction, shape = RoundedCornerShape(20.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(120.design)) { f ->
+    FocusSurface(onClick = onAction, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(120.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             Box(
-                Modifier.width(92.design).height(44.design).clip(RoundedCornerShape(10.design)).background(if (running) Ux.Accent else if (failed) Ux.Muted2 else Ux.Surface2),
+                Modifier.width(92.design).height(44.design).clip(RoundedCornerShape(Radius.TILE.design)).background(if (running) Ux.Accent else if (failed) Ux.Muted2 else Ux.Surface2),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (running) D.recBadge else if (scheduled) D.recScheduledBadge else if (failed) D.recFailedBadge else D.recQueuedBadge, color = if (running) Ux.OnAccent else if (failed) Ux.White else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
+                Text(if (running) D.recBadge else if (scheduled) D.recScheduledBadge else if (failed) D.recFailedBadge else D.recQueuedBadge, color = if (running) Ux.OnAccent else if (failed) Ux.White else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.design)) {
-                Text(r.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 ProgressLine(fraction, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = if (f) Ux.OnFocus2.copy(alpha = 0.4f) else Ux.Surface2)
             }
-            Text(if (running) D.recStop else if (failed) S.delete else D.recCancel, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+            Text(if (running) D.recStop else if (failed) S.delete else D.recCancel, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }

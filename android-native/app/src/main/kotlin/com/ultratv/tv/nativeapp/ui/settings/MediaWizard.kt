@@ -72,6 +72,8 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /*
  * Assistant « Ma bibliothèque » (maquette WizardB) : 1 Trouver le serveur → 2 Se connecter → 3 Choisir les bibliothèques.
@@ -96,9 +98,9 @@ fun WizardSteps(step: Int) {
                 contentAlignment = Alignment.Center,
             ) {
                 if (done) DIcon(Icons.Check, if (touch) 14.dp else 24.design, Ux.White, strokeWidth = 3f)
-                else Text(n.toString(), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 13.sp else 22.spx, color = if (on) Ux.TextOnLight else Ux.Text3)
+                else Text(n.toString(), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = if (on) Ux.TextOnLight else Ux.Text3)
             }
-            if (!touch || on) Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 13.sp else 22.spx, color = if (on) Ux.Text else Ux.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (touch) Modifier.weight(1f, fill = false) else Modifier)
+            if (!touch || on) Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = if (on) Ux.Text else Ux.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (touch) Modifier.weight(1f, fill = false) else Modifier)
             if (i < 2) Box(Modifier.weight(1f).height(if (touch) 2.dp else 3.design).clip(RoundedCornerShape(3.dp)).background(Ux.Line))
         }
     }
@@ -136,16 +138,16 @@ fun FindServerDialog(
         Column(
             Modifier
                 .then(if (touch) Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp).heightIn(max = 640.dp) else Modifier.width(1500.design).heightIn(max = 900.design))
-                .clip(RoundedCornerShape(if (touch) 24.dp else 32.design))
+                .clip(RoundedCornerShape(if (touch) 24.dp else Radius.DIALOG.design))
                 .background(Ux.SurfaceDeep)
                 .padding(if (touch) 20.dp else 56.design),
             verticalArrangement = Arrangement.spacedBy(if (touch) 14.dp else 28.design),
         ) {
             WizardSteps(1)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 24.design)) {
-                Text(D.mlibFindTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 22.sp else 46.spx, color = Ux.Text, maxLines = 2)
-                Text(D.mlibFindLead, fontFamily = Manrope, fontSize = if (touch) 13.sp else 24.spx, color = Ux.Text3, maxLines = 3)
-                if (found.isEmpty() && !searching) Text(D.mlibNone, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx, color = Ux.Text2)
+                Text(D.mlibFindTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 22.sp else Txt.HEADLINE.spx, color = Ux.Text, maxLines = 2)
+                Text(D.mlibFindLead, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
+                if (found.isEmpty() && !searching) Text(D.mlibNone, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text2)
                 // Cartes : 3 par ligne sur TV, 1 par ligne sur téléphone.
                 found.chunked(if (touch) 1 else 3).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 24.design)) {
@@ -155,7 +157,7 @@ fun FindServerDialog(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 16.design)) {
                     Box(Modifier.size(if (touch) 10.dp else 14.design).clip(RoundedCornerShape(50)).background(if (searching) Ux.Accent else Ux.Muted))
-                    if (searching) Text(D.mlibSearching, fontFamily = Manrope, fontSize = if (touch) 13.sp else 21.spx, color = Ux.Text3, maxLines = 1)
+                    if (searching) Text(D.mlibSearching, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                     else ActionPill(D.mlibSearchAgain, touch, onSearch)
                 }
             }
@@ -172,27 +174,27 @@ fun FindServerDialog(
 @Composable
 private fun ServerCard(f: MediaDiscovery.Found, touch: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val D = LocalDs.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 18.dp else 28.design), bg = Ux.Surface, modifier = modifier.testTag("server-card")) { focused ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 18.dp else Radius.CARD.design), bg = Ux.Surface, modifier = modifier.testTag("server-card")) { focused ->
         val ink = if (focused) Ux.TextOnLight else Ux.Text
         Column(Modifier.fillMaxWidth().padding(if (touch) 14.dp else 30.design), verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.design)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                MediaLogo(f.kind.name, if (touch) 40.dp else 64.design, if (touch) 18.sp else 26.spx)
-                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(if (focused) Color(0xFFD5DCE8) else Ux.Surface2).padding(horizontal = if (touch) 10.dp else 14.design, vertical = if (touch) 4.dp else 6.design)) {
-                    Text(kindLabel(f.kind), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 12.sp else 17.spx, color = if (focused) Ux.TextOnLight else Color(0xFFD5DCE8), maxLines = 1)
+                MediaLogo(f.kind.name, if (touch) 40.dp else 64.design, if (touch) 18.sp else Txt.BODY.spx)
+                Box(Modifier.clip(RoundedCornerShape(10.dp)).background(if (focused) Ux.TileOnFocus else Ux.Surface2).padding(horizontal = if (touch) 10.dp else 14.design, vertical = if (touch) 4.dp else 6.design)) {
+                    Text(kindLabel(f.kind), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = if (focused) Ux.TextOnLight else Ux.Text2, maxLines = 1)
                 }
             }
-            Text(f.name, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 17.sp else 34.spx, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(f.address.substringAfter("://"), fontFamily = Manrope, fontSize = if (touch) 12.sp else 20.spx, color = ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(D.mlibLibsUnknown, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 12.sp else 20.spx, color = ink.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(f.name, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 17.sp else Txt.SUBTITLE.spx, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(f.address.substringAfter("://"), fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.mlibLibsUnknown, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = ink.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
 private fun ActionPill(label: String, touch: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 14.dp else 18.design), bg = Ux.Surface2, modifier = if (touch) Modifier.fillMaxWidth() else Modifier) { focused ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 14.dp else Radius.ROW.design), bg = Ux.Surface2, modifier = if (touch) Modifier.fillMaxWidth() else Modifier) { focused ->
         Box(Modifier.padding(horizontal = if (touch) 16.dp else 30.design, vertical = if (touch) 10.dp else 20.design), contentAlignment = Alignment.Center) {
-            Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else 22.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1)
+            Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1)
         }
     }
 }
@@ -209,38 +211,38 @@ fun PlexServerPickDialog(servers: List<Plex.Server>, onPick: (Plex.Server) -> Un
         Column(
             Modifier
                 .then(if (touch) Modifier.fillMaxWidth(0.94f).widthIn(max = 560.dp).heightIn(max = 640.dp) else Modifier.width(1000.design).heightIn(max = 900.design))
-                .clip(RoundedCornerShape(if (touch) 24.dp else 32.design))
+                .clip(RoundedCornerShape(if (touch) 24.dp else Radius.DIALOG.design))
                 .background(Ux.SurfaceDeep)
                 .padding(if (touch) 20.dp else 48.design),
             verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 18.design),
         ) {
             WizardSteps(2)
-            Text(D.mlibSrvTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else 36.spx, color = Ux.Text, maxLines = 1)
-            Text(D.mlibSrvLead, fontFamily = Manrope, fontSize = if (touch) 13.sp else 21.spx, color = Ux.Text3, maxLines = 2)
+            Text(D.mlibSrvTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else Txt.SUBTITLE.spx, color = Ux.Text, maxLines = 1)
+            Text(D.mlibSrvLead, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design)) {
                 servers.forEach { s ->
                     val kind = MediaLibraryLogic.bestConnKind(s)
-                    FocusSurface(onClick = { onPick(s) }, shape = RoundedCornerShape(if (touch) 16.dp else 20.design), bg = Ux.Surface, modifier = Modifier.fillMaxWidth().testTag("plex-server")) { focused ->
+                    FocusSurface(onClick = { onPick(s) }, shape = RoundedCornerShape(if (touch) 16.dp else Radius.ROW.design), bg = Ux.Surface, modifier = Modifier.fillMaxWidth().testTag("plex-server")) { focused ->
                         Row(Modifier.fillMaxWidth().padding(if (touch) 14.dp else 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 18.design)) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(s.name, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 16.sp else 26.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (s.owned) D.mlibOwner else D.mlibShared, fontFamily = Manrope, fontSize = if (touch) 12.sp else 18.spx, color = (if (focused) Ux.TextOnLight else Ux.Text).copy(alpha = 0.75f), maxLines = 1)
+                                Text(s.name, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 16.sp else Txt.BODY.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (s.owned) D.mlibOwner else D.mlibShared, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = (if (focused) Ux.TextOnLight else Ux.Text).copy(alpha = 0.75f), maxLines = 1)
                             }
                             if (kind != null) {
                                 val (label, chip) = when (kind) {
                                     MediaLibraryLogic.ConnKind.LOCAL -> D.mlibConnLocal to Ux.Accent
-                                    MediaLibraryLogic.ConnKind.REMOTE -> D.mlibConnRemote to Color(0xFF7FA8FF)
-                                    MediaLibraryLogic.ConnKind.RELAY -> D.mlibConnRelay to Color(0xFFA9B4C8)
+                                    MediaLibraryLogic.ConnKind.REMOTE -> D.mlibConnRemote to Ux.Info
+                                    MediaLibraryLogic.ConnKind.RELAY -> D.mlibConnRelay to Ux.Text3
                                 }
                                 Box(Modifier.clip(RoundedCornerShape(10.dp)).background(chip).padding(horizontal = if (touch) 10.dp else 14.design, vertical = if (touch) 4.dp else 6.design)) {
-                                    Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 12.sp else 17.spx, color = Color(0xFF0A0F1E), maxLines = 1)
+                                    Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.OnState, maxLines = 1)
                                 }
                             }
                         }
                     }
                 }
             }
-            Text(D.mlibConnHint, fontFamily = Manrope, fontSize = if (touch) 12.sp else 18.spx, color = Ux.Text3, maxLines = 3)
+            Text(D.mlibConnHint, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
         }
     }
 }
@@ -269,7 +271,7 @@ fun LibraryPickDialog(libraries: List<MediaLibraryLogic.LibraryChoice>, onConfir
         for ((kind, title) in listOf("MOVIE" to D.mlibLibsMovies, "SERIES" to D.mlibLibsSeries)) {
             val group = libraries.filter { it.kind == kind }
             if (group.isEmpty()) continue
-            Text(title, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 22.spx, color = Ux.Text3, maxLines = 1)
+            Text(title, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
             group.forEach { l -> val key = MediaLibraryLogic.keyOf(l); LibraryRow(l.name, key in checked, touch) { checked = MediaLibraryLogic.toggle(checked, key) } }
         }
     }
@@ -277,12 +279,12 @@ fun LibraryPickDialog(libraries: List<MediaLibraryLogic.LibraryChoice>, onConfir
 
 @Composable
 private fun LibraryRow(label: String, on: Boolean, touch: Boolean, onToggle: () -> Unit) {
-    FocusSurface(onClick = onToggle, shape = RoundedCornerShape(if (touch) 14.dp else 18.design), bg = Ux.Surface, modifier = Modifier.fillMaxWidth().testTag("library-row")) { focused ->
+    FocusSurface(onClick = onToggle, shape = RoundedCornerShape(if (touch) 14.dp else Radius.ROW.design), bg = Ux.Surface, modifier = Modifier.fillMaxWidth().testTag("library-row")) { focused ->
         Row(Modifier.fillMaxWidth().padding(horizontal = if (touch) 14.dp else 24.design, vertical = if (touch) 10.dp else 16.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 20.design)) {
             Box(Modifier.size(if (touch) 24.dp else 36.design).clip(RoundedCornerShape(8.dp)).background(if (on) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
                 if (on) DIcon(Icons.Check, if (touch) 16.dp else 24.design, Ux.White, strokeWidth = 3f)
             }
-            Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 15.sp else 26.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 15.sp else Txt.BODY.spx, color = if (focused) Ux.TextOnLight else Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

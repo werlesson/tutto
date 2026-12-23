@@ -35,6 +35,8 @@ import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.profile.ProfileViewModel
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Réglages du mode simple : un grand bouton « Revenir au mode complet » (code parental demandé s'il existe) et
@@ -67,7 +69,7 @@ fun SimpleSettingsScreen(
         Column(Modifier.widthIn(max = 1100.design).padding(top = 24.design), verticalArrangement = Arrangement.spacedBy(28.design)) {
             SimpleButton(D.simpleBackFull, Icons.Home, primary = true, onClick = { if (SimpleHome.exitNeedsPin(pinSet)) askPin = true else leave() },
                 modifier = Modifier.fillMaxWidth().focusRequester(first).onFocusChanged { hasFocus = it.isFocused })
-            Text(D.simpleFullHint, color = Ux.Text2, fontFamily = Manrope, fontSize = 30.spx, lineHeight = 40.spx, maxLines = 3)
+            Text(D.simpleFullHint, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 3)
             // Quelques réglages essentiels, sans passer par les réglages complets.
             SimpleSettingRow(D.language, D.langName(com.ultratv.tv.nativeapp.i18n.AppLang.fromCode(p.language)), Icons.Globe) { choice = "lang" }
             SimpleSettingRow(D.simpleSize, D.simpleSizeName(SimpleSize.parse(p.simpleSize)), Icons.Monitor) { choice = "size" }
@@ -91,13 +93,13 @@ fun SimpleSettingsScreen(
 @Composable
 private fun SimpleSettingRow(label: String, value: String, iconPath: String, onClick: () -> Unit) {
     com.ultratv.tv.nativeapp.ui.design.FocusSurface(
-        onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1.02f,
+        onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1.02f,
         modifier = Modifier.fillMaxWidth().heightIn(min = 104.design),
     ) { f ->
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 44.design, vertical = 22.design), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.design)) {
             com.ultratv.tv.nativeapp.ui.design.DIcon(iconPath, 42.design, if (f) Ux.TextOnLight else Ux.Text, strokeWidth = 2.2f)
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = com.ultratv.tv.nativeapp.ui.design.Sora, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 36.spx, maxLines = 2, modifier = Modifier.weight(1f))
-            Text(value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = 30.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = com.ultratv.tv.nativeapp.ui.design.Sora, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx, maxLines = 2, modifier = Modifier.weight(1f))
+            Text(value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
 }

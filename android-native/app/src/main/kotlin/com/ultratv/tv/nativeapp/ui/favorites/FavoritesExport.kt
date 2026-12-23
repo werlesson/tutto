@@ -50,6 +50,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Export M3U des chaînes favorites : un bouton, un avertissement (les liens contiennent l'identifiant et le mot de passe de
@@ -76,7 +78,7 @@ internal fun FavoritesExportButton(vm: FavoritesViewModel) {
         }
     }
 
-    PillButton(D.favExportButton, { dialog = true }, heightPx = 64, hPadPx = 30, fontPx = 22)
+    PillButton(D.favExportButton, { dialog = true }, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
 
     if (dialog) ExportDialog(
         title = D.favExportTitle, body = D.favExportWarning,
@@ -130,15 +132,15 @@ private fun ExportDialog(
 ) {
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.responsiveWidth(820).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            Modifier.responsiveWidth(820).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(16.design),
         ) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 3)
-            Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx)
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 3)
+            Text(body, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(cancelLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(saveLabel, onSave, heightPx = 64, hPadPx = 30, fontPx = 22)
-                PillButton(shareLabel, onShare, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(cancelLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(saveLabel, onSave, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
+                PillButton(shareLabel, onShare, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }

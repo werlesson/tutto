@@ -26,31 +26,33 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Saisie du numéro (maquette Zapping) : trois cases de 84 × 108, la prochaine vide cerclée d'accent, l'aperçu dessous. */
 @Composable
 fun ZapNumberBox(preview: NumberPreview, X: PlayerExtraStrings, modifier: Modifier = Modifier) {
     val slots = maxOf(3, preview.digits.length + 1).coerceAtMost(4)
     Column(
-        modifier.clip(RoundedCornerShape(24.design)).background(Color(0xE60A0A0C)).padding(horizontal = 36.design, vertical = 28.design),
+        modifier.clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.VeilStrong).padding(horizontal = 36.design, vertical = 28.design),
         horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.design),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.design)) {
             for (i in 0 until slots) {
                 val ch = preview.digits.getOrNull(i)
                 Box(
-                    Modifier.width(84.design).height(108.design).clip(RoundedCornerShape(18.design))
+                    Modifier.width(84.design).height(108.design).clip(RoundedCornerShape(Radius.ROW.design))
                         .background(if (ch != null) Ux.Surface2 else Ux.SurfaceDeep)
-                        .then(if (ch == null && i == preview.digits.length) Modifier.border(3.design, Ux.Accent, RoundedCornerShape(18.design)) else Modifier),
+                        .then(if (ch == null && i == preview.digits.length) Modifier.border(3.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (ch != null) Text(ch.toString(), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 64.spx)
+                    if (ch != null) Text(ch.toString(), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx)
                 }
             }
         }
         Text(
             if (preview.channelTitle == null) X.noChannelNumber else listOfNotNull(preview.digits, preview.channelTitle, preview.nowTitle).joinToString(" · "),
-            color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -60,26 +62,26 @@ fun ZapNumberBox(preview: NumberPreview, X: PlayerExtraStrings, modifier: Modifi
 fun ZapRecentStrip(entries: List<RecentEntry>, currentRemoteId: String?, X: PlayerExtraStrings, modifier: Modifier = Modifier) {
     if (entries.isEmpty()) return
     Column(
-        modifier.fillMaxWidth().background(Color(0xE60A0A0C)).padding(start = 96.design, end = 96.design, top = 32.design, bottom = 54.design),
+        modifier.fillMaxWidth().background(Ux.VeilStrong).padding(start = 96.design, end = 96.design, top = 32.design, bottom = 54.design),
         verticalArrangement = Arrangement.spacedBy(18.design),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(X.recent, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1)
-            Text(X.zapHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+            Text(X.recent, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+            Text(X.zapHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.design)) {
             entries.take(6).forEach { r ->
                 val cur = r.channel.remoteId == currentRemoteId
                 Column(
-                    Modifier.width(260.design).height(152.design).clip(RoundedCornerShape(18.design)).background(if (cur) Color(0xFFE4E4E7) else Ux.Surface2).padding(18.design),
+                    Modifier.width(260.design).height(152.design).clip(RoundedCornerShape(Radius.ROW.design)).background(if (cur) Ux.Cta else Ux.Surface2).padding(18.design),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
-                        LogoBox(r.channel.logo, r.channel.title, Modifier.width(64.design).height(42.design), radius = 8, pad = 4, bg = if (cur) Color(0xFFE4E4E7) else Ux.Surface)
-                        if (r.number > 0 && com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) Text(r.number.toString(), color = if (cur) Color(0xFF3F3F46) else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+                        LogoBox(r.channel.logo, r.channel.title, Modifier.width(64.design).height(42.design), radius = Radius.BADGE, pad = 4, bg = if (cur) Ux.TileOnFocus else Ux.Surface)
+                        if (r.number > 0 && com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) Text(r.number.toString(), color = if (cur) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                     }
-                    Text(r.channel.title, color = if (cur) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(r.now.orEmpty(), color = if (cur) Color(0xFF3F3F46) else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.channel.title, color = if (cur) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.now.orEmpty(), color = if (cur) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

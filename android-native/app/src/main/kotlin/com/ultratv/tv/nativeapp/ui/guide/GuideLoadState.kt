@@ -29,6 +29,7 @@ import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Ce que le guide montre quand il n'a (encore) rien à afficher. */
 sealed interface GuideLoad {
@@ -64,11 +65,11 @@ fun GuideEmptyState(load: GuideLoad, D: DesignStrings, onRetry: () -> Unit, touc
     val focus = remember { FocusRequester() }
     if (unavailable && !touch) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 14.design)) {
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else 34.spx, maxLines = 2)
-        Text(body, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 15.sp else 24.spx, lineHeight = if (touch) 22.sp else 33.spx, maxLines = 3)
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else Txt.SUBTITLE.spx, maxLines = 2)
+        Text(body, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 15.sp else Txt.CAPTION.spx, lineHeight = if (touch) 22.sp else Txt.line(Txt.CAPTION).spx, maxLines = 3)
         if (unavailable) {
-            if (touch) PillButton(D.guideRetry, onClick = onRetry, modifier = Modifier.focusRequester(focus).padding(top = 6.dp), heightPx = 44, hPadPx = 24, fontPx = 15, bg = Ux.Cta)
-            else PillButton(D.guideRetry, onClick = onRetry, modifier = Modifier.focusRequester(focus), heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
+            if (touch) PillButton(D.guideRetry, onClick = onRetry, modifier = Modifier.focusRequester(focus).padding(top = 6.dp), heightPx = 44, hPadPx = 24, fontPx = Txt.CAPTION, bg = Ux.Accent)
+            else PillButton(D.guideRetry, onClick = onRetry, modifier = Modifier.focusRequester(focus), heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
         }
     }
 }

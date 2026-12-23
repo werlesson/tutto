@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Réglage DNS : lecture / écriture de [AppDns] et bouton « Tester » (hôte du fournisseur actif). */
 @HiltViewModel
@@ -139,7 +140,7 @@ internal fun DnsSection(vm: DnsSettingsViewModel = hiltViewModel()) {
         val testHint = (test as? DnsSettingsViewModel.TestState.Done)?.probe?.host ?: L.testHint
         PrefRow(L.test, testValue, hint = testHint) { vm.runTest() }
         }
-        Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, modifier = Modifier.padding(horizontal = 8.design))
+        Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, modifier = Modifier.padding(horizontal = 8.design))
     }
 
     when (choice) {

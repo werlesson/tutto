@@ -127,6 +127,8 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Adresse http(s) exploitable : schéma http/https et un hôte non vide. */
 fun isValidHttpUrl(raw: String): Boolean {
@@ -202,10 +204,10 @@ fun AddProviderDialog(
                     FocusSurface(onClick = onDismiss, shape = RoundedCornerShape(24.dp), bg = Ux.Surface2, modifier = Modifier.heightIn(min = 48.dp).testTag("dialog-cancel")) { _ ->
                         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) { Text(S.cancel, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Ux.Text, maxLines = 1) }
                     }
-                    FocusSurface(onClick = submit, shape = RoundedCornerShape(24.dp), bg = if (canSubmit) Ux.Cta else Ux.Surface, modifier = Modifier.heightIn(min = 48.dp).weight(1f).testTag("dialog-submit")) { _ ->
+                    FocusSurface(onClick = submit, shape = RoundedCornerShape(24.dp), bg = if (canSubmit) Ux.Accent else Ux.Surface, modifier = Modifier.heightIn(min = 48.dp).weight(1f).testTag("dialog-submit")) { _ ->
                         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                             Text(submitLabel ?: D.addAndSync, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (canSubmit) Ux.TextOnLight else Ux.Muted)
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (canSubmit) Ux.OnAccent else Ux.Muted)
                         }
                     }
                 }
@@ -247,22 +249,22 @@ fun AddProviderDialog(
                     modifier = Modifier
                         .width(1000.design)
                         .heightIn(max = maxH)
-                        .clip(RoundedCornerShape(32.design))
+                        .clip(RoundedCornerShape(Radius.DIALOG.design))
                         .background(Ux.SurfaceDeep)
-                        .border(1.design, Ux.Surface2, RoundedCornerShape(32.design))
+                        .border(1.design, Ux.Surface2, RoundedCornerShape(Radius.DIALOG.design))
                         .padding(horizontal = 56.design, vertical = if (compact) 20.design else 40.design),
                     verticalArrangement = Arrangement.spacedBy(if (compact) 14.design else 24.design),
                 ) {
                     if (step != null && !compact) WizardSteps(step)
                     if (compact) {
-                        Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx, color = Ux.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, color = Ux.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.design)) {
-                        Box(Modifier.size(64.design).clip(RoundedCornerShape(16.design)).background(Ux.Accent), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(64.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.Accent), contentAlignment = Alignment.Center) {
                             DIcon(icon, 32.design, Ux.White, strokeWidth = 2f)
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.design)) {
-                            Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, color = Ux.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            if (subtitle != null) Text(subtitle, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
+                            Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, color = Ux.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            if (subtitle != null) Text(subtitle, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                         }
                     }
                     Column(
@@ -270,22 +272,22 @@ fun AddProviderDialog(
                         verticalArrangement = Arrangement.spacedBy(24.design),
                     ) { content() }
                     if (!compact) Row(horizontalArrangement = Arrangement.spacedBy(20.design, Alignment.End), modifier = Modifier.fillMaxWidth().padding(top = 4.design)) {
-                        FocusSurface(onClick = onDismiss, shape = RoundedCornerShape(36.design), bg = Ux.Surface2, modifier = Modifier.height(72.design).testTag("dialog-cancel")) { f ->
+                        FocusSurface(onClick = onDismiss, shape = RoundedCornerShape(50), bg = Ux.Surface2, modifier = Modifier.height(72.design).testTag("dialog-cancel")) { f ->
                             Box(Modifier.height(72.design).padding(horizontal = 36.design), contentAlignment = Alignment.Center) {
-                                Text(S.cancel, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+                                Text(S.cancel, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, color = if (f) Ux.TextOnLight else Ux.Text)
                             }
                         }
-                        FocusSurface(onClick = submit, shape = RoundedCornerShape(36.design), bg = if (canSubmit) Ux.Cta else Ux.Surface, modifier = Modifier.height(72.design).focusRequester(submitFocus).testTag("dialog-submit")) { f ->
+                        FocusSurface(onClick = submit, shape = RoundedCornerShape(50), bg = if (canSubmit) Ux.Accent else Ux.Surface, modifier = Modifier.height(72.design).focusRequester(submitFocus).testTag("dialog-submit")) { f ->
                             Box(Modifier.height(72.design).padding(horizontal = 44.design), contentAlignment = Alignment.Center) {
-                                Text(submitLabel ?: D.addAndSync, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx,
-                                    color = when { !canSubmit -> Ux.Muted; f || canSubmit -> Ux.TextOnLight; else -> Ux.Text })
+                                Text(submitLabel ?: D.addAndSync, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
+                                    color = when { f -> Ux.TextOnLight; canSubmit -> Ux.OnAccent; else -> Ux.Muted })
                             }
                         }
                     }
                     if (!compact) Row(horizontalArrangement = Arrangement.spacedBy(32.design)) {
-                        Text(D.formHintFields, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
-                        Text(D.formHintIme, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
-                        Text(D.formHintBack, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
+                        Text(D.formHintFields, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
+                        Text(D.formHintIme, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
+                        Text(D.formHintBack, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                     }
                 }
             }
@@ -375,17 +377,17 @@ fun FormField(
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     // bringIntoView porte sur label + champ (et non sur le seul champ) : le libellé reste visible clavier ouvert.
     Column(verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 10.design), modifier = Modifier.fillMaxWidth().bringIntoViewRequester(bring)) {
-        Text(label, color = if (focused) Ux.Text else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 22.spx)
+        Text(label, color = if (focused) Ux.Text else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx)
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(if (touch) 52.dp else 72.design)
-                .clip(RoundedCornerShape(18.design))
+                .clip(RoundedCornerShape(Radius.ROW.design))
                 .background(Ux.Surface)
                 .then(
                     when {
-                        focused -> Modifier.border(4.design, Ux.Accent, RoundedCornerShape(18.design))
-                        shownError != null -> Modifier.border(2.design, Color(0xFFEF4444), RoundedCornerShape(18.design))
+                        focused -> Modifier.border(4.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design))
+                        shownError != null -> Modifier.border(2.design, Ux.Danger, RoundedCornerShape(Radius.ROW.design))
                         else -> Modifier
                     },
                 )
@@ -399,7 +401,7 @@ fun FormField(
                 value = value,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = TextStyle(color = Ux.Text, fontFamily = Manrope, fontSize = if (touch) 16.sp else 24.spx),
+                textStyle = TextStyle(color = Ux.Text, fontFamily = Manrope, fontSize = if (touch) 16.sp else Txt.CAPTION.spx),
                 cursorBrush = SolidColor(Ux.Accent),
                 visualTransformation = visual ?: if (password) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(
@@ -447,14 +449,14 @@ fun FormField(
                     .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
                 decorationBox = { inner ->
                     if (value.isEmpty() && placeholder != null) {
-                        Text(placeholder, color = Ux.Muted, fontFamily = Manrope, fontSize = if (touch) 16.sp else 24.spx, maxLines = 1)
+                        Text(placeholder, color = Ux.Muted, fontFamily = Manrope, fontSize = if (touch) 16.sp else Txt.CAPTION.spx, maxLines = 1)
                     }
                     inner()
                 },
             ) }
         }
         if (shownError != null) {
-            Text(shownError, color = Ux.Err, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx)
+            Text(shownError, color = Ux.Err, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx)
         }
     }
 }
@@ -510,7 +512,7 @@ fun M3uDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.repo
         FormField(S.fieldPlaylistUrl, url, { url = it }, keyboardType = KeyboardType.Uri,
             placeholder = "https://servidor/lista.m3u", autoFocus = true, last = true, required = true,
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
-        if (recognized) Text(D.xtreamRecognized, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 2, modifier = Modifier.testTag("xtream-recognized"))
+        if (recognized) Text(D.xtreamRecognized, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2, modifier = Modifier.testTag("xtream-recognized"))
     }
 }
 
@@ -580,17 +582,17 @@ fun StalkerDialog(onDismiss: () -> Unit, busy: Boolean = false, onBack: (() -> U
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
         FormField(D.fieldMac, mac, { mac = macDigits(it) }, keyboardType = KeyboardType.Ascii,
             placeholder = "00:1A:79:XX:XX:XX", required = true, visual = MacVisualTransformation, testTag = "field-mac")
-        Text(D.macHint, fontFamily = Manrope, fontSize = 20.spx, color = Ux.Text3, maxLines = 2)
+        Text(D.macHint, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2)
         FormField(D.fieldPortalLogin, login, { login = it }, testTag = "field-login")
         FormField(D.fieldPortalPassword, pass, { pass = it }, password = true, last = !showIdentity, placeholder = "••••••••", testTag = "field-pass")
-        FocusSurface(onClick = { showIdentity = !showIdentity }, shape = RoundedCornerShape(if (touch) 12.dp else 14.design), bg = Ux.Surface2, modifier = Modifier.fillMaxWidth().testTag("identity-toggle")) { f ->
+        FocusSurface(onClick = { showIdentity = !showIdentity }, shape = RoundedCornerShape(if (touch) 12.dp else Radius.TILE.design), bg = Ux.Surface2, modifier = Modifier.fillMaxWidth().testTag("identity-toggle")) { f ->
             Box(Modifier.fillMaxWidth().padding(vertical = if (touch) 10.dp else 14.design), contentAlignment = Alignment.Center) {
-                Text((if (showIdentity) "▾ " else "▸ ") + D.stalkerIdentityToggle, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else 20.spx,
+                Text((if (showIdentity) "▾ " else "▸ ") + D.stalkerIdentityToggle, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx,
                     color = if (f) Ux.TextOnLight else Ux.Text, maxLines = 1)
             }
         }
         if (showIdentity) {
-            Text(D.stalkerIdentityHint, fontFamily = Manrope, fontSize = 20.spx, color = Ux.Text3, maxLines = 3)
+            Text(D.stalkerIdentityHint, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
             FormField(D.stalkerFieldSerial, sn, { sn = it }, keyboardType = KeyboardType.Ascii, testTag = "field-sn")
             FormField(D.stalkerFieldDeviceId, devId, { devId = it }, keyboardType = KeyboardType.Ascii, testTag = "field-device-id")
             FormField(D.stalkerFieldDeviceId2, devId2, { devId2 = it }, keyboardType = KeyboardType.Ascii, testTag = "field-device-id2")
@@ -638,10 +640,10 @@ fun MediaServerDialog(title: String, onDismiss: () -> Unit, busy: Boolean = fals
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 10.design)) {
             for ((isKey, label) in listOf(false to D.mlibModeLogin, true to D.mlibModeKey)) {
-                FocusSurface(onClick = { useKey = isKey }, shape = RoundedCornerShape(if (touch) 12.dp else 14.design), bg = if (useKey == isKey) Ux.Cta else Ux.Surface2, modifier = Modifier.weight(1f).testTag(if (isKey) "mode-key" else "mode-login")) { f ->
+                FocusSurface(onClick = { useKey = isKey }, shape = RoundedCornerShape(if (touch) 12.dp else Radius.TILE.design), bg = Ux.pickBg(useKey == isKey, Ux.Surface2), modifier = Modifier.weight(1f).testTag(if (isKey) "mode-key" else "mode-login")) { f ->
                     Box(Modifier.fillMaxWidth().padding(vertical = if (touch) 10.dp else 14.design), contentAlignment = Alignment.Center) {
-                        Text(label, fontFamily = Manrope, fontWeight = if (useKey == isKey) FontWeight.ExtraBold else FontWeight.Bold, fontSize = if (touch) 14.sp else 20.spx,
-                            color = if (useKey == isKey || f) Ux.TextOnLight else Ux.Text, maxLines = 1)
+                        Text(label, fontFamily = Manrope, fontWeight = if (useKey == isKey) FontWeight.ExtraBold else FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx,
+                            color = Ux.pickInk(f, useKey == isKey, Ux.Text), maxLines = 1)
                     }
                 }
             }
@@ -651,8 +653,8 @@ fun MediaServerDialog(title: String, onDismiss: () -> Unit, busy: Boolean = fals
             FormField(D.fieldMediaUser, user, { user = it }, testTag = "field-user")
             FormField(D.fieldMediaPass, pass, { pass = it }, password = true, last = true, placeholder = "••••••••", testTag = "field-pass")
         }
-        if (editing) Text(D.sourceEditKeepLogin, fontFamily = Manrope, fontSize = if (touch) 12.sp else 20.spx, color = Ux.Text3, maxLines = 2)
-        Text(D.mlibPwNote, fontFamily = Manrope, fontSize = if (touch) 12.sp else 20.spx, color = Ux.Text3, maxLines = 3)
+        if (editing) Text(D.sourceEditKeepLogin, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2)
+        Text(D.mlibPwNote, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
     }
 }
 
@@ -680,17 +682,17 @@ fun PlexDialog(state: PlexUi, onDismiss: () -> Unit, onRetry: () -> Unit) {
     ) {
         when (state) {
             is PlexUi.Waiting -> {
-                Text("1. " + D.mlibPlexS1, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx, color = Ux.Text2, maxLines = 3)
-                Text("2. " + D.mlibPlexS2, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx, color = Ux.Text2, maxLines = 2)
+                Text("1. " + D.mlibPlexS1, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text2, maxLines = 3)
+                Text("2. " + D.mlibPlexS2, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text2, maxLines = 2)
                 val code: @Composable () -> Unit = {
                     // Code en grand : une case par caractère (maquette Plex).
                     Row(horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 12.design), modifier = Modifier.testTag("plex-code")) {
                         state.code.forEach { c ->
                             Box(
                                 Modifier.size(width = if (touch) 44.dp else 92.design, height = if (touch) 58.dp else 120.design)
-                                    .clip(RoundedCornerShape(if (touch) 12.dp else 20.design)).background(Ux.Bg).border(2.design, Ux.Line, RoundedCornerShape(if (touch) 12.dp else 20.design)),
+                                    .clip(RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design)).background(Ux.Bg).border(2.design, Ux.Line, RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design)),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(c.toString(), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 28.sp else 64.spx, color = Ux.Text, maxLines = 1) }
+                            ) { Text(c.toString(), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 28.sp else Txt.DISPLAY.spx, color = Ux.Text, maxLines = 1) }
                         }
                     }
                 }
@@ -702,15 +704,15 @@ fun PlexDialog(state: PlexUi, onDismiss: () -> Unit, onRetry: () -> Unit) {
                 var now by remember(state.code) { mutableStateOf(startedAt) }
                 androidx.compose.runtime.LaunchedEffect(state.code) { while (true) { kotlinx.coroutines.delay(1_000); now = System.currentTimeMillis() } }
                 Text(D.mlibPlexExpires(com.ultratv.tv.nativeapp.data.discovery.MediaLibraryLogic.countdown(com.ultratv.tv.nativeapp.data.mediaserver.Plex.PIN_TTL_MS - (now - startedAt))),
-                    fontFamily = Manrope, fontSize = if (touch) 13.sp else 21.spx, color = Ux.Text3, maxLines = 2)
+                    fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2)
             }
-            PlexUi.Expired -> Text(D.plexExpired, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 3)
-            PlexUi.NoServer -> Text(D.plexNoServer, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 3)
-            PlexUi.Unreachable -> Text(D.plexUnreachable, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 3)
-            PlexUi.Failed -> Text(D.plexFailed, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 3)
-            else -> Text(D.mediaChecking, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 1)
+            PlexUi.Expired -> Text(D.plexExpired, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
+            PlexUi.NoServer -> Text(D.plexNoServer, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
+            PlexUi.Unreachable -> Text(D.plexUnreachable, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
+            PlexUi.Failed -> Text(D.plexFailed, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
+            else -> Text(D.mediaChecking, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
         }
-        Text(D.plexHint, fontFamily = Manrope, fontSize = if (touch) 12.sp else 20.spx, color = Ux.Text3, maxLines = 3)
+        Text(D.plexHint, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
     }
 }
 
@@ -744,7 +746,7 @@ fun NasDialog(onDismiss: () -> Unit, busy: Boolean = false, onBack: (() -> Unit)
             error = if (url.isBlank() || parsed != null) null else S.wiz.invalidUrl, testTag = "field-url")
         FormField(D.fieldNasUser, user, { user = it }, testTag = "field-user")
         FormField(D.fieldMediaPass, pass, { pass = it }, password = true, last = true, placeholder = "••••••••", testTag = "field-pass")
-        Text(D.nasHint, fontFamily = Manrope, fontSize = 20.spx, color = Ux.Text3, maxLines = 3)
+        Text(D.nasHint, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = Ux.Text3, maxLines = 3)
     }
 }
 
@@ -808,10 +810,10 @@ fun M3uLocalEditDialog(initial: com.ultratv.tv.nativeapp.data.repo.SourceEdit.Pr
         submitLabel = D.sourceEditSave,
     ) {
         FormField(S.fieldNameOptional, name, { name = it }, placeholder = D.formNamePh, autoFocus = true, last = true, testTag = "field-name")
-        if (initial.url.isNotBlank()) Text(initial.url, fontFamily = Manrope, fontSize = if (touch) 12.sp else 20.spx, color = Ux.Text3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        FocusSurface(onClick = onPickFile, shape = RoundedCornerShape(if (touch) 12.dp else 14.design), bg = Ux.Surface2, modifier = Modifier.fillMaxWidth().testTag("edit-pick-file")) { f ->
+        if (initial.url.isNotBlank()) Text(initial.url, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        FocusSurface(onClick = onPickFile, shape = RoundedCornerShape(if (touch) 12.dp else Radius.TILE.design), bg = Ux.Surface2, modifier = Modifier.fillMaxWidth().testTag("edit-pick-file")) { f ->
             Box(Modifier.fillMaxWidth().padding(vertical = if (touch) 10.dp else 14.design), contentAlignment = Alignment.Center) {
-                Text(D.sourceEditPickFile, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else 20.spx,
+                Text(D.sourceEditPickFile, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx,
                     color = if (f) Ux.TextOnLight else Ux.Text, maxLines = 1)
             }
         }
@@ -832,21 +834,21 @@ fun ReplaceCatalogDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { repeat(10) { if (runCatching { cancelFocus.requestFocus() }.isSuccess) return@LaunchedEffect; kotlinx.coroutines.delay(50) } }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(max = if (touch) 420.dp else 820.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(if (touch) 20.dp else 40.design).testTag("replace-catalog"),
+            Modifier.widthIn(max = if (touch) 420.dp else 820.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(if (touch) 20.dp else 40.design).testTag("replace-catalog"),
             verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 20.design),
         ) {
-            Text(D.sourceEditReplaceTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else 34.spx, maxLines = 2)
-            Text(D.sourceEditReplaceBody, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx, maxLines = 6)
+            Text(D.sourceEditReplaceTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 20.sp else Txt.SUBTITLE.spx, maxLines = 2)
+            Text(D.sourceEditReplaceBody, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, maxLines = 6)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 16.design)) {
                 for ((confirm, label) in listOf(false to S.cancel, true to D.sourceEditReplaceConfirm)) {
                     FocusSurface(
                         onClick = { if (confirm) onConfirm() else onDismiss() },
-                        shape = RoundedCornerShape(if (touch) 12.dp else 16.design), bg = if (confirm) Ux.Cta else Ux.Surface2,
+                        shape = RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design), bg = if (confirm) Ux.Accent else Ux.Surface2,
                         modifier = Modifier.weight(1f).then(if (confirm) Modifier.testTag("replace-confirm") else Modifier.focusRequester(cancelFocus).testTag("replace-cancel")),
                     ) { f ->
                         Box(Modifier.fillMaxWidth().padding(vertical = if (touch) 12.dp else 18.design), contentAlignment = Alignment.Center) {
-                            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else 24.spx,
-                                color = if (f || confirm) Ux.TextOnLight else Ux.Text, maxLines = 1)
+                            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else Txt.CAPTION.spx,
+                                color = if (confirm) Ux.primaryInk(f) else if (f) Ux.TextOnLight else Ux.Text, maxLines = 1)
                         }
                     }
                 }

@@ -68,6 +68,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class PersonViewModel @Inject constructor(
@@ -119,10 +121,10 @@ fun PersonScreen(name: String, onOpenMovie: (Long) -> Unit, onOpenSeries: (Long)
     ) {
         PersonHeader(name, info, touch)
         when {
-            list == null -> Text(D.personLoading, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx)
-            list.isEmpty() -> Text(D.personEmpty, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else 24.spx)
+            list == null -> Text(D.personLoading, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx)
+            list.isEmpty() -> Text(D.personEmpty, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.CAPTION.spx)
             else -> {
-                Text(D.personInPlaylist(list.size), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else 32.spx)
+                Text(D.personInPlaylist(list.size), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.SUBTITLE.spx)
                 val cell = if (touch) 112.dp else 220.design
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 28.design),
@@ -154,20 +156,20 @@ private fun PersonHeader(name: String, info: PersonInfo?, touch: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(if (touch) 14.dp else 40.design), verticalAlignment = Alignment.Top) {
         ThumbImage(photo, name, Modifier.size(photoSize), radius = if (touch) 44 else 110, decodeSize = DpSize(photoSize, photoSize))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 14.design)) {
-            Text(name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 26.sp else 52.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (meta.isNotEmpty()) Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 13.sp else 26.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(name, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 26.sp else Txt.HEADLINE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (meta.isNotEmpty()) Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.BODY.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val bio = info?.bio
             if (bio != null) {
                 var expanded by remember(bio) { mutableStateOf(false) }
                 var overflows by remember(bio) { mutableStateOf(false) }
                 Text(
-                    bio, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 14.sp else 26.spx, lineHeight = if (touch) 20.sp else 38.spx,
+                    bio, color = Ux.Text2, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.BODY.spx, lineHeight = if (touch) 20.sp else Txt.line(Txt.BODY).spx,
                     maxLines = if (expanded) Int.MAX_VALUE else 5, overflow = TextOverflow.Ellipsis,
                     onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
                 )
                 if (overflows || expanded) PillButton(
                     if (expanded) D.personReadLess else D.personReadMore, { expanded = !expanded },
-                    heightPx = if (touch) 48 else 64, hPadPx = 30, fontPx = if (touch) 20 else 24, weight = FontWeight.Bold,
+                    heightPx = if (touch) 48 else 64, hPadPx = 30, fontPx = if (touch) 20 else Txt.CAPTION, weight = FontWeight.Bold,
                     iconPath = if (expanded) "M6 15l6-6 6 6" else "M6 9l6 6 6-6",
                 )
             }
@@ -180,22 +182,22 @@ private fun PersonHeader(name: String, info: PersonInfo?, touch: Boolean) {
 private fun WorkCell(w: Work, cell: androidx.compose.ui.unit.Dp, touch: Boolean, onClick: () -> Unit) {
     val D = LocalDs.current
     Column(Modifier.width(cell), verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 12.design)) {
-        FocusSurface(onClick = onClick, shape = RoundedCornerShape(18.design), bg = Ux.Surface, ringWidth = 5.design, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
+        FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
             Box(Modifier.fillMaxSize()) {
-                PosterImage(w.poster, w.title, Modifier.fillMaxSize(), radius = 18, kind = if (w.tv) TmdbKind.TV else TmdbKind.MOVIE, year = w.year, decodeSize = DpSize(cell, cell * 1.5f))
+                PosterImage(w.poster, w.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = if (w.tv) TmdbKind.TV else TmdbKind.MOVIE, year = w.year, decodeSize = DpSize(cell, cell * 1.5f))
                 Text(
-                    if (w.tv) D.personBadgeSeries else D.personBadgeMovie, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 10.sp else 20.spx, maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart).padding(if (touch) 6.dp else 10.design).clip(RoundedCornerShape(8.design)).background(Color(0xB30A0A0C)).padding(horizontal = 10.design, vertical = 4.design),
+                    if (w.tv) D.personBadgeSeries else D.personBadgeMovie, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 10.sp else Txt.CAPTION.spx, maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopStart).padding(if (touch) 6.dp else 10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 10.design, vertical = 4.design),
                 )
                 w.rating?.takeIf { it > 0 }?.let { r ->
                     Text(
-                        "★ " + String.format(java.util.Locale.ROOT, "%.1f", r), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 11.sp else 22.spx, maxLines = 1,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(if (touch) 6.dp else 10.design).clip(RoundedCornerShape(8.design)).background(Color(0xB30A0A0C)).padding(horizontal = 10.design, vertical = 4.design),
+                        "★ " + String.format(java.util.Locale.ROOT, "%.1f", r), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 11.sp else Txt.CAPTION.spx, maxLines = 1,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(if (touch) 6.dp else 10.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 10.design, vertical = 4.design),
                     )
                 }
             }
         }
-        Text(w.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 24.spx, lineHeight = if (touch) 16.sp else 29.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(w.year?.toString().orEmpty(), color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1, modifier = Modifier.height(if (touch) 16.dp else 30.design))
+        Text(w.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, lineHeight = if (touch) 16.sp else Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(w.year?.toString().orEmpty(), color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.height(if (touch) 16.dp else 30.design))
     }
 }

@@ -35,6 +35,8 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Choix de la source depuis le menu latéral : une ligne par source, la source active cochée et focalisée à l'ouverture.
@@ -46,22 +48,22 @@ fun SourcePickerDialog(choices: List<SourceChoice>, onPick: (Long) -> Unit, onDi
     val activeFocus = remember { FocusRequester() }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.width(760.design).background(Ux.SurfaceDeep, RoundedCornerShape(32.design)).padding(40.design),
+            Modifier.width(760.design).background(Ux.SurfaceDeep, RoundedCornerShape(Radius.DIALOG.design)).padding(40.design),
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            Text(D.sourcePickerTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, color = Ux.Text, maxLines = 1)
+            Text(D.sourcePickerTitle, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, color = Ux.Text, maxLines = 1)
             Spacer(Modifier.height(8.design))
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 for (c in choices) {
                     FocusSurface(
                         onClick = { onPick(c.id) },
-                        shape = RoundedCornerShape(18.design),
+                        shape = RoundedCornerShape(Radius.ROW.design),
                         bg = if (c.active) Ux.Accent.copy(alpha = 0.18f) else Ux.Surface,
                         modifier = Modifier.fillMaxWidth().height(80.design).testTag("source-pick-${c.id}")
                             .then(if (c.active) Modifier.focusRequester(activeFocus) else Modifier),
                     ) { f ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 28.design).height(80.design), verticalAlignment = Alignment.CenterVertically) {
-                            Text(c.name, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, color = if (f) Ux.TextOnLight else Ux.Text,
+                            Text(c.name, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, color = if (f) Ux.TextOnLight else Ux.Text,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             if (c.active) Box(Modifier.size(32.design), contentAlignment = Alignment.Center) { DIcon(Icons.Check, 28.design, if (f) Ux.TextOnLight else Ux.AccentInk, strokeWidth = 2.6f) }
                         }

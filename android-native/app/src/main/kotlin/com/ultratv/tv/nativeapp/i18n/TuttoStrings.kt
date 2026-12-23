@@ -7,6 +7,8 @@ import com.ultratv.tv.nativeapp.R
  * herdado do Ultra TV continue fácil de atualizar.
  */
 
+val DesignStrings.tuttoPause get() = tx(R.string.tutto_pause)
+val DesignStrings.tuttoPlay get() = tx(R.string.tutto_play)
 val DesignStrings.tuttoAudioSubs get() = tx(R.string.tutto_audio_subs)
 val DesignStrings.tuttoPicture get() = tx(R.string.tutto_picture)
 val DesignStrings.tuttoPictureSize get() = tx(R.string.tutto_picture_size)

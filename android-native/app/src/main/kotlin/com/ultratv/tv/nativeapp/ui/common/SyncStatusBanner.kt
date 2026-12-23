@@ -35,6 +35,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.design.Text
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 @HiltViewModel
 class SyncStatusViewModel @Inject constructor(
@@ -100,14 +101,14 @@ fun SyncStatusBanner(onFixSource: () -> Unit = {}, vm: SyncStatusViewModel = hil
             com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.StateIcons.Warning, 28.design, Ux.Accent)
             Text(
                 "${f.provider} · ${S.messageFor(f.kind)}",
-                color = Ux.Text, fontSize = 22.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope,
+                color = Ux.Text, fontSize = Txt.CAPTION.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope,
                 modifier = Modifier.weight(1f), maxLines = 3,
             )
             val canConvert by androidx.compose.runtime.produceState(false, f.providerId, f.kind) { value = f.kind == com.ultratv.tv.nativeapp.data.net.SyncErrorKind.PROVIDER_BLOCKED && vm.canConvert(f.providerId) }
-            if (canConvert) com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.switchToXtream, onClick = { vm.convertToXtream(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = 20, bg = Ux.Cta)
-            com.ultratv.tv.nativeapp.ui.design.PillButton(S.retry, onClick = { vm.retry(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = 20)
-            com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.openSourceSettings, onClick = { vm.dismissFailure(); onFixSource() }, heightPx = 52, hPadPx = 26, fontPx = 20, bg = Ux.Cta)
-            com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.hideAlert, onClick = { vm.muteFailure(f) }, heightPx = 52, hPadPx = 26, fontPx = 20)
+            if (canConvert) com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.switchToXtream, onClick = { vm.convertToXtream(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION, bg = Ux.Accent)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(S.retry, onClick = { vm.retry(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.openSourceSettings, onClick = { vm.dismissFailure(); onFixSource() }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION, bg = Ux.Accent)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.hideAlert, onClick = { vm.muteFailure(f) }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION)
         }
         return
     }
@@ -127,11 +128,11 @@ fun SyncStatusBanner(onFixSource: () -> Unit = {}, vm: SyncStatusViewModel = hil
             com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.StateIcons.Warning, 28.design, Ux.Text2)
             Text(
                 "${pa.provider} · ${D.syncSkippedCategories(pa.skipped)}",
-                color = Ux.Text, fontSize = 22.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope,
+                color = Ux.Text, fontSize = Txt.CAPTION.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope,
                 modifier = Modifier.weight(1f), maxLines = 2,
             )
-            com.ultratv.tv.nativeapp.ui.design.PillButton(D.retry, onClick = { vm.retry(pa.providerId) }, heightPx = 52, hPadPx = 26, fontPx = 20)
-            com.ultratv.tv.nativeapp.ui.design.PillButton(D.dismiss, onClick = { vm.dismissPartial() }, heightPx = 52, hPadPx = 26, fontPx = 20, bg = Ux.Cta)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(D.retry, onClick = { vm.retry(pa.providerId) }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(D.dismiss, onClick = { vm.dismissPartial() }, heightPx = 52, hPadPx = 26, fontPx = Txt.CAPTION, bg = Ux.Accent)
         }
     }
 }
@@ -160,6 +161,6 @@ fun OfflineBar() {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design),
     ) {
         com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.StateIcons.Offline, 28.design, Ux.Text2)
-        Text(D.offlineBanner, color = Ux.Text, fontSize = 22.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope, maxLines = 1)
+        Text(D.offlineBanner, color = Ux.Text, fontSize = Txt.CAPTION.spx, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope, maxLines = 1)
     }
 }

@@ -71,6 +71,8 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /*
  * Écrans du mode simple (maquette « Mode simple ») : chaque écran habituel a ici son équivalent — gros textes, une
@@ -96,7 +98,7 @@ internal fun SimpleFrame(
             FocusSurface(onClick = onBack, shape = CircleShape, bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.size(72.design)) { f ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DIcon("M15 6l-6 6 6 6", 34.design, if (f) Ux.TextOnLight else Ux.Text, strokeWidth = 2.6f) }
             }
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 60.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.DISPLAY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             action?.invoke()
         }
         content()
@@ -111,7 +113,7 @@ internal fun SimpleButton(label: String, iconPath: String?, primary: Boolean, on
         Row(Modifier.fillMaxHeight().padding(horizontal = 44.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
             val ink = if (primary || f) Ux.TextOnLight else Ux.Text
             if (iconPath != null) DIcon(iconPath, 42.design, ink, fill = iconFill, strokeWidth = 2.2f)
-            Text(label, color = ink, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 38.spx, maxLines = 1)
+            Text(label, color = ink, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.TITLE.spx, maxLines = 1)
         }
     }
 }
@@ -120,7 +122,7 @@ internal fun SimpleButton(label: String, iconPath: String?, primary: Boolean, on
 internal fun SimplePill(label: String, selected: Boolean, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(999.design), bg = if (selected) Ux.Text else Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.height(72.designT)) { f ->
         Box(Modifier.fillMaxHeight().padding(horizontal = 30.design), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 30.spx, maxLines = 1)
+            Text(label, color = if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
 }
@@ -165,12 +167,12 @@ fun SimpleCatalogScreen(kind: CatalogKind, onOpen: (Long) -> Unit, onBack: () ->
         ) {
             items(items.itemCount, key = safeKey) { i ->
                 val it = items.getOrNull(i) ?: return@items
-                FocusSurface(onClick = { onOpen(it.id) }, shape = RoundedCornerShape(28.design), bg = androidx.compose.ui.graphics.Color.Transparent, focusedBg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 8.design, focusedScale = 1.03f, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) { _ ->
+                FocusSurface(onClick = { onOpen(it.id) }, shape = RoundedCornerShape(Radius.CARD.design), bg = androidx.compose.ui.graphics.Color.Transparent, focusedBg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 8.design, focusedScale = 1.03f, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier) { _ ->
                     // Marge sous l'affiche : l'anneau de sélection (8) et l'arrondi ne rognent plus le titre ni l'année.
                     Column(Modifier.padding(bottom = 14.design), verticalArrangement = Arrangement.spacedBy(14.design)) {
-                        PosterImage(it.poster, it.title, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 28, year = it.year)
-                        Text(it.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 32.spx, lineHeight = 38.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 16.design))
-                        it.year?.let { y -> Text("$y", color = Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1, modifier = Modifier.padding(horizontal = 16.design)) }
+                        PosterImage(it.poster, it.title, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = Radius.CARD, year = it.year)
+                        Text(it.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 16.design))
+                        it.year?.let { y -> Text("$y", color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, modifier = Modifier.padding(horizontal = 16.design)) }
                     }
                 }
             }
@@ -202,15 +204,15 @@ fun SimpleMovieDetailScreen(movieId: Long, onPlay: (url: String, title: String) 
             FocusSurface(onClick = onBack, shape = CircleShape, bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.size(72.design)) { f ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DIcon("M15 6l-6 6 6 6", 34.design, if (f) Ux.TextOnLight else Ux.Text, strokeWidth = 2.6f) }
             }
-            if (movie != null) PosterImage(movie.poster, movie.title, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 32, year = movie.year)
+            if (movie != null) PosterImage(movie.poster, movie.title, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = Radius.DIALOG, year = movie.year)
         }
         Column(Modifier.weight(1f).padding(top = if (touch) 0.design else 96.design), verticalArrangement = Arrangement.spacedBy(30.design)) {
-            if (movie == null) { Text(S.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx); return@Column }
-            Text(movie.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 72.spx, lineHeight = 78.spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (movie == null) { Text(S.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx); return@Column }
+            Text(movie.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, maxLines = 3, overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(movie.year?.toString(), SimpleText.duration(info?.duration ?: movie.duration), (info?.genre ?: movie.genre)?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() },
                 movie.rating?.takeIf { it > 0 }?.let { "${String.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.of(LocalDs.current.lang), "%.1f", it)}/10" })
-            if (meta.isNotEmpty()) Text(meta.joinToString(" · "), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 34.spx, maxLines = 1)
-            (info?.plot ?: movie.plot)?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx, lineHeight = 46.spx, maxLines = 4, overflow = TextOverflow.Ellipsis) }
+            if (meta.isNotEmpty()) Text(meta.joinToString(" · "), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
+            (info?.plot ?: movie.plot)?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx, maxLines = 4, overflow = TextOverflow.Ellipsis) }
             val first = remember { FocusRequester() }
             var hasFocus by remember { mutableStateOf(false) }
             RequestInitialFocus(first, hasFocus = { hasFocus })
@@ -255,19 +257,19 @@ fun SimpleSeriesDetailScreen(seriesId: Long, onPlayEpisode: (url: String, title:
         RequestInitialFocus(first, hasFocus = { hasFocus }, key = target?.id)
         Column(Modifier.weight(1f).onFocusChanged { hasFocus = it.hasFocus }.focusRestorer().focusGroup(), verticalArrangement = Arrangement.spacedBy(24.design)) {
             // Épisode à reprendre / suivant : la grande action de l'écran.
-            if (target != null) FocusSurface(onClick = { play(target) }, shape = RoundedCornerShape(36.design), bg = Ux.Surface2, ringWidth = 10.design, focusedScale = 1.01f,
+            if (target != null) FocusSurface(onClick = { play(target) }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 10.design, focusedScale = 1.01f,
                 modifier = Modifier.fillMaxWidth().height(190.designT).focusRequester(first)) { f ->
                 Row(Modifier.fillMaxSize().padding(horizontal = 36.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(36.design)) {
                     Box(Modifier.size(116.design).clip(CircleShape).background(Ux.Accent), contentAlignment = Alignment.Center) { DIcon(Icons.Play, 50.design, Ux.OnAccent, fill = true) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                        Text((if (com.ultratv.tv.nativeapp.ui.detail.isResuming(progress[target.remoteId]?.positionMs)) S.tileResume else S.nextEpisode).uppercase(), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 26.spx, maxLines = 1)
-                        Text("${S.season} ${target.season} · ${target.episode}", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 48.spx, maxLines = 1)
-                        Text(com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(target.title, series.name, series.title), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text((if (com.ultratv.tv.nativeapp.ui.detail.isResuming(progress[target.remoteId]?.positionMs)) S.tileResume else S.nextEpisode).uppercase(), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.BODY.spx, maxLines = 1)
+                        Text("${S.season} ${target.season} · ${target.episode}", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.HEADLINE.spx, maxLines = 1)
+                        Text(com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(target.title, series.name, series.title), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             if (seasons.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(14.design), verticalAlignment = Alignment.CenterVertically) {
-                item { Text(S.season, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, modifier = Modifier.padding(end = 8.design)) }
+                item { Text(S.season, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, modifier = Modifier.padding(end = 8.design)) }
                 items(seasons) { n -> SimplePill("$n", active == n) { season = n } }
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.design), contentPadding = PaddingValues(bottom = 16.design)) {
@@ -275,11 +277,11 @@ fun SimpleSeriesDetailScreen(seriesId: Long, onPlayEpisode: (url: String, title:
                     val p = progress[ep.remoteId]
                     val seen = com.ultratv.tv.nativeapp.data.trakt.TraktLibrary.episodeKey(ep.season, ep.episode) in traktSeen ||
                         (p != null && p.durationMs > 0 && p.positionMs >= p.durationMs * 9 / 10)
-                    FocusSurface(onClick = { play(ep) }, shape = RoundedCornerShape(24.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(100.designT)) { f ->
+                    FocusSurface(onClick = { play(ep) }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(100.designT)) { f ->
                         Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(32.design)) {
-                            Text("${ep.episode}", color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 42.spx, maxLines = 1, modifier = Modifier.width(80.design))
-                            Text(com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(ep.title, series.name, series.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            if (seen) Text(S.watched, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1)
+                            Text("${ep.episode}", color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.TITLE.spx, maxLines = 1, modifier = Modifier.width(80.design))
+                            Text(com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(ep.title, series.name, series.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (seen) Text(S.watched, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
                         }
                     }
                 }
@@ -302,13 +304,13 @@ fun SimpleFavoritesScreen(onPlayChannel: (String, String) -> Unit, onOpenMovie: 
     val series by vm.series.collectAsState()
     val touch = LocalTouch.current
     SimpleFrame(title = S.tileFavorites, onBack = onBack, hints = listOf("OK" to S.keyWatch, "OK ⏵" to S.holdRemove, "↩" to S.keyBack)) {
-        if (channels.isEmpty() && movies.isEmpty() && series.isEmpty()) { Text(D.noFavorites, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx, maxLines = 3); return@SimpleFrame }
+        if (channels.isEmpty() && movies.isEmpty() && series.isEmpty()) { Text(D.noFavorites, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx, maxLines = 3); return@SimpleFrame }
         val first = remember { FocusRequester() }
         var hasFocus by remember { mutableStateOf(false) }
         RequestInitialFocus(first, hasFocus = { hasFocus })
         LazyColumn(Modifier.weight(1f).onFocusChanged { hasFocus = it.hasFocus }.focusRestorer().focusGroup(), verticalArrangement = Arrangement.spacedBy(32.design)) {
             if (channels.isNotEmpty()) {
-                item { Text(S.myChannels, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 34.spx) }
+                item { Text(S.myChannels, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx) }
                 val chRows = channels.chunked(if (touch) 1 else 3)
                 val chKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chRows) { row -> "c" + row.first().id }
                 items(chRows.size, key = { chKeys[it] }) { ri ->
@@ -316,13 +318,13 @@ fun SimpleFavoritesScreen(onPlayChannel: (String, String) -> Unit, onOpenMovie: 
                     Row(horizontalArrangement = Arrangement.spacedBy(28.design)) {
                         row.forEach { c ->
                             val isFirst = c.id == channels.first().id
-                            FocusSurface(onClick = { vm.prepare(c, channels); onPlayChannel(c.streamUrl, c.title) }, onLongClick = { vm.remove("LIVE", c.providerId, c.remoteId) }, shape = RoundedCornerShape(28.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f,
+                            FocusSurface(onClick = { vm.prepare(c, channels); onPlayChannel(c.streamUrl, c.title) }, onLongClick = { vm.remove("LIVE", c.providerId, c.remoteId) }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f,
                                 modifier = Modifier.weight(1f).height(132.designT).then(if (isFirst) Modifier.focusRequester(first) else Modifier)) { f ->
                                 Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.design)) {
-                                    LogoBox(c.logo, c.title, Modifier.width(112.design).height(72.design), radius = 16, pad = 8, bg = if (f) Ux.Line else Ux.Surface)
+                                    LogoBox(c.logo, c.title, Modifier.width(112.design).height(72.design), radius = Radius.ROW, pad = 8, bg = if (f) Ux.Line else Ux.Surface)
                                     Column(Modifier.weight(1f)) {
-                                        Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        now[c.id]?.title?.let { Text(it, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                        Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        now[c.id]?.title?.let { Text(it, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
                                 }
                             }
@@ -335,17 +337,17 @@ fun SimpleFavoritesScreen(onPlayChannel: (String, String) -> Unit, onOpenMovie: 
                 series.map { sr -> Triple(sr.title, sr.poster) { onOpenSeries(sr.id) } }
             val removeOf: List<() -> Unit> = movies.map { mv -> { vm.remove("MOVIE", mv.providerId, mv.remoteId) } } + series.map { sr -> { vm.remove("SERIES", sr.providerId, sr.remoteId) } }
             if (titles.isNotEmpty()) {
-                item { Text(S.myTitles, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 34.spx) }
+                item { Text(S.myTitles, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx) }
                 val cols = if (touch) 3 else 6
                 items(titles.indices.chunked(cols), key = { row -> "t" + row.first() }) { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(28.design)) {
                         row.forEach { i ->
                             val (t, poster, open) = titles[i]
-                            FocusSurface(onClick = open, onLongClick = removeOf[i], shape = RoundedCornerShape(24.design), bg = androidx.compose.ui.graphics.Color.Transparent, focusedBg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 8.design, focusedScale = 1.03f,
+                            FocusSurface(onClick = open, onLongClick = removeOf[i], shape = RoundedCornerShape(Radius.CARD.design), bg = androidx.compose.ui.graphics.Color.Transparent, focusedBg = androidx.compose.ui.graphics.Color.Transparent, ringWidth = 8.design, focusedScale = 1.03f,
                                 modifier = Modifier.weight(1f).then(if (channels.isEmpty() && i == 0) Modifier.focusRequester(first) else Modifier)) { _ ->
                                 Column(verticalArrangement = Arrangement.spacedBy(12.design)) {
-                                    PosterImage(poster, t, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 24)
-                                    Text(t, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    PosterImage(poster, t, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = Radius.CARD)
+                                    Text(t, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
@@ -403,12 +405,12 @@ fun SimpleSearchScreen(onOpenChannel: (String, String) -> Unit, onOpenMovie: (Lo
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         DIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3", 48.design, if (f) Ux.TextOnLight else Ux.OnAccent, strokeWidth = 2.2f)
                         Spacer(Modifier.width(20.design))
-                        Text(S.say, color = if (f) Ux.TextOnLight else Ux.OnAccent, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 38.spx, maxLines = 1)
+                        Text(S.say, color = if (f) Ux.TextOnLight else Ux.OnAccent, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.TITLE.spx, maxLines = 1)
                     }
                 }
-                Text(S.orType, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx)
-                Box(Modifier.fillMaxWidth().height(96.design).clip(RoundedCornerShape(26.design)).background(Ux.SurfaceDeep).border(4.design, Ux.Line, RoundedCornerShape(26.design)).padding(horizontal = 32.design), contentAlignment = Alignment.CenterStart) {
-                    Text(q.ifEmpty { " " }, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 44.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(S.orType, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
+                Box(Modifier.fillMaxWidth().height(96.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).border(4.design, Ux.Line, RoundedCornerShape(Radius.CARD.design)).padding(horizontal = 32.design), contentAlignment = Alignment.CenterStart) {
+                    Text(q.ifEmpty { " " }, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val first = remember { FocusRequester() }
                 var hasFocus by remember { mutableStateOf(false) }
@@ -417,9 +419,9 @@ fun SimpleSearchScreen(onOpenChannel: (String, String) -> Unit, onOpenMovie: (Lo
                     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".chunked(KEY_COLS).forEachIndexed { r, line ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                             line.forEachIndexed { c, ch ->
-                                FocusSurface(onClick = { vm.append(ch.lowercaseChar()) }, shape = RoundedCornerShape(20.design), bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f,
+                                FocusSurface(onClick = { vm.append(ch.lowercaseChar()) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f,
                                     modifier = Modifier.weight(1f).height(76.designT).then(if (r == 0 && c == 0) Modifier.focusRequester(first) else Modifier)) { f ->
-                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("$ch", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1) }
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("$ch", color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1) }
                                 }
                             }
                             repeat(KEY_COLS - line.length) { Spacer(Modifier.weight(1f)) }
@@ -427,8 +429,8 @@ fun SimpleSearchScreen(onOpenChannel: (String, String) -> Unit, onOpenMovie: (Lo
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                         for ((label, act) in listOf(D.keySpace to { vm.append(' ') }, D.keyDelete to { vm.backspace() }, LocalStrings.current.searchClear to { vm.clear() })) {
-                            FocusSurface(onClick = act, shape = RoundedCornerShape(20.design), bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.weight(1f).height(80.designT)) { f ->
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1) }
+                            FocusSurface(onClick = act, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.weight(1f).height(80.designT)) { f ->
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1) }
                             }
                         }
                     }
@@ -437,20 +439,20 @@ fun SimpleSearchScreen(onOpenChannel: (String, String) -> Unit, onOpenMovie: (Lo
             if (!touch) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.design)) {
                 when {
                     q.isBlank() -> Unit
-                    view.query != q || (searching && hits.isEmpty()) -> Text(D.searchingLabel, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx)
-                    hits.isEmpty() -> Text(LocalStrings.current.searchNoMatches, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx)
+                    view.query != q || (searching && hits.isEmpty()) -> Text(D.searchingLabel, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx)
+                    hits.isEmpty() -> Text(LocalStrings.current.searchNoMatches, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx)
                     else -> {
-                        Text(S.found, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 34.spx)
+                        Text(S.found, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(16.design)) {
                             val hitKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(hits) { it.key }
                             items(hits.size, key = { hitKeys[it] }) { hi ->
                                 val h = hits[hi]
-                                FocusSurface(onClick = h.open, shape = RoundedCornerShape(28.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(150.designT)) { f ->
+                                FocusSurface(onClick = h.open, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 8.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(150.designT)) { f ->
                                     Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
-                                        PosterImage(h.image, h.title, Modifier.width(84.design).height(116.design), radius = 14)
+                                        PosterImage(h.image, h.title, Modifier.width(84.design).height(116.design), radius = Radius.TILE)
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                                            Text(h.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(h.sub, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1)
+                                            Text(h.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(h.sub, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
                                         }
                                     }
                                 }

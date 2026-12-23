@@ -51,6 +51,8 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.parental.PinPromptDialog
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Liste de chaînes du mode simple (maquette « Mode simple ») : deux onglets seulement (Toutes / Mes favoris), une
@@ -83,14 +85,14 @@ fun SimpleChannelsScreen(
         horizontalArrangement = Arrangement.spacedBy(56.design),
     ) {
         Column(if (touch) Modifier.fillMaxSize() else Modifier.width(1040.design).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(24.design)) {
-            Text(S.tileLive, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 60.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(S.tileLive, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.DISPLAY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (hasFavs) Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 TabPill(S.tabAll, !favOnly) { favOnly = false }
                 TabPill(S.tileFavorites, favOnly) { favOnly = true }
             }
             when {
-                list == null -> Text(S.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx)
-                list.isEmpty() -> Text(S.channelsEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = 32.spx)
+                list == null -> Text(S.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx)
+                list.isEmpty() -> Text(S.channelsEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx)
                 else -> LazyColumn(
                     Modifier.fillMaxSize().focusRestorer().focusGroup(),
                     contentPadding = PaddingValues(top = 8.design, bottom = 40.design),
@@ -122,7 +124,7 @@ fun SimpleChannelsScreen(
 private fun TabPill(label: String, selected: Boolean, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(999.design), bg = if (selected) Ux.Text else Ux.Surface2, ringWidth = 6.design, focusedScale = 1f, modifier = Modifier.height(72.designT)) { f ->
         Box(Modifier.fillMaxHeight().padding(horizontal = 32.design), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 30.spx, maxLines = 1)
+            Text(label, color = if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
 }
@@ -131,7 +133,7 @@ private fun TabPill(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun ChannelBigRow(r: SimpleChannelRow, now: String?, onFocus: () -> Unit, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick,
-        shape = RoundedCornerShape(28.design),
+        shape = RoundedCornerShape(Radius.CARD.design),
         bg = Ux.Surface2,
         ringWidth = 8.design,
         focusedScale = 1.0f,
@@ -139,14 +141,14 @@ private fun ChannelBigRow(r: SimpleChannelRow, now: String?, onFocus: () -> Unit
     ) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             val n = if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.numbering.numberOf(r.channel) else 0
-            Text(if (n > 0) "$n" else "", color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 48.spx, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(110.design))
-            com.ultratv.tv.nativeapp.ui.design.LogoBox(r.channel.logo, r.channel.title, Modifier.width(128.design).height(76.design), radius = 16, pad = 8, bg = if (f) Ux.Line else Ux.Surface)
+            Text(if (n > 0) "$n" else "", color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.HEADLINE.spx, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(110.design))
+            com.ultratv.tv.nativeapp.ui.design.LogoBox(r.channel.logo, r.channel.title, Modifier.width(128.design).height(76.design), radius = Radius.ROW, pad = 8, bg = if (f) Ux.Line else Ux.Surface)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
                 Text(
                     (if (r.locked) "🔒 " else "") + r.channel.title,
-                    color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                if (!now.isNullOrBlank()) Text(now, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!now.isNullOrBlank()) Text(now, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (r.favorite) DIcon(Icons.Heart, 40.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
         }
@@ -159,21 +161,21 @@ private fun NowPanel(
     S: SimpleStrings, r: SimpleChannelRow?, nn: Pair<com.ultratv.tv.nativeapp.data.db.EpgEntity?, com.ultratv.tv.nativeapp.data.db.EpgEntity?>?, now: Long, modifier: Modifier,
 ) {
     Column(modifier.padding(top = 4.design), verticalArrangement = Arrangement.spacedBy(28.design)) {
-        Box(Modifier.fillMaxWidth().height(360.design).clip(RoundedCornerShape(32.design)).background(Ux.Surface2), contentAlignment = Alignment.Center) {
-            if (r != null) com.ultratv.tv.nativeapp.ui.design.LogoBox(r.channel.logo, r.channel.title, Modifier.width(320.design).height(190.design), radius = 24, pad = 20, bg = Ux.Surface)
+        Box(Modifier.fillMaxWidth().height(360.design).clip(RoundedCornerShape(Radius.DIALOG.design)).background(Ux.Surface2), contentAlignment = Alignment.Center) {
+            if (r != null) com.ultratv.tv.nativeapp.ui.design.LogoBox(r.channel.logo, r.channel.title, Modifier.width(320.design).height(190.design), radius = Radius.CARD, pad = 20, bg = Ux.Surface)
         }
         val cur = nn?.first
-        if (r != null) Text(r.channel.title, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (r != null) Text(r.channel.title, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (cur != null) {
-            Text(S.nowLabel.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1,
+            Text(S.nowLabel.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(999.design)).background(Ux.Accent).padding(horizontal = 18.design, vertical = 6.design))
-            Text(cur.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 46.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("${EpgClock.hm(cur.startMs)} – ${EpgClock.hm(cur.endMs)}", color = Ux.Text2, fontFamily = Manrope, fontSize = 30.spx, maxLines = 1)
+            Text(cur.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("${EpgClock.hm(cur.startMs)} – ${EpgClock.hm(cur.endMs)}", color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
             val frac = if (cur.endMs > cur.startMs) ((now - cur.startMs).toFloat() / (cur.endMs - cur.startMs)).coerceIn(0f, 1f) else 0f
-            Box(Modifier.fillMaxWidth().height(12.design).clip(RoundedCornerShape(6.design)).background(Ux.Line)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(6.design)).background(Ux.Accent))
+            Box(Modifier.fillMaxWidth().height(12.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Line)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Accent))
             }
-            nn.second?.let { nx -> Text("${S.nextLabel} · ${EpgClock.hm(nx.startMs)} · ${nx.title}", color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            nn.second?.let { nx -> Text("${S.nextLabel} · ${EpgClock.hm(nx.startMs)} · ${nx.title}", color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(40.design)) {

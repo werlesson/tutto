@@ -136,6 +136,39 @@ object Ux {
     /** Accent en texte (sur la teinte [NowTint] ou une carte). */
     val AccentText: Color get() = AccentInk
     val White = Color(0xFFFFFFFF)
+
+    // ── Estados. Mesma cor para o mesmo significado em qualquer tela. ──
+    /** Atenção, parcial, segunda faixa da tabela. */
+    val Warn: Color get() = if (light) Color(0xFF8A5A00) else Color(0xFFF5C451)
+    /** Falha, erro de campo, rebaixamento. Para « AO VIVO » use [Live]. */
+    val Danger: Color get() = if (light) Color(0xFFB3261E) else Color(0xFFFF7A80)
+    /** Aviso neutro, conexão remota. */
+    val Info: Color get() = if (light) Color(0xFF1E4FA8) else Color(0xFF9CC1FF)
+    /** Letra escura sobre [Warn], [Danger], [Info] ou [Accent] no tema escuro; clara no tema claro. */
+    val OnState: Color get() = if (light) White else DarkPalette.focusText
+
+    // ── Sobre foto ou vídeo: não mudam com o tema. ──
+    val OnImage: Color get() = DarkPalette.text
+    val OnImage2: Color get() = DarkPalette.text2
+    /** Véus que escurecem a imagem atrás de um texto, do mais leve ao quase opaco. */
+    val VeilSoft: Color get() = DarkPalette.bg.copy(alpha = 0.5f)
+    val Veil: Color get() = DarkPalette.bg.copy(alpha = 0.8f)
+    val VeilStrong: Color get() = DarkPalette.bg.copy(alpha = 0.95f)
+    /** Fundo e contorno translúcidos de um botão sobre o vídeo; trilho de barra de progresso. */
+    val Glass: Color get() = DarkPalette.text.copy(alpha = 0.2f)
+    val GlassEdge: Color get() = DarkPalette.text.copy(alpha = 0.35f)
+
+    // ── Três estados de um item, iguais em todas as telas: ESCOLHIDO = verde escuro, EM FOCO = claro com anel, resto = parado. ──
+    /** Fundo de aba, filtro ou linha: [NowTint] se for o escolhido, senão [rest]. O foco cobre os dois com [Cta]. */
+    fun pickBg(selected: Boolean, rest: Color = Surface): Color = if (selected) NowTint else rest
+    fun pickInk(focused: Boolean, selected: Boolean, rest: Color = Text2): Color = if (focused) TextOnLight else if (selected) AccentInk else rest
+    /** Letra e ícone do botão da ação principal (fundo [Accent] parado, [Cta] em foco). */
+    fun primaryInk(focused: Boolean): Color = if (focused) TextOnLight else OnAccent
+
+    // ── Dentro de um item em foco (fundo [Cta]). ──
+    /** Fundo do logo e trilho de progresso dentro do item em foco. */
+    val TileOnFocus: Color get() = androidx.compose.ui.graphics.lerp(Cta, TextOnLight, 0.10f)
+    val TrackOnFocus: Color get() = androidx.compose.ui.graphics.lerp(Cta, TextOnLight, 0.20f)
 }
 
 /**
@@ -172,7 +205,7 @@ val Int.spx: TextUnit get() = (this / 2f).sp
 fun FocusSurface(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.design),
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(Radius.CARD.design),
     bg: Color = Ux.Surface,
     focusedScale: Float = 1.06f,
     ringWidth: Dp = 6.design,
@@ -281,7 +314,7 @@ object Marca {
 
 /** Ícone do Tutto+: duas barras de sinal e o play. Um contorno na cor do tema separa o quadro dos fundos escuros. */
 @Composable
-fun LogoMark(sizePx: Int = 56) {
+fun LogoMark(sizePx: Int = 64) {
     val ring = Ux.Text3
     val barras = remember { PathParser().parsePathString(Marca.BARRAS).toPath() }
     val play = remember { PathParser().parsePathString(Marca.PLAY).toPath() }
@@ -327,23 +360,23 @@ fun KeyHint(key: String?, label: String, chevron: Boolean = false) {
         Box(
             Modifier
                 .heightIn(min = 36.design).widthIn(min = 36.design)
-                .border(2.design, Ux.LineKey, RoundedCornerShape(18.design))
+                .border(2.design, Ux.LineKey, RoundedCornerShape(50))
                 .padding(horizontal = 10.design),
             contentAlignment = Alignment.Center,
         ) {
-            if (chevron) DIcon(Icons.Chevron, 18.design, Color(0xFFE4E4E7), strokeWidth = 2.5f)
-            else Text(key.orEmpty(), color = Color(0xFFE4E4E7), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx)
+            if (chevron) DIcon(Icons.Chevron, 18.design, Ux.Text2, strokeWidth = 2.5f)
+            else Text(key.orEmpty(), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx)
         }
         Spacer(Modifier.width(12.design))
-        Text(label, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx)
+        Text(label, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
     }
 }
 
 /** Etiqueta « AO VIVO »: vermelha em todo o app, letra de 24 px. */
 @Composable
 fun LiveBadge(text: String, bg: Color = Ux.Live) {
-    Box(Modifier.clip(RoundedCornerShape(8.design)).background(bg).padding(horizontal = 14.design, vertical = 6.design)) {
-        Text(text, color = if (bg == Ux.Accent) Ux.OnAccent else Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
+    Box(Modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(bg).padding(horizontal = 14.design, vertical = 6.design)) {
+        Text(text, color = if (bg == Ux.Accent) Ux.OnAccent else Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
     }
 }
 
@@ -358,7 +391,7 @@ fun PillButton(
     modifier: Modifier = Modifier,
     heightPx: Int = 76,
     hPadPx: Int = 36,
-    fontPx: Int = 26,
+    fontPx: Int = Txt.BODY,
     weight: FontWeight = FontWeight.SemiBold,
     bg: Color = Ux.Surface2,
     iconPath: String? = null,
@@ -375,7 +408,7 @@ fun PillButton(
         modifier = if (touch) modifier.heightIn(min = heightPx.designT) else modifier.height(heightPx.designT),
     ) { f ->
         Row(if (touch) Modifier.padding(horizontal = hPadPx.design, vertical = 8.design).heightIn(min = heightPx.designT) else Modifier.padding(horizontal = hPadPx.design).height(heightPx.designT), verticalAlignment = Alignment.CenterVertically) {
-            val ink = if (f || bg == Ux.Cta) Ux.TextOnLight else if (bg == Ux.Accent) Ux.OnAccent else Ux.Text
+            val ink = if (f) Ux.TextOnLight else if (bg == Ux.Accent) Ux.OnAccent else Ux.Text
             if (iconPath != null) {
                 DIcon(iconPath, (fontPx - 4).design, ink, fill = iconFill, strokeWidth = 2.2f)
                 Spacer(Modifier.width(14.design))
@@ -386,7 +419,7 @@ fun PillButton(
 }
 
 @Composable
-fun SectionTitle(text: String, sizePx: Int = 32) =
+fun SectionTitle(text: String, sizePx: Int = Txt.SUBTITLE) =
     Text(text, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = sizePx.spx, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 
 /** Barre de progression fine (hauteur [heightPx], fond [track], remplissage accent). */

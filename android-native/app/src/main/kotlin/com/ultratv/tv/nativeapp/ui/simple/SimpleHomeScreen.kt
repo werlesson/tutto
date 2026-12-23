@@ -65,6 +65,8 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import com.ultratv.tv.nativeapp.ui.parental.PinPromptDialog
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Accueil du mode simple (maquette « Mode simple ») : date et salutation au prénom du profil, grande horloge, une
@@ -117,13 +119,13 @@ fun SimpleHomeScreen(
         // En-tête : date, « Bonsoir Mamie », grande horloge.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(dateText, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 32.spx, maxLines = 1)
+                Text(dateText, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
                 // Prénom seulement s'il y a plusieurs profils (le profil unique s'appelle « Principal »).
-                Text(listOfNotNull(greet, profileName.takeIf { multiProfiles }).joinToString(" "), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 56.spx else 76.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(greet, profileName.takeIf { multiProfiles }).joinToString(" "), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) Txt.DISPLAY.spx else Txt.DISPLAY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(EpgClock.hm(now), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 56.spx else 92.spx, maxLines = 1)
+            Text(EpgClock.hm(now), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) Txt.DISPLAY.spx else Txt.DISPLAY.spx, maxLines = 1)
         }
-        if (hasSource == false) Text(S.noSource, color = Ux.Text2, fontFamily = Manrope, fontSize = 30.spx, maxLines = 3)
+        if (hasSource == false) Text(S.noSource, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 3)
 
         // Carte « Reprendre » + tuiles : un groupe de focus qui se souvient du dernier élément (retour d'un écran).
         // Focus explicite : venu du menu latéral, l'écran hôte ne pose pas le focus (et le menu est masqué ici).
@@ -161,8 +163,8 @@ fun SimpleHomeScreen(
                 KeyHintBig("↩", S.keyBack)
             }
             Spacer(Modifier.weight(1f))
-            PillButton(S.settings, onGoSettings, heightPx = 72, hPadPx = 36, fontPx = 28, bg = Ux.Surface2, iconPath = Icons.Settings)
-            if (multiProfiles) PillButton(S.switchProfile, { vm.requestProfileSwitch() }, heightPx = 72, hPadPx = 36, fontPx = 28, bg = Ux.Surface2, iconPath = Icons.Account)
+            PillButton(S.settings, onGoSettings, heightPx = 72, hPadPx = 36, fontPx = Txt.BODY, bg = Ux.Surface2, iconPath = Icons.Settings)
+            if (multiProfiles) PillButton(S.switchProfile, { vm.requestProfileSwitch() }, heightPx = 72, hPadPx = 36, fontPx = Txt.BODY, bg = Ux.Surface2, iconPath = Icons.Account)
         }
     }
 }
@@ -193,26 +195,26 @@ private fun tileTexts(S: SimpleStrings, t: SimpleTile): Pair<String, String> = w
 private fun ResumeCard(S: SimpleStrings, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, resume: WatchHistoryEntity?, onClick: () -> Unit, modifier: Modifier) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(40.design), bg = Ux.Surface2, ringWidth = 10.design, focusedScale = 1.02f, modifier = modifier) { f ->
         Row(Modifier.fillMaxSize().padding(28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(44.design)) {
-            Box(Modifier.fillMaxHeight().width(400.design).clip(RoundedCornerShape(26.design)).background(Ux.Surface), contentAlignment = Alignment.Center) {
-                if (resume?.poster != null) com.ultratv.tv.nativeapp.ui.design.PosterImage(resume.poster, resume.title, Modifier.fillMaxSize(), radius = 26)
+            Box(Modifier.fillMaxHeight().width(400.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Surface), contentAlignment = Alignment.Center) {
+                if (resume?.poster != null) com.ultratv.tv.nativeapp.ui.design.PosterImage(resume.poster, resume.title, Modifier.fillMaxSize(), radius = Radius.CARD)
                 else DIcon(Icons.Play, 96.design, Ux.Text3, fill = true)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.design)) {
                 Text(
-                    S.tileResume.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 24.spx, maxLines = 1,
+                    S.tileResume.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1,
                     modifier = Modifier.clip(RoundedCornerShape(999.design)).background(Ux.Accent).padding(horizontal = 20.design, vertical = 6.design),
                 )
                 Text(
                     resume?.let { TitleCleaner.historyTitle(it.title) } ?: S.tileResumeNothing,
                     color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold,
-                    fontSize = if (resume != null) 56.spx else 40.spx, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    fontSize = if (resume != null) Txt.DISPLAY.spx else Txt.TITLE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 val frac = SimpleHome.progressOf(resume)
                 if (resume != null && frac != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.design)) {
-                    Box(Modifier.weight(1f).height(14.design).clip(RoundedCornerShape(7.design)).background(if (f) Ux.OnFocus2.copy(alpha = 0.25f) else Ux.Line)) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(7.design)).background(Ux.Accent))
+                    Box(Modifier.weight(1f).height(14.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (f) Ux.OnFocus2.copy(alpha = 0.25f) else Ux.Line)) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(frac).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Accent))
                     }
-                    SimpleHome.minutesLeft(resume)?.let { m -> Text(D.remainingMin(m), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 30.spx, maxLines = 1) }
+                    SimpleHome.minutesLeft(resume)?.let { m -> Text(D.remainingMin(m), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1) }
                 }
             }
             Box(Modifier.size(132.design).clip(CircleShape).background(if (f) Ux.Accent else Ux.Text), contentAlignment = Alignment.Center) {
@@ -228,14 +230,14 @@ private fun ResumeCard(S: SimpleStrings, D: com.ultratv.tv.nativeapp.i18n.Design
  */
 @Composable
 private fun BigTile(label: String, hint: String, iconPath: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(36.design), bg = Ux.Surface2, ringWidth = 10.design, focusedScale = 1.03f, modifier = modifier) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Surface2, ringWidth = 10.design, focusedScale = 1.03f, modifier = modifier) { f ->
         Column(Modifier.fillMaxSize().padding(horizontal = 32.design, vertical = 30.design)) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 DIcon(iconPath, 140.design, if (f) Ux.TextOnLight else Ux.Accent, strokeWidth = 1.6f)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 40.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 25.spx, lineHeight = 31.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -255,15 +257,15 @@ internal fun keyGlyphKind(key: String): String = when {
 @Composable
 internal fun KeyHintBig(key: String, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-        val box = Modifier.border(3.design, Ux.Text3, RoundedCornerShape(12.design)).padding(horizontal = 14.design, vertical = 2.design)
+        val box = Modifier.border(3.design, Ux.Text3, RoundedCornerShape(Radius.TILE.design)).padding(horizontal = 14.design, vertical = 2.design)
         when (keyGlyphKind(key)) {
             "back" -> Box(box.padding(vertical = 3.design)) { DIcon(BACK_ICON, 30.design, Ux.Text, strokeWidth = 2.4f) }
             "hold" -> Row(box, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.design)) {
-                Text("OK", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 28.spx, maxLines = 1)
+                Text("OK", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.BODY.spx, maxLines = 1)
                 DIcon(Icons.Play, 22.design, Ux.Text, fill = true)
             }
-            else -> Text(key, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 28.spx, maxLines = 1, modifier = box)
+            else -> Text(key, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.BODY.spx, maxLines = 1, modifier = box)
         }
-        Text(label, color = Ux.Text2, fontFamily = Manrope, fontSize = 30.spx, maxLines = 1)
+        Text(label, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
     }
 }

@@ -31,18 +31,11 @@ class TelemetrySettingTest {
 
     @After fun close() = db.close()
 
-    @Test fun telemetrieCoupee_estRespectee_puisRetablie() = runBlocking {
+    /** O Tutto+ não envia dados de uso: nem ligando a opção à mão. */
+    @Test fun telemetria_sempreDesligada() = runBlocking {
         val store = UserPreferencesStore(ctx, ProfileRepository(db.profileDao(), InMemoryProfileStateStore(), CoroutineScope(Dispatchers.Default)))
-        try {
-            store.setTelemetry(false)
-            assertFalse(store.flow.first().telemetryEnabled)
-        } finally {
-            store.setTelemetry(true)   // DataStore partagé par les tests de la même JVM : valeur par défaut remise
-        }
-        assertTrue(store.flow.first().telemetryEnabled)
-    }
-
-    @Test fun valeurParDefaut_active() {
-        assertTrue(UserPrefs().telemetryEnabled)
+        store.setTelemetry(true)
+        assertFalse(store.flow.first().telemetryEnabled)
+        assertFalse(UserPrefs().telemetryEnabled)
     }
 }

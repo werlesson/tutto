@@ -43,6 +43,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class ReminderBannerViewModel @Inject constructor(private val links: DeepLinkHandler) : ViewModel() {
@@ -63,19 +65,19 @@ fun ReminderBannerHost(vm: ReminderBannerViewModel = hiltViewModel()) {
     val e = current ?: return
     Box(Modifier.fillMaxSize().padding(end = 96.design, top = 54.design), contentAlignment = Alignment.TopEnd) {
         Row(
-            Modifier.width(560.design).clip(RoundedCornerShape(22.design)).background(Ux.Surface).border(2.design, Ux.Accent, RoundedCornerShape(22.design)).padding(horizontal = 28.design, vertical = 24.design),
+            Modifier.width(560.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.Surface).border(2.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 28.design, vertical = 24.design),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.design),
         ) {
             Box(Modifier.size(56.design).clip(CircleShape).background(Ux.Accent), contentAlignment = Alignment.Center) {
                 DIcon("M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0", 28.design, Ux.OnAccent, strokeWidth = 2.2f)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                Text(D.startsInOneMin, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
-                Text("${e.programmeTitle} · ${e.channelName}", color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.startsInOneMin, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                Text("${e.programmeTitle} · ${e.channelName}", color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            FocusSurface(onClick = { vm.watch(e); current = null }, shape = RoundedCornerShape(24.design), bg = Ux.Cta, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(48.design)) { _ ->
+            FocusSurface(onClick = { vm.watch(e); current = null }, shape = RoundedCornerShape(50), bg = Ux.Accent, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(48.design)) { f ->
                 Box(Modifier.padding(horizontal = 20.design).height(48.design), contentAlignment = Alignment.Center) {
-                    Text(D.watchWord, color = Ux.TextOnLight, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
+                    Text(D.watchWord, color = Ux.primaryInk(f), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
             }
         }

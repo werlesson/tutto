@@ -109,6 +109,8 @@ import kotlinx.coroutines.flow.stateIn
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * « Meu espaço » (Tutto+, só TV): um lugar para favoritos, gravações, downloads, histórico e assinatura, que antes ocupavam uma
@@ -184,8 +186,8 @@ internal fun MySpaceContent(counts: SpaceCounts, favorites: List<SpaceFavorite>,
             SpaceTile(OsdIcons.HISTORY, D.tuttoSpaceHistory, D.tuttoSpaceHistorySub, Modifier.weight(1f)) { onNavigate(com.ultratv.tv.nativeapp.nav.Routes.HISTORY) }
         }
         Column(verticalArrangement = Arrangement.spacedBy(20.design)) {
-            SectionTitle(D.tuttoSpaceYourFavorites, 34)
-            if (favorites.isEmpty()) Text(D.tuttoSpaceNoFavorites, color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx, lineHeight = 38.spx, maxLines = 2)
+            SectionTitle(D.tuttoSpaceYourFavorites, Txt.SUBTITLE)
+            if (favorites.isEmpty()) Text(D.tuttoSpaceNoFavorites, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2)
             else LazyRow(
                 Modifier.rowBleedStart(RowBleed).focusRestorer().focusGroup(), horizontalArrangement = Arrangement.spacedBy(24.design),
                 contentPadding = PaddingValues(start = RowBleed, end = 72.design),
@@ -198,19 +200,19 @@ internal fun MySpaceContent(counts: SpaceCounts, favorites: List<SpaceFavorite>,
 @Composable
 private fun SpaceHeader(title: String, clock: State<Long>, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().height(56.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 44.spx, maxLines = 1)
-        Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 38.spx, maxLines = 1, softWrap = false)
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1)
+        Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 private fun SpaceTile(icon: String, title: String, sub: String, modifier: Modifier, alert: Boolean = false, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(26.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = modifier.height(236.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = modifier.height(236.design)) { f ->
         Column(Modifier.fillMaxSize().padding(horizontal = 32.design, vertical = 30.design), verticalArrangement = Arrangement.SpaceBetween) {
             DIcon(icon, 46.design, if (f) Ux.TextOnLight else if (alert) Ux.Live else Ux.Accent, strokeWidth = 2f)
             Column(verticalArrangement = Arrangement.spacedBy(6.design)) {
-                Text(title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 34.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(sub, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -218,16 +220,16 @@ private fun SpaceTile(icon: String, title: String, sub: String, modifier: Modifi
 
 @Composable
 private fun FavoriteCard(f: SpaceFavorite, D: DesignStrings) {
-    FocusSurface(onClick = f.open, shape = RoundedCornerShape(22.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(352.design)) { focused ->
+    FocusSurface(onClick = f.open, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(352.design)) { focused ->
         Column {
             val size = DpSize(352.design, 198.design)
             val box = Modifier.fillMaxWidth().height(198.design)
-            if (f.kind == SpaceFavorite.Kind.CHANNEL) LogoBox(f.image, f.title, box, radius = 22, pad = 36, bg = Ux.Tile, decodeSize = size, initialsSize = 40)
-            else ThumbImage(f.image, f.title, box, radius = 22, decodeSize = size)
+            if (f.kind == SpaceFavorite.Kind.CHANNEL) LogoBox(f.image, f.title, box, radius = Radius.ROW, pad = 36, bg = Ux.Tile, decodeSize = size, initialsSize = 40)
+            else ThumbImage(f.image, f.title, box, radius = Radius.ROW, decodeSize = size)
             Column(Modifier.padding(horizontal = 20.design, vertical = 14.design), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(f.title, color = if (focused) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(f.title, color = if (focused) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val kind = when (f.kind) { SpaceFavorite.Kind.CHANNEL -> D.tuttoKindChannel; SpaceFavorite.Kind.MOVIE -> D.tuttoKindMovie; SpaceFavorite.Kind.SERIES -> D.tuttoKindSeries }
-                Text(kind, color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1)
+                Text(kind, color = if (focused) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
             }
         }
     }
@@ -238,17 +240,17 @@ private fun FavoriteCard(f: SpaceFavorite, D: DesignStrings) {
 private fun SubscriptionBar(st: AccountState, D: DesignStrings, onClick: () -> Unit) {
     val s = remember(D) { AccountStrings(D.lang) }
     val active = st.account?.status.equals("Active", ignoreCase = true)
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(26.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 5.design, modifier = Modifier.padding(end = 72.design).fillMaxWidth().height(124.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 5.design, modifier = Modifier.padding(end = 72.design).fillMaxWidth().height(124.design)) { f ->
         val ink = if (f) Ux.TextOnLight else Ux.Text
         Row(Modifier.fillMaxSize().padding(horizontal = 36.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             DIcon(Icons.Account, 44.design, if (f) Ux.TextOnLight else Ux.Accent, strokeWidth = 2f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                Text(D.tuttoSubTitle, color = ink, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 30.spx, maxLines = 1)
-                Text(subscriptionLine(st, D, s), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.tuttoSubTitle, color = ink, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
+                Text(subscriptionLine(st, D, s), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (active) Text(
-                D.tuttoSubActive, color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(14.design)).background(Ux.Accent).padding(horizontal = 20.design, vertical = 8.design),
+                D.tuttoSubActive, color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Accent).padding(horizontal = 20.design, vertical = 8.design),
             )
         }
     }
@@ -288,7 +290,7 @@ internal fun HistoryContent(items: List<ResumeCardUi>?, clock: State<Long>, onOp
         SpaceHeader(D.tuttoSpaceHistory, clock)
         when {
             items == null -> Spacer(Modifier)
-            items.isEmpty() -> Text(D.tuttoSpaceNoHistory, color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx, lineHeight = 38.spx, maxLines = 2)
+            items.isEmpty() -> Text(D.tuttoSpaceNoHistory, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2)
             else -> LazyVerticalGrid(
                 GridCells.Fixed(HISTORY_COLUMNS), Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.design, end = 12.design, top = 12.design, bottom = 54.design),
                 horizontalArrangement = Arrangement.spacedBy(28.design), verticalArrangement = Arrangement.spacedBy(28.design),

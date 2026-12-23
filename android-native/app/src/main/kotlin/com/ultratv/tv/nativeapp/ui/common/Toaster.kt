@@ -68,7 +68,7 @@ fun ToasterHost() {
             val m = msg ?: return@AnimatedVisibility
             val (bg, fg) = when (m.kind) {
                 Toaster.Kind.OK -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-                Toaster.Kind.ERROR -> androidx.compose.ui.graphics.Color(0xFFC23A3A) to androidx.compose.ui.graphics.Color.White
+                Toaster.Kind.ERROR -> com.ultratv.tv.nativeapp.ui.design.Ux.Danger to com.ultratv.tv.nativeapp.ui.design.Ux.OnState
                 Toaster.Kind.INFO -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
             }
             Text(

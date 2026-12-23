@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Réglage du VPN : état, activation, import et suppression de la configuration (toute la logique est dans [VpnManager]). */
 @HiltViewModel
@@ -164,7 +165,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
             val value = if (s == null) L.none else listOf(name, s.endpoint, if (s.peers > 1) L.peers(s.peers) else "").filter { it.isNotBlank() }.joinToString(" · ")
             PrefRow(L.config, value, hint = if (s == null) (state as? VpnState.Error)?.let { L.error(it.error) } else null) { choice = "config" }
         }
-        Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, modifier = Modifier.padding(horizontal = 8.design))
+        Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, modifier = Modifier.padding(horizontal = 8.design))
     }
 
     PhoneSendDialog(webSendUi, onCancel = { settingsVm.cancelWebSend() }, onRetry = { settingsVm.startWebSend(phoneReceived, stalkerFailed) })

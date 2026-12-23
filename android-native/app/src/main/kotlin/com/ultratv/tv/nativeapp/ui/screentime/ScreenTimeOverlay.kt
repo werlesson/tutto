@@ -51,6 +51,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class ScreenTimeViewModel @Inject constructor(
@@ -89,8 +91,8 @@ private fun WarnBanner(secondsLeft: Long) {
     LaunchedEffect(Unit) { delay(8_000); shown = false }
     if (!shown) return
     Box(Modifier.fillMaxSize().padding(top = 48.design), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.clip(RoundedCornerShape(20.design)).background(Ux.SurfaceDeep).padding(horizontal = 36.design, vertical = 20.design)) {
-            Text(S.warn(((secondsLeft + 59) / 60).toInt().coerceAtLeast(1)), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1)
+        Box(Modifier.clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).padding(horizontal = 36.design, vertical = 20.design)) {
+            Text(S.warn(((secondsLeft + 59) / 60).toInt().coerceAtLeast(1)), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
         }
     }
 }
@@ -109,13 +111,13 @@ private fun BlockScreen(v: Verdict.Blocked, vm: ScreenTimeViewModel) {
     val scope = rememberCoroutineScope()
     ModalFocusScope(onBack = {}, modifier = Modifier.background(Ux.Bg)) {
         Column(Modifier.fillMaxSize().padding(96.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.design, Alignment.CenterVertically)) {
-            Text(if (v.reason == BlockReason.OUTSIDE_WINDOW) S.blockOutside else S.blockLimit, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 56.spx, textAlign = TextAlign.Center, maxLines = 3)
-            current?.let { Text(it.name, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 32.spx, maxLines = 1) }
+            Text(if (v.reason == BlockReason.OUTSIDE_WINDOW) S.blockOutside else S.blockLimit, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, textAlign = TextAlign.Center, maxLines = 3)
+            current?.let { Text(it.name, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1) }
             val next = v.nextAllowedMs?.let { S.blockNext(ScreenTimeText.next(it, ZoneId.systemDefault(), lang)) } ?: S.blockNone
-            Text(next, color = Ux.Text3, fontFamily = Manrope, fontSize = 30.spx, textAlign = TextAlign.Center, maxLines = 2)
+            Text(next, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center, maxLines = 2)
             // Sans code parental il n'y a pas de dérogation possible : seul le changement de profil reste proposé.
-            if (pinSet) PillButton(S.unlock, { error = null; askPin = true }, heightPx = 72, hPadPx = 40, fontPx = 26, bg = Ux.Surface2)
-            PillButton(P.switchProfile, { vm.switchProfile() }, heightPx = 64, hPadPx = 32, fontPx = 22, bg = Ux.Surface)
+            if (pinSet) PillButton(S.unlock, { error = null; askPin = true }, heightPx = 72, hPadPx = 40, fontPx = Txt.BODY, bg = Ux.Surface2)
+            PillButton(P.switchProfile, { vm.switchProfile() }, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, bg = Ux.Surface)
         }
     }
     if (askPin) PinPad(

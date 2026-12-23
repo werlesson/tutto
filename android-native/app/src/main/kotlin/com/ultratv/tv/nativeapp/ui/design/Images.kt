@@ -120,7 +120,7 @@ val LocalPosterKind = androidx.compose.runtime.compositionLocalOf<TmdbKind?> { n
  * cherchée sur TMDB (cache persistant, hors fil principal, appareil appairé seulement).
  */
 @Composable
-fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = 18, kind: TmdbKind? = LocalPosterKind.current, year: Int? = null, decodeSize: DpSize? = null) {
+fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Radius.ROW, kind: TmdbKind? = LocalPosterKind.current, year: Int? = null, decodeSize: DpSize? = null) {
     var fallback by remember(url, name) { mutableStateOf<String?>(null) }
     var failed by remember(url) { mutableStateOf(false) }
     val ctx = LocalContext.current
@@ -138,12 +138,12 @@ fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = 18
 
 /** Vignette 16:9 (Reprendre, épisodes) : `Crop`. */
 @Composable
-fun ThumbImage(url: String?, name: String, modifier: Modifier, radius: Int = 20, decodeSize: DpSize? = null) =
+fun ThumbImage(url: String?, name: String, modifier: Modifier, radius: Int = Radius.ROW, decodeSize: DpSize? = null) =
     SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Crop, Ux.Surface2, initialsSize = 40, decodeSize = decodeSize)
 
 /** Logo de chaîne : boîte fixe, `Fit` centré avec marge intérieure, fond de la surface. */
 @Composable
-fun LogoBox(url: String?, name: String, modifier: Modifier, radius: Int = 10, pad: Int = 6, bg: Color = Ux.Surface2, decodeSize: DpSize? = null, initialsSize: Int = 22) =
+fun LogoBox(url: String?, name: String, modifier: Modifier, radius: Int = Radius.TILE, pad: Int = 6, bg: Color = Ux.Surface2, decodeSize: DpSize? = null, initialsSize: Int = 22) =
     SlotImage(url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Fit, bg, innerPadding = pad.design, initialsSize = initialsSize, decodeSize = decodeSize)
 
 /** Fond de hero / de fiche : zone fixe, `Crop`. */

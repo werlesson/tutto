@@ -121,7 +121,7 @@ class AccountViewModel @Inject constructor(
     }
 }
 
-private val OK = Color(0xFF1F8A4C)
+private val OK: Color get() = Ux.AccentInk
 
 @Composable
 fun AccountRow(k: String, v: String, color: Color = Ux.Text) {

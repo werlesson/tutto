@@ -40,6 +40,8 @@ import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @Composable
 fun rememberCloudStrings(): CloudSyncStrings { val d = LocalDs.current; return remember(d.lang) { CloudSyncStrings(d.lang) } }
@@ -56,10 +58,10 @@ fun ShareDevicesDialog(devices: List<CloudDevice>, selfId: String?, initial: Lis
     var picked by remember { mutableStateOf((initial ?: emptyList()).toSet() + listOfNotNull(selfId)) }
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.responsiveWidthDialog().clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(32.design),
+            Modifier.responsiveWidthDialog().clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(32.design),
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            Text(C.shareTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1)
+            Text(C.shareTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1)
             LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(10.design)) {
                 item { CheckRow(C.allDevices, all) { all = !all } }
                 items(devices.distinctBy { it.id }, key = { it.id }) { d ->
@@ -70,8 +72,8 @@ fun ShareDevicesDialog(devices: List<CloudDevice>, selfId: String?, initial: Lis
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.design), modifier = Modifier.padding(top = 8.design)) {
-                PillButton(C.confirm, { onConfirm(if (all) null else picked.toList()) }, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(com.ultratv.tv.nativeapp.i18n.LocalStrings.current.cancel, onDismiss, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(C.confirm, { onConfirm(if (all) null else picked.toList()) }, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(com.ultratv.tv.nativeapp.i18n.LocalStrings.current.cancel, onDismiss, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }
@@ -83,10 +85,10 @@ private fun Modifier.responsiveWidthDialog(): Modifier = this.responsiveWidth(76
 
 @Composable
 private fun CheckRow(label: String, checked: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    FocusSurface(onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(68.design)) { f ->
+    FocusSurface(onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(68.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = if (f) Ux.TextOnLight else if (enabled) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Box(Modifier.width(32.design).height(32.design).clip(RoundedCornerShape(8.design)).background(if (checked) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
+            Text(label, color = if (f) Ux.TextOnLight else if (enabled) Ux.Text else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Box(Modifier.width(32.design).height(32.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (checked) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
                 if (checked) DIcon(Icons.Check, 22.design, Ux.OnAccent, strokeWidth = 3f)
             }
         }
@@ -99,12 +101,12 @@ fun RemovalDialog(pending: List<PendingRemoval>, onRemove: (Set<Long>) -> Unit, 
     val C = rememberCloudStrings()
     val ids = pending.map { it.localId }.toSet()
     ModalFocusScope(modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.responsiveWidthDialog().clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(32.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-            Text(C.removalTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 2)
-            pending.forEach { Text(C.removalBody(it.name, it.dependents), color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 32.spx) }
+        Column(Modifier.responsiveWidthDialog().clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(32.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
+            Text(C.removalTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 2)
+            pending.forEach { Text(C.removalBody(it.name, it.dependents), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx) }
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(C.keepLocal, { onKeep(ids) }, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(C.removeAnyway, { onRemove(ids) }, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(C.keepLocal, { onKeep(ids) }, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(C.removeAnyway, { onRemove(ids) }, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }
@@ -115,12 +117,12 @@ fun RemovalDialog(pending: List<PendingRemoval>, onRemove: (Set<Long>) -> Unit, 
 fun OfferShareDialog(onShare: () -> Unit, onLater: () -> Unit) {
     val C = rememberCloudStrings()
     ModalFocusScope(onBack = onLater, modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.responsiveWidthDialog().clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(32.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-            Text(C.offerTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 3)
-            Text(C.offerBody, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx)
+        Column(Modifier.responsiveWidthDialog().clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(32.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
+            Text(C.offerTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 3)
+            Text(C.offerBody, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
             Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                PillButton(C.shareSource, onShare, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
-                PillButton(C.notNow, onLater, heightPx = 64, hPadPx = 30, fontPx = 22)
+                PillButton(C.shareSource, onShare, heightPx = 64, hPadPx = 34, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Accent)
+                PillButton(C.notNow, onLater, heightPx = 64, hPadPx = 30, fontPx = Txt.CAPTION)
             }
         }
     }

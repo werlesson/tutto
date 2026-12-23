@@ -39,6 +39,8 @@ import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Une entrée du menu d'une rangée ; [enabled] faux = grisée, non focalisable. */
 internal class RowMenuEntry(val label: String, val enabled: Boolean, val onClick: () -> Unit)
@@ -94,19 +96,19 @@ internal const val ROW_MENU_TAG = "home-row-menu"
 private fun RowMenuDialog(title: String, hint: String?, entries: List<RowMenuEntry>, onDismiss: () -> Unit) {
     ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
         Column(
-            Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(36.design).testTag(ROW_MENU_TAG),
+            Modifier.widthIn(min = 560.design, max = 760.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.SurfaceDeep).padding(36.design).testTag(ROW_MENU_TAG),
             verticalArrangement = Arrangement.spacedBy(10.design),
         ) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (hint != null) Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = 21.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (hint != null) Text(hint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.design))
             entries.forEach { e ->
-                if (e.enabled) FocusSurface(onClick = e.onClick, shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(64.designT)) { f ->
+                if (e.enabled) FocusSurface(onClick = e.onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(64.designT)) { f ->
                     Box(Modifier.fillMaxWidth().padding(horizontal = 24.design).align(Alignment.CenterStart)) {
-                        Text(e.label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 23.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(e.label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                } else Box(Modifier.fillMaxWidth().height(64.designT).clip(RoundedCornerShape(16.design)).background(Ux.Surface.copy(alpha = 0.4f)).padding(horizontal = 24.design), contentAlignment = Alignment.CenterStart) {
+                } else Box(Modifier.fillMaxWidth().height(64.designT).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.Surface.copy(alpha = 0.4f)).padding(horizontal = 24.design), contentAlignment = Alignment.CenterStart) {
                     // Grisée : impossible ici (première / dernière rangée affichée), jamais focalisable.
-                    Text(e.label, color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 23.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(e.label, color = Ux.Muted, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

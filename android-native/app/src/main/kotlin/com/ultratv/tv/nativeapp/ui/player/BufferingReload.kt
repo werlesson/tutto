@@ -21,6 +21,7 @@ import com.ultratv.tv.nativeapp.i18n.streamInfoReload
 import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.player.engine.PlaybackSession
 import kotlinx.coroutines.delay
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /**
  * Mise en mémoire tampon prolongée (> [StreamInfoFormat.RELOAD_OFFER_MS]) sans aucune progression réelle de la lecture : bouton « Recharger » qui relance le flux sur la même
@@ -52,6 +53,6 @@ internal fun BufferingReload(session: PlaybackSession, D: DesignStrings, rootFoc
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     DisposableEffect(Unit) { onDispose { runCatching { rootFocus.requestFocus() } } }
     Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.BottomCenter) {
-        PillButton(D.streamInfoReload, { offer = false; session.reload() }, modifier = Modifier.focusRequester(focus), heightPx = 64, hPadPx = 36, fontPx = 24)
+        PillButton(D.streamInfoReload, { offer = false; session.reload() }, modifier = Modifier.focusRequester(focus), heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION)
     }
 }

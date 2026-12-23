@@ -66,6 +66,8 @@ import com.ultratv.tv.nativeapp.ui.live.CATEGORY_FAVORITES
 import com.ultratv.tv.nativeapp.ui.player.osd.liveOsdStrings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Le lecteur reste sombre quel que soit le thème : la feuille utilise toujours la palette sombre. */
 private val P = DarkPalette
@@ -216,13 +218,13 @@ internal fun DrawerSheet(
     // visible derrière ; sans la colonne des catégories (repliée pendant le parcours des chaînes), la feuille est étroite.
     Box(modifier.fillMaxSize().padding(32.design), contentAlignment = Alignment.CenterStart) {
         Column(
-            Modifier.width(if (showCats) 940.design else 580.design).fillMaxHeight().clip(RoundedCornerShape(32.design)).background(P.rail.copy(alpha = 0.84f))
+            Modifier.width(if (showCats) 940.design else 580.design).fillMaxHeight().clip(RoundedCornerShape(Radius.DIALOG.design)).background(P.rail.copy(alpha = 0.84f))
                 .padding(start = 28.design, end = 28.design, top = 32.design, bottom = 24.design),
             verticalArrangement = Arrangement.spacedBy(22.design),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 38.spx, maxLines = 1)
-                Row(Modifier.clip(CircleShape).background(Color(0xFF1A1E27)).padding(6.design), horizontalArrangement = Arrangement.spacedBy(6.design)) {
+                Text(title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1)
+                Row(Modifier.clip(CircleShape).background(P.button).padding(6.design), horizontalArrangement = Arrangement.spacedBy(6.design)) {
                     DrawerTab(channelsTab, selected = !favoritesSelected) { onTab(false) }
                     DrawerTab(favoritesTab, selected = favoritesSelected) { onTab(true) }
                 }
@@ -233,7 +235,7 @@ internal fun DrawerSheet(
                     onFocused = onCatFocused, onEnter = onCatEnter, modifier = Modifier.width(340.design).fillMaxHeight(), state = catState,
                 )
                 if (rows.isEmpty() && emptyText != null) {
-                    Text(emptyText, color = P.text3, fontFamily = Manrope, fontSize = 22.spx, modifier = Modifier.weight(1f).padding(top = 12.design))
+                    Text(emptyText, color = P.text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, modifier = Modifier.weight(1f).padding(top = 12.design))
                 } else LazyColumn(Modifier.weight(1f).fillMaxHeight(), state = listState, verticalArrangement = Arrangement.spacedBy(8.design)) {
                     itemsIndexed(rows, key = { k, _ -> rowKeys[k] }) { k, r ->
                         ChannelRow(r, onAirLabel, onFocus = { onRowFocus(k) }, onClick = { onRowClick(k) }, modifier = rowModifier(k))
@@ -254,7 +256,7 @@ private fun DrawerTab(label: String, selected: Boolean, onClick: () -> Unit) {
         Box(Modifier.height(48.design).padding(horizontal = 26.design), contentAlignment = Alignment.Center) {
             Text(
                 label, color = if (selected) P.focusText else if (f) P.text else P.text2, fontFamily = Manrope,
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 19.spx, maxLines = 1,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1,
             )
         }
     }
@@ -282,7 +284,7 @@ internal fun DrawerCategoryColumn(
                 }
             // Catégorie choisie = teinte « en cours » ; focus = fond clair (palette de focus), sans anneau ni zoom.
             FocusSurface(
-                onClick = onEnter, shape = RoundedCornerShape(16.design), bg = if (sel) P.nowTint else Color.Transparent, focusedBg = P.focusFill,
+                onClick = onEnter, shape = RoundedCornerShape(Radius.ROW.design), bg = if (sel) P.nowTint else Color.Transparent, focusedBg = P.focusFill,
                 ringWidth = 0.dp, focusedScale = 1f, modifier = if (sel) base.focusRequester(selectedFocus) else base,
             ) { f ->
                 Row(
@@ -291,11 +293,11 @@ internal fun DrawerCategoryColumn(
                 ) {
                     Text(
                         c.label, color = if (f) P.focusText else if (sel) P.accentText else P.text2, fontFamily = Manrope,
-                        fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = 20.spx, lineHeight = 24.spx,
+                        fontWeight = if (sel) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx,
                         // Nom de catégorie sur 2 lignes au besoin (« FRANCE GÉNÉRALISTES » était coupé en « FRANCE GÉ… »).
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
-                    c.count?.let { Text("$it", color = if (f) P.focusText2 else if (sel) P.accentText else P.muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1) }
+                    c.count?.let { Text("$it", color = if (f) P.focusText2 else if (sel) P.accentText else P.muted, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
                 }
             }
         }
@@ -303,30 +305,30 @@ internal fun DrawerCategoryColumn(
 }
 
 @Composable
-private fun ModalDark(content: @Composable () -> Unit) = com.ultratv.tv.nativeapp.ui.common.ModalFocusScope(onBack = null, modifier = Modifier.background(Color(0x33000000))) { Box(Modifier.fillMaxSize()) { content() } }
+private fun ModalDark(content: @Composable () -> Unit) = com.ultratv.tv.nativeapp.ui.common.ModalFocusScope(onBack = null, modifier = Modifier.background(Ux.VeilSoft)) { Box(Modifier.fillMaxSize()) { content() } }
 
 @Composable
 private fun ChannelRow(r: DrawerRowUi, onAirLabel: String, onFocus: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = P.card, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = P.card, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 0.dp,
         modifier = modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) onFocus() },
     ) { f ->
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 18.design, vertical = 12.design),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design),
         ) {
-            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) Text("${r.number}", color = if (f) P.focusText else P.text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 24.spx, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(44.design))
-            LogoBox(r.logo, r.name, Modifier.size(56.design), radius = 14, pad = 6, bg = if (f) P.focusText else P.tile)
+            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) Text("${r.number}", color = if (f) P.focusText else P.text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(44.design))
+            LogoBox(r.logo, r.name, Modifier.size(56.design), radius = Radius.TILE, pad = 6, bg = if (f) P.focusText else P.tile)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.design)) {
-                Text(r.name, color = if (f) P.focusText else P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(r.now.orEmpty(), color = if (f) P.focusText2 else P.text3, fontFamily = Manrope, fontSize = 17.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.name, color = if (f) P.focusText else P.text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.now.orEmpty(), color = if (f) P.focusText2 else P.text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Progression 4 px : fond translucide, remplissage accent.
-                Box(Modifier.fillMaxWidth().height(4.design).clip(RoundedCornerShape(2.design)).background(if (f) Color(0x260A0C10) else Color(0x1AF4F5F7))) {
+                Box(Modifier.fillMaxWidth().height(4.design).clip(RoundedCornerShape(2.design)).background(if (f) Ux.TrackOnFocus else P.line)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(r.fraction.coerceIn(0f, 1f)).background(Ux.Accent))
                 }
             }
             if (r.onAir) Text(
-                onAirLabel, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 14.spx, letterSpacing = 0.5.sp, maxLines = 1, softWrap = false,
+                onAirLabel, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.clip(CircleShape).background(Ux.Accent).padding(horizontal = 12.design, vertical = 6.design),
             )
         }

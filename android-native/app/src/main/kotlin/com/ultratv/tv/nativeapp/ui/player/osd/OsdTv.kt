@@ -84,6 +84,8 @@ import com.ultratv.tv.nativeapp.ui.design.Text
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.engine.AspectMode
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Barra do player ao vivo na TV (Tutto+): canal e relógio no alto; embaixo, o programa, o andamento e poucos botões
@@ -93,12 +95,12 @@ import com.ultratv.tv.nativeapp.ui.player.engine.AspectMode
  */
 private val P = DarkPalette
 
-private val BAR_BG = Color(0xF20A0E0D)
-private val PANEL_BG = Color(0xFA161F1C)
-private val OPEN_BG = Color(0xFF123A2B)
-private val TRACK = Color(0xFF2A3833)
-private val PILL_EDGE = Color(0x59F4F5F7)
-private val RIBBON_FILL = Color(0x3312CE8C)
+private val BAR_BG: Color get() = Ux.VeilStrong
+private val PANEL_BG: Color get() = P.card
+private val OPEN_BG: Color get() = P.nowTint
+private val TRACK: Color get() = P.line
+private val PILL_EDGE: Color get() = Ux.GlassEdge
+private val RIBBON_FILL: Color get() = P.accent.copy(alpha = 0.2f)
 
 private enum class TvPanel { NONE, PICTURE, MORE }
 
@@ -154,7 +156,7 @@ internal fun TvOsd(
                 ProgrammeHeader(state)
                 state.programme?.progress?.let { ProgressRow(it) }
                 if (state.expanded) ButtonBar(state, focus, panel, pictureButton, moreButton, moreLabel, onAction, onStage, toggle)
-                else state.hint?.let { Text(it, color = P.text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                else state.hint?.let { Text(it, color = P.text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -166,14 +168,14 @@ internal fun TvOsd(
 private fun ChannelChip(state: LiveOsdState, modifier: Modifier) {
     val ch = state.channel
     Row(
-        modifier.clip(RoundedCornerShape(20.design)).background(BAR_BG).padding(start = 18.design, end = 26.design, top = 14.design, bottom = 14.design),
+        modifier.clip(RoundedCornerShape(Radius.ROW.design)).background(BAR_BG).padding(start = 18.design, end = 26.design, top = 14.design, bottom = 14.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design),
     ) {
         if (state.badge.timeshift) OutlinePill(state.badge.text) else LivePill(state.badge.text)
-        if (!ch.logo.isNullOrBlank()) LogoBox(ch.logo, ch.name, Modifier.size(width = 84.design, height = 48.design), radius = 10, pad = 4, bg = P.text)
+        if (!ch.logo.isNullOrBlank()) LogoBox(ch.logo, ch.name, Modifier.size(width = 84.design, height = 48.design), radius = Radius.TILE, pad = 4, bg = P.text)
         // Número e nome em dois textos: o nome sozinho continua localizável (acessibilidade, testes).
-        ch.number?.takeIf { it > 0 }?.let { Text(it.toString(), color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, softWrap = false) }
-        Text(ch.name, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 640.design))
+        ch.number?.takeIf { it > 0 }?.let { Text(it.toString(), color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false) }
+        Text(ch.name, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 640.design))
         listOfNotNull(ch.quality, OsdText.hdrLabel(ch.hdr), ch.badge).forEach { OutlinePill(it) }
     }
 }
@@ -183,11 +185,11 @@ private fun ClockChip(state: LiveOsdState, modifier: Modifier) {
     val locale = LocalDs.current.locale
     val date = remember(state.clock, locale) { osdDate(locale, System.currentTimeMillis()) }
     Row(
-        modifier.clip(RoundedCornerShape(20.design)).background(BAR_BG).padding(horizontal = 26.design, vertical = 14.design),
+        modifier.clip(RoundedCornerShape(Radius.ROW.design)).background(BAR_BG).padding(horizontal = 26.design, vertical = 14.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design),
     ) {
-        if (date.isNotBlank()) Text(date, color = P.text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1, softWrap = false)
-        Text(state.clock, color = P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 38.spx, maxLines = 1, softWrap = false)
+        if (date.isNotBlank()) Text(date, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
+        Text(state.clock, color = P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
     }
 }
 
@@ -195,19 +197,19 @@ private fun ClockChip(state: LiveOsdState, modifier: Modifier) {
 @Composable
 private fun LivePill(text: String) {
     Row(
-        Modifier.clip(RoundedCornerShape(10.design)).background(Ux.Live).padding(horizontal = 14.design, vertical = 6.design),
+        Modifier.clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Live).padding(horizontal = 14.design, vertical = 6.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design),
     ) {
         LiveDot(10.design, Color.White)
-        Text(text, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
+        Text(text, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 private fun OutlinePill(text: String) {
-    val shape = RoundedCornerShape(10.design)
+    val shape = RoundedCornerShape(Radius.TILE.design)
     Text(
-        text, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false,
+        text, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
         modifier = Modifier.border(2.design, PILL_EDGE, shape).padding(horizontal = 12.design, vertical = 5.design),
     )
 }
@@ -238,13 +240,13 @@ private fun ProgrammeHeader(state: LiveOsdState) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(48.design)) {
         // Sem guia, o nome do canal é o título.
         Text(
-            state.programme?.title?.takeIf { it.isNotBlank() } ?: state.channel.name, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx,
+            state.programme?.title?.takeIf { it.isNotBlank() } ?: state.channel.name, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).alignByBaseline(),
         )
         val next = state.next
         val line = if (next != null) (if (next.start.isNotBlank()) D.tuttoNextAt(next.start, next.title) else next.title) else state.programme?.thenLine
         if (!line.isNullOrBlank()) Text(
-            line, color = P.text2, fontFamily = Manrope, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            line, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(max = 720.design).alignByBaseline(),
         )
     }
@@ -263,7 +265,7 @@ private fun ProgressRow(p: OsdProgress) {
 
 @Composable
 private fun TimeText(text: String) {
-    if (text.isNotBlank()) Text(text, color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1, softWrap = false)
+    if (text.isNotBlank()) Text(text, color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
 }
 
 // ───────────────────────── Botões ─────────────────────────
@@ -301,13 +303,13 @@ private fun BarButton(
     stroke: Float = 2.2f, onClick: () -> Unit,
 ) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(24.design), bg = if (open) OPEN_BG else P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = if (open) OPEN_BG else P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
         modifier = modifier.height(84.design),
     ) { f ->
         Row(Modifier.height(84.design).padding(horizontal = 30.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
             val ink = if (f) P.focusText else P.text
             if (icon.isNotEmpty()) DIcon(icon, 32.design, if (!f && active) P.accentText else ink, strokeWidth = stroke, fill = fill)
-            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, softWrap = false)
+            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -327,13 +329,13 @@ private fun PicturePanel(current: AspectMode, first: FocusRequester, onAspect: (
     val start = options.indexOfFirst { it.first == current }.coerceAtLeast(0)
     val initial = remember { start }
     Column(
-        modifier.width(900.design).clip(RoundedCornerShape(28.design)).background(PANEL_BG).padding(28.design).focusGroup(),
+        modifier.width(900.design).clip(RoundedCornerShape(Radius.CARD.design)).background(PANEL_BG).padding(28.design).focusGroup(),
         verticalArrangement = Arrangement.spacedBy(22.design),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.design)) {
-            Text(D.tuttoPictureSize, color = P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 34.spx, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
+            Text(D.tuttoPictureSize, color = P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
             Spacer(Modifier.weight(1f))
-            Text(D.tuttoApplyAllChannels, color = P.text2, fontFamily = Manrope, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+            Text(D.tuttoApplyAllChannels, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.design)) {
             options.forEachIndexed { i, (mode, title, sub) ->
@@ -346,13 +348,13 @@ private fun PicturePanel(current: AspectMode, first: FocusRequester, onAspect: (
 @Composable
 private fun PictureOption(mode: AspectMode, title: String, sub: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = if (chosen) OPEN_BG else P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (chosen) OPEN_BG else P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
         modifier = modifier.semantics { selected = chosen },
     ) { f ->
         Column(Modifier.fillMaxWidth().padding(18.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
-            Canvas(Modifier.fillMaxWidth().height(130.design).clip(RoundedCornerShape(10.design)).background(Color(0xFF050807))) {
-                val field = Color(0xFF1F7650)
-                val lines = Color(0xFFCFE9DC)
+            Canvas(Modifier.fillMaxWidth().height(130.design).clip(RoundedCornerShape(Radius.TILE.design)).background(P.bg)) {
+                val field = P.accent.copy(alpha = 0.55f)
+                val lines = Ux.OnImage
                 val c = Offset(size.width / 2, size.height / 2)
                 val pen = Stroke(size.height * 0.035f)
                 when (mode) {
@@ -378,10 +380,10 @@ private fun PictureOption(mode: AspectMode, title: String, sub: String, chosen: 
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = if (f) P.focusText else P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(title, color = if (f) P.focusText else P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (chosen) DIcon("M5 12l5 5 9-10", 28.design, if (f) P.focusText else Ux.Accent, strokeWidth = 3f)
             }
-            Text(sub, color = if (f) P.focusText2 else P.text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, color = if (f) P.focusText2 else P.text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -397,11 +399,11 @@ private fun MorePanel(
     val D = LocalDs.current
     val more = remember(state.actions) { TvBar.more(state.actions) }
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(28.design)).background(PANEL_BG).padding(28.design),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.CARD.design)).background(PANEL_BG).padding(28.design),
         verticalArrangement = Arrangement.spacedBy(22.design),
     ) {
         state.programme?.description?.takeIf { it.isNotBlank() }?.let {
-            Text(it, color = P.text2, fontFamily = Manrope, fontSize = 26.spx, lineHeight = 36.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(it, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (state.ribbon.isNotEmpty()) TvRibbon(state.ribbon)
         if (state.recents.isNotEmpty()) TvRecents(state, focus, onRecent, onStage)
@@ -423,13 +425,13 @@ private const val REMIND_ICON = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
 @Composable
 private fun SmallButton(label: String, icon: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
         modifier = modifier.height(72.design),
     ) { f ->
         Row(Modifier.height(72.design).padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
             val ink = if (f) P.focusText else P.text
             if (icon.isNotEmpty()) DIcon(icon, 28.design, if (!f && active) P.accentText else ink, strokeWidth = 2.2f)
-            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, softWrap = false)
+            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -438,7 +440,7 @@ private fun SmallButton(label: String, icon: String, active: Boolean, modifier: 
 private fun TvRecents(state: LiveOsdState, focus: LiveOsdFocus, onRecent: (String) -> Unit, onStage: (OsdStage) -> Unit) {
     val shown = state.recents.take(OsdText.RECENTS_SHOWN)
     Column(Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) onStage(OsdStage.RECENTS) }, verticalArrangement = Arrangement.spacedBy(12.design)) {
-        Text(state.recentsTitle, color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
+        Text(state.recentsTitle, color = P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         Row(Modifier.fillMaxWidth().focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.design)) {
             shown.forEachIndexed { i, r -> RecentChip(r, if (i == 0) Modifier.focusRequester(focus.recents) else Modifier) { onRecent(r.key) } }
             // Espaços vazios: cada canal guarda a mesma largura.
@@ -450,14 +452,14 @@ private fun TvRecents(state: LiveOsdState, focus: LiveOsdFocus, onRecent: (Strin
 @Composable
 private fun RowScope.RecentChip(r: OsdRecent, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
         modifier = modifier.weight(1f),
     ) { f ->
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.design, vertical = 12.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-            LogoBox(r.logo, r.name, Modifier.size(56.design), radius = 14, pad = 6, bg = if (f) P.focusText else P.tile)
+            LogoBox(r.logo, r.name, Modifier.size(56.design), radius = Radius.TILE, pad = 6, bg = if (f) P.focusText else P.tile)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(r.name, color = if (f) P.focusText else P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!r.now.isNullOrBlank()) Text(r.now, color = if (f) P.focusText2 else P.text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.name, color = if (f) P.focusText else P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!r.now.isNullOrBlank()) Text(r.now, color = if (f) P.focusText2 else P.text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -477,11 +479,11 @@ private fun TvRibbon(slots: List<OsdRibbonSlot>) {
 @Composable
 private fun RibbonCell(s: OsdRibbonSlot, modifier: Modifier) {
     val now = s.kind == RibbonKind.NOW
-    Box(modifier.clip(RoundedCornerShape(16.design)).background(if (now) OPEN_BG else P.button)) {
+    Box(modifier.clip(RoundedCornerShape(Radius.ROW.design)).background(if (now) OPEN_BG else P.button)) {
         if (now && s.fraction > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(s.fraction).background(RIBBON_FILL))
         Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 18.design), verticalArrangement = Arrangement.spacedBy(2.design)) {
-            Text(s.label, color = if (now) P.accentText else P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(s.title, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.label, color = if (now) P.accentText else P.text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.title, color = P.text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

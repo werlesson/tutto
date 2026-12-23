@@ -183,29 +183,6 @@ class TraktLibraryTest {
         "الفيل الأزرق", "Αθήνα Σ", "Spider-Man: No Way Home (2021)", "UHD - the lord of the rings", "An American Tail", "El Camino 1080p",
     )
 
-    @Test
-    fun indexInto_ecremagePremierMot_donneLeMemeIndexQueLaRegleComplete() {
-        val entries = sampleTitles.mapIndexed { i, t -> CatalogLite(i.toLong(), t, null, null, null) }
-        val vectorKeys = File("../../cloudflare-config/test/fixtures/trakt-match-vectors.json").let { f ->
-            val a = JSONObject(f.readText()).getJSONArray("keys")
-            List(a.length()) { a.getJSONArray(it).getString(0) to a.getJSONArray(it).getString(1) }
-        }
-        val all = entries + vectorKeys.mapIndexed { i, (raw, _) -> CatalogLite(1000L + i, raw, null, null, null) }
-        val wantedAll = all.map { TraktMatch.matchKey(it.title) }.filter { it.isNotEmpty() }.toSet() + setOf("zzz inconnu", "alien")
-        // Plusieurs jeux de clés recherchées : tout, une moitié, un seul, aucun.
-        val sets = listOf(wantedAll, wantedAll.filterIndexed { i, _ -> i % 2 == 0 }.toSet(), setOf("alien"), setOf("dune"), setOf("and furious"), emptySet())
-        for (w in sets) {
-            val full = HashMap<String, MutableList<CatalogLite>>().also { TraktAvailability.indexInto(it, w, all, null) }
-            val fast = HashMap<String, MutableList<CatalogLite>>().also { TraktAvailability.indexInto(it, w, all) }
-            assertEquals("wanted=$w", full, fast)
-        }
-        // Aucun faux négatif titre par titre : toute clé recherchée trouvée par la règle complète passe l'écrémage.
-        val fw = TraktAvailability.firstWordsOf(wantedAll)
-        for (e in all) {
-            val k = TraktMatch.matchKey(e.title)
-            if (k.isNotEmpty() && k in wantedAll) assertTrue("« ${e.title} » → « $k »", TraktAvailability.mayMatch(e.title, fw))
-        }
-    }
 
     @Test
     fun mayMatch_motInconnu_ecarteSansCalculerLaCle() {

@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
 
 /** Libellés de la langue de l'application (comme LocalDs, langue « Système » déjà résolue). */
 @Composable
@@ -158,7 +159,7 @@ fun MovieDownloadPill(movie: MovieEntity, vm: DownloadActionsViewModel = hiltVie
     val d by flow.collectAsState(initial = null)
     PillButton(
         downloadLabel(d, s), onClick = { d?.let { vm.act(it, s) } ?: vm.downloadMovie(movie, s) },
-        heightPx = 72, fontPx = 26, iconPath = downloadIcon(d),
+        heightPx = 72, fontPx = Txt.BODY, iconPath = downloadIcon(d),
     )
 }
 
@@ -188,7 +189,7 @@ fun EpisodeDownloadButton(series: SeriesEntity, ep: EpisodeEntity, d: DownloadEn
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             val pct = d?.takeIf { it.state == DownloadState.RUNNING }?.let { percentOf(it) }
             val ink = if (f) Ux.TextOnLight else if (d?.state == DownloadState.COMPLETED) Ux.OnAccent else Ux.Text
-            if (pct != null) Text("$pct", color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1)
+            if (pct != null) Text("$pct", color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1)
             else DIcon(downloadIcon(d), if (touch) 20.dp else 30.design, ink, strokeWidth = 2.2f)
         }
     }

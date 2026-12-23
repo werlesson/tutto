@@ -68,6 +68,8 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.settings.CloudSyncStrings
 import com.ultratv.tv.nativeapp.ui.settings.MediaLogo
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * « Mes bibliothèques » (maquette HubB) : une section par serveur Jellyfin / Emby / Plex ou partage NAS — logo couleur, nom, état
@@ -86,7 +88,7 @@ fun LibraryHubScreen(onOpenMovie: (Long) -> Unit, onOpenSeries: (Long) -> Unit, 
         Modifier.fillMaxSize().background(Ux.Bg).padding(if (touch) androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp) else androidx.compose.foundation.layout.PaddingValues(start = 72.design, end = 72.design, top = 48.design, bottom = 32.design)),
         verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 30.design),
     ) {
-        Text(D.mlibHubTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 26.sp else 50.spx, color = Ux.Text, maxLines = 1)
+        Text(D.mlibHubTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 26.sp else Txt.HEADLINE.spx, color = Ux.Text, maxLines = 1)
         val v = view
         val open = nasOpen
         if (open != null && v != null) NasDetailView(open, vm, touch)
@@ -103,7 +105,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.LibraryHubContent(
     val D = LocalDs.current
     when {
         v == null -> Unit
-        v.rows.isEmpty() && v.empty == null -> Text(D.mlibHubEmpty, fontFamily = Manrope, fontSize = if (touch) 14.sp else 26.spx, color = Ux.Text3)
+        v.rows.isEmpty() && v.empty == null -> Text(D.mlibHubEmpty, fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.BODY.spx, color = Ux.Text3)
         else -> {
             LibraryFilterBars(v, onType, onSource, touch)
             val empty = v.empty
@@ -115,7 +117,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.LibraryHubContent(
                     LibraryEmpty.SERIES_IN_SOURCE -> D.mlibFilterEmptySeriesSource
                     LibraryEmpty.SOURCE -> D.mlibFilterEmptySource
                 },
-                fontFamily = Manrope, fontSize = if (touch) 14.sp else 26.spx, color = Ux.Text3, modifier = Modifier.testTag("library-filter-empty"),
+                fontFamily = Manrope, fontSize = if (touch) 14.sp else Txt.BODY.spx, color = Ux.Text3, modifier = Modifier.testTag("library-filter-empty"),
             )
             // Retour au contenu par ▼ : le focus revient sur l'élément quitté (focusRestorer), pas sur la première affiche.
             else LazyColumn(Modifier.weight(1f).focusRestorer().focusGroup().testTag("library-content"), verticalArrangement = Arrangement.spacedBy(if (touch) 18.dp else 30.design)) {
@@ -160,14 +162,14 @@ private fun LibrarySection(r: LibraryRow, touch: Boolean, onOpenMovie: (Long) ->
                 Modifier.padding(horizontal = if (isNas) (if (touch) 8.dp else 12.design) else 0.dp, vertical = if (isNas) (if (touch) 4.dp else 6.design) else 0.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 16.design),
             ) {
-                MediaLogo(r.provider.kind, if (touch) 32.dp else 46.design, if (touch) 14.sp else 20.spx)
-                Text(r.provider.name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 17.sp else 30.spx, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                MediaLogo(r.provider.kind, if (touch) 32.dp else 46.design, if (touch) 14.sp else Txt.CAPTION.spx)
+                Text(r.provider.name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 17.sp else Txt.BODY.spx, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 StatusPill(r, touch)
-                if (!touch) Text(D.mlibCounts(r.movies, r.series), fontFamily = Manrope, fontSize = 20.spx, color = if (focused) Ux.TextOnLight else Ux.Text3, maxLines = 1)
+                if (!touch) Text(D.mlibCounts(r.movies, r.series), fontFamily = Manrope, fontSize = Txt.CAPTION.spx, color = if (focused) Ux.TextOnLight else Ux.Text3, maxLines = 1)
             }
         }
         // Seul un partage NAS s'ouvre (vue dossiers) : son en-tête est donc focalisable.
-        if (isNas) FocusSurface(onClick = onOpenNas, shape = RoundedCornerShape(if (touch) 14.dp else 18.design), bg = Color.Transparent, focusedScale = 1.0f, ringWidth = 4.design, modifier = Modifier.fillMaxWidth().testTag("nas-open")) { f -> header(f) }
+        if (isNas) FocusSurface(onClick = onOpenNas, shape = RoundedCornerShape(if (touch) 14.dp else Radius.ROW.design), bg = Color.Transparent, focusedScale = 1.0f, ringWidth = 4.design, modifier = Modifier.fillMaxWidth().testTag("nas-open")) { f -> header(f) }
         else header(false)
         if (touch) Text(D.mlibCounts(r.movies, r.series), fontFamily = Manrope, fontSize = 12.sp, color = Ux.Text3, maxLines = 1)
         r.shelves.forEach { sh ->
@@ -178,7 +180,7 @@ private fun LibrarySection(r: LibraryRow, touch: Boolean, onOpenMovie: (Long) ->
                 ShelfKind.SERIES -> D.seriesTitle
                 ShelfKind.LIBRARY -> sh.title
             }
-            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else 24.spx, color = Ux.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 18.design)) {
                 val tileKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(sh.tiles) { "${sh.kind}:${sh.title}:${it.isSeries}:${it.id}" }
                 items(sh.tiles.size, key = { tileKeys[it] }) { ti -> val t = sh.tiles[ti]; PosterTile(t, touch) { if (t.isSeries) onOpenSeries(t.id) else onOpenMovie(t.id) } }
@@ -192,10 +194,10 @@ private fun LibrarySection(r: LibraryRow, touch: Boolean, onOpenMovie: (Long) ->
 @Composable
 private fun SeeAllTile(touch: Boolean, onClick: () -> Unit) {
     val D = LocalDs.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 12.dp else 20.design), bg = Ux.SurfaceDeep, focusedScale = 1.04f, ringWidth = 5.design,
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design), bg = Ux.SurfaceDeep, focusedScale = 1.04f, ringWidth = 5.design,
         modifier = Modifier.width(if (touch) 112.dp else 226.design).height(if (touch) 160.dp else 236.design).testTag("library-see-all")) { f ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(D.seeAll, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else 24.spx, color = if (f) Ux.TextOnLight else Ux.Text)
+            Text(D.seeAll, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = if (f) Ux.TextOnLight else Ux.Text)
         }
     }
 }
@@ -216,24 +218,24 @@ private fun StatusPill(r: LibraryRow, touch: Boolean) {
         Modifier.clip(RoundedCornerShape(50)).background(Ux.SurfaceDeep).padding(horizontal = if (touch) 10.dp else 14.design, vertical = if (touch) 3.dp else 6.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 8.design),
     ) {
-        Box(Modifier.size(if (touch) 8.dp else 10.design).clip(RoundedCornerShape(50)).background(if (ok) Ux.Accent else Color(0xFFF5A524)))
-        Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 11.sp else 17.spx, color = if (ok) Color(0xFF9BE7DF) else Color(0xFFF5C451), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.size(if (touch) 8.dp else 10.design).clip(RoundedCornerShape(50)).background(if (ok) Ux.Accent else Ux.Warn))
+        Text(label, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 11.sp else Txt.CAPTION.spx, color = if (ok) Ux.AccentInk else Ux.Warn, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 private fun PosterTile(t: MediaLibraryLogic.Tile, touch: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 12.dp else 20.design), bg = Ux.Surface, focusedScale = 1.04f, ringWidth = 5.design,
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design), bg = Ux.Surface, focusedScale = 1.04f, ringWidth = 5.design,
         modifier = Modifier.width(if (touch) 112.dp else 226.design).height(if (touch) 160.dp else 236.design).testTag("library-tile")) { _ ->
         Box(Modifier.fillMaxSize()) {
             PosterImage(t.poster, t.title, Modifier.fillMaxSize(), radius = if (touch) 12 else 20)
             Column(
-                Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Ux.Veil)))
                     .padding(if (touch) 8.dp else 16.design),
                 verticalArrangement = Arrangement.spacedBy(if (touch) 5.dp else 10.design),
             ) {
-                Text(t.title, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 11.sp else 18.spx, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (t.progress > 0f) Box(Modifier.fillMaxWidth().height(if (touch) 3.dp else 5.design).clip(RoundedCornerShape(50)).background(Color(0x33FFFFFF))) {
+                Text(t.title, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 11.sp else Txt.CAPTION.spx, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (t.progress > 0f) Box(Modifier.fillMaxWidth().height(if (touch) 3.dp else 5.design).clip(RoundedCornerShape(50)).background(Ux.Glass)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(t.progress).background(Ux.Accent))
                 }
             }
@@ -248,25 +250,25 @@ private fun NasDetailView(r: LibraryRow, vm: LibraryHubViewModel, touch: Boolean
     val detail by produceState<NasDetail?>(null, r.provider.id) { value = vm.nasDetail(r.provider.id) }
     val d = detail
     val panels: @Composable (Modifier, Modifier) -> Unit = { left, right ->
-        Column(left.clip(RoundedCornerShape(if (touch) 18.dp else 28.design)).background(Ux.SurfaceDeep).padding(if (touch) 14.dp else 28.design), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 12.design)) {
-            Text(r.provider.name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else 28.spx, color = Ux.Text, maxLines = 1)
-            Text(r.provider.baseUrl.substringBefore('?') + " · " + D.mlibCounts(r.movies, r.series), fontFamily = Manrope, fontSize = if (touch) 12.sp else 18.spx, color = Ux.Text3, maxLines = 2)
-            Text(D.mlibNasFolders, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 20.spx, color = Ux.Text3, maxLines = 1)
+        Column(left.clip(RoundedCornerShape(if (touch) 18.dp else Radius.CARD.design)).background(Ux.SurfaceDeep).padding(if (touch) 14.dp else 28.design), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 12.design)) {
+            Text(r.provider.name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.BODY.spx, color = Ux.Text, maxLines = 1)
+            Text(r.provider.baseUrl.substringBefore('?') + " · " + D.mlibCounts(r.movies, r.series), fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 2)
+            Text(D.mlibNasFolders, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
             d?.folders?.forEach { (name, n) ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(if (touch) 12.dp else 16.design)).background(Ux.Bg).padding(horizontal = if (touch) 12.dp else 18.design, vertical = if (touch) 10.dp else 14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 14.design)) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design)).background(Ux.Bg).padding(horizontal = if (touch) 12.dp else 18.design, vertical = if (touch) 10.dp else 14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 14.design)) {
                     DIcon("M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", if (touch) 20.dp else 24.design, Ux.Text2, strokeWidth = 2f)
-                    Text(name, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else 22.spx, color = Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text(n.toString(), fontFamily = Manrope, fontSize = if (touch) 13.sp else 18.spx, color = Ux.Text3, maxLines = 1)
+                    Text(name, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 15.sp else Txt.CAPTION.spx, color = Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(n.toString(), fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
                 }
             }
         }
         // Panneau « Reconnu automatiquement » : seulement si des fichiers ont été reconnus.
-        if (d != null && d.recognised.isNotEmpty()) Column(right.clip(RoundedCornerShape(if (touch) 18.dp else 28.design)).background(Ux.SurfaceDeep).padding(if (touch) 14.dp else 28.design), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design)) {
-            Text(D.mlibNasAuto, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else 22.spx, color = Ux.Text3, maxLines = 1)
+        if (d != null && d.recognised.isNotEmpty()) Column(right.clip(RoundedCornerShape(if (touch) 18.dp else Radius.CARD.design)).background(Ux.SurfaceDeep).padding(if (touch) 14.dp else 28.design), verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design)) {
+            Text(D.mlibNasAuto, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1)
             d.recognised.forEach { (file, title) ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(if (touch) 12.dp else 16.design)).background(Ux.Bg).padding(horizontal = if (touch) 12.dp else 18.design, vertical = if (touch) 8.dp else 14.design), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(file, fontFamily = Manrope, fontSize = if (touch) 11.sp else 17.spx, color = Ux.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("→ $title", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else 21.spx, color = Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design)).background(Ux.Bg).padding(horizontal = if (touch) 12.dp else 18.design, vertical = if (touch) 8.dp else 14.design), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(file, fontFamily = Manrope, fontSize = if (touch) 11.sp else Txt.CAPTION.spx, color = Ux.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("→ $title", fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx, color = Ux.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

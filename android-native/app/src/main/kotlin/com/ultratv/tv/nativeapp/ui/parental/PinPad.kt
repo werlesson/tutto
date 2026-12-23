@@ -45,6 +45,8 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Pavé PIN plein écran (maquette Parental.dc.html) : cadenas 96, titre Sora 52, quatre cases 88×104, pavé 3×4 (touche 80),
@@ -86,15 +88,15 @@ fun PinPad(
                 DIcon("M6 10V8a6 6 0 0 1 12 0v2M5 10h14v11H5z", 44.design, Ux.Text)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.design)) {
-                Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(error ?: subtitle, color = if (error != null) Ux.Err else Ux.Text2, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(error ?: subtitle, color = if (error != null) Ux.Err else Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.design)) {
                 for (i in 0 until length) {
                     val filled = i < pin.length
                     Box(
-                        Modifier.width(88.design).height(104.design).clip(RoundedCornerShape(20.design)).background(if (filled) Ux.Surface2 else Ux.SurfaceDeep)
-                            .then(if (i == pin.length && error == null) Modifier.border(3.design, Ux.Accent, RoundedCornerShape(20.design)) else if (error != null) Modifier.border(3.design, Color(0xFFFF5A5A), RoundedCornerShape(20.design)) else Modifier),
+                        Modifier.width(88.design).height(104.design).clip(RoundedCornerShape(Radius.ROW.design)).background(if (filled) Ux.Surface2 else Ux.SurfaceDeep)
+                            .then(if (i == pin.length && error == null) Modifier.border(3.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)) else if (error != null) Modifier.border(3.design, Ux.Danger, RoundedCornerShape(Radius.ROW.design)) else Modifier),
                         contentAlignment = Alignment.Center,
                     ) { if (filled) Box(Modifier.size(22.design).clip(CircleShape).background(Ux.Text)) }
                 }
@@ -106,20 +108,20 @@ fun PinPad(
                         rowKeys.forEach { k ->
                             if (k.isEmpty()) Spacer(Modifier.weight(1f).height(80.design))
                             else FocusSurface(
-                                onClick = { if (k == "⌫") erase() else press(k) }, shape = RoundedCornerShape(18.design), bg = Ux.Surface, ringWidth = 5.design,
+                                onClick = { if (k == "⌫") erase() else press(k) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design,
                                 modifier = Modifier.weight(1f).height(80.design).then(if (k == "5") Modifier.focusRequester(first) else Modifier),
                             ) { f ->
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(k, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1)
+                                    Text(k, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
                                 }
                             }
                         }
                     }
                 }
             }
-            FocusSurface(onClick = onCancel, shape = RoundedCornerShape(26.design), bg = Color.Transparent, ringWidth = 5.design, modifier = Modifier.height(52.design)) { f ->
+            FocusSurface(onClick = onCancel, shape = RoundedCornerShape(50), bg = Color.Transparent, ringWidth = 5.design, modifier = Modifier.height(52.design)) { f ->
                 Box(Modifier.fillMaxWidth().width(240.design), contentAlignment = Alignment.Center) {
-                    Text(com.ultratv.tv.nativeapp.i18n.LocalStrings.current.cancel, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1)
+                    Text(com.ultratv.tv.nativeapp.i18n.LocalStrings.current.cancel, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
             }
         }

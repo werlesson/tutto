@@ -50,6 +50,8 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Ce que le dialogue propose pour un programme à un instant donné (logique pure, testée). */
 data class ProgramActionState(
@@ -82,14 +84,14 @@ fun ProgramActionsDialog(
     // Le choix « ce programme / série » remplace les 4 boutons : sans focus explicite, il filerait dans la barre latérale.
     val recordFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     ModalFocusScope(onBack = { if (choosingRecord) choosingRecord = false else onDismiss() }, modifier = Modifier.background(Ux.Scrim)) {
-        Column(Modifier.width(1040.design).clip(RoundedCornerShape(32.design)).background(Ux.SurfaceDeep).padding(52.design), verticalArrangement = Arrangement.spacedBy(22.design)) {
+        Column(Modifier.width(1040.design).clip(RoundedCornerShape(Radius.DIALOG.design)).background(Ux.SurfaceDeep).padding(52.design), verticalArrangement = Arrangement.spacedBy(22.design)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-                if (channel.catchupDays > 0) Text(D.replayBadge(channel.catchupDays), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(8.design)).background(Ux.Surface2).padding(horizontal = 12.design, vertical = 6.design))
-                Text("${channel.title} · ${EpgClock.range(prog.startMs, prog.endMs)}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (channel.catchupDays > 0) Text(D.replayBadge(channel.catchupDays), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface2).padding(horizontal = 12.design, vertical = 6.design))
+                Text("${channel.title} · ${EpgClock.range(prog.startMs, prog.endMs)}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(prog.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            prog.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 36.spx, maxLines = 3, overflow = TextOverflow.Ellipsis) }
-            if (recordingRunning) Text(D.recConnectionBusy, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+            Text(prog.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            prog.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            if (recordingRunning) Text(D.recConnectionBusy, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
             if (!choosingRecord) {
                 Column(Modifier.padding(top = 8.design), verticalArrangement = Arrangement.spacedBy(14.design)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(14.design)) {
@@ -120,7 +122,7 @@ private const val BELL = "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 
 @Composable
 internal fun ActionButton(label: String, hint: String, icon: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(20.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+        onClick = { if (enabled) onClick() }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
         modifier = modifier.height(92.design).alpha(if (enabled) 1f else 0.45f),
     ) { f ->
         // Hauteur fixe (92) : un libellé qui passait sur deux lignes écrasait l'indication dessous.
@@ -128,8 +130,8 @@ internal fun ActionButton(label: String, hint: String, icon: String, enabled: Bo
         Row(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
             DIcon(icon, 28.design, if (f) Ux.TextOnLight else Ux.Text, strokeWidth = 2.2f)
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 23.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         }

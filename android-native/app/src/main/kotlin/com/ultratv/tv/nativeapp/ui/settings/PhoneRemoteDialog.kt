@@ -55,6 +55,8 @@ import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 @HiltViewModel
 class PhoneRemoteViewModel @Inject constructor(private val controller: RemoteController) : ViewModel() {
@@ -84,42 +86,42 @@ fun PhoneRemoteDialog(vm: PhoneRemoteViewModel, onClose: () -> Unit) {
             Row(Modifier.weight(1f).fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(120.design)) {
                 val on = ui as? RemoteUi.On
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(36.design)) {
-                    Text(D.remoteEyebrow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, letterSpacing = TextUnit(3f, TextUnitType.Sp), maxLines = 1)
-                    Text(D.remoteHeadline, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, lineHeight = 56.spx, maxLines = 4)
+                    Text(D.remoteEyebrow, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = TextUnit(3f, TextUnitType.Sp), maxLines = 1)
+                    Text(D.remoteHeadline, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, lineHeight = Txt.line(Txt.HEADLINE).spx, maxLines = 4)
                     Column(verticalArrangement = Arrangement.spacedBy(20.design)) {
                         Step(1, D.remoteStep1)
                         Step(2, D.remoteStep2(on?.address.orEmpty()))
                         Step(3, D.remoteStep3)
                     }
-                    Text(D.remoteOnlyForeground, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 30.spx, maxLines = 3)
+                    Text(D.remoteOnlyForeground, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
                     Row(horizontalArrangement = Arrangement.spacedBy(24.design)) {
                         val req = remember { FocusRequester() }
                         var f by remember { mutableStateOf(false) }
                         RequestInitialFocus(req, hasFocus = { f })
-                        PillButton(if (enabled) D.remoteDisable else D.remoteEnable, onClick = { vm.setEnabled(!enabled) }, heightPx = 76, hPadPx = 40, fontPx = 26, weight = FontWeight.Bold, bg = Ux.Cta, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
-                        if (enabled) PillButton(D.remoteNewKey, onClick = { vm.newKey() }, heightPx = 76, hPadPx = 36, fontPx = 24)
-                        PillButton(LocalStrings.current.cancel, onClick = onClose, heightPx = 76, hPadPx = 36, fontPx = 24)
+                        PillButton(if (enabled) D.remoteDisable else D.remoteEnable, onClick = { vm.setEnabled(!enabled) }, heightPx = 76, hPadPx = 40, fontPx = Txt.BODY, weight = FontWeight.Bold, bg = Ux.Accent, modifier = Modifier.focusRequester(req).onFocusChanged { f = it.isFocused })
+                        if (enabled) PillButton(D.remoteNewKey, onClick = { vm.newKey() }, heightPx = 76, hPadPx = 36, fontPx = Txt.CAPTION)
+                        PillButton(LocalStrings.current.cancel, onClick = onClose, heightPx = 76, hPadPx = 36, fontPx = Txt.CAPTION)
                     }
-                    if (enabled) Text(D.remoteNewKeyHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 2)
+                    if (enabled) Text(D.remoteNewKeyHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
                 }
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(32.design)).background(Ux.SurfaceDeep).padding(56.design),
+                    Modifier.weight(1f).clip(RoundedCornerShape(Radius.DIALOG.design)).background(Ux.SurfaceDeep).padding(56.design),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.design),
                 ) {
                     when {
                         on != null -> {
                             QrCode(on.url, 240.design)
-                            Text(D.remoteScanHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
+                            Text(D.remoteScanHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             // Adresse affichée SANS le jeton : il n'est que dans le QR code.
-                            Text(on.address, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 30.spx, maxLines = 1, textAlign = TextAlign.Center)
+                            Text(on.address, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, textAlign = TextAlign.Center)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
                                 Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Accent))
-                                Text(D.remoteStatusOn, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1)
+                                Text(D.remoteStatusOn, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                             }
                         }
-                        !enabled -> Text(D.remoteOff, color = Ux.Text2, fontFamily = Manrope, fontSize = 28.spx, textAlign = TextAlign.Center)
-                        ui is RemoteUi.NoNetwork -> Text(D.remoteNoNetwork, color = Ux.Err, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center)
-                        else -> Text(D.remoteFailed, color = Ux.Err, fontFamily = Manrope, fontSize = 26.spx, textAlign = TextAlign.Center)
+                        !enabled -> Text(D.remoteOff, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
+                        ui is RemoteUi.NoNetwork -> Text(D.remoteNoNetwork, color = Ux.Err, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
+                        else -> Text(D.remoteFailed, color = Ux.Err, fontFamily = Manrope, fontSize = Txt.BODY.spx, textAlign = TextAlign.Center)
                     }
                 }
             }

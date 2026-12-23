@@ -111,6 +111,8 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import com.ultratv.tv.nativeapp.ui.common.peekOrNull
 import com.ultratv.tv.nativeapp.ui.common.getOrNull
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Radius
 
 enum class CatalogKind { MOVIES, SERIES }
 
@@ -393,7 +395,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else if (split) 20.design else 32.design),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else 48.spx, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 28.sp else Txt.HEADLINE.spx, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 if (detecting) progress?.let { GenreProgressBanner(it, touch) }
                 val srcChoices by vm.sourceChoices.collectAsState()
@@ -407,7 +409,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         // Mode liste (catégories en colonne) : barre de choix au-dessus. En mode rangées, les filtres sont plus bas : la
         // barre ici les affichait une seconde fois (tri en double au-dessus et au-dessous des catégories).
         if (split) lp?.let { ChoiceBar(vm, it, filter, split, touch, chips.size, listReq) }
-        if (detecting && !touch) Text(D.genreHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (detecting && !touch) Text(D.genreHint, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!split && touch) TouchFilterRow(vm, chips, selected, filter)
         else if (!split) {
         LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design), contentPadding = PaddingValues(start = RowBleed)) {
@@ -426,8 +428,8 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         if (chipsOrNull == null || lp == null) { RowsSkeleton(touch); return@Column }
         if (split) {
             if (chips.isEmpty()) {
-                if (detecting) Text(D.catalogEmptyDetecting, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
-                else if (!com.ultratv.tv.nativeapp.ui.common.NoDataStateCard()) Text(if (kind == CatalogKind.MOVIES) D.noMovies else D.noSeries, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+                if (detecting) Text(D.catalogEmptyDetecting, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
+                else if (!com.ultratv.tv.nativeapp.ui.common.NoDataStateCard()) Text(if (kind == CatalogKind.MOVIES) D.noMovies else D.noSeries, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
                 return@Column
             }
             SplitBody(
@@ -446,7 +448,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
             // Grille en cours de chargement : squelette, pas « aucun film ».
             if (items.loadState.refresh is androidx.paging.LoadState.Loading) { RowsSkeleton(touch); return@Column }
             if (chips.isEmpty() && com.ultratv.tv.nativeapp.ui.common.NoDataStateCard()) return@Column
-            Text(if (kind == CatalogKind.MOVIES) D.noMovies else D.noSeries, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+            Text(if (kind == CatalogKind.MOVIES) D.noMovies else D.noSeries, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
             return@Column
         }
         val first = remember { FocusRequester() }
@@ -528,8 +530,8 @@ private fun GenreProgressBanner(p: GenreDetector.Progress, touch: Boolean) {
     val D = LocalDs.current
     val text = remember(p.done / 50, p.total, D.lang) { D.genreDetecting(p.done, p.total, p.percent) }
     Text(
-        text, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 11.sp else 20.spx, maxLines = 1,
-        modifier = Modifier.clip(RoundedCornerShape(if (touch) 10.dp else 16.design)).background(Ux.Surface).padding(horizontal = if (touch) 10.dp else 20.design, vertical = if (touch) 6.dp else 10.design),
+        text, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = if (touch) 11.sp else Txt.CAPTION.spx, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(if (touch) 10.dp else Radius.ROW.design)).background(Ux.Surface).padding(horizontal = if (touch) 10.dp else 20.design, vertical = if (touch) 6.dp else 10.design),
     )
 }
 
@@ -571,7 +573,7 @@ private fun ChoiceBar(vm: CatalogGridViewModel, lp: CatalogLayoutPrefs, filter: 
         items(CatalogFilter.RATINGS, key = { "r-$it" }, contentType = { "pill" }) { r -> Chip(if (r == 0) D.anyRating else "★ $r+", filter.minRating == r, m) { vm.setFilter(filter.copy(minRating = r)) } }
         items(CatalogFilter.Period.entries, key = { "p-${it.name}" }, contentType = { "pill" }) { o -> Chip(D.periodName(o), filter.period == o, m) { vm.setFilter(filter.copy(period = o)) } }
         item(key = "count", contentType = "count") {
-            Text(D.categoriesCount(categoryCount), color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 13.sp else 24.spx, maxLines = 1, modifier = Modifier.padding(start = if (touch) 4.dp else 8.design))
+            Text(D.categoriesCount(categoryCount), color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.padding(start = if (touch) 4.dp else 8.design))
         }
     }
 }
@@ -633,7 +635,7 @@ private fun SplitBody(
             val bleedY = CatalogLayoutRules.focusOverflowY(cell0.value, 10.design.value).dp
             if (items.itemCount == 0) {
                 if (items.loadState.refresh is androidx.paging.LoadState.Loading) SkeletonRow(false)
-                else Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
+                else Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
             } else {
                 val safeKey = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(items) { it.id }
                 PosterGridScrollSpec(bleedY) {
@@ -731,14 +733,14 @@ internal fun CategoryStrip(
 @Composable
 private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(24.design), bg = if (selected) Ux.Surface2 else Ux.Surface,
+        onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = if (selected) Ux.Surface2 else Ux.Surface,
         focusedScale = 1.04f, ringWidth = 0.dp, focusedBg = Ux.Cta,
         // Largeur plafonnée : un nom de catégorie très long (« |FR| FILMS … 4K MULTI ») finit par « … » au lieu de déborder.
         modifier = modifier.height(56.design).widthIn(max = 560.design),
     ) { f ->
         Row(Modifier.height(56.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -761,7 +763,7 @@ private fun CategoryRows(vm: CatalogGridViewModel, chips: List<CategoryChip>, to
             val list = loaded.orEmpty()
             val listKeys = remember(list) { com.ultratv.tv.nativeapp.ui.common.uniqueKeys(list) { it.id } }
             Column(verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 16.design)) {
-                Text(categoryLabel(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else 30.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(categoryLabel(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (loaded == null) { SkeletonRow(touch); return@Column }
                 LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 24.design), contentPadding = if (touch) PaddingValues(start = RowBleed, end = 16.dp)
                     // Affiche ciblée agrandie (x1,15 + contour) : ~34 px au-dessus, qui recouvraient le titre de la rangée.
@@ -773,10 +775,10 @@ private fun CategoryRows(vm: CatalogGridViewModel, chips: List<CategoryChip>, to
                         PosterCell(it, if (idx == 0 && i == 0) m.focusRequester(first).onFocusChanged { f -> firstFocused = f.isFocused } else m, imageWidth = w) { onOpen(it.id) }
                     }
                     if (list.size >= ROW_SIZE) item(key = "more-${c.remoteId}") {
-                        FocusSurface(onClick = { vm.select(c.remoteId) }, shape = RoundedCornerShape(18.design), bg = Ux.Surface,
+                        FocusSurface(onClick = { vm.select(c.remoteId) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface,
                             modifier = Modifier.width(if (touch) 120.dp else 200.design).height(if (touch) 180.dp else 300.design)) { f ->
                             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(D.seeAll, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else 24.spx)
+                                Text(D.seeAll, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 14.sp else Txt.CAPTION.spx)
                             }
                         }
                     }
@@ -793,9 +795,9 @@ internal fun SkeletonRow(touch: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 24.design)) {
         repeat(if (touch) 3 else 7) {
             Column(verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 10.design)) {
-                androidx.compose.foundation.layout.Box(Modifier.width(w).height(w * 1.5f).clip(RoundedCornerShape(if (touch) 12.dp else 18.design)).background(Ux.Surface))
-                androidx.compose.foundation.layout.Box(Modifier.width(w * 0.8f).height(if (touch) 12.dp else 22.design).clip(RoundedCornerShape(6.design)).background(Ux.Surface))
-                androidx.compose.foundation.layout.Box(Modifier.width(w * 0.5f).height(if (touch) 10.dp else 18.design).clip(RoundedCornerShape(6.design)).background(Ux.Surface))
+                androidx.compose.foundation.layout.Box(Modifier.width(w).height(w * 1.5f).clip(RoundedCornerShape(if (touch) 12.dp else Radius.ROW.design)).background(Ux.Surface))
+                androidx.compose.foundation.layout.Box(Modifier.width(w * 0.8f).height(if (touch) 12.dp else 22.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface))
+                androidx.compose.foundation.layout.Box(Modifier.width(w * 0.5f).height(if (touch) 10.dp else 18.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface))
             }
         }
     }
@@ -807,7 +809,7 @@ private fun RowsSkeleton(touch: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(if (touch) 18.dp else 36.design)) {
         repeat(2) {
             Column(verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 16.design)) {
-                androidx.compose.foundation.layout.Box(Modifier.width(if (touch) 140.dp else 320.design).height(if (touch) 16.dp else 30.design).clip(RoundedCornerShape(8.design)).background(Ux.Surface))
+                androidx.compose.foundation.layout.Box(Modifier.width(if (touch) 140.dp else 320.design).height(if (touch) 16.dp else 30.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Surface))
                 SkeletonRow(touch)
             }
         }
@@ -831,10 +833,10 @@ internal fun rememberScopedSearch(kind: CatalogKind): () -> Unit {
 @Composable
 internal fun SearchChip(onClick: () -> Unit) {
     val S = com.ultratv.tv.nativeapp.i18n.LocalStrings.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(24.design), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp, focusedBg = Ux.Cta, modifier = Modifier.height(48.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp, focusedBg = Ux.Cta, modifier = Modifier.height(48.design)) { f ->
         Row(Modifier.padding(horizontal = 20.design).height(48.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
             com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Search, 22.design, if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.4f)
-            Text(S.navSearch, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 18.spx, maxLines = 1)
+            Text(S.navSearch, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -843,9 +845,9 @@ internal fun SearchChip(onClick: () -> Unit) {
 internal fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     // TV (maquette v2) : onglet 48 px, rond ; sélectionné = couleur de focus de la palette, les autres sur la carte.
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 20.dp else 24.design), bg = if (selected) Ux.Cta else Ux.Surface, focusedScale = if (touch) 1.06f else 1f, ringWidth = if (touch) 6.design else 0.dp, focusedBg = if (touch || !selected) Ux.Cta else Ux.Accent, modifier = modifier.height(if (touch) 40.dp else 48.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 20.dp else Radius.CARD.design), bg = Ux.pickBg(selected), focusedScale = if (touch) 1.06f else 1f, ringWidth = if (touch) 6.design else 4.design, modifier = modifier.height(if (touch) 40.dp else 48.design)) { f ->
         androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = if (touch) 16.dp else 22.design).height(if (touch) 40.dp else 48.design), contentAlignment = Alignment.Center) {
-            Text(label, color = if (!touch && selected && f) Ux.OnAccent else if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = if (touch) 13.sp else 18.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -868,10 +870,10 @@ internal fun PosterCell(
     // TV : affiche v2 (contour + titre au focus) ; tactile : cellule d'origine.
     if (!touch) { PosterCellTv(item, modifier, kind, imageWidth, onClick); return }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (touch) 6.dp else 12.design)) {
-        FocusSurface(onClick = onClick, shape = RoundedCornerShape(18.design), bg = Ux.Surface, ringWidth = 5.design, focusedBg = Color0xE4E4E7, modifier = Modifier.fillMaxWidth().aspectRatio23()) {
+        FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, ringWidth = 5.design, focusedBg = BADGE_INK, modifier = Modifier.fillMaxWidth().aspectRatio23()) {
             Box(Modifier.fillMaxSize()) {
                 PosterImage(
-                    item.poster, item.title, Modifier.fillMaxSize(), radius = 18, kind = kind,
+                    item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
                     decodeSize = imageWidth?.let { androidx.compose.ui.unit.DpSize(it, it * 1.5f) },
                 )
                 com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang, modifier = Modifier.align(Alignment.TopStart).padding(10.design))
@@ -879,15 +881,15 @@ internal fun PosterCell(
             }
         }
         // Deux lignes réservées (cellules alignées dans la rangée / la grille) : un titre long n'est plus coupé à 15 caractères.
-        Text(item.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else 22.spx,
-            lineHeight = if (touch) 16.sp else 27.spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(item.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx,
+            lineHeight = if (touch) 16.sp else Txt.line(Txt.CAPTION).spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         // Formatage (String.format) une fois par affiche, pas à chaque recomposition de la cellule.
         val meta = androidx.compose.runtime.remember(item.year, item.rating) { listOfNotNull(item.year?.toString(), item.rating?.let { "★ %.1f".format(java.util.Locale.ROOT, it) }).joinToString(" · ") }
-        Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(if (touch) 16.dp else 30.design))
+        Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 12.sp else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(if (touch) 16.dp else 30.design))
     }
 }
 
-private val Color0xE4E4E7 = androidx.compose.ui.graphics.Color(0xFFE4E4E7)
+private val BADGE_INK: androidx.compose.ui.graphics.Color get() = Ux.OnImage
 private fun Modifier.aspectRatio23() = this.aspectRatio(2f / 3f)
 
 /** Pastille « ✓ Vu » (film vu sur Trakt) : discrète, en bas à droite de l'affiche. */
@@ -896,7 +898,7 @@ internal fun WatchedBadge(modifier: Modifier = Modifier) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     Text(
         "✓ " + com.ultratv.tv.nativeapp.i18n.LocalDs.current.traktWatched, color = Ux.White, fontFamily = Manrope, fontWeight = FontWeight.Bold,
-        fontSize = if (touch) 10.sp else 20.spx, maxLines = 1,
-        modifier = modifier.clip(RoundedCornerShape(6.design)).background(androidx.compose.ui.graphics.Color(0xCC0A0A0C)).padding(horizontal = 8.design, vertical = 3.design),
+        fontSize = if (touch) 10.sp else Txt.CAPTION.spx, maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(Ux.Veil).padding(horizontal = 8.design, vertical = 3.design),
     )
 }

@@ -31,7 +31,7 @@ class PlexLogicTest {
 
     @Test fun enTetes_identifiantStable_etJetonSeulementSiConnu() {
         val h = Plex.headers("inst-1", null)
-        assertEquals("inst-1", h["X-Plex-Client-Identifier"]); assertEquals("Ultra TV", h["X-Plex-Product"])
+        assertEquals("inst-1", h["X-Plex-Client-Identifier"]); assertEquals("Tutto+", h["X-Plex-Product"])
         assertEquals("application/json", h["Accept"]); assertTrue(h.containsKey("X-Plex-Version")); assertFalse(h.containsKey("X-Plex-Token"))
         assertEquals("t", Plex.headers("inst-1", "t")["X-Plex-Token"])
         assertEquals(mapOf("X-Plex-Token" to "t", "X-Plex-Client-Identifier" to "i"), Plex.playHeaders("t", "i"))
