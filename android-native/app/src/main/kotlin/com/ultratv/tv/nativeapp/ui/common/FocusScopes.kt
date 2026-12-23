@@ -429,6 +429,9 @@ class ScreenEntry(private val opener: androidx.compose.runtime.MutableState<Int?
     internal var attached by mutableStateOf(false)
     private var returnedAt = 0L
 
+    /** Voltando de outra tela, com o foco ainda a caminho do item : nada deve rolar a lista para o topo neste meio-tempo. */
+    val comingBack: Boolean get() = returning != null
+
     /** OK no item [mark]. */
     internal fun opened(mark: Int) { opener.value = mark }
 

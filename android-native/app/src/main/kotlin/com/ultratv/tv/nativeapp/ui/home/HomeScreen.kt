@@ -316,9 +316,10 @@ internal fun HomeTvContent(
     // Retour sur « Regarder » / « Plus d'infos » depuis une rangée : la liste remonte en haut (le hero est le premier élément).
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val animsOff = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current.off
-    val scrollTop: () -> Unit = remember(listState, scope, animsOff) {
+    val entry = com.ultratv.tv.nativeapp.ui.common.LocalScreenEntry.current
+    val scrollTop: () -> Unit = remember(listState, scope, animsOff, entry) {
         {
-            if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) scope.launch {
+            if (entry?.comingBack != true && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)) scope.launch {
                 if (animsOff) listState.scrollToItem(0) else listState.animateScrollToItem(0)
             }
         }
@@ -331,7 +332,7 @@ internal fun HomeTvContent(
     val topFocusFlag = remember { booleanArrayOf(false) }
     val pivotSpec = remember { HomePivotSpec { topFocusFlag[0] } }
     LaunchedEffect(topHasFocus, animsOff) {
-        if (!topHasFocus) return@LaunchedEffect
+        if (!topHasFocus || entry?.comingBack == true) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow {
             !listState.isScrollInProgress && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
         }.collect { off -> if (off) { if (animsOff) listState.scrollToItem(0) else listState.animateScrollToItem(0) } }

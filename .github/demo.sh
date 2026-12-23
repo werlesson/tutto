@@ -39,6 +39,7 @@ tec $OK:6; foto canal
 grava canal 22
 tec $CH:6 $CH:6
 fim canal; foto canal2
+tec $V:4; foto volta-aovivo
 echo "== telas"; adb logcat -d | grep -aE "→ |UltraPlay" | tail -40 | cut -c1-160
 echo "== erros"
 adb logcat -d -b crash | tail -60

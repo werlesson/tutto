@@ -130,7 +130,8 @@ internal fun CatalogRowsTv(
     var heroFocused by remember { mutableStateOf(false) }
     // Na TV, a lista rola para deixar o item em foco a um terço da tela, e isso escondia as categorias. Com o foco no destaque,
     // o topo inteiro (categorias, filtros e destaque) cabe: volta ao começo.
-    androidx.compose.runtime.LaunchedEffect(heroFocused) { if (heroFocused) { androidx.compose.runtime.withFrameNanos { }; state.animateScrollToItem(0) } }
+    val entry = com.ultratv.tv.nativeapp.ui.common.LocalScreenEntry.current
+    androidx.compose.runtime.LaunchedEffect(heroFocused) { if (heroFocused && entry?.comingBack != true) { androidx.compose.runtime.withFrameNanos { }; state.animateScrollToItem(0) } }
     // Arte que não carregou (endereço morto na lista) : volta para a capa inteira.
     var broken by remember { mutableStateOf<String?>(null) }
     val landscape = hero?.art?.landscape?.takeIf { it != broken }

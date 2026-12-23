@@ -29,7 +29,7 @@ def quadro(k, n):
     im = Image.open(f'{AQUI}/art/{k}.jpg').convert('RGB'); w = 760 + n * 60; h = w * 9 // 16; x = (n * 137) % (1280 - w); y = (n * 71) % (720 - h)
     b = io.BytesIO(); im.crop((x, y, x + w, y + h)).resize((640, 360)).save(b, 'JPEG', quality=85); return b.getvalue()
 def series():
-    return [{'num': c * 10 + i, 'name': SERIES[j], 'series_id': c * 100 + j + 1, 'cover': f'{BASE}/capa/s{j}.jpg', 'plot': RESUMO[j], 'cast': 'Nora Valim, Tomás Reis, Ana Quil, Ian Queiroz', 'genre': 'Suspense, Drama',
+    return [{'num': c * 10 + i, 'name': SERIES[j] + ['', ': Origens', ': O Retorno'][c], 'series_id': c * 100 + j + 1, 'cover': f'{BASE}/capa/s{j}.jpg', 'plot': RESUMO[j], 'cast': 'Nora Valim, Tomás Reis, Ana Quil, Ian Queiroz', 'genre': 'Suspense, Drama',
              'releaseDate': f'{2026 - j % 4}-03-0{j + 1}', 'rating': str(8.6 - j * .3), 'backdrop_path': [f'{BASE}/arte/{ART[j]}.jpg'], 'category_id': str(c + 1), 'last_modified': str(1790000000 - j)} for c in range(3) for i, j in enumerate([(k * (c * 2 + 1) + c) % 8 for k in range(8)])]
 def filmes():
     return [{'num': c * 10 + i, 'name': FILMES[j], 'stream_id': 1000 + c * 100 + j, 'stream_icon': f'{BASE}/capa/f{j}.jpg', 'rating': str(8.4 - j * .25), 'year': str(2026 - j % 5), 'added': str(1790000000 - j), 'category_id': str(c + 1), 'container_extension': 'mp4'} for c in range(3) for i, j in enumerate([(k * (c * 2 + 1) + c) % 8 for k in range(8)])]
