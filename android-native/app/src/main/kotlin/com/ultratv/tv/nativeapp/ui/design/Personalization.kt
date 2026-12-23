@@ -141,7 +141,7 @@ enum class ScreenEdges(val key: String, val fraction: Float) {
     LARGE("large", 0.075f);
 
     companion object {
-        val DEFAULT = SMALL
+        val DEFAULT = NONE
         fun parse(raw: String?): ScreenEdges = entries.firstOrNull { it.key == raw?.lowercase() } ?: DEFAULT
     }
 }
