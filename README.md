@@ -18,7 +18,7 @@ Nunca coloque usuário ou senha da lista neste repositório.
 
 ## Gerar o APK
 
-A cada envio para `main`, o GitHub Actions gera os APKs em **Actions › Gerar APK › Artifacts**.
+Em **Actions › Gerar APK**, toque em **Run workflow**. Os APKs ficam em **Artifacts**, no fim da execução.
 Para o Firestick, use o arquivo `armeabi-v7a`.
 
 Para que uma versão atualize a outra, crie uma chave e salve estes segredos em
