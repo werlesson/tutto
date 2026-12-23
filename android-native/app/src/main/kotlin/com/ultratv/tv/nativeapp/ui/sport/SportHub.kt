@@ -523,9 +523,9 @@ internal fun SportTvContent(
         verticalArrangement = Arrangement.spacedBy(28.design),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
-            Text(D.sportNav, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+            Text(D.sportNav, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
             if (showSections) SpoilerToggle(D, hub.lg.noSpoiler, hub.onNoSpoiler)
-            Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
+            Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
         }
         when {
             st.loading -> Text(D.loading, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx)

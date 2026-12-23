@@ -249,7 +249,7 @@ fun FavoritesScreen(
         }
         if (touch) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) { SectionTitle(S.favorites, Txt.DISPLAY); com.ultratv.tv.nativeapp.ui.mobile.SearchAction() }; tabs() }
         else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionTitle(S.favorites, Txt.HEADLINE)
+            SectionTitle(S.favorites, Txt.TITLE)
             tabs()
         }
         val empty = when (tab) { 0 -> channels.isEmpty() && movies.isEmpty() && series.isEmpty(); 1 -> channels.isEmpty(); 2 -> movies.isEmpty(); else -> series.isEmpty() }

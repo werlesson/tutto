@@ -147,7 +147,7 @@ fun DownloadsScreen(onPlay: (url: String, title: String) -> Unit, vm: DownloadsV
             Text(s.navTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, maxLines = 1)
             meter()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionTitle(s.navTitle, Txt.HEADLINE)
+            SectionTitle(s.navTitle, Txt.TITLE)
             meter()
         }
         if (state == null) return@Column

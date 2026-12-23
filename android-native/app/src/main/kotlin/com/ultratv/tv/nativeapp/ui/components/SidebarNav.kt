@@ -69,6 +69,8 @@ import com.ultratv.tv.nativeapp.i18n.railSwitchSource
 import com.ultratv.tv.nativeapp.i18n.tuttoSpace
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 
 /** Partes do menu: o que assistir e o que é da pessoa ficam juntos; os ajustes, embaixo. */
 internal enum class RailGroup { MAIN, FOOT }
@@ -291,7 +293,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                             },
                             shape = RoundedCornerShape(Radius.ROW.design),
                             // Page ouverte : fond teinté + barre d'accent (plus d'aplat plein) ; le focus garde la pastille claire.
-                            bg = if (active) Ux.Accent.copy(alpha = 0.18f) else Color.Transparent,
+                            bg = Ux.pickBg(active, Color.Transparent),
                             focusedScale = 1.04f,
                             ringWidth = 5.design,
                             modifier = Modifier.height(itemDp).fillMaxWidth().then(if (active) Modifier.focusRequester(activeFocus) else Modifier),
@@ -303,7 +305,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                                     DIcon(item.icon, 30.design, when { focused -> Ux.TextOnLight; active -> Ux.AccentInk; expanded -> Ux.Text; else -> Ux.Text3 })
                                     if (!showLabels && railDot(item.route, recCount)) Box(
                                         Modifier.align(Alignment.TopEnd).offset(x = 4.design, y = (-2).design).size(12.design)
-                                            .clip(CircleShape).background(Ux.Rail).padding(2.design).clip(CircleShape).background(Ux.Accent),
+                                            .clip(CircleShape).background(Ux.Rail).padding(2.design).clip(CircleShape).background(Ux.Live),
                                     )
                                 }
                                 if (showLabels) {
@@ -315,10 +317,11 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = (if (badge != null) Modifier.weight(1f) else Modifier).padding(end = 12.design).graphicsLayer { alpha = labelAlphaState.value },
                                     )
+                                    // Gravando: só o número, em vermelho. O texto inteiro (« 1 gravando ») cortava o nome do item; o leitor de tela o diz.
                                     if (badge != null) Text(
-                                        badge, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
-                                        color = if (focused) Ux.OnFocus2 else Ux.Text3, maxLines = 1, softWrap = false,
-                                        modifier = Modifier.padding(end = 16.design).graphicsLayer { alpha = labelAlphaState.value },
+                                        "$recCount", fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, color = Ux.White, maxLines = 1, softWrap = false,
+                                        modifier = Modifier.padding(end = 14.design).graphicsLayer { alpha = labelAlphaState.value }.clip(CircleShape).background(Ux.Live)
+                                            .padding(horizontal = 14.design, vertical = 2.design).clearAndSetSemantics { contentDescription = badge },
                                     )
                                 }
                             }

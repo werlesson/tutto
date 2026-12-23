@@ -246,7 +246,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             Modifier.width(340.design).fillMaxHeight().padding(start = 48.design, end = 24.design, top = 54.design),
             verticalArrangement = Arrangement.spacedBy(10.design),
         ) {
-            Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.TITLE.spx, modifier = Modifier.padding(bottom = 10.design), maxLines = 1)
+            Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, modifier = Modifier.padding(bottom = 10.design), maxLines = 1)
             val markMoved = Modifier.onPreviewKeyEvent { e -> if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) userMoved = true; false }
             val focus = LocalFocusManager.current
             // OK sur une catégorie : le focus passe aux chaînes, à droite en LTR, à GAUCHE en arabe (sinon il partait vers le menu).

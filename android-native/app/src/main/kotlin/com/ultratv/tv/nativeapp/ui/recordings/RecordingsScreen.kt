@@ -130,7 +130,7 @@ fun RecordingsScreen(
             }
             meter()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionTitle(S.recordingsTitle, Txt.HEADLINE)
+            SectionTitle(S.recordingsTitle, Txt.TITLE)
             meter()
         }
         if (list.isEmpty()) {
@@ -139,7 +139,7 @@ fun RecordingsScreen(
         }
         if (active.isNotEmpty()) {
             GroupLabel(D.recActive)
-            LazyColumn(Modifier.heightIn(max = 380.design), verticalArrangement = Arrangement.spacedBy(14.design)) {
+            LazyColumn(Modifier.heightIn(max = 402.design), verticalArrangement = Arrangement.spacedBy(14.design)) {
                 // Action selon l'état (arrêter / annuler la programmation / supprimer) : avant, toujours « supprimer » —
                 // la ligne d'un enregistrement EN COURS disparaissait pendant que l'enregistrement continuait.
                 items(active, key = { it.id }) { r -> ActiveRow(r, S, D) { vm.act(r) } }
@@ -182,7 +182,7 @@ private fun ActiveRow(r: RecordingEntity, S: com.ultratv.tv.nativeapp.i18n.Strin
     FocusSurface(onClick = onAction, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(120.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             Box(
-                Modifier.widthIn(min = 190.design).height(44.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (running) Ux.Live else if (failed) Ux.Warn else Ux.Surface2).padding(horizontal = 14.design),
+                Modifier.widthIn(min = 150.design).height(44.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (running) Ux.Live else if (failed) Ux.Warn else Ux.Surface2).padding(horizontal = 14.design),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(if (running) D.recBadge else if (scheduled) D.recScheduledBadge else if (failed) D.recFailedBadge else D.recQueuedBadge, color = if (running) Ux.White else if (failed) Ux.OnState else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)

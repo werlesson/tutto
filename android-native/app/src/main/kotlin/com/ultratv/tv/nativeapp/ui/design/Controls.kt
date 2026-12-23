@@ -181,7 +181,7 @@ fun ChoiceRow(
                     fontFamily = Manrope, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = fontPx.spx,
                     maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis,
                 )
-                if (!sub.isNullOrEmpty()) Text(sub, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = (fontPx - 2).spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                if (!sub.isNullOrEmpty()) Text(sub, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             if (!hint.isNullOrEmpty()) {
                 Spacer(Modifier.width(12.design))

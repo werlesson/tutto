@@ -88,7 +88,7 @@ fun LibraryHubScreen(onOpenMovie: (Long) -> Unit, onOpenSeries: (Long) -> Unit, 
         Modifier.fillMaxSize().background(Ux.Bg).padding(if (touch) androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp) else androidx.compose.foundation.layout.PaddingValues(start = 72.design, end = 72.design, top = 48.design, bottom = 32.design)),
         verticalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 30.design),
     ) {
-        Text(D.mlibHubTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 26.sp else Txt.HEADLINE.spx, color = Ux.Text, maxLines = 1)
+        Text(D.mlibHubTitle, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = if (touch) 26.sp else Txt.TITLE.spx, color = Ux.Text, maxLines = 1)
         val v = view
         val open = nasOpen
         if (open != null && v != null) NasDetailView(open, vm, touch)

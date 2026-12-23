@@ -337,7 +337,7 @@ internal fun SettingsTvLayout(
                 .focusProperties { enter = { rubFocus[selected] } }.focusGroup()
                 .padding(start = 32.design, end = 32.design, top = 48.design), // même marge que le Direct (72 laissait un vide après le menu)
         ) {
-            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1, modifier = Modifier.padding(bottom = 20.design).testTag(SETTINGS_TITLE_TAG))
+            Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, modifier = Modifier.padding(bottom = 20.design).testTag(SETTINGS_TITLE_TAG))
             header()
             Column(
                 // Le focus fait défiler (rubrique amenée à l'écran) ; la dernière (« À propos ») reste atteignable.

@@ -498,10 +498,10 @@ private fun SourceStep(W: WizardStrings, onAdded: () -> Unit, onXtreamAdded: (Lo
             Text(W.sourceSubtitle, fontFamily = Manrope, fontSize = Txt.BODY.spx, color = Ux.Text2)
         }
         Spacer(Modifier.height(40.design))
-        // Trois cartes par ligne : six types de source sur TV / box.
+        // Os quatro tipos de lista em uma linha: em duas, a tela não cabia e escondia « Depois ».
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.design), verticalArrangement = Arrangement.spacedBy(24.design)) {
-            sourceOptions(touch = false).chunked(3).forEachIndexed { row, opts ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.design)) {
+            sourceOptions(touch = false).chunked(4).forEachIndexed { row, opts ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.design)) {
                     opts.forEachIndexed { i, o ->
                         val first = row == 0 && i == 0
                         val m = Modifier.weight(1f)
@@ -514,7 +514,7 @@ private fun SourceStep(W: WizardStrings, onAdded: () -> Unit, onXtreamAdded: (Lo
                             SourceOption.PHONE -> SourceCard(m, Icons.Globe, D.cardPhone, D.cardPhoneDesc, first) { startPhone() }
                         }
                     }
-                    repeat(3 - opts.size) { Spacer(Modifier.weight(1f)) }
+                    repeat(4 - opts.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

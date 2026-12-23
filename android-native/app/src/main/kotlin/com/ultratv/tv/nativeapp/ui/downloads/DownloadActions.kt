@@ -157,10 +157,7 @@ fun MovieDownloadPill(movie: MovieEntity, vm: DownloadActionsViewModel = hiltVie
     val s = rememberDownloadStrings()
     val flow = remember(movie.providerId, movie.remoteId) { vm.item(movie.providerId, DownloadKind.MOVIE, movie.remoteId) }
     val d by flow.collectAsState(initial = null)
-    PillButton(
-        downloadLabel(d, s), onClick = { d?.let { vm.act(it, s) } ?: vm.downloadMovie(movie, s) },
-        heightPx = 72, fontPx = Txt.BODY, iconPath = downloadIcon(d),
-    )
+    com.ultratv.tv.nativeapp.ui.detail.V2Pill(downloadLabel(d, s), onClick = { d?.let { vm.act(it, s) } ?: vm.downloadMovie(movie, s) }, iconPath = downloadIcon(d))
 }
 
 @Composable

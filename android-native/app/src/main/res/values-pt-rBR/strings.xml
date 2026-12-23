@@ -31,10 +31,10 @@
     <string name="ds_key_voice">Voz</string>
     <string name="ds_key_delete">Apagar</string>
     <string name="ds_search_start">Comece a digitar para pesquisar canais, filmes e séries.</string>
-    <string name="ds_search_channels">CANAIS · %1$s</string>
-    <string name="ds_search_programs">NA PROGRAMAÇÃO · %1$s</string>
+    <string name="ds_search_channels">Canais · %1$s</string>
+    <string name="ds_search_programs">Na programação · %1$s</string>
     <string name="ds_program_now">No ar agora</string>
-    <string name="ds_search_vod">FILMES E SÉRIES · %1$s</string>
+    <string name="ds_search_vod">Filmes e séries · %1$s</string>
     <string name="ds_channels_word">Canais</string>
     <string name="ds_fav_hint">Segure OK: remover dos favoritos</string>
     <string name="ds_storage_used">Armazenamento usado</string>
@@ -47,7 +47,7 @@
     <string name="ds_rec_stop">Parar</string>
     <string name="ds_rec_cancel">Cancelar</string>
     <string name="ds_locked_switch">Bloqueado</string>
-    <string name="ds_locked_only">CANAIS BLOQUEADOS</string>
+    <string name="ds_locked_only">Canais bloqueados</string>
     <string name="ds_locked_none">Nenhum canal bloqueado. Busque um canal acima para bloqueá-lo.</string>
     <plurals name="ds_locked_count_line">
         <item quantity="one">%1$s canal bloqueado</item>
@@ -147,7 +147,7 @@
     <string name="ds_stat_audio">Áudio</string>
     <string name="ds_stat_bitrate">Taxa de bits</string>
     <string name="ds_stat_dropped">Quadros perdidos</string>
-    <string name="ds_categories_label">CATEGORIAS</string>
+    <string name="ds_categories_label">Categorias</string>
     <string name="ds_selected_channel">CANAL SELECIONADO</string>
     <string name="ds_on_air_pill">NO AR</string>
     <string name="ds_drawer_hint">OK trocar · ▲▼ navegar · ◀ categorias · ‹ fechar</string>
@@ -298,12 +298,12 @@
     </plurals>
     <string name="ds_settings_title">Configurações</string>
     <string name="ds_manage_categories">Gerenciar categorias</string>
-    <string name="ds_filter_hint">Filtro: FR, esporte, 4K…</string>
+    <string name="ds_filter_hint">Filtrar por nome…</string>
     <string name="ds_enable_all">Ativar tudo</string>
     <string name="ds_disable_all">Desativar tudo</string>
-    <string name="ds_category_col">CATEGORIA</string>
-    <string name="ds_active_col">ATIVA</string>
-    <string name="ds_order_col">ORDEM</string>
+    <string name="ds_category_col">Categoria</string>
+    <string name="ds_active_col">Ativa</string>
+    <string name="ds_order_col">Ordem</string>
     <string name="ds_categories_footer">Desativada: a categoria não é mais baixada nem exibida. Sincronização mais rápida, box mais leve.</string>
     <string name="ds_toggle">Alternar</string>
     <string name="ds_move_hint">▲▼ mover · OK confirmar</string>
@@ -1267,7 +1267,7 @@
     <string name="str_add_provider_xtream_title">Adicionar provedor Xtream Codes</string>
     <string name="str_add_provider_m3u_title">Adicionar playlist M3U</string>
     <string name="str_field_name_optional">Nome (opcional)</string>
-    <string name="str_field_server_url">URL do servidor (http://host:porta)</string>
+    <string name="str_field_server_url">Endereço do servidor</string>
     <string name="str_field_username">Usuário</string>
     <string name="str_field_password">Senha</string>
     <string name="str_field_playlist_url">URL da playlist</string>
@@ -1408,7 +1408,7 @@
     <string name="str_player_aspect">Imagem</string>
     <string name="str_player_speed">Velocidade</string>
     <string name="str_player_zap_hint">▲ ▼ para trocar de canal</string>
-    <string name="str_search_placeholder">Digite para pesquisar canais, filmes, séries…</string>
+    <string name="str_search_placeholder">Canais, filmes, séries…</string>
     <string name="str_search_recent">Recentes:</string>
     <string name="str_search_clear">Limpar</string>
     <string name="str_search_no_matches">Nenhum resultado.</string>
@@ -1454,7 +1454,7 @@
     <string name="wiz_ready_body">Sua lista foi salva. O guia de programação carrega em segundo plano, você já pode assistir.</string>
     <string name="wiz_watch_tv">Assistir TV</string>
     <string name="wiz_add_another">Adicionar outra lista</string>
-    <string name="wiz_your_source">SUA FONTE</string>
+    <string name="wiz_your_source">SUA LISTA</string>
     <string name="wiz_channels">Canais</string>
     <string name="wiz_movies">Filmes</string>
     <string name="wiz_series">Séries</string>
@@ -1653,18 +1653,18 @@
     <string name="ds_search_sort_relevance">Relevância</string>
     <string name="ds_search_sort_year">Ano</string>
     <string name="ds_search_sort_rating">Nota</string>
-    <string name="ds_search_best">MELHOR RESULTADO</string>
+    <string name="ds_search_best">Melhor resultado</string>
     <string name="ds_search_see_all">Ver tudo</string>
     <string name="ds_search_keyboard">Teclado</string>
     <string name="ds_search_no_exact">Nenhum título contém “%1$s”.</string>
     <string name="ds_search_did_you_mean">Você quis dizer</string>
-    <string name="ds_search_close_titles">RESULTADOS PRÓXIMOS</string>
-    <string name="ds_search_recently_added">ADICIONADOS RECENTEMENTE</string>
+    <string name="ds_search_close_titles">Resultados próximos</string>
+    <string name="ds_search_recently_added">Adicionados há pouco</string>
     <string name="ds_search_clear_history">Limpar histórico</string>
     <string name="ds_search_details">Detalhes</string>
     <string name="ds_search_input_hint">Um teclado conectado ou o microfone do controle também funcionam.</string>
-    <string name="ds_search_movies">FILMES · %1$s</string>
-    <string name="ds_search_series">SÉRIES · %1$s</string>
+    <string name="ds_search_movies">Filmes · %1$s</string>
+    <string name="ds_search_series">Séries · %1$s</string>
     <string name="ds_search_range">%1$s–%2$s de %3$s</string>
     <!-- Menu latéral : têtes de groupe -->
     <string name="ds_rail_group_watch">Assistir</string>
@@ -2067,7 +2067,7 @@
     <string name="replay_category">Categoria</string>
     <string name="replay_today">Hoje</string>
     <string name="replay_yesterday">Ontem</string>
-    <string name="replay_archive_days">Arquivo: %1$d d</string>
+    <string name="replay_archive_days">Últimos %1$d dias</string>
     <string name="replay_minutes">%1$d min</string>
     <string name="replay_unavailable">Indisponível</string>
     <string name="replay_on_now">No ar agora</string>

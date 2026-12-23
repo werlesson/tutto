@@ -313,7 +313,7 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
                     Spacer(Modifier.width(8.design))
                     Text(D.settingsTitle, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
                 }
-                Text(D.manageCategories, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(D.manageCategories, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
                 for ((k, label) in listOf("LIVE" to D.directTitle, "MOVIE" to D.moviesTitle, "SERIES" to D.seriesTitle)) {
@@ -334,10 +334,10 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
             if (kind == "LIVE") PillButton(manualStrings.add, { manualCat = null; manualEdit = "" }, heightPx = 64, hPadPx = 26, fontPx = Txt.CAPTION, weight = FontWeight.Bold, bg = Ux.Surface)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 28.design)) {
-            Text("${D.categoryCol} · ${shown.size}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1, modifier = Modifier.weight(1f))
-            Box(Modifier.width(180.design), contentAlignment = Alignment.Center) { Text(D.activeCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1) }
+            Text("${D.categoryCol} · ${shown.size}", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.weight(1f))
+            Box(Modifier.width(180.design), contentAlignment = Alignment.Center) { Text(D.activeCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             Spacer(Modifier.width(40.design))
-            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.orderCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 1.4.sp, maxLines = 1) }
+            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.orderCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             if (kind == "LIVE") {
                 Spacer(Modifier.width(12.design))
                 Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catChannels, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
@@ -422,7 +422,7 @@ internal fun FilterField(value: String, onChange: (String) -> Unit, hint: String
     }
 }
 
-/** Ligne de 76 px : nom + compteur (sans étiquette de langue, peu fiable selon les fournisseurs), interrupteur « Active », poignée d'ordre. Grisée si désactivée ; blanche + anneau au focus. */
+/** Ligne de 88 px : nom + compteur (sans étiquette de langue, peu fiable selon les fournisseurs), interrupteur « Active », poignée d'ordre. Grisée si désactivée ; blanche + anneau au focus. */
 @Composable
 private fun CategoryLine(
     r: CategoryRow, kind: String, rowModifier: Modifier = Modifier, isMoving0: Boolean? = null, isMoving: Boolean, D: com.ultratv.tv.nativeapp.i18n.DesignStrings,
@@ -439,7 +439,7 @@ private fun CategoryLine(
         if (!isMoving || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (e.key) { Key.DirectionUp -> { onMove(-1); true }; Key.DirectionDown -> { onMove(1); true }; else -> false }
     }
-    Row(Modifier.fillMaxWidth().height(76.design), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(88.design), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
         FocusSurface(
             onClick = { if (isMoving) onConfirmMove() else onToggle() },
             onLongClick = { if (!isMoving) onStartMove() },
@@ -466,7 +466,7 @@ private fun CategoryLine(
             modifier = Modifier.width(110.design).fillMaxHeight().then(moveKeys).semantics { contentDescription = D.orderCol },
         ) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                DIcon(if (isMoving) "M5 12l5 5 9-10" else "M8 10l4-4 4 4M8 14l4 4 4-4", 28.design, if (isMoving) Color.White else if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.4f)
+                DIcon(if (isMoving) "M5 12l5 5 9-10" else "M8 10l4-4 4 4M8 14l4 4 4-4", 28.design, if (isMoving) Ux.OnAccent else if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.4f)
             }
         }
         if (onChannels != null) FocusSurface(

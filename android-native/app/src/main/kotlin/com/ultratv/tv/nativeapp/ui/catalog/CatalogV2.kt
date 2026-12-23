@@ -121,7 +121,8 @@ internal fun CatalogRowsTv(
         }
         item(key = "filters", contentType = "filters") { Box(Modifier.padding(start = 72.design, end = 96.design)) { filters() } }
         if (hero != null) item(key = "hero", contentType = "hero") {
-            CatalogHeroTv(hero, featuredLabel, watchLabel, { onWatch(hero.id) }, heroExtra)
+            // Foco inicial em « Assistir »: com ele na primeira fileira, a lista rolava e escondia as abas e o destaque.
+            CatalogHeroTv(hero, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
         }
         // Identifiant de catégorie ou d'affiche répété par le fournisseur : clés départagées (règle commune).
         val rowKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
@@ -136,12 +137,12 @@ internal fun CatalogRowsTv(
                 )
                 if (list == null) { SkeletonRow(false); return@Column }
                 // Marge verticale : l'affiche focalisée (x1,15 + contour) déborde de ~34 px en haut et en bas ; la LazyRow rogne à ses bords.
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 24.design)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 0.design)) {
                     items(list.size, key = { listKeys[it] }, contentType = { "poster" }) { i ->
                         val it = list[i]
                         val m = Modifier.width(200.design)
                         PosterCellTv(
-                            it, if (idx == 0 && i == 0) m.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) } else m,
+                            it, if (hero == null && idx == 0 && i == 0) m.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) } else m,
                             kind, 200.design,
                         ) { onOpen(it.id) }
                     }
@@ -166,13 +167,13 @@ private const val ROW_SIZE_TV = 20
 
 /** Hero : image à droite (voile vers la gauche et le bas), pastille « À la une », titre, boutons. */
 @Composable
-private fun CatalogHeroTv(hero: CatalogHero, featured: String, watch: String, onWatch: () -> Unit, extra: @Composable () -> Unit) =
-    com.ultratv.tv.nativeapp.ui.design.NoTextWrap { CatalogHeroTvBody(hero, featured, watch, onWatch, extra) }
+private fun CatalogHeroTv(hero: CatalogHero, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) =
+    com.ultratv.tv.nativeapp.ui.design.NoTextWrap { CatalogHeroTvBody(hero, featured, watch, watchModifier, onWatch, extra) }
 
 @Composable
-private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String, onWatch: () -> Unit, extra: @Composable () -> Unit) {
+private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String, watchModifier: Modifier, onWatch: () -> Unit, extra: @Composable () -> Unit) {
     val bg = Ux.Bg
-    Box(Modifier.fillMaxWidth().height(440.design)) {
+    Box(Modifier.fillMaxWidth().height(400.design)) {
         BackdropImage(hero.image, Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.62f).fillMaxHeight(), decodeSize = DpSize(400.dp, 440.dp))
         // Voile de lisibilité : plein à gauche, atténué sur l'image (35 %), puis fondu vers le fond en bas.
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to bg, 0.38f to bg, 1f to bg.copy(alpha = 0.35f))))
@@ -193,7 +194,7 @@ private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String
                 Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) {
-                FocusSurface(onClick = onWatch, shape = CircleShape, bg = Ux.Accent, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(60.design)) { f ->
+                FocusSurface(onClick = onWatch, shape = CircleShape, bg = Ux.Accent, focusedScale = 1f, ringWidth = 4.design, modifier = watchModifier.height(60.design)) { f ->
                     Row(
                         Modifier.height(60.design).padding(horizontal = 30.design), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.design),
@@ -259,13 +260,13 @@ internal fun PosterCellTv(
             }
         }
         // Zone du titre réservée (rangées alignées) ; le titre n'apparaît qu'au focus, sous l'affiche agrandie.
-        Box(Modifier.fillMaxWidth().height(56.design)) {
+        Box(Modifier.fillMaxWidth().height(90.design)) {
             if (f) {
                 val meta = remember(item.year, item.rating) { listOfNotNull(item.year?.toString(), item.rating?.let { "★ %.1f".format(java.util.Locale.ROOT, it) }).joinToString(" · ") }
-                Text(
-                    if (meta.isEmpty()) item.title else "${item.title} · $meta", color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx,
-                    lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 26.design),
-                )
+                Column(Modifier.padding(top = 24.design)) {
+                    Text(item.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (meta.isNotEmpty()) Text(meta, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1)
+                }
             }
         }
     }

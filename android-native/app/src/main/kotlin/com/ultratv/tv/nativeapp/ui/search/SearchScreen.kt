@@ -894,7 +894,7 @@ private fun StartPane(recent: List<String>, latest: List<Any>, vm: SearchViewMod
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 56.design, top = 64.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(44.design)) {
         if (recent.isNotEmpty()) item(key = "recent", contentType = "recent") {
             Column(Modifier.padding(end = 72.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(S.searchRecent.trimEnd(':', ' ').uppercase(D.locale), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp)
+                Text(S.searchRecent.trimEnd(':', ' '), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.design), verticalArrangement = Arrangement.spacedBy(12.design), maxLines = 3) {
                     recent.take(10).forEach { rec ->
                         FocusSurface(onClick = { vm.setQuery(rec) }, shape = RoundedCornerShape(50), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(52.design)) { f ->
@@ -910,7 +910,7 @@ private fun StartPane(recent: List<String>, latest: List<Any>, vm: SearchViewMod
         }
         if (latest.isNotEmpty()) item(key = "latest", contentType = "row") {
             Column(verticalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(D.searchRecentlyAdded, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp)
+                Text(D.searchRecentlyAdded, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(20.design), contentPadding = PaddingValues(start = 6.design, end = 72.design, top = 8.design, bottom = 8.design)) {
                     val latestKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(latest) { if (it is MovieEntity) "m${it.id}" else "s${(it as SeriesEntity).id}" }
                     items(latest.size, key = { latestKeys[it] }, contentType = { "poster" }) { i ->

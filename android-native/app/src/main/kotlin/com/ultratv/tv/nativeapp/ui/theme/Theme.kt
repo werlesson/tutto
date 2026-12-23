@@ -107,9 +107,10 @@ fun UltraTvTheme(content: @Composable () -> Unit) {
     val scheme = androidx.compose.runtime.remember(accent, onAccent, palette) { uxColorScheme(palette, accent, onAccent) }
     androidx.compose.runtime.CompositionLocalProvider(LocalUxPalette provides palette) {
         MaterialTheme(colorScheme = scheme) {
-            // O Material abre 0,5 sp entre as letras de todo texto; na maquete, o espaçamento é o da própria fonte.
+            // O Material abre 0,5 sp entre as letras e dá 24 sp de altura a toda linha, qualquer que seja o tamanho: duas linhas
+            // de apoio não cabiam nos cartões. Aqui valem o espaçamento e a altura da própria fonte (ou os de Txt.line).
             val base = androidx.tv.material3.LocalTextStyle.current
-            androidx.compose.runtime.CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides base.copy(letterSpacing = 0.sp), content = content)
+            androidx.compose.runtime.CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides base.copy(letterSpacing = 0.sp, lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified), content = content)
         }
     }
 }
