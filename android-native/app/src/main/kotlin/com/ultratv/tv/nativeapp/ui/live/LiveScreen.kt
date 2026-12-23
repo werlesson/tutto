@@ -84,6 +84,7 @@ import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.ProgressLine
 import com.ultratv.tv.nativeapp.ui.design.Sora
+import com.ultratv.tv.nativeapp.ui.components.endGoesTo
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.common.peekOrNull
@@ -232,7 +233,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         },
         onWatch = { c -> if ("${c.providerId}:${c.remoteId}" in locked) pinPrompt = c else play(c) },
         onActions = { actionsFor = it },
-    ) else Row(Modifier.fillMaxSize()) {
+    ) else Column(Modifier.fillMaxSize()) {
+        val switchFocus = remember { FocusRequester() }
+        com.ultratv.tv.nativeapp.ui.components.LiveHeader(guide = false, onSwitch = onGoGuide, modifier = Modifier.padding(start = 48.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
+        Row(Modifier.fillMaxWidth().weight(1f)) {
         // Retour depuis les chaînes ou l'aperçu : focus sur la catégorie en cours (puis Retour racine : menu latéral).
         val selectedCatFocus = remember { FocusRequester() }
         val catListFocus = remember { FocusRequester() }
@@ -243,10 +247,9 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         LiveBackToCategories(contentFocused, catState, selectedCatIndex, selectedCatFocus, catListFocus)
         // ── Catégories (340) ──
         Column(
-            Modifier.width(340.design).fillMaxHeight().padding(start = 48.design, end = 24.design, top = 54.design),
+            Modifier.width(340.design).fillMaxHeight().padding(start = 48.design, end = 24.design),
             verticalArrangement = Arrangement.spacedBy(10.design),
         ) {
-            Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, modifier = Modifier.padding(bottom = 10.design), maxLines = 1)
             val markMoved = Modifier.onPreviewKeyEvent { e -> if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) userMoved = true; false }
             val focus = LocalFocusManager.current
             // OK sur une catégorie : le focus passe aux chaînes, à droite en LTR, à GAUCHE en arabe (sinon il partait vers le menu).
@@ -272,7 +275,8 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         Row(Modifier.weight(1f).fillMaxHeight().onFocusChanged { contentFocused = it.hasFocus }) {
         // ── Chaînes (640) ──
         Column(
-            Modifier.width(700.design).fillMaxHeight().padding(horizontal = 32.design).padding(top = 54.design)
+            Modifier.width(700.design).fillMaxHeight().padding(horizontal = 32.design)
+                .then(if (onGoGuide != null) Modifier.endGoesTo(switchFocus) else Modifier)
                 // Haut/Bas dans la liste : l'aperçu suit de nouveau le focus (fin du maintien après le plein écran).
                 .onPreviewKeyEvent { e -> if (holdAfterReturn && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) holdAfterReturn = false; false },
             verticalArrangement = Arrangement.spacedBy(12.design),
@@ -320,9 +324,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             channel = shown,
             now = shownNow,
             upcoming = upcoming, clock = clock,
-            D = D, modifier = Modifier.weight(1f).fillMaxHeight(), onGoGuide = onGoGuide,
+            D = D, modifier = Modifier.weight(1f).fillMaxHeight(),
             video = if (videoSession != null && shared != null) ({ logo -> SharedVideo(videoSession, shared, logo) }) else null,
         )
+        }
         }
     }
 
@@ -741,13 +746,10 @@ internal fun Preview(
     channel: ChannelEntity?, now: EpgEntity?, upcoming: List<EpgEntity>, clock: androidx.compose.runtime.State<Long>, D: DesignStrings, modifier: Modifier,
     /** Vidéo de l'aperçu (session partagée) ; reçoit le logo à superposer tant que l'image n'est pas là. */
     video: (@Composable (logo: @Composable () -> Unit) -> Unit)? = null,
-    /** Abre o guia: Direita, a partir de qualquer canal, chega neste seletor. */
-    onGoGuide: (() -> Unit)? = null,
 ) {
     // Vidéo active : cadre vidéo compact au-dessus, texte resserré. Sinon : logo en en-tête et grand titre.
     val withVideo = video != null
-    Column(modifier.padding(start = 32.design, end = 72.design, top = 54.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
-        if (onGoGuide != null) com.ultratv.tv.nativeapp.ui.components.LiveGuideSwitch(guide = false, onChannels = {}, onGuide = onGoGuide, modifier = Modifier.align(Alignment.End))
+    Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(20.design)) {
         if (channel == null) return@Column
         if (withVideo) Box(Modifier.fillMaxWidth().height(310.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
             video?.invoke { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }

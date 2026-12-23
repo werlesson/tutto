@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,7 +39,9 @@ import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.designStringsFor
 import com.ultratv.tv.nativeapp.i18n.stringsFor
 import com.ultratv.tv.nativeapp.ui.common.design
+import com.ultratv.tv.nativeapp.ui.components.LiveHeader
 import com.ultratv.tv.nativeapp.ui.components.RAIL_COLLAPSED_PX
+import com.ultratv.tv.nativeapp.ui.components.endGoesTo
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import org.junit.Assert.assertTrue
@@ -51,7 +54,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Ao vivo na TV com dados inventados: as mesmas peças da tela (categorias, canais, prévia e o seletor « Canais | Guia »), nas mesmas
+ * Ao vivo na TV com dados inventados: as mesmas peças da tela (título com a troca « Canais | Guia », categorias, canais e prévia), nas mesmas
  * larguras. A tela inteira precisa do banco e do player; aqui se confere o desenho e o caminho até o Guia.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -84,21 +87,25 @@ class LiveLookTest {
                 val clock = remember { mutableLongStateOf(now) }
                 Box(Modifier.fillMaxSize().background(Ux.Bg)) {
                     Box(Modifier.fillMaxHeight().width(RAIL_COLLAPSED_PX.design).background(Ux.Rail))
-                    Row(Modifier.fillMaxSize().padding(start = RAIL_COLLAPSED_PX.design)) {
-                        Column(Modifier.width(340.design).padding(start = 48.design, end = 24.design, top = 124.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
+                    Column(Modifier.fillMaxSize().padding(start = RAIL_COLLAPSED_PX.design)) {
+                    val switchFocus = remember { FocusRequester() }
+                    LiveHeader(guide = false, onSwitch = { guide = true }, modifier = Modifier.padding(start = 48.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        Column(Modifier.width(340.design).padding(start = 48.design, end = 24.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                             listOf("Favoritos" to 12, "Esportes" to 48, "Abertos" to 120, "Notícias" to 31, "Filmes" to 64, "Infantil" to 22).forEach { (n, c) ->
                                 CategoryRow(n, c, selected = n == "Esportes", locked = false, onFocus = {}, onClick = {})
                             }
                         }
-                        Column(Modifier.width(700.design).padding(horizontal = 32.design).padding(top = 104.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
+                        Column(Modifier.width(700.design).padding(horizontal = 32.design).endGoesTo(switchFocus), verticalArrangement = Arrangement.spacedBy(12.design)) {
                             channels.forEachIndexed { i, (c, p) ->
                                 ChannelRow(c, i + 1, false, i == 0, p, null, clock, if (i == 0) Modifier.focusRequester(first) else Modifier, {}, {}, {})
                             }
                         }
                         Preview(
                             channels[0].first, channels[0].second, listOf(prog(1, "Mesa-redonda", 28, 85), prog(1, "Jornal esportivo", 85, 120)), clock, LocalDs.current,
-                            Modifier.weight(1f).fillMaxHeight(), onGoGuide = { guide = true },
+                            Modifier.weight(1f).fillMaxHeight(),
                         )
+                    }
                     }
                 }
             }

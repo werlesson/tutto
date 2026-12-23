@@ -35,6 +35,7 @@ import com.ultratv.tv.nativeapp.i18n.stringsFor
 import com.ultratv.tv.nativeapp.i18n.sportRemind
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.Ux
+import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.mobile.LocalTouch
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -47,7 +48,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * En-tête du Guide TV (hauteur FIXE de 300 unités de maquette) : « Regarder » / « Me rappeler » / « Enregistrer » restent
+ * En-tête du Guide TV (hauteur fixe, [GUIDE_HERO_PX], × la taille de texte) : « Regarder » / « Me rappeler » / « Enregistrer » restent
  * entièrement visibles et focalisables quel que soit le titre, la barre « en cours », la description, la ligne de
  * progression du chargement, la taille de texte choisie et le sens d'écriture. Densité 2,0 : 1 unité de maquette = 1 px.
  */
@@ -94,7 +95,7 @@ class GuideHeaderTest {
                 androidx.compose.runtime.SideEffect { inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
                 val sel = remember { mutableStateOf<Pair<ChannelEntity, EpgEntity>?>(chan to p) }
                 val clock = remember { mutableLongStateOf(now) }
-                Box(Modifier.width(1100.design).height(300.design).onGloballyPositioned { header = it.boundsInRoot() }) {
+                Box(Modifier.width(1100.design).height(GUIDE_HERO_PX.designT).onGloballyPositioned { header = it.boundsInRoot() }) {
                     ProgramInfo(sel, clock, d, progressLine, Modifier.fillMaxHeight(), onWatch = {}, onRemind = { _, _ -> }, onRecord = { _, _ -> })
                 }
             }
@@ -105,7 +106,7 @@ class GuideHeaderTest {
     }
 
     private fun check(r: Result, scale: Float) {
-        assertEquals(300f, r.header.height, 0.5f)
+        assertEquals(GUIDE_HERO_PX * scale, r.header.height, 1f)
         val expected = 56f * scale
         r.buttons.forEach { (label, b) ->
             assertEquals("« $label » doit garder sa hauteur entière", expected, b.height, 1f)

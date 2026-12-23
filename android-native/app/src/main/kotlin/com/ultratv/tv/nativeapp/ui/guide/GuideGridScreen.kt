@@ -558,6 +558,9 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
     }
 }
 
+/** Altura do destaque do Guia: com o título e a troca « Canais | Guia » em cima, cinco canais continuam cabendo embaixo. */
+internal const val GUIDE_HERO_PX = 252
+
 /**
  * Panneau du programme sélectionné (maquette) : intitulé « MAINTENANT · CHAÎNE · horaire », titre, progression, description,
  * puis « Regarder » / « Me rappeler » / « Enregistrer » (les deux derniers seulement quand le programme le permet,
@@ -569,13 +572,13 @@ internal fun ProgramInfo(
     D: com.ultratv.tv.nativeapp.i18n.DesignStrings, progressLine: String?, modifier: Modifier,
     onWatch: (ChannelEntity) -> Unit, onRemind: (ChannelEntity, EpgEntity) -> Unit, onRecord: (ChannelEntity, EpgEntity) -> Unit,
 ) {
-    // Zone de HAUTEUR FIXE (300 unités) : pas de passage à la ligne automatique (le titre long passait sur deux lignes et
+    // Zone de HAUTEUR FIXE ([GUIDE_HERO_PX], agrandie avec la taille de texte) : pas de passage à la ligne automatique (le titre long passait sur deux lignes et
     // rognait « Regarder » / « Enregistrer »), et les boutons sont mesurés AVANT le contenu secondaire.
-    // Pire cas (unités de maquette, taille de texte × s, ligne de texte ≈ 1,37 × corps) : boutons 6 + 56 s, progression du
-    // chargement ≈ 22 s, deux écarts de 12 → 30 + 78 s ≤ 124 pour s = 1,3 ; le reste (≥ 176) va à l'intitulé, au titre
-    // (une ligne, « … »), à la barre « en cours » puis à la description, qui cède la première (2 lignes, 1 ligne, rien).
+    // Pire cas (unités de maquette, taille de texte × 1) : boutons 6 + 56, progression du chargement 33, deux écarts de 8
+    // → 111 ; le reste (141) va à l'intitulé (33), au titre (une ligne, « … », 58), à la barre « en cours » (33) et à leurs
+    // écarts, puis à la description, qui cède la première (2 lignes, 1 ligne, rien).
     com.ultratv.tv.nativeapp.ui.design.NoTextWrap {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.design, Alignment.CenterVertically)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.design, Alignment.CenterVertically)) {
         val s = sel.value
         if (s == null) { Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2); return@Column }
         val (ch, p) = s
@@ -583,7 +586,7 @@ internal fun ProgramInfo(
         val nowMs = clock.value
         val isNow = p.startMs <= nowMs && p.endMs > nowMs
         val head = (if (isNow) "${D.nowBadge} · " else "") + "${ch.title} · ${EpgClock.range(p.startMs, p.endMs)}"
-        Column(Modifier.weight(1f, fill = false).clipToBounds(), verticalArrangement = Arrangement.spacedBy(12.design)) {
+        Column(Modifier.weight(1f, fill = false).clipToBounds(), verticalArrangement = Arrangement.spacedBy(8.design)) {
             Text(
                 head.uppercase(), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -1204,12 +1207,13 @@ internal fun GuideTvContent(
                 }
                 true
             },
-        verticalArrangement = Arrangement.spacedBy(28.design),
+        verticalArrangement = Arrangement.spacedBy(20.design),
     ) {
+        if (onGoChannels != null) com.ultratv.tv.nativeapp.ui.components.LiveHeader(guide = true, onSwitch = onGoChannels)
         // Aperçu vidéo de la chaîne (à gauche) + programme sélectionné et ses actions (à droite). Chacun lit l'état focalisé
         // dans SA portée : un déplacement ne recompose que ces deux blocs, jamais la grille.
-        Row(Modifier.fillMaxWidth().height(300.design), horizontalArrangement = Arrangement.spacedBy(28.design)) {
-            preview(focusedProg, Modifier.width(520.design).fillMaxHeight())
+        Row(Modifier.fillMaxWidth().height(GUIDE_HERO_PX.designT), horizontalArrangement = Arrangement.spacedBy(28.design)) {
+            preview(focusedProg, Modifier.width(448.design).fillMaxHeight())
             ProgramInfo(
                 focusedProg, clock, D, if (channelCount > 0) guideProgressLine(D, guideLoad) else null, Modifier.weight(1f).fillMaxHeight(),
                 onWatch, onRemind, onRecord,
@@ -1218,10 +1222,6 @@ internal fun GuideTvContent(
 
         // Jours, puis catégories de chaînes (Favoris, Toutes, catégories réelles de la source avec leur nombre de chaînes).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-            if (onGoChannels != null) {
-                com.ultratv.tv.nativeapp.ui.components.LiveGuideSwitch(guide = true, onChannels = onGoChannels, onGuide = {})
-                Box(Modifier.padding(horizontal = 8.design).width(2.design).height(32.design).background(Ux.Line))
-            }
             if (firstDay >= -1) for (d in GuideDays.days(-1)) DayChip(dayName(D, d), selected = d == day) { onDay(d) }
             else {
                 // Jours passés d'archive : rangée défilante, hier … après-demain visibles d'abord, les jours plus anciens à gauche.

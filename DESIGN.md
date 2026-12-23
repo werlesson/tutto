@@ -34,3 +34,8 @@ Selo 8, logo 12, linha 18, cartão 28, janela 32. Botão e filtro sempre redondo
 ## Palavras
 
 Lista (não "fonte"), Buscar (não "pesquisar"), Configurações (não "ajustes"), Assistir, Gravar, Lembrar. Hora em 24 h.
+
+## Ao vivo e Guia
+
+São duas formas de ver a mesma coisa e dividem uma só entrada do menu. O topo é a peça `LiveHeader` (título e, ao lado, a troca
+Canais | Guia), igual e no mesmo ponto nas duas. Na lista de canais, Direita leva direto à troca.

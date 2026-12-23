@@ -4,6 +4,11 @@ name: Conferir código
 # Só manual: Actions › Conferir código › Run workflow.
 on:
   workflow_dispatch:
+    inputs:
+      testes:
+        description: "Só estes grupos (ex.: ui.live.* ui.guide.*). Vazio = todos os testes."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -28,9 +33,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Compilar e testar
+        env:
+          TESTES: ${{ inputs.testes }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest --console=plain --continue
+          so=(); set -f; for t in $TESTES; do so+=(--tests "com.ultratv.tv.nativeapp.$t"); done; set +f
+          ./gradlew testDebugUnitTest --console=plain --continue "${so[@]}"
 
       # Só o resumo no log: o motivo de cada falha e fotos reduzidas das telas em português (sem usar o espaço de artefatos).
       - name: Resumo
