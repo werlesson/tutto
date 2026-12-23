@@ -27,6 +27,7 @@ class DesignSystemTest {
 
     @Test fun textosSoDaEscala() {
         nada("Use Txt.CAPTION, BODY, SUBTITLE, TITLE, HEADLINE ou DISPLAY", fora(Regex("""(?<!letterSpacing = )\b\d+\.(spx|vs)\b""")))
+        nada("Tamanho escolhido por condição também vem de Txt", fora(Regex("""\b\d+\)\.(spx|vs)\b""")) { "letterSpacing" in it || "size *" in it })
         nada("fontPx precisa vir de Txt", fora(Regex("""\bfontPx(: Int)? = \d""")))
     }
 

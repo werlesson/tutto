@@ -173,7 +173,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     when (choice) {
         "config" -> ChoiceDialog(
             L.config,
-            listOf("phone" to L.importPhone, "file" to L.importFile, "paste" to L.paste) + (if (summary != null) listOf("delete" to L.delete) else emptyList()),
+            listOfNotNull(if (com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE) "phone" to L.importPhone else null, "file" to L.importFile, "paste" to L.paste) + (if (summary != null) listOf("delete" to L.delete) else emptyList()),
             null,
             { c ->
                 choice = ""

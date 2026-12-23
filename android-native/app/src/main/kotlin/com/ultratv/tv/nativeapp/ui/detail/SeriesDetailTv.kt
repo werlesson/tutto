@@ -287,7 +287,7 @@ fun SeriesDetailTvContent(
                 T.presentable(series.cast).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(6)
                     .map { CastUi(it, null, null) }
             }
-            V2CastRow(D.castTitle, cast, onOpenPerson, Modifier.padding(top = 4.design), rowModifier = rowExit, avatarPx = 80, cellPx = 100, namePx = 15, rolePx = 13)
+            V2CastRow(D.castTitle, cast, onOpenPerson, Modifier.padding(top = 4.design), rowModifier = rowExit, avatarPx = 80, cellPx = 150, max = 4)
         }
 
         // ─── Colonne droite : saisons puis épisodes ───

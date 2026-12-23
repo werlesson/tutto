@@ -111,7 +111,7 @@ class SettingsLevelRowRenderTest {
 
             // 1) Interligne normal, aucune coupure « … ».
             val layout = hintLayout()
-            val fontPx = 17f / 2f * text * 2f * ui // 17.spx en px pour une densité 2 × ui et une police × texte
+            val fontPx = com.ultratv.tv.nativeapp.ui.design.Txt.CAPTION / 2f * text * 2f * ui // Txt.CAPTION en px pour une densité 2 × ui et une police × texte
             for (line in 0 until layout.lineCount) {
                 val h = layout.getLineBottom(line) - layout.getLineTop(line)
                 assertTrue("$label : interligne ${h}px pour un texte de ${fontPx}px", h <= fontPx * 1.5f)

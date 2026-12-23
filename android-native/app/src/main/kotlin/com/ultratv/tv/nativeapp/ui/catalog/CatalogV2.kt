@@ -131,7 +131,7 @@ internal fun CatalogRowsTv(
             val listKeys = androidx.compose.runtime.remember(list) { list?.let { l -> com.ultratv.tv.nativeapp.ui.common.uniqueKeys(l) { it.id } }.orEmpty() }
             Column(verticalArrangement = Arrangement.spacedBy(18.design)) {
                 Text(
-                    labelOf(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    labelOf(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 72.design, end = 96.design),
                 )
                 if (list == null) { SkeletonRow(false); return@Column }
@@ -147,7 +147,7 @@ internal fun CatalogRowsTv(
                     }
                     if (list.size >= ROW_SIZE_TV) item(key = "more-${c.remoteId}") {
                         FocusSurface(
-                            onClick = { onSeeAll(c.remoteId) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp,
+                            onClick = { onSeeAll(c.remoteId) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Surface, focusedScale = 1f, ringWidth = 4.design,
                             modifier = Modifier.width(200.design).height(300.design),
                         ) { f ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -183,7 +183,7 @@ private fun CatalogHeroTvBody(hero: CatalogHero, featured: String, watch: String
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.design), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    featured.uppercase(), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp, maxLines = 1,
+                    featured.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 0.5.sp, maxLines = 1,
                     modifier = Modifier.clip(CircleShape).background(Ux.Accent).padding(horizontal = 12.design, vertical = 5.design),
                 )
                 if (hero.meta.isNotBlank()) Text(hero.meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)

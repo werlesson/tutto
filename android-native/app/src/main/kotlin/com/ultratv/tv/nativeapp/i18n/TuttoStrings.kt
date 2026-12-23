@@ -9,6 +9,10 @@ import com.ultratv.tv.nativeapp.R
 
 val DesignStrings.tuttoPause get() = tx(R.string.tutto_pause)
 val DesignStrings.tuttoPlay get() = tx(R.string.tutto_play)
+val DesignStrings.tuttoSortBy get() = tx(R.string.tutto_sort_by)
+val DesignStrings.tuttoMinRating get() = tx(R.string.tutto_min_rating)
+val DesignStrings.tuttoYear get() = tx(R.string.tutto_year)
+val DesignStrings.tuttoNoSourceHint get() = tx(R.string.tutto_no_source_hint)
 val DesignStrings.tuttoAudioSubs get() = tx(R.string.tutto_audio_subs)
 val DesignStrings.tuttoPicture get() = tx(R.string.tutto_picture)
 val DesignStrings.tuttoPictureSize get() = tx(R.string.tutto_picture_size)

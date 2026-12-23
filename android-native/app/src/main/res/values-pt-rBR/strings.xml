@@ -8,7 +8,7 @@
     <string name="sync_channel">Sincronização do catálogo</string>
     <string name="sync_notification">Atualizando seus canais…</string>
     <string name="tv_favorites_channel">Favoritos</string>
-    <string name="search_hint">Pesquisar canais, filmes e séries</string>
+    <string name="search_hint">Buscar canais, filmes e séries</string>
     <!-- i18n/DesignStrings.kt -->
     <string name="ds_rail_profile">Perfil</string>
     <string name="ds_rail_switch_profile">Trocar de perfil</string>
@@ -48,7 +48,7 @@
     <string name="ds_rec_cancel">Cancelar</string>
     <string name="ds_locked_switch">Bloqueado</string>
     <string name="ds_locked_only">CANAIS BLOQUEADOS</string>
-    <string name="ds_locked_none">Nenhum canal bloqueado. Pesquise um canal acima para bloqueá-lo.</string>
+    <string name="ds_locked_none">Nenhum canal bloqueado. Busque um canal acima para bloqueá-lo.</string>
     <plurals name="ds_locked_count_line">
         <item quantity="one">%1$s canal bloqueado</item>
         <item quantity="many">%1$s de canais bloqueados</item>
@@ -59,10 +59,10 @@
     <string name="ds_field_required">Campo obrigatório</string>
     <string name="ds_form_name_ph">ex.: Sala de estar</string>
     <string name="ds_form_sub_xtream">Os dados fornecidos pela sua operadora</string>
-    <string name="ds_xtream_recognized">Endereço reconhecido: fonte Xtream Codes</string>
+    <string name="ds_xtream_recognized">Endereço reconhecido: lista Xtream Codes</string>
     <string name="ds_switch_to_xtream">Mudar para Xtream Codes</string>
     <string name="ds_card_cloud">Pela nuvem</string>
-    <string name="ds_card_cloud_desc">Sincronize suas fontes pelo painel com um código curto</string>
+    <string name="ds_card_cloud_desc">Sincronize suas listas pelo painel com um código curto</string>
     <string name="ds_dashboard_title">Painel</string>
     <string name="ds_category_loading">Carregando…</string>
     <string name="ds_recently_watched">Assistidos recentemente</string>
@@ -88,21 +88,21 @@
     <string name="ds_news_channel_name">Novos lançamentos</string>
     <string name="ds_see_all">Ver tudo</string>
     <string name="ds_loading_label">Carregando…</string>
-    <string name="ds_searching_label">Pesquisando…</string>
+    <string name="ds_searching_label">Buscando…</string>
     <string name="ds_dashboard_scan">Escaneie com o celular</string>
-    <string name="ds_dashboard_send_title">Enviar uma fonte pelo celular</string>
+    <string name="ds_dashboard_send_title">Enviar uma lista pelo celular</string>
     <string name="ds_dashboard_send_hint">Pressione OK para obter o código e escaneie o QR com o celular</string>
     <string name="ds_pair_scan_auto">Escaneie com o celular para parear automaticamente</string>
     <string name="ds_pair_device_label">Nome exibido no painel</string>
-    <string name="ds_search_pill">Pesquisar</string>
-    <string name="ds_unsupported_source">Tipo de fonte não compatível</string>
-    <string name="ds_unsupported_source_hint">Este tipo de fonte não é mais compatível. Você pode excluí-la.</string>
+    <string name="ds_search_pill">Buscar</string>
+    <string name="ds_unsupported_source">Tipo de lista não compatível</string>
+    <string name="ds_unsupported_source_hint">Este tipo de lista não é mais compatível. Você pode excluí-la.</string>
     <string name="ds_form_sub_m3u">O endereço da sua playlist</string>
     <string name="ds_form_hint_fields">▲▼ Campo anterior / seguinte</string>
     <string name="ds_form_hint_ime">Teclado: Avançar</string>
     <string name="ds_form_hint_back">‹ Voltar para cancelar</string>
     <string name="ds_pair_eyebrow">SINCRONIZAR PELA NUVEM</string>
-    <string name="ds_pair_title">Adicione suas fontes pelo celular</string>
+    <string name="ds_pair_title">Adicione suas listas pelo celular</string>
     <string name="ds_pair_step1">Abra %1$s</string>
     <string name="ds_pair_step2">Entre na conta e toque em “Parear um dispositivo”</string>
     <string name="ds_pair_step3">Digite o código exibido aqui</string>
@@ -171,7 +171,7 @@
     <string name="ds_continue_watching">Continuar assistindo</string>
     <string name="ds_favorite_channels">Canais favoritos</string>
     <string name="ds_home_empty">Seu catálogo está carregando…</string>
-    <string name="ds_home_no_source">Adicione uma fonte para começar</string>
+    <string name="ds_home_no_source">Adicione uma lista para começar</string>
     <string name="ds_sync_cloud">Sincronizar pela nuvem</string>
     <string name="ds_sync_cloud_hint">Mostra um código curto para digitar no painel</string>
     <string name="ds_first_sync">PRIMEIRA SINCRONIZAÇÃO</string>
@@ -188,7 +188,7 @@
     <string name="ds_step_guide">Guia de TV</string>
     <string name="ds_extra_guide">Guia adicional</string>
     <string name="ds_extra_guide_off">Desativado</string>
-    <string name="ds_extra_guide_hint">Preenche os canais sem programação na sua fonte</string>
+    <string name="ds_extra_guide_hint">Preenche os canais sem programação na sua lista</string>
     <string name="ds_state_waiting">Aguardando</string>
     <string name="ds_state_done">Concluído</string>
     <string name="ds_state_failed">Falhou</string>
@@ -199,8 +199,8 @@
     <string name="ds_next_open_instant">A próxima abertura será instantânea: o catálogo fica salvo no dispositivo e é atualizado em segundo plano.</string>
     <string name="ds_hint_ok">OK</string>
     <string name="ds_hint_watch">Assistir</string>
-    <string name="ds_open_source_settings">Abrir configurações da fonte</string>
-    <string name="ds_fix_source">Corrigir a fonte</string>
+    <string name="ds_open_source_settings">Abrir configurações da lista</string>
+    <string name="ds_fix_source">Corrigir a lista</string>
     <string name="ds_direct_title">Ao vivo</string>
     <string name="ds_cat_favorites">Favoritos</string>
     <string name="ds_cat_all">Todos</string>
@@ -223,7 +223,7 @@
     <string name="ds_announcement_title">Aviso</string>
     <string name="ds_announcement_ok">OK</string>
     <string name="ds_announcement_close_hint">Voltar: fechar</string>
-    <string name="ds_cloud_revoked">Este dispositivo foi removido da sua conta: as fontes recebidas pela nuvem foram excluídas dele.</string>
+    <string name="ds_cloud_revoked">Este dispositivo foi removido da sua conta: as listas recebidas pela nuvem foram excluídas dele.</string>
     <string name="ds_announcement_update">Atualizar</string>
     <string name="ds_rub_messages">Mensagens</string>
     <string name="ds_no_messages">Nenhuma mensagem ainda. Os avisos do serviço aparecerão aqui.</string>
@@ -252,7 +252,7 @@
     <string name="ds_err_start_timeout_hint">O servidor aceitou a conexão, mas não está enviando dados. Tente novamente ou escolha outro canal.</string>
     <string name="ds_err_refused">O provedor recusou a conexão</string>
     <string name="ds_err_no_link">O portal não forneceu o link do canal</string>
-    <string name="ds_err_no_link_hint">Tente outro canal ou verifique a fonte em Configurações.</string>
+    <string name="ds_err_no_link_hint">Tente outro canal ou verifique a lista em Configurações.</string>
     <string name="ds_err_portal_refused">O portal recusa a reprodução</string>
     <string name="ds_err_portal_refused_hint">Este endereço MAC pode estar em uso em outro dispositivo.</string>
     <string name="ds_err_refused_hint">Outro dispositivo ou transmissão pode já estar usando sua conexão única.</string>
@@ -307,7 +307,7 @@
     <string name="ds_categories_footer">Desativada: a categoria não é mais baixada nem exibida. Sincronização mais rápida, box mais leve.</string>
     <string name="ds_toggle">Alternar</string>
     <string name="ds_move_hint">▲▼ mover · OK confirmar</string>
-    <string name="ds_no_filter_support">Sua fonte não permite downloads parciais: as categorias desativadas ficam ocultas.</string>
+    <string name="ds_no_filter_support">Sua lista não permite downloads parciais: as categorias desativadas ficam ocultas.</string>
     <plurals name="ds_movies_of">
         <item quantity="one">%1$s filme</item>
         <item quantity="many">%1$s de filmes</item>
@@ -320,7 +320,7 @@
     </plurals>
     <string name="ds_locked_title">Canal bloqueado</string>
     <string name="ds_locked_subtitle">Digite o código parental para assistir %s.</string>
-    <string name="ds_rub_sources">Fontes</string>
+    <string name="ds_rub_sources">Listas</string>
     <string name="ds_rub_sync">Sincronização</string>
     <string name="ds_rub_categories">Categorias</string>
     <string name="ds_rub_display">Exibição</string>
@@ -328,13 +328,13 @@
     <string name="ds_rub_parental">Controle parental</string>
     <string name="ds_rub_languages">Idiomas</string>
     <string name="ds_rub_about">Sobre</string>
-    <string name="ds_sources_subtitle">Suas assinaturas de IPTV. A fonte ativa alimenta a TV ao vivo, o guia e o VOD.</string>
+    <string name="ds_sources_subtitle">Suas assinaturas de IPTV. A lista ativa alimenta a TV ao vivo, o guia e o VOD.</string>
     <string name="ds_active">ativa</string>
     <string name="ds_edit">Editar</string>
-    <string name="ds_add_source">Adicionar uma fonte</string>
+    <string name="ds_add_source">Adicionar uma lista</string>
     <string name="ds_set_default">Definir como padrão</string>
     <string name="ds_sync_now">Sincronizar agora</string>
-    <string name="ds_delete_source">Excluir esta fonte</string>
+    <string name="ds_delete_source">Excluir esta lista</string>
     <string name="ds_backup">Backup</string>
     <string name="ds_export_backup">Exportar um backup</string>
     <string name="ds_import_backup">Restaurar um backup</string>
@@ -415,7 +415,7 @@
     <string name="ds_include_unknown">Incluir conteúdo de idioma desconhecido</string>
     <string name="ds_lang_hidden_not_loaded">Os idiomas ocultos não são carregados: suas categorias (ao vivo, filmes, séries) ficam desativadas. Sincronização mais rápida, menos memória. Os números mostram as categorias detectadas em cada idioma.</string>
     <string name="ds_cat_hidden_not_loaded">As categorias ocultas não são carregadas: mais rápido, menos memória.</string>
-    <string name="ds_lang_notice_resync">Idioma ativado novamente: recarregando sua fonte para trazer o conteúdo de volta…</string>
+    <string name="ds_lang_notice_resync">Idioma ativado novamente: recarregando sua lista para trazer o conteúdo de volta…</string>
     <string name="ds_lang_notice_purged">Idioma oculto: o conteúdo dele foi removido deste dispositivo.</string>
     <string name="ds_version">Versão</string>
     <string name="ds_check_updates">Verificar atualizações</string>
@@ -472,7 +472,7 @@
     <string name="ds_mode_scheduled_desc">Toda noite às %1$s:00</string>
     <!-- i18n/DesignStringsB1.kt -->
     <string name="dsb1_act_replay">Assistir desde o início</string>
-    <string name="dsb1_act_replay_hint">Replay da fonte</string>
+    <string name="dsb1_act_replay_hint">Replay da lista</string>
     <string name="dsb1_act_replay_none">Replay indisponível para este programa</string>
     <string name="dsb1_act_watch_channel">Assistir ao canal</string>
     <string name="dsb1_act_watch_channel_hint">Ao vivo agora</string>
@@ -515,7 +515,7 @@
     <string name="dsb1_field_portal_password">Senha do portal (opcional)</string>
     <string name="dsb1_stalker_checking">Conectando ao portal…</string>
     <string name="dsb1_stalker_failed">O portal recusou a conexão. Verifique o endereço e o endereço MAC.</string>
-    <string name="dsb1_ms_sub">Seu servidor de mídia pessoal: as bibliotecas de filmes e séries dele viram uma fonte</string>
+    <string name="dsb1_ms_sub">Seu servidor de mídia pessoal: as bibliotecas de filmes e séries dele viram uma lista</string>
     <string name="dsb1_ms_url">Endereço do servidor</string>
     <string name="dsb1_ms_user">Nome de usuário</string>
     <string name="dsb1_ms_pass">Senha</string>
@@ -523,7 +523,7 @@
     <string name="dsb1_ms_checking">Conectando ao servidor…</string>
     <string name="dsb1_ms_failed">Não foi possível conectar ao servidor. Confira o endereço, o nome de usuário e a senha.</string>
     <string name="dsb1_ms_hint">A reprodução é direta e seu progresso é salvo no servidor. As credenciais continuam criptografadas neste dispositivo.</string>
-    <string name="dsb1_plex_sub">Sua conta Plex: vincule com um código e as bibliotecas de filmes e séries dela viram uma fonte</string>
+    <string name="dsb1_plex_sub">Sua conta Plex: vincule com um código e as bibliotecas de filmes e séries dela viram uma lista</string>
     <string name="dsb1_plex_open">Em um celular ou computador, abra plex.tv/link e digite este código</string>
     <string name="dsb1_plex_waiting">Aguardando você digitar o código…</string>
     <string name="dsb1_plex_expired">O código expirou. Peça um novo.</string>
@@ -597,7 +597,7 @@
     <string name="guide_guide_save">Salvar</string>
     <string name="guide_guide_verifying">Verificando o endereço…</string>
     <string name="guide_guide_saved">Endereço do guia salvo</string>
-    <string name="guide_guide_removed">Guia desta fonte removido</string>
+    <string name="guide_guide_removed">Guia desta lista removido</string>
     <string name="guide_guide_from_phone">Enviar pelo celular</string>
     <string name="guide_guide_check_message_empty">Digite um endereço.</string>
     <string name="guide_guide_check_message_scheme">O endereço deve começar com http:// ou https://.</string>
@@ -606,8 +606,8 @@
     <string name="guide_guide_check_message_unreachable">Endereço inacessível. Verifique-o e sua conexão.</string>
     <string name="guide_guide_check_message_http">O servidor respondeu com um erro (HTTP %1$s).</string>
     <string name="guide_guide_check_message_not_xmltv">Este endereço não é um guia XMLTV.</string>
-    <string name="guide_source_guide">Guia desta fonte</string>
-    <string name="guide_source_guide_title">Guia desta fonte</string>
+    <string name="guide_source_guide">Guia desta lista</string>
+    <string name="guide_source_guide_title">Guia desta lista</string>
     <string name="guide_source_guide_subtitle">Opcional. Deixe o endereço vazio para removê-lo.</string>
     <string name="guide_source_guide_mode_label">Modo</string>
     <string name="guide_source_guide_mode_replace">Substituir o guia do provedor</string>
@@ -707,27 +707,27 @@
     </plurals>
     <!-- i18n/PhoneSendStrings.kt -->
     <string name="phone_card_phone">Pelo seu celular</string>
-    <string name="phone_card_phone_desc">Envie a fonte de um celular ou computador, sem digitar com o controle</string>
+    <string name="phone_card_phone_desc">Envie a lista de um celular ou computador, sem digitar com o controle</string>
     <string name="phone_phone_eyebrow">ENVIAR PELO CELULAR</string>
     <string name="phone_phone_title">Envie sua playlist de um celular ou computador</string>
     <string name="phone_phone_step1">Leia o QR code ou abra %1$s</string>
-    <string name="phone_phone_step2">Escolha o tipo de fonte e preencha o formulário</string>
-    <string name="phone_phone_step3">Envie: a fonte é adicionada aqui e sincronizada. Sem precisar de conta.</string>
+    <string name="phone_phone_step2">Escolha o tipo de lista e preencha o formulário</string>
+    <string name="phone_phone_step3">Envie: a lista é adicionada aqui e sincronizada. Sem precisar de conta.</string>
     <string name="phone_phone_scan_hint">Leia com o celular</string>
     <string name="phone_phone_address_label">OU ABRA</string>
     <string name="phone_phone_code_label">CÓDIGO (SE SOLICITADO)</string>
     <string name="phone_phone_requesting">Solicitando um código…</string>
     <string name="phone_phone_waiting">Aguardando o celular · expira em %1$s</string>
     <string name="phone_phone_failed">Não foi possível criar o código ou ele expirou. Tente um novo código.</string>
-    <string name="phone_phone_received">Fonte recebida do seu celular</string>
+    <string name="phone_phone_received">Lista recebida do seu celular</string>
     <!-- i18n/RemoteStrings.kt -->
     <string name="remote_remote_title">Controle no celular</string>
-    <string name="remote_remote_hint">Pesquise e controle o dispositivo pelo celular, na mesma rede Wi-Fi</string>
+    <string name="remote_remote_hint">Busque e controle o dispositivo pelo celular, na mesma rede Wi-Fi</string>
     <string name="remote_remote_eyebrow">CONTROLE NO CELULAR</string>
-    <string name="remote_remote_headline">Pesquise e controle seu dispositivo pelo celular</string>
+    <string name="remote_remote_headline">Busque e controle seu dispositivo pelo celular</string>
     <string name="remote_remote_step1">Conecte o celular à mesma rede Wi-Fi deste dispositivo</string>
     <string name="remote_remote_step2">Leia o QR code ou abra %1$s (o link contém uma chave privada)</string>
-    <string name="remote_remote_step3">Pesquise, toque em um resultado para abri-lo aqui e use a barra de controle</string>
+    <string name="remote_remote_step3">Busque, toque em um resultado para abri-lo aqui e use a barra de controle</string>
     <string name="remote_remote_only_foreground">Ativo apenas enquanto o Tutto+ está na tela. Nada sai da sua rede local.</string>
     <string name="remote_remote_enable">Ativar</string>
     <string name="remote_remote_disable">Desativar</string>
@@ -745,7 +745,7 @@
     <string name="simple_tile_movies">Filmes</string>
     <string name="simple_tile_series">Séries</string>
     <string name="simple_tile_favorites">Meus favoritos</string>
-    <string name="simple_tile_search">Pesquisar</string>
+    <string name="simple_tile_search">Buscar</string>
     <string name="simple_tile_live_hint">Lista de canais</string>
     <string name="simple_tile_resume_hint">Continue de onde parou</string>
     <string name="simple_tile_resume_nothing">Nada para continuar ainda: escolha um filme</string>
@@ -755,7 +755,7 @@
     <string name="simple_tile_search_hint">Encontre um canal, filme ou série</string>
     <string name="simple_settings">Configurações</string>
     <string name="simple_switch_profile">Trocar perfil</string>
-    <string name="simple_no_source">Nenhuma fonte ainda. Peça a quem configurou o app ou abra as Configurações.</string>
+    <string name="simple_no_source">Nenhuma lista ainda. Peça a quem configurou o app ou abra as Configurações.</string>
     <string name="simple_loading">Carregando…</string>
     <string name="simple_channels_title">Escolha um canal</string>
     <string name="simple_channels_favorites_first">Seus favoritos vêm primeiro</string>
@@ -883,12 +883,12 @@
     <string name="pex_audio_langs">Idiomas de áudio</string>
     <string name="pex_text_langs">Idiomas de legenda</string>
     <string name="pex_lang_order_hint">Escolha por ordem de preferência</string>
-    <string name="pex_search_online">Pesquisar legendas online</string>
+    <string name="pex_search_online">Buscar legendas online</string>
     <string name="pex_search_needs_proxy">Pareie este dispositivo com seu Worker para ativar</string>
     <string name="pex_live_no_subtitles">Este canal não transmite legendas (ou nenhuma apareceu ainda). As legendas ocultas aparecem aqui assim que o canal as enviar.</string>
     <string name="pex_search_movies_only">Disponível somente para filmes</string>
     <string name="pex_subtitles_not_configured">A busca de legendas não está ativada no seu Worker (chave do OpenSubtitles ausente)</string>
-    <string name="pex_searching">Pesquisando…</string>
+    <string name="pex_searching">Buscando…</string>
     <string name="pex_no_subtitle_found">Nenhuma legenda encontrada</string>
     <string name="pex_subtitle_added">Legendas adicionadas</string>
     <string name="pex_back">Voltar</string>
@@ -982,7 +982,7 @@
     <string name="mem_confirm_temp_title">Excluir arquivos temporários?</string>
     <string name="mem_confirm_temp_body">Somente restos da sincronização do catálogo e legendas baixadas são removidos.</string>
     <string name="mem_confirm_compact_title">Compactar o banco de dados?</string>
-    <string name="mem_confirm_compact_body">Pode levar de alguns segundos a um minuto. Suas fontes e favoritos são mantidos.</string>
+    <string name="mem_confirm_compact_body">Pode levar de alguns segundos a um minuto. Suas listas e favoritos são mantidos.</string>
     <string name="mem_confirm_history_title_1">Limpar o histórico de todos os perfis?</string>
     <string name="mem_confirm_history_title_2">Limpar o histórico deste perfil?</string>
     <string name="mem_confirm_history_body">As listas de assistidos recentemente e os pontos de retomada serão apagados. Isso não pode ser desfeito.</string>
@@ -1035,7 +1035,7 @@
     <string name="dl_already_queued">Já está nos seus downloads</string>
     <string name="dl_not_downloadable">Formato não baixável (somente streaming)</string>
     <string name="dl_no_space">Espaço livre insuficiente para este download</string>
-    <string name="dl_source_missing">Este título não está mais no catálogo da fonte</string>
+    <string name="dl_source_missing">Este título não está mais no catálogo da lista</string>
     <string name="dl_network_error">Conexão perdida — será retomado automaticamente</string>
     <string name="dl_http_error">O servidor recusou o download</string>
     <string name="dl_storage_error">Não foi possível gravar o arquivo</string>
@@ -1062,7 +1062,7 @@
     <string name="prof_pin_subtitle">Digite o PIN de %1$s</string>
     <string name="prof_wrong_pin">PIN incorreto</string>
     <string name="prof_settings_title">Perfis</string>
-    <string name="prof_settings_sub">Favoritos, histórico e exibição são por perfil. Fontes e configurações técnicas são compartilhadas.</string>
+    <string name="prof_settings_sub">Favoritos, histórico e exibição são por perfil. Listas e configurações técnicas são compartilhadas.</string>
     <string name="prof_new_profile">Novo perfil</string>
     <string name="prof_rename">Renomear</string>
     <string name="prof_color">Cor do avatar</string>
@@ -1113,7 +1113,7 @@
     <string name="cloud_manage_on_dashboard">Gerenciar no painel</string>
     <string name="cloud_local_private">Local · privado neste dispositivo</string>
     <string name="cloud_cloud_shared">Nuvem · compartilhado com %1$s dispositivo(s)</string>
-    <string name="cloud_share_source">Compartilhar esta fonte</string>
+    <string name="cloud_share_source">Compartilhar esta lista</string>
     <string name="cloud_edit_sharing">Editar compartilhamento</string>
     <string name="cloud_stop_sharing">Parar de compartilhar (manter local)</string>
     <string name="cloud_share_title">Compartilhar com…</string>
@@ -1122,12 +1122,12 @@
     <string name="cloud_sync_display_prefs">Sincronizar categorias e idiomas</string>
     <string name="cloud_sync_display_prefs_hint">As categorias ocultas e os idiomas escolhidos valem para todos os seus dispositivos</string>
     <string name="cloud_confirm">Compartilhar</string>
-    <string name="cloud_offer_title">Compartilhar esta fonte com seus outros dispositivos?</string>
+    <string name="cloud_offer_title">Compartilhar esta lista com seus outros dispositivos?</string>
     <string name="cloud_offer_body">Ela fica somente neste dispositivo, a menos que você escolha.</string>
     <string name="cloud_not_now">Agora não</string>
     <string name="cloud_pair_first">Pareie este dispositivo com a nuvem primeiro</string>
     <string name="cloud_connection_warning">Sua assinatura permite apenas um stream por vez: assistir em dois dispositivos ao mesmo tempo vai interromper um deles.</string>
-    <string name="cloud_removal_title">Remover fontes deste dispositivo?</string>
+    <string name="cloud_removal_title">Remover listas deste dispositivo?</string>
     <string name="cloud_removal_body">\"%1$s\" não é mais compartilhada com este dispositivo. %2$s favorito(s) ou gravação(ões) dependem dela.</string>
     <string name="cloud_remove_anyway">Remover</string>
     <string name="cloud_keep_local">Manter local</string>
@@ -1159,7 +1159,7 @@
     <string name="acct_title">Assinatura</string>
     <string name="acct_sub">Sua assinatura de IPTV, conforme informado pelo seu provedor.</string>
     <string name="acct_iptv">Assinatura de IPTV</string>
-    <string name="acct_source">Fonte</string>
+    <string name="acct_source">Lista</string>
     <string name="acct_account">Status da conta</string>
     <string name="acct_expires">Expira em</string>
     <string name="acct_days_left">dias restantes</string>
@@ -1173,8 +1173,8 @@
     <string name="acct_refresh">Atualizar</string>
     <string name="acct_loading">Carregando…</string>
     <string name="acct_offline">Não foi possível acessar o provedor. Tente novamente mais tarde.</string>
-    <string name="acct_no_source">Nenhuma fonte configurada.</string>
-    <string name="acct_no_xtream">Este tipo de fonte não fornece detalhes da assinatura.</string>
+    <string name="acct_no_source">Nenhuma lista configurada.</string>
+    <string name="acct_no_xtream">Este tipo de lista não fornece detalhes da assinatura.</string>
     <!-- ui/live/LivePreview.kt -->
     <string name="lp_row">Prévia de vídeo na TV ao vivo</string>
     <string name="lp_hint">O canal em foco é reproduzido ao lado da lista; OK abre em tela cheia na hora</string>
@@ -1192,7 +1192,7 @@
     <string name="str_nav_movies">Filmes</string>
     <string name="str_nav_series">Séries</string>
     <string name="str_nav_favorites">Favoritos</string>
-    <string name="str_nav_search">Pesquisar</string>
+    <string name="str_nav_search">Buscar</string>
     <string name="str_nav_categories">Categorias</string>
     <string name="str_nav_recordings">Gravações</string>
     <string name="str_nav_settings">Configurações</string>
@@ -1428,15 +1428,15 @@
     <string name="syncerr_server_error">O servidor do provedor está com problemas — tente novamente mais tarde</string>
     <string name="syncerr_tls">Falha na conexão segura (certificado)</string>
     <string name="syncerr_other">Falha na sincronização</string>
-    <string name="syncerr_fix_source">Corrigir fonte</string>
+    <string name="syncerr_fix_source">Corrigir lista</string>
     <string name="syncerr_retry">Tentar de novo</string>
-    <string name="syncerr_title">Fonte inacessível</string>
+    <string name="syncerr_title">Lista inacessível</string>
     <string name="wiz_step_welcome">Boas-vindas</string>
-    <string name="wiz_step_source">Fonte</string>
+    <string name="wiz_step_source">Lista</string>
     <string name="wiz_step_ready">Pronto</string>
     <string name="wiz_step_label">ETAPA %d DE 3</string>
     <string name="wiz_welcome_title">Boas-vindas ao Tutto+</string>
-    <string name="wiz_welcome_tagline">Seus canais, filmes e séries em um só lugar. Adicione sua fonte e o Tutto+ faz o resto.</string>
+    <string name="wiz_welcome_tagline">Seus canais, filmes e séries em um só lugar. Adicione sua lista e o Tutto+ faz o resto.</string>
     <string name="wiz_bullet_xtream">Xtream Codes</string>
     <string name="wiz_bullet_m3u">Listas M3U / M3U8, online ou em arquivo</string>
     <string name="wiz_start">Começar</string>
@@ -1451,9 +1451,9 @@
     <string name="wiz_card_m3u_file_desc">De um pen drive ou do armazenamento</string>
     <string name="wiz_later">Configurar depois</string>
     <string name="wiz_ready_title">Tudo pronto</string>
-    <string name="wiz_ready_body">Sua fonte foi salva. O guia de programação carrega em segundo plano, você já pode assistir.</string>
+    <string name="wiz_ready_body">Sua lista foi salva. O guia de programação carrega em segundo plano, você já pode assistir.</string>
     <string name="wiz_watch_tv">Assistir TV</string>
-    <string name="wiz_add_another">Adicionar outra fonte</string>
+    <string name="wiz_add_another">Adicionar outra lista</string>
     <string name="wiz_your_source">SUA FONTE</string>
     <string name="wiz_channels">Canais</string>
     <string name="wiz_movies">Filmes</string>
@@ -1494,7 +1494,7 @@
     <string name="mob_more_title">Mais</string>
     <string name="mob_nav_profiles">Perfis</string>
     <string name="mob_see_all">Ver tudo</string>
-    <string name="mob_a11y_search">Pesquisar</string>
+    <string name="mob_a11y_search">Buscar</string>
     <string name="mob_a11y_profile">Perfil</string>
     <string name="mob_a11y_back">Voltar</string>
     <string name="mob_a11y_close">Fechar</string>
@@ -1595,10 +1595,10 @@
     <string name="sport_also_on_n">Também em %1$d</string>
     <string name="sport_empty_live">Nenhum esporte no ar agora.</string>
     <string name="sport_empty_upcoming">Nenhum esporte anunciado nas próximas 48 horas.</string>
-    <string name="sport_no_channels">Nenhum canal de esportes encontrado na sua fonte.</string>
-    <string name="sport_no_source">Adicione uma fonte para ver esportes.</string>
+    <string name="sport_no_channels">Nenhum canal de esportes encontrado na sua lista.</string>
+    <string name="sport_no_source">Adicione uma lista para ver esportes.</string>
     <string name="sport_no_guide_title">É necessário um guia</string>
-    <string name="sport_no_guide_body">A seção de esportes é criada a partir do guia de programação dos seus canais. Ative o guia em Configurações › Sincronização e depois sincronize sua fonte.</string>
+    <string name="sport_no_guide_body">A seção de esportes é criada a partir do guia de programação dos seus canais. Ative o guia em Configurações › Sincronização e depois sincronize sua lista.</string>
     <string name="sport_open_sync">Abrir configurações de sincronização</string>
     <!-- Réglages v2 : descriptions de rubrique et résumés d'état de la liste -->
     <string name="set2_desc_display">Tema, início, seções e personalização.</string>
@@ -1609,11 +1609,11 @@
     <string name="set2_desc_about">Versão, atualizações e diagnóstico.</string>
     <string name="set2_sub_playback">Player, qualidade, ao vivo</string>
     <string name="set2_sub_parental">PIN e canais bloqueados</string>
-    <string name="set2_sources_none">Nenhuma fonte</string>
+    <string name="set2_sources_none">Nenhuma lista</string>
     <plurals name="set2_sources_count">
-        <item quantity="one">%1$d fonte</item>
-        <item quantity="many">%1$d de fontes</item>
-        <item quantity="other">%1$d fontes</item>
+        <item quantity="one">%1$d lista</item>
+        <item quantity="many">%1$d de listas</item>
+        <item quantity="other">%1$d listas</item>
     </plurals>
     <string name="set2_ago">há %1$s</string>
     <string name="set2_sport_summary">Esportes: %1$s</string>
@@ -1627,7 +1627,7 @@
     <string name="uxv2_category">Categoria</string>
     <string name="uxv2_reminder_on">Lembrete definido</string>
     <string name="uxv2_sport_live_count">%1$s ao vivo</string>
-    <string name="uxv2_sport_from_guide">Com base no guia das suas fontes</string>
+    <string name="uxv2_sport_from_guide">Com base no guia das suas listas</string>
     <string name="uxv2_sport_football">Futebol</string>
     <string name="uxv2_sport_basket">Basquete</string>
     <string name="uxv2_sport_tennis">Tênis</string>
@@ -1638,9 +1638,9 @@
     <string name="uxv2_sport_baseball">Beisebol</string>
     <string name="uxv2_sport_hockey">Hóquei</string>
     <plurals name="uxv2_sources">
-        <item quantity="one">%1$s fonte</item>
-        <item quantity="many">%1$s de fontes</item>
-        <item quantity="other">%1$s fontes</item>
+        <item quantity="one">%1$s lista</item>
+        <item quantity="many">%1$s de listas</item>
+        <item quantity="other">%1$s listas</item>
     </plurals>
     <!-- Recherche v2 : onglets, tris, meilleur résultat -->
     <string name="ds_catalog_sort_name_title">A–Z</string>
@@ -1711,7 +1711,7 @@
     <string name="fav_export_save">Salvar arquivo</string>
     <string name="fav_export_share">Compartilhar</string>
     <string name="fav_export_cancel">Cancelar</string>
-    <string name="fav_export_none">Nenhum canal favorito pode ser exportado: os links desta fonte só funcionam dentro do Tutto+.</string>
+    <string name="fav_export_none">Nenhum canal favorito pode ser exportado: os links desta lista só funcionam dentro do Tutto+.</string>
     <string name="fav_export_failed">Falha na exportação</string>
     <string name="fav_export_share_unavailable">Nenhum app disponível para compartilhar o arquivo</string>
     <string name="fav_export_done">Exportado: %1$s</string>
@@ -1770,14 +1770,14 @@
     <string name="handoff_no">Não</string>
     <string name="handoff_send">Enviar para…</string>
     <string name="handoff_sent">Enviado para %1$s. Confirme nesse dispositivo em até 2 minutos.</string>
-    <string name="handoff_no_source">Esta fonte não está compartilhada com a sua conta, então outro dispositivo não consegue encontrá-la.</string>
+    <string name="handoff_no_source">Esta lista não está compartilhada com a sua conta, então outro dispositivo não consegue encontrá-la.</string>
     <string name="handoff_failed">Não foi possível enviar. Tente novamente.</string>
     <string name="handoff_not_found">Este título não está no catálogo deste dispositivo.</string>
     <string name="handoff_no_devices">Nenhum outro dispositivo está pareado com esta conta.</string>
-    <string name="prof_sources">Fontes</string>
-    <string name="prof_sources_all">Todas as fontes</string>
-    <string name="prof_search_all">Pesquisar em todas as fontes</string>
-    <string name="prof_search_all_hint">Resultados de todas as fontes visíveis, com a fonte indicada em cada um</string>
+    <string name="prof_sources">Listas</string>
+    <string name="prof_sources_all">Todas as listas</string>
+    <string name="prof_search_all">Buscar em todas as listas</string>
+    <string name="prof_search_all_hint">Resultados de todas as listas visíveis, com a lista indicada em cada um</string>
     <!-- Assistant d'ajout d'une bibliothèque (3 étapes) et écran « Mes bibliothèques ». -->
     <string name="mlib_step1">Encontrar o servidor</string>
     <string name="mlib_step2">Conectar</string>
@@ -1818,7 +1818,7 @@
     <string name="mlib_libs_all">Marcar tudo</string>
     <string name="mlib_hub_title">Minhas bibliotecas</string>
     <string name="mlib_hub_row_hint">Servidores, status e o que você está assistindo</string>
-    <string name="mlib_hub_empty">Nenhuma biblioteca ainda. Adicione um servidor Jellyfin, Emby ou Plex, ou um compartilhamento NAS, em Configurações › Fontes.</string>
+    <string name="mlib_hub_empty">Nenhuma biblioteca ainda. Adicione um servidor Jellyfin, Emby ou Plex, ou um compartilhamento NAS, em Configurações › Listas.</string>
     <string name="mlib_status_online">Online</string>
     <string name="mlib_status_relay">Retransmissão</string>
     <string name="mlib_status_offline">Offline · última cópia %1$s</string>
@@ -1887,7 +1887,7 @@
     <!-- ui/categories/ManualChannelStrings.kt -->
     <string name="mc_add">Adicionar um canal</string>
     <string name="mc_edit_title">Editar o canal</string>
-    <string name="mc_sub">Adicionado manualmente a esta fonte e mantido após cada sincronização</string>
+    <string name="mc_sub">Adicionado manualmente a esta lista e mantido após cada sincronização</string>
     <string name="mc_name">Nome do canal</string>
     <string name="mc_url">URL da transmissão</string>
     <string name="mc_logo">URL do logotipo (opcional)</string>
@@ -1900,7 +1900,7 @@
     <string name="mc_edit">Editar</string>
     <string name="mc_badge">Manual</string>
     <string name="mc_bad_url">Endereço inválido</string>
-    <string name="ds_fav_all_sources">Todas as fontes</string>
+    <string name="ds_fav_all_sources">Todas as listas</string>
     <!-- data/config/MediaFailure.kt -->
     <string name="mlib_err_lan">“%1$s” (%2$s) não está acessível nesta TV: a TV não está na mesma rede local que o servidor. Se houver uma VPN ativa, permita o acesso à rede local ou informe no site o endereço remoto do servidor.</string>
     <string name="mlib_err_timeout">“%1$s” (%2$s) não responde. Verifique se o servidor está ligado e acessível pela TV.</string>
@@ -1912,10 +1912,10 @@
     <string name="mlib_err_retry">Nova tentativa em %1$d min.</string>
     <string name="dg_ch_numbering_label">Numeração dos canais</string>
     <string name="dg_ch_numbering_auto">Automática</string>
-    <string name="dg_ch_numbering_source">Números da fonte</string>
+    <string name="dg_ch_numbering_source">Números da lista</string>
     <string name="dg_ch_numbering_continuous">Contínua (1, 2, 3…)</string>
     <string name="dg_ch_sort_label">Ordem dos canais</string>
-    <string name="dg_ch_sort_source">Ordem da fonte</string>
+    <string name="dg_ch_sort_source">Ordem da lista</string>
     <string name="dg_ch_sort_number">Por número</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Assistidos recentemente primeiro</string>
@@ -1931,11 +1931,11 @@
     <string name="ver_seen">Assistido %1$s%%</string>
     <string name="ver_series_note">As temporadas e os episódios seguem a versão escolhida.</string>
     <string name="ver_episodes_suffix">versão %1$s</string>
-    <string name="ds_source_disable">Desativar esta fonte</string>
-    <string name="ds_source_enable">Reativar esta fonte</string>
+    <string name="ds_source_disable">Desativar esta lista</string>
+    <string name="ds_source_enable">Reativar esta lista</string>
     <string name="ds_source_disabled">desativada</string>
-    <string name="ds_source_disabled_hint">Esta fonte está desativada: não é sincronizada e seu conteúdo fica oculto. Reative-a para usá-la.</string>
-    <string name="ds_source_disable_last">Pelo menos uma fonte precisa continuar ativa</string>
+    <string name="ds_source_disabled_hint">Esta lista está desativada: não é sincronizada e seu conteúdo fica oculto. Reative-a para usá-la.</string>
+    <string name="ds_source_disable_last">Pelo menos uma lista precisa continuar ativa</string>
     <string name="ds_hide_alert">Ocultar</string>
     <!-- Traduções acrescentadas no Tutto+ -->
     <string name="ds_messages_refresh">Atualizar</string>
@@ -1958,11 +1958,11 @@
     <string name="perso_row_menu_hide">Ocultar a linha</string>
     <string name="perso_row_menu_settings">Ajustes das linhas…</string>
     <string name="perso_row_hide_title">Ocultar “%1$s”?</string>
-    <string name="perso_row_hide_hint">Para mostrar de novo: Ajustes › Exibição › Linhas do início.</string>
-    <string name="perso_row_hidden_toast">Linha oculta. Para mostrar de novo: Ajustes › Exibição › Linhas do início.</string>
+    <string name="perso_row_hide_hint">Para mostrar de novo: Configurações › Exibição › Linhas do início.</string>
+    <string name="perso_row_hidden_toast">Linha oculta. Para mostrar de novo: Configurações › Exibição › Linhas do início.</string>
     <string name="cat_new_masked_hint">Adicionadas pelo provedor desde a última atualização. Abra para mostrar as que você quiser.</string>
     <string name="ds_search_system_keyboard">Teclado do sistema</string>
-    <string name="mlib_filter_all_sources">Todas as fontes</string>
+    <string name="mlib_filter_all_sources">Todas as listas</string>
     <string name="mlib_filter_empty_movies">Nenhum filme nas suas bibliotecas</string>
     <string name="mlib_filter_empty_series">Nenhuma série nas suas bibliotecas</string>
     <string name="mlib_filter_empty_movies_source">Nenhum filme nesta biblioteca</string>
@@ -1986,8 +1986,8 @@
     <string name="ds_err_too_many">Conexões demais ao mesmo tempo</string>
     <string name="ds_err_too_many_hint">Seu provedor limita quantas telas podem ser usadas ao mesmo tempo. Pare a reprodução nos outros aparelhos, espere um pouco e tente de novo.</string>
     <string name="ds_err_rejected">O provedor recusou o pedido</string>
-    <string name="ds_err_generic_hint">Tente de novo ou escolha outro canal. Se continuar, confira a fonte em Ajustes.</string>
-    <string name="ds_err_not_found_hint">O provedor removeu ou mudou este item. Sincronize a fonte em Ajustes para atualizar a lista.</string>
+    <string name="ds_err_generic_hint">Tente de novo ou escolha outro canal. Se continuar, confira a lista em Configurações.</string>
+    <string name="ds_err_not_found_hint">O provedor removeu ou mudou este item. Sincronize a lista em Configurações para atualizar o conteúdo.</string>
     <string name="ds_err_format_hint">O app tentou os dois players, sem sucesso. A transmissão pode estar fora do ar ou em um formato não compatível.</string>
     <string name="ds_err_decoder">Este aparelho não consegue decodificar este vídeo</string>
     <string name="ds_err_decoder_hint">A resolução ou o codec é demais para este aparelho. Tente uma versão do canal com qualidade menor (HD em vez de 4K).</string>
@@ -2011,7 +2011,7 @@
     <string name="mem_clean_all">Limpar tudo</string>
     <string name="mem_clean_all_hint">Caches, imagens e arquivos temporários de uma vez</string>
     <string name="mem_confirm_all_title">Limpar tudo?</string>
-    <string name="mem_confirm_all_body">Apaga o cache de imagens, os arquivos temporários e a memória da pausa ao vivo. Suas fontes, favoritos, histórico, ajustes, gravações e downloads são mantidos.</string>
+    <string name="mem_confirm_all_body">Apaga o cache de imagens, os arquivos temporários e a memória da pausa ao vivo. Suas listas, favoritos, histórico, ajustes, gravações e downloads são mantidos.</string>
     <string name="perso_screen_edges_label">Bordas da tela</string>
     <string name="perso_screen_edges_hint">Margem para TVs que cortam as bordas da imagem (overscan). O vídeo em tela cheia continua ocupando tudo.</string>
     <string name="perso_screen_edges_none">Nenhuma</string>
@@ -2033,18 +2033,18 @@
     <string name="cat_fav">Marcar esta categoria como favorita</string>
     <string name="cat_unfav">Remover esta categoria dos favoritos</string>
     <string name="cat_unlock">Desbloquear esta categoria</string>
-    <string name="cat_lock_need_pin">Defina primeiro uma senha dos pais (Ajustes › Controle dos pais): sem ela, a categoria bloqueada não fica protegida</string>
-    <string name="rail_switch_source">Trocar de fonte</string>
-    <string name="source_picker_title">Escolha a fonte</string>
+    <string name="cat_lock_need_pin">Defina primeiro uma senha dos pais (Configurações › Controle dos pais): sem ela, a categoria bloqueada não fica protegida</string>
+    <string name="rail_switch_source">Trocar de lista</string>
+    <string name="source_picker_title">Escolha a lista</string>
     <string name="source_edit">Editar</string>
-    <string name="source_edit_title">Editar a fonte</string>
+    <string name="source_edit_title">Editar a lista</string>
     <string name="source_edit_save">Salvar e sincronizar</string>
     <string name="source_edit_replace_title">Substituir o catálogo?</string>
-    <string name="source_edit_replace_body">Este endereço ou esta conta é de outro provedor: os canais, filmes e séries dele vão substituir o catálogo atual. Favoritos, histórico e ajustes de categorias continuam nesta fonte.</string>
+    <string name="source_edit_replace_body">Este endereço ou esta conta é de outro provedor: os canais, filmes e séries dele vão substituir o catálogo atual. Favoritos, histórico e ajustes de categorias continuam nesta lista.</string>
     <string name="source_edit_replace_confirm">Substituir</string>
-    <string name="source_edit_saved">Fonte atualizada: sincronizando…</string>
+    <string name="source_edit_saved">Lista atualizada: sincronizando…</string>
     <string name="source_edit_failed">Não foi possível salvar: confira o endereço, o usuário e a senha</string>
-    <string name="source_edit_exists">Outra fonte já usa este endereço e esta conta</string>
+    <string name="source_edit_exists">Outra lista já usa este endereço e esta conta</string>
     <string name="source_edit_keep_login">Deixe o login vazio para manter o atual</string>
     <string name="source_edit_pick_file">Escolher outro arquivo…</string>
     <string name="tvch_label">Canais na tela inicial da Android TV</string>
@@ -2076,7 +2076,7 @@
     <string name="replay_empty_title">Sem replay</string>
     <string name="replay_empty_body">Seu provedor não oferece replay.</string>
     <string name="replay_hidden_body">Os canais com replay estão ocultos neste perfil.</string>
-    <string name="replay_no_source">Adicione uma fonte para assistir ao replay.</string>
+    <string name="replay_no_source">Adicione uma lista para assistir ao replay.</string>
     <string name="vpn_group">VPN (WireGuard)</string>
     <string name="vpn_toggle">Usar a VPN</string>
     <string name="vpn_off">Desligada</string>

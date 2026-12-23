@@ -46,6 +46,7 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-land-television-xhdpi")
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class AppInteiroTest {
     @get:Rule val rule = createEmptyComposeRule()
 
@@ -139,13 +140,19 @@ class AppInteiroTest {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         // O aparelho é uma TV: sem isto o app abre o layout de celular.
         org.robolectric.Shadows.shadowOf(ctx.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK, true)
+        // Com internet: sem isto o app mostra a faixa « Sem conexão » em todas as telas.
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+        for (c in listOf(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET, android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) org.robolectric.Shadows.shadowOf(caps).addCapability(c)
+        cm.activeNetwork?.let { org.robolectric.Shadows.shadowOf(cm).setNetworkCapabilities(it, caps) }
+        runBlocking { (ctx as UltraTvApp).prefsStore.get().setLanguage("pt-BR") }
         if (comLista) { lista(); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
         rule.mainClock.autoAdvance = false
         cena = ActivityScenario.launch(Intent(ctx, MainActivity::class.java))
         anda(6_000)
     }
 
-    @Test fun percorreAsTelas() {
+    @Test fun b_percorreAsTelas() {
         abre(comLista = true)
         val erros = mutableListOf<String>()
         fun tela(nome: String, bloco: () -> Unit) {
@@ -155,7 +162,10 @@ class AppInteiroTest {
         tela("ao-vivo") { vai(Routes.LIVE) }
         tela("guia") { vai(Routes.GUIDE, 3_500) }
         tela("filmes") { vai(Routes.MOVIES) }
+        tela("filme") { vai(Routes.movieDetail(1)) }
         tela("series") { vai(Routes.SERIES) }
+        tela("meu-espaco") { vai(Routes.MY_SPACE) }
+        tela("esportes") { vai(Routes.SPORT) }
         tela("busca") { vai(Routes.SEARCH) }
         tela("busca-resultado") { StartupNav.debugQuery.value = "far"; anda(3_000) }
         tela("replay") { vai(Routes.REPLAY) }
@@ -163,12 +173,15 @@ class AppInteiroTest {
         tela("favoritos") { vai(Routes.FAVORITES) }
         tela("downloads") { vai(Routes.DOWNLOADS) }
         tela("ajustes") { vai(Routes.SETTINGS) }
-        tela("ajustes-categorias") { StartupNav.debugRub.value = 2; anda(2_500) }
+        tela("ajustes-exibicao") { StartupNav.debugRub.value = 3; anda(2_000) }
+        tela("ajustes-player") { StartupNav.debugRub.value = 4; anda(2_000) }
+        tela("ajustes-categorias") { StartupNav.debugRub.value = 2; anda(2_000); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_500) }
+        tela("menu-aberto") { vai(Routes.HOME); tecla(KeyEvent.KEYCODE_DPAD_LEFT); anda(800) }
         cena.close()
         assertTrue(erros.joinToString("\n"), erros.isEmpty())
     }
 
-    @Test fun primeiraAbertura() {
+    @Test fun a_primeiraAbertura() {
         abre(comLista = false)
         foto("boas-vindas")
         tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_000)

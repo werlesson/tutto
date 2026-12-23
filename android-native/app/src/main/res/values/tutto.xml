@@ -4,6 +4,10 @@
     <!-- Player -->
     <string name="tutto_pause">Pause</string>
     <string name="tutto_play">Play</string>
+    <string name="tutto_sort_by">Sort by</string>
+    <string name="tutto_min_rating">Minimum rating</string>
+    <string name="tutto_year">Year</string>
+    <string name="tutto_no_source_hint">You will need your playlist\'s server address, username and password.</string>
     <string name="tutto_audio_subs">Audio and subtitles</string>
     <string name="tutto_picture">Picture</string>
     <string name="tutto_picture_size">Picture size</string>

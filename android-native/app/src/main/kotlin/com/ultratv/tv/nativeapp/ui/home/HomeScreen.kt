@@ -113,6 +113,7 @@ import com.ultratv.tv.nativeapp.i18n.sportNav
 import com.ultratv.tv.nativeapp.ui.common.rememberEpgClock
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
+import com.ultratv.tv.nativeapp.i18n.tuttoNoSourceHint
 
 /**
  * Accueil (maquette Accueil.dc.html) : hero « À la une » de 440 px, rails « Reprendre la lecture »
@@ -247,7 +248,7 @@ fun HomeScreen(
         homeLayout = homeLayout, onHomeLayout = saveLayout,
         emptyTop = {
             when (slot) {
-                HomeTopSlot.NO_SOURCE -> EmptyCard(D.homeNoSource, D.syncCloudHint, D.addSource, onGoSettings, D.cardCloud, onGoCloud, action3 = D.cardPhone, onAction3 = onGoPhone)
+                HomeTopSlot.NO_SOURCE -> EmptyCard(D.homeNoSource, D.tuttoNoSourceHint, D.addSource, onGoSettings)
                 // Sources héritées non prises en charge seulement (ex. Stalker, retiré en 1.1.1) : rien ne se chargera, on le dit.
                 HomeTopSlot.UNSUPPORTED -> EmptyCard(D.unsupportedSource, D.unsupportedSourceHint, D.openSourceSettings, onGoSettings, takeFocus = false)
                 // Source en erreur : message lisible, bouton explicite, aucun focus d'office (l'utilisateur reste sur le rail : « Accueil » n'ouvre pas les Réglages).

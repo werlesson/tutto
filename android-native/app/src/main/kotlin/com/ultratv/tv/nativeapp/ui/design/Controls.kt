@@ -85,7 +85,7 @@ fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: S
     FocusSurface(
         onClick = onClick,
         shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f,
-        modifier = modifier.fillMaxWidth().settingsRowHeight(touch, 84),
+        modifier = modifier.fillMaxWidth().settingsRowHeight(touch, if (hint != null) 96 else 80),
     ) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
@@ -104,7 +104,7 @@ fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: S
 @Composable
 fun SwitchPrefRow(label: String, on: Boolean, modifier: Modifier = Modifier, hint: String? = null, onChange: (Boolean) -> Unit) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, 84)) { f ->
+    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, if (hint != null) 96 else 80)) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
                 Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
@@ -137,7 +137,7 @@ fun PaneTitle(title: String, subtitle: String? = null) {
 }
 
 @Composable
-fun GroupLabel(text: String) = Text(text.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(2f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
+fun GroupLabel(text: String) = Text(text, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 /**
  * Ligne de choix partagée (panneaux du lecteur, boîtes de choix des réglages). L'option ACTIVE porte une coche ✓ et un

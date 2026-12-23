@@ -13,6 +13,7 @@ import com.ultratv.tv.nativeapp.ui.design.LocalUxPalette
 import com.ultratv.tv.nativeapp.ui.design.OledPalette
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.paletteFor
+import androidx.compose.ui.unit.sp
 
 private val Accent = Color(0xFF12CE8C)
 
@@ -105,6 +106,10 @@ fun UltraTvTheme(content: @Composable () -> Unit) {
     // Schéma Material aligné sur la palette du thème choisi (fonds, surfaces, focus).
     val scheme = androidx.compose.runtime.remember(accent, onAccent, palette) { uxColorScheme(palette, accent, onAccent) }
     androidx.compose.runtime.CompositionLocalProvider(LocalUxPalette provides palette) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(colorScheme = scheme) {
+            // O Material abre 0,5 sp entre as letras de todo texto; na maquete, o espaçamento é o da própria fonte.
+            val base = androidx.tv.material3.LocalTextStyle.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.tv.material3.LocalTextStyle provides base.copy(letterSpacing = 0.sp), content = content)
+        }
     }
 }

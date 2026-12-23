@@ -213,20 +213,20 @@ private fun V2RatingsRow(cells: List<RatingCell>) {
 @Composable
 fun V2CastRow(
     title: String, people: List<CastUi>, onOpenPerson: (String) -> Unit, modifier: Modifier = Modifier, rowModifier: Modifier = Modifier,
-    avatarPx: Int = 88, cellPx: Int = 120, namePx: Int = 16, rolePx: Int = 14,
+    avatarPx: Int = 88, cellPx: Int = 160, max: Int = 5,
 ) {
     if (people.isEmpty()) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.design)) {
-        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
-        Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-            for (p in people) FocusSurface(
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
+        Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(12.design)) {
+            for (p in people.take(max)) FocusSurface(
                 onClick = { onOpenPerson(p.name) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, focusedBg = Ux.Button,
-                focusedScale = 1f, ringWidth = 0.dp, modifier = Modifier.width(cellPx.design).testTag("dt-cast-${p.name}"),
+                focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.width(cellPx.design).testTag("dt-cast-${p.name}"),
             ) { _ ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.design)) {
                     AvatarImage(p.photo, p.name, Modifier.size(avatarPx.design))
-                    Text(p.name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = namePx.spx, textAlign = TextAlign.Center, lineHeight = (namePx * 6 / 5).spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (!p.role.isNullOrBlank()) Text(p.role, color = Ux.Text3, fontFamily = Manrope, fontSize = rolePx.spx, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(p.name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, textAlign = TextAlign.Center, lineHeight = Txt.line(Txt.CAPTION).spx, minLines = 1, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (!p.role.isNullOrBlank()) Text(p.role, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

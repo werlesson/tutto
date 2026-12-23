@@ -529,7 +529,7 @@ private fun KeyboardColumn(
         Modifier.width(600.design).fillMaxHeight().padding(start = 72.design, end = 48.design, top = 54.design, bottom = 40.design),
         verticalArrangement = Arrangement.spacedBy(24.design),
     ) {
-        SectionTitle(scopedTitle(S.navSearch, vm.scope.collectAsState().value), 44)
+        SectionTitle(scopedTitle(S.navSearch, vm.scope.collectAsState().value), Txt.TITLE)
         Row(
             Modifier.fillMaxWidth().height(80.design).clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).border(3.design, Ux.Accent, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 24.design),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design),
@@ -538,7 +538,7 @@ private fun KeyboardColumn(
             if (systemInput) SystemSearchField(q, S.searchPlaceholder, { vm.setQuery(it) }, close, Modifier.weight(1f))
             else Text(
                 q.ifEmpty { S.searchPlaceholder }, color = if (q.isEmpty()) Ux.Muted else Ux.Text,
-                fontFamily = Manrope, fontWeight = if (q.isEmpty()) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (q.isEmpty()) Txt.BODY.spx else Txt.SUBTITLE.spx,
+                fontFamily = Manrope, fontWeight = if (q.isEmpty()) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (q.isEmpty()) Txt.CAPTION.spx else Txt.SUBTITLE.spx,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
@@ -565,7 +565,8 @@ private fun KeyboardColumn(
             }
             // Bascule latin ⇄ arabe (mémorisée) et clavier du système (Gboard, saisie depuis l'appli télécommande du téléphone).
             Row(horizontalArrangement = Arrangement.spacedBy(10.design)) {
-                Key(SearchKeyboard.toggleLabel(layout), Modifier.weight(1f), small = true, onClick = { vm.setKeyLayout(SearchKeyboard.toggle(layout)) })
+                // Teclado árabe: só para quem usa o app em árabe (ou já tinha escolhido esse teclado).
+                if (layout == KeyLayout.ARABIC || D.lang == com.ultratv.tv.nativeapp.i18n.AppLang.Arabic) Key(SearchKeyboard.toggleLabel(layout), Modifier.weight(1f), small = true, onClick = { vm.setKeyLayout(SearchKeyboard.toggle(layout)) })
                 Key(D.searchSystemKeyboard, Modifier.weight(3f).focusRequester(systemKey), small = true, onClick = { onSystemInput(true) })
             }
         }
@@ -616,26 +617,25 @@ private fun SystemSearchField(q: String, hint: String, onChange: (String) -> Uni
 private fun Key(label: String, modifier: Modifier, small: Boolean = false, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.TILE.design), bg = Ux.Surface, ringWidth = 4.design, focusedScale = 1f, modifier = modifier.height(62.design)) { f ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (small) FontWeight.SemiBold else FontWeight.Bold, fontSize = if (small) Txt.CAPTION.spx else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (small) FontWeight.SemiBold else FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** Pastille d'onglet (compteur réel) ou de tri : sélectionnée = fond + soulignement accent ; autres = contour. */
+/** Pastille d'onglet (compteur réel) ou de tri : mêmes trois états que les autres écrans. */
 @Composable
 private fun Chip(label: String, count: Int?, selected: Boolean, small: Boolean = false, onClick: () -> Unit) {
-    val h = if (small) 44 else 52
-    val shape = RoundedCornerShape(if (small) Radius.TILE.design else Radius.CARD.design)
+    val h = 52
+    val shape = RoundedCornerShape(50)
     FocusSurface(
-        onClick = onClick, shape = shape, bg = if (selected) Ux.Tone else Color.Transparent, ringWidth = 4.design, focusedScale = 1f,
-        modifier = Modifier.height(h.design).then(if (!selected && !small) Modifier.border(2.design, Ux.Tone, shape) else Modifier),
+        onClick = onClick, shape = shape, bg = Ux.pickBg(selected, if (small) Color.Transparent else Ux.Surface), ringWidth = 4.design, focusedScale = 1f,
+        modifier = Modifier.height(h.design),
     ) { f ->
         Row(Modifier.height(h.design).padding(horizontal = if (small) 16.design else 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-            val ink = if (f) Ux.TextOnLight else if (selected) Ux.Text else if (small) Ux.Text3 else Ux.Text2
-            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (small) 18 else 21).spx, maxLines = 1)
+            val ink = Ux.pickInk(f, selected)
+            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
             if (count != null) Text("$count", color = ink.copy(alpha = 0.75f), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
-        if (selected && !f) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.design).background(Ux.Accent))
     }
 }
 
@@ -681,7 +681,7 @@ private fun QueryChip(q: String, onClick: () -> Unit) {
 private fun SectionHeader(title: String, range: Pair<Int, Int>?, total: Int, onSeeAll: (() -> Unit)?) {
     val D = LocalDs.current
     Row(Modifier.fillMaxWidth().padding(end = 72.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-        Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = 2.sp, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (range != null) Text(D.searchRange(range.first, range.second, total), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         if (onSeeAll != null) FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(Radius.TILE.design), bg = Color.Transparent, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.height(44.design)) { f ->
             Box(Modifier.height(44.design).padding(horizontal = 14.design), contentAlignment = Alignment.Center) {

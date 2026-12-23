@@ -68,7 +68,7 @@ import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /** Alto do Início na TV (Tutto+): marca e hora, último canal, jogo do dia ou destaque do catálogo. */
 
-internal val HomeTopShape get() = RoundedCornerShape(50)
+internal val HomeTopShape get() = RoundedCornerShape(Radius.CARD.design)
 
 @Composable
 internal fun HomeHeader(clock: State<Long>) {

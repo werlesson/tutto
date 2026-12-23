@@ -180,17 +180,17 @@ internal fun MatchSheetScreen(
 
 @Composable
 private fun ScoreBanner(D: DesignStrings, m: LeagueMatch, show: Boolean, touch: Boolean, onReveal: () -> Unit) {
-    val nameSp = if (touch) 26 else 46
+    val nameSp = if (touch) 26 else Txt.HEADLINE
     val crest = if (touch) 56 else 104
     val center: @Composable () -> Unit = {
         when {
-            m.hasScore && show -> Text("${m.homeScore} – ${m.awayScore}", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 56 else 112).spx, letterSpacing = (-2).spx, maxLines = 1)
+            m.hasScore && show -> Text("${m.homeScore} – ${m.awayScore}", color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 56 else Txt.DISPLAY).spx, letterSpacing = (-2).spx, maxLines = 1)
             SpoilerLogic.hasSpoiler(m) -> FocusSurface(
                 onClick = onReveal, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Button, focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 5.design,
             ) { f ->
                 Text(D.sportSpoilerShowScore, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.BODY.spx, maxLines = 1, modifier = Modifier.padding(horizontal = 40.design, vertical = 26.design))
             }
-            else -> Text("–", color = Ux.Muted, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 56 else 112).spx, maxLines = 1)
+            else -> Text("–", color = Ux.Muted, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 56 else Txt.DISPLAY).spx, maxLines = 1)
         }
     }
     val home = m.home; val away = m.away
@@ -359,7 +359,7 @@ private fun TablePane(D: DesignStrings, lg: LeaguesState, vm: LeagueActions, key
     val touch = LocalTouch.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(22.design)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.design)) {
-            Text(D.sportLgTable, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 32 else 48).spx, maxLines = 1)
+            Text(D.sportLgTable, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = (if (touch) 32 else Txt.HEADLINE).spx, maxLines = 1)
             if (leagueName != null) Text(leagueName, color = Ux.TextOnLight, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, maxLines = 1,
                 modifier = Modifier.border(4.design, Ux.Accent, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(Ux.Cta).padding(horizontal = 24.design, vertical = 12.design))
             val round = lg.table?.let { SportHubLogic.roundOf(it) }

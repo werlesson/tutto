@@ -284,7 +284,7 @@ fun SettingsScreen(onNavigate: (String) -> Unit = {}, vm: SettingsViewModel = hi
 internal fun SettingsLevelRow(level: SettingsLevel, onClick: () -> Unit) {
     val D = LocalDs.current
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1.0f,
         modifier = Modifier.fillMaxWidth().padding(bottom = 10.design).testTag(SETTINGS_LEVEL_TAG),
     ) { f ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.design, vertical = 12.design), verticalArrangement = Arrangement.spacedBy(2.design)) {
@@ -347,8 +347,8 @@ internal fun SettingsTvLayout(
             rubs.forEachIndexed { i, r ->
                 val sel = selected == i
                 FocusSurface(
-                    onClick = { onSelect(i) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.pickBg(sel, Color.Transparent), ringWidth = 0.design, focusedScale = 1.0f,
-                    modifier = Modifier.fillMaxWidth().height(76.designT).focusRequester(rubFocus[i]).onFocusChanged { if (it.isFocused && rubFollowsFocus(modalOpen)) onSelect(i) },
+                    onClick = { onSelect(i) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.pickBg(sel, Color.Transparent), ringWidth = 4.design, focusedScale = 1.0f,
+                    modifier = Modifier.fillMaxWidth().height(88.designT).focusRequester(rubFocus[i]).onFocusChanged { if (it.isFocused && rubFollowsFocus(modalOpen)) onSelect(i) },
                 ) { f ->
                     Row(Modifier.fillMaxSize().padding(horizontal = 18.design), verticalAlignment = Alignment.CenterVertically) {
                         DIcon(r.icon, 28.design, Ux.pickInk(f, sel, Ux.Text3))
@@ -516,6 +516,8 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
             }
         }
     }
+    // Nuvem e envio pelo celular: só com servidor (ver CloudFeatures).
+    if (com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE) {
     GroupLabel(D.cloudSync)
     SettingsCard {
         if (paired) PrefRow(D.paired, D.unpair, hint = hostOnly(com.ultratv.tv.nativeapp.data.config.WorkerFallbackLogic.siteBase(workerBase))) { vm.unpair() }
@@ -562,6 +564,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
             }
         }
     }
+    }
     // Recherche et télécommande depuis le téléphone (réseau local) : pour TV et box seulement.
     if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         SettingsCard {
@@ -570,14 +573,14 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
     GroupLabel(D.backup)
     SettingsCard {
-        PrefRow(D.exportBackup, "") { vm.prepareBackup(S.toastBackupReady, password = backupPwd.takeIf { it.isNotEmpty() }); saveBackup.launchOrToast("ultra-tv-backup-${System.currentTimeMillis()}.json", D.filePickerUnavailable) }
+        PrefRow(D.exportBackup, "") { vm.prepareBackup(S.toastBackupReady, password = backupPwd.takeIf { it.isNotEmpty() }); saveBackup.launchOrToast("tutto-backup-${System.currentTimeMillis()}.json", D.filePickerUnavailable) }
         PrefRow(D.importBackup, "") { loadBackup.launchOrToast(arrayOf("application/json", "*/*"), D.filePickerUnavailable) }
     }
 
     when (dialog) {
-        OpenDialog.ADD_CHOOSER -> ChoiceDialog(D.addSource, listOf(OpenDialog.XTREAM to S.wiz.cardXtream, OpenDialog.STALKER to D.kindStalker, OpenDialog.MEDIA_FIND to D.mlibMy, OpenDialog.M3U_URL to S.wiz.cardM3uUrl, OpenDialog.NONE to S.wiz.cardM3uFile, OpenDialog.CLOUD to (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current.fromCloud else D.cardCloud))
+        OpenDialog.ADD_CHOOSER -> ChoiceDialog(D.addSource, (listOf(OpenDialog.XTREAM to S.wiz.cardXtream, OpenDialog.STALKER to D.kindStalker, OpenDialog.MEDIA_FIND to D.mlibMy, OpenDialog.M3U_URL to S.wiz.cardM3uUrl, OpenDialog.NONE to S.wiz.cardM3uFile, OpenDialog.CLOUD to (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current.fromCloud else D.cardCloud))
             // « Depuis le téléphone » : pour TV et box seulement (sur un téléphone, on est déjà sur l'appareil qui saisirait).
-            + (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) emptyList() else listOf(OpenDialog.PHONE to D.cardPhone)), null,
+            + (if (!com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) emptyList() else listOf(OpenDialog.PHONE to D.cardPhone))).filter { it.first != OpenDialog.CLOUD || com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE }, null,
             onPick = { k -> if (k == OpenDialog.NONE) { dialog = OpenDialog.NONE; pickFile.launchOrToast(arrayOf("*/*"), D.filePickerUnavailable) } else { mediaPrefill = ""; dialog = k } }, onDismiss = { dialog = OpenDialog.NONE })
         OpenDialog.CLOUD -> { dialog = OpenDialog.NONE; vm.startPairing() }
         OpenDialog.REMOTE -> PhoneRemoteDialog(hiltViewModel(), onClose = { dialog = OpenDialog.NONE })
@@ -805,7 +808,7 @@ private fun SyncPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, onNav
         onVerify = { panes.verifyGuide(it) },
         onSave = { url, _ -> panes.setExtraEpg(url); com.ultratv.tv.nativeapp.ui.common.Toaster.ok(guideSaved); customOpen = false },
         onDismiss = { customOpen = false },
-        onPhone = if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) null else ({ customOpen = false; vm.startWebSend(phoneReceived, stalkerFailed) { c -> D.guideCheckMessage(c) ?: guideSaved } }),
+        onPhone = if (!com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) null else ({ customOpen = false; vm.startWebSend(phoneReceived, stalkerFailed) { c -> D.guideCheckMessage(c) ?: guideSaved } }),
     )
     PhoneSendDialog(webSendUi, onCancel = { vm.cancelWebSend() }, onRetry = { vm.startWebSend(phoneReceived, stalkerFailed) { c -> D.guideCheckMessage(c) ?: guideSaved } })
     purgeFor?.let { part ->

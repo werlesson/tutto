@@ -113,6 +113,9 @@ import com.ultratv.tv.nativeapp.ui.common.peekOrNull
 import com.ultratv.tv.nativeapp.ui.common.getOrNull
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
+import com.ultratv.tv.nativeapp.i18n.tuttoSortBy
+import com.ultratv.tv.nativeapp.i18n.tuttoMinRating
+import com.ultratv.tv.nativeapp.i18n.tuttoYear
 
 enum class CatalogKind { MOVIES, SERIES }
 
@@ -418,11 +421,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
             items(chips.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = chips[i]; Chip(categoryLabel(c), selected == c.remoteId) { vm.select(c.remoteId) } }
         }
         // Tri et filtres : Tri · Note minimale · Période. Un filtre actif sur « Tous » affiche la grille filtrée.
-        LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design), contentPadding = PaddingValues(start = RowBleed)) {
-            items(CatalogFilter.Sort.entries, key = { "s-${it.name}" }, contentType = { "chip" }) { o -> Chip(D.catalogSortName(o), filter.sort == o) { vm.setFilter(filter.copy(sort = o)) } }
-            items(CatalogFilter.RATINGS, key = { "r-$it" }, contentType = { "chip" }) { r -> Chip(if (r == 0) D.anyRating else "★ $r+", filter.minRating == r) { vm.setFilter(filter.copy(minRating = r)) } }
-            items(CatalogFilter.Period.entries, key = { "p-${it.name}" }, contentType = { "chip" }) { o -> Chip(D.periodName(o), filter.period == o) { vm.setFilter(filter.copy(period = o)) } }
-        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) { FilterPills(filter) { vm.setFilter(it) } }
         }
         // Chargement : squelette de rangées à taille fixe (la mise en page ne saute plus quand les données arrivent).
         if (chipsOrNull == null || lp == null) { RowsSkeleton(touch); return@Column }
@@ -508,9 +507,7 @@ private fun CatalogHeroHost(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(14.design), verticalAlignment = Alignment.CenterVertically) {
                 // Plusieurs sources (IPTV + Plex / Jellyfin / Emby / NAS) : choix de la source affichée, en tête.
                 items(sourceChoices, key = { "src-${it.first}" }, contentType = { "chip" }) { c -> Chip(c.second, currentSource == c.first) { vm.pickSource(c.first) } }
-                items(CatalogFilter.Sort.entries, key = { "s-${it.name}" }, contentType = { "chip" }) { o -> Chip(D.catalogSortName(o), filter.sort == o) { vm.setFilter(filter.copy(sort = o)) } }
-                items(CatalogFilter.RATINGS, key = { "r-$it" }, contentType = { "chip" }) { r -> Chip(if (r == 0) D.anyRating else "★ $r+", filter.minRating == r) { vm.setFilter(filter.copy(minRating = r)) } }
-                items(CatalogFilter.Period.entries, key = { "p-${it.name}" }, contentType = { "chip" }) { o -> Chip(D.periodName(o), filter.period == o) { vm.setFilter(filter.copy(period = o)) } }
+                item(key = "filters", contentType = "filters") { Row(horizontalArrangement = Arrangement.spacedBy(12.design)) { FilterPills(filter) { vm.setFilter(it) } } }
                 if (detecting && progress != null) item(key = "detect") { GenreProgressBanner(progress, false) }
             }
         },
@@ -562,16 +559,31 @@ private fun TouchFilterRow(vm: CatalogGridViewModel, chips: List<CategoryChip>, 
     }
 }
 
+/**
+ * TV: três botões que dizem o que está valendo (Ordem, Nota, Ano) e abrem a escolha. Antes eram 15 pílulas em fila, com três
+ * sempre marcadas. Fica em destaque só o que a pessoa mudou.
+ */
+@Composable
+internal fun FilterPills(filter: CatalogFilter, onFilter: (CatalogFilter) -> Unit) {
+    val D = LocalDs.current
+    var open by remember { mutableStateOf("") }
+    Chip("${D.catalogSortName(filter.sort)} ▾", filter.sort != CatalogFilter.Sort.entries.first()) { open = "sort" }
+    Chip("${if (filter.minRating == 0) D.anyRating else "★ ${filter.minRating}+"} ▾", filter.minRating != 0) { open = "rating" }
+    Chip("${D.periodName(filter.period)} ▾", filter.period != CatalogFilter.Period.entries.first()) { open = "period" }
+    val close = { open = "" }
+    when (open) {
+        "sort" -> com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.tuttoSortBy, CatalogFilter.Sort.entries.map { it to D.catalogSortName(it) }, filter.sort, { onFilter(filter.copy(sort = it)); close() }, close)
+        "rating" -> com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.tuttoMinRating, CatalogFilter.RATINGS.map { it to (if (it == 0) D.anyRating else "★ $it+") }, filter.minRating, { onFilter(filter.copy(minRating = it)); close() }, close)
+        "period" -> com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.tuttoYear, CatalogFilter.Period.entries.map { it to D.periodName(it) }, filter.period, { onFilter(filter.copy(period = it)); close() }, close)
+    }
+}
+
 @Composable
 private fun ChoiceBar(vm: CatalogGridViewModel, lp: CatalogLayoutPrefs, filter: CatalogFilter, split: Boolean, touch: Boolean, categoryCount: Int, down: FocusRequester?) {
     val D = LocalDs.current
     val m = Modifier
     LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design), contentPadding = PaddingValues(start = RowBleed), verticalAlignment = Alignment.CenterVertically) {
-        // Barre d'origine : tri · note minimale · période, chaque option en pastille (sélection en surbrillance).
-        // Catégories du fournisseur à gauche ; ni source, ni affichage, ni colonnes à régler.
-        items(CatalogFilter.Sort.entries, key = { "s-${it.name}" }, contentType = { "pill" }) { o -> Chip(D.catalogSortName(o), filter.sort == o, m) { vm.setFilter(filter.copy(sort = o)) } }
-        items(CatalogFilter.RATINGS, key = { "r-$it" }, contentType = { "pill" }) { r -> Chip(if (r == 0) D.anyRating else "★ $r+", filter.minRating == r, m) { vm.setFilter(filter.copy(minRating = r)) } }
-        items(CatalogFilter.Period.entries, key = { "p-${it.name}" }, contentType = { "pill" }) { o -> Chip(D.periodName(o), filter.period == o, m) { vm.setFilter(filter.copy(period = o)) } }
+        item(key = "filters", contentType = "filters") { Row(horizontalArrangement = Arrangement.spacedBy(12.design)) { FilterPills(filter) { vm.setFilter(it) } } }
         item(key = "count", contentType = "count") {
             Text(D.categoriesCount(categoryCount), color = Ux.Text3, fontFamily = Manrope, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1, modifier = Modifier.padding(start = if (touch) 4.dp else 8.design))
         }
@@ -733,13 +745,13 @@ internal fun CategoryStrip(
 @Composable
 private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = if (selected) Ux.Surface2 else Ux.Surface,
-        focusedScale = 1.04f, ringWidth = 0.dp, focusedBg = Ux.Cta,
+        onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.pickBg(selected),
+        focusedScale = 1f, ringWidth = 4.design,
         // Largeur plafonnée : un nom de catégorie très long (« |FR| FILMS … 4K MULTI ») finit par « … » au lieu de déborder.
         modifier = modifier.height(56.design).widthIn(max = 560.design),
     ) { f ->
         Row(Modifier.height(56.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = Ux.pickInk(f, selected, Ux.Text), fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
@@ -763,7 +775,7 @@ private fun CategoryRows(vm: CatalogGridViewModel, chips: List<CategoryChip>, to
             val list = loaded.orEmpty()
             val listKeys = remember(list) { com.ultratv.tv.nativeapp.ui.common.uniqueKeys(list) { it.id } }
             Column(verticalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 16.design)) {
-                Text(categoryLabel(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(categoryLabel(c), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = if (touch) 18.sp else Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (loaded == null) { SkeletonRow(touch); return@Column }
                 LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 10.dp else 24.design), contentPadding = if (touch) PaddingValues(start = RowBleed, end = 16.dp)
                     // Affiche ciblée agrandie (x1,15 + contour) : ~34 px au-dessus, qui recouvraient le titre de la rangée.
@@ -833,7 +845,7 @@ internal fun rememberScopedSearch(kind: CatalogKind): () -> Unit {
 @Composable
 internal fun SearchChip(onClick: () -> Unit) {
     val S = com.ultratv.tv.nativeapp.i18n.LocalStrings.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.Surface, focusedScale = 1f, ringWidth = 0.dp, focusedBg = Ux.Cta, modifier = Modifier.height(48.design)) { f ->
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.Surface, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(48.design)) { f ->
         Row(Modifier.padding(horizontal = 20.design).height(48.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
             com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Search, 22.design, if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.4f)
             Text(S.navSearch, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1)

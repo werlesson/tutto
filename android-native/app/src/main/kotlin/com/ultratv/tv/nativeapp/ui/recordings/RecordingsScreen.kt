@@ -56,6 +56,7 @@ import java.util.Date
 import javax.inject.Inject
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
+import androidx.compose.foundation.layout.widthIn
 
 @HiltViewModel
 class RecordingsViewModel @Inject constructor(
@@ -173,7 +174,7 @@ private fun ActiveRow(r: RecordingEntity, S: com.ultratv.tv.nativeapp.i18n.Strin
     val fraction = if (r.totalBytes > 0) (r.downloadedBytes.toFloat() / r.totalBytes).coerceIn(0f, 1f) else 0f
     val meta = when {
         scheduled -> scheduledMeta(r, D.locale)
-        running -> "${(fraction * 100).toInt()} % · ${formatBytes(r.downloadedBytes)} / ${formatBytes(r.totalBytes.takeIf { it > 0 } ?: -1)}"
+        running -> if (r.totalBytes > 0) "${(fraction * 100).toInt()} % · ${formatBytes(r.downloadedBytes)} / ${formatBytes(r.totalBytes)}" else formatBytes(r.downloadedBytes) + (r.channelName?.let { " · $it" } ?: "")
         failed -> S.recordingStatusFailed        // jamais le message brut : il peut contenir une URL de flux
         r.status == "cancelled" -> S.recordingStatusCancelled
         else -> S.recordingStatusQueued
@@ -181,15 +182,16 @@ private fun ActiveRow(r: RecordingEntity, S: com.ultratv.tv.nativeapp.i18n.Strin
     FocusSurface(onClick = onAction, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(120.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             Box(
-                Modifier.width(92.design).height(44.design).clip(RoundedCornerShape(Radius.TILE.design)).background(if (running) Ux.Accent else if (failed) Ux.Muted2 else Ux.Surface2),
+                Modifier.widthIn(min = 190.design).height(44.design).clip(RoundedCornerShape(Radius.BADGE.design)).background(if (running) Ux.Live else if (failed) Ux.Warn else Ux.Surface2).padding(horizontal = 14.design),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (running) D.recBadge else if (scheduled) D.recScheduledBadge else if (failed) D.recFailedBadge else D.recQueuedBadge, color = if (running) Ux.OnAccent else if (failed) Ux.White else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
+                Text(if (running) D.recBadge else if (scheduled) D.recScheduledBadge else if (failed) D.recFailedBadge else D.recQueuedBadge, color = if (running) Ux.White else if (failed) Ux.OnState else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.design)) {
                 Text(r.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                ProgressLine(fraction, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = if (f) Ux.OnFocus2.copy(alpha = 0.4f) else Ux.Surface2)
+                // Só o que está baixando com tamanho conhecido tem progresso: gravação ao vivo e agendada não têm.
+                if (running && r.totalBytes > 0) ProgressLine(fraction, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = if (f) Ux.OnFocus2.copy(alpha = 0.4f) else Ux.Surface2)
             }
             Text(if (running) D.recStop else if (failed) S.delete else D.recCancel, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
@@ -206,12 +208,16 @@ private fun scheduledMeta(r: RecordingEntity, loc: java.util.Locale): String {
     return day + com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(r.scheduledStartMs) + " – " + com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(r.scheduledEndMs) + (r.channelName?.let { " · $it" } ?: "")
 }
 
-/** Taille lisible (Ko / Mo / Go) sans dépendre de la locale pour l'unité. */
-fun formatBytes(b: Long): String = when {
-    // Rien d'utilisé : « 0 Mo » (« — sur 5,2 Go » ressemblait à une valeur manquante). Négatif = inconnu.
-    b < 0 -> "—"
-    b == 0L -> "0 Mo"
-    b < 1024L * 1024 -> "${(b / 1024).coerceAtLeast(1)} Ko"
-    b < 1024L * 1024 * 1024 -> "${b / (1024 * 1024)} Mo"
-    else -> String.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), "%.1f Go", b / (1024.0 * 1024 * 1024))
+/** Tamanho legível: KB / MB / GB (Ko / Mo / Go só em francês), com a vírgula ou o ponto do idioma do app. */
+fun formatBytes(b: Long): String {
+    val loc = com.ultratv.tv.nativeapp.i18n.DisplayLocale.current()
+    val u = if (loc.language == "fr") arrayOf("Ko", "Mo", "Go") else arrayOf("KB", "MB", "GB")
+    return when {
+        // Nada usado: « 0 MB » (« — de 5,2 GB » parecia um valor faltando). Negativo = desconhecido.
+        b < 0 -> "—"
+        b == 0L -> "0 ${u[1]}"
+        b < 1024L * 1024 -> "${(b / 1024).coerceAtLeast(1)} ${u[0]}"
+        b < 1024L * 1024 * 1024 -> "${b / (1024 * 1024)} ${u[1]}"
+        else -> String.format(loc, "%.1f ${u[2]}", b / (1024.0 * 1024 * 1024))
+    }
 }

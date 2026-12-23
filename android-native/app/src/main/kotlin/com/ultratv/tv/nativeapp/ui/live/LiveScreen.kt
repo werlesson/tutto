@@ -764,7 +764,7 @@ internal fun Preview(
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
         }
-        Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = (if (withVideo) 40 else 56).spx, lineHeight = (if (withVideo) 46 else 62).spx, maxLines = if (withVideo) 2 else 3, overflow = TextOverflow.Ellipsis)
+        Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = (if (withVideo) Txt.TITLE else Txt.HEADLINE).spx, lineHeight = (if (withVideo) 46 else 62).spx, maxLines = if (withVideo) 2 else 3, overflow = TextOverflow.Ellipsis)
         if (now != null) {
             now.description?.takeIf { it.isNotBlank() }?.let {
                 Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = if (withVideo) 3 else 5, overflow = TextOverflow.Ellipsis)

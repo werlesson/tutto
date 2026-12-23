@@ -230,7 +230,7 @@ private fun ReplayTvContent(
             if (st.categories.isNotEmpty()) {
                 val name = if (st.category == ReplayRubric.ALL) D.replayAllChannels else st.categories.firstOrNull { it.id == st.category }?.name.orEmpty()
                 FocusSurface(
-                    onClick = { catOpen = true }, shape = RoundedCornerShape(50), bg = Ux.Button, focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 0.dp,
+                    onClick = { catOpen = true }, shape = RoundedCornerShape(50), bg = Ux.Button, focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 4.design,
                     modifier = Modifier.height(52.designT).testTag("replay-category"),
                 ) { f ->
                     Row(Modifier.padding(horizontal = 22.design).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
@@ -292,7 +292,7 @@ private fun ReplayTvContent(
 private fun ReplayChannelRow(c: ChannelEntity, locked: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val D = LocalDs.current
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (selected) Ux.NowTint else Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.02f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = if (selected) Ux.NowTint else Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.02f, ringWidth = 4.design,
         modifier = modifier.fillMaxWidth().height(84.designT),
     ) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
@@ -309,11 +309,11 @@ private fun ReplayChannelRow(c: ChannelEntity, locked: Boolean, selected: Boolea
 @Composable
 private fun ReplayDayChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.Accent else Ux.Button, focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.pickBg(selected, Ux.Button), focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 4.design,
         modifier = modifier.height(50.designT),
     ) { f ->
         Row(Modifier.padding(horizontal = 22.design).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = when { f -> Ux.TextOnLight; selected -> Ux.OnAccent; else -> Ux.Text }, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
+            Text(label, color = when { f -> Ux.TextOnLight; selected -> Ux.AccentInk; else -> Ux.Text }, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
     }
 }
@@ -322,7 +322,7 @@ private fun ReplayDayChip(label: String, selected: Boolean, modifier: Modifier, 
 private fun ReplayProgrammeRow(r: ReplayRow, D: DesignStrings, onClick: () -> Unit) {
     val p = r.prog
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 0.dp,
+        onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.01f, ringWidth = 4.design,
         modifier = Modifier.fillMaxWidth().heightIn(min = 96.designT),
     ) { f ->
         Row(

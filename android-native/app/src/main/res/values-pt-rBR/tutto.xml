@@ -17,7 +17,12 @@
     <string name="tutto_next_at">Depois, às %1$s: %2$s</string>
     <string name="tutto_remind_next">Lembrar do próximo</string>
     <string name="tutto_record_next">Gravar o próximo</string>
+    <!-- Filmes e Séries -->
+    <string name="tutto_sort_by">Ordenar por</string>
+    <string name="tutto_min_rating">Nota mínima</string>
+    <string name="tutto_year">Ano</string>
     <!-- Início -->
+    <string name="tutto_no_source_hint">Você vai precisar do endereço do servidor, do usuário e da senha da sua lista.</string>
     <string name="tutto_last_channel">Você estava vendo este canal</string>
     <string name="tutto_continue">Continuar</string>
     <string name="tutto_your_channels">Seus canais</string>

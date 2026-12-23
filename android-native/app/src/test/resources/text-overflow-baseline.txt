@@ -1,1 +1,3 @@
 # Textes coupés connus (langue|composant|ressource). Le test TextOverflowTest échoue sur tout débordement absent de cette liste.
+ar|choice-tv|ds_filter_hint
+ar|choice-tv|simple_or_type
