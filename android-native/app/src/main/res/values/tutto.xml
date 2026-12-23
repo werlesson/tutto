@@ -24,6 +24,11 @@
     <string name="tutto_today_at">Today, %1$s</string>
     <string name="tutto_tomorrow_at">Tomorrow, %1$s</string>
     <string name="tutto_details">See details</string>
+    <!-- Sports -->
+    <string name="tutto_watch_on">Watch on %1$s</string>
+    <string name="tutto_match_details">See details</string>
+    <string name="tutto_sport_hint">OK watches. Hold OK for stats and other channels.</string>
+    <string name="tutto_sport_soon">Later</string>
     <!-- Live / guide -->
     <string name="tutto_tab_channels">Channels</string>
     <string name="tutto_tab_guide">Guide</string>

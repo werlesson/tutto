@@ -14,6 +14,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -57,6 +59,8 @@ class SportHubRenderTest {
     @get:Rule val rule = createComposeRule()
     private val outDir = File("build/outputs/ui-v2").also { it.mkdirs() }
     @After fun resetTheme() { Ux.themeLight = false }
+    private var lang = AppLang.French
+    private var played = ""
 
     private val now: Long = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 21); set(Calendar.MINUTE, 8); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -102,7 +106,7 @@ class SportHubRenderTest {
         I18n.init(ApplicationProvider.getApplicationContext())
         Ux.themeLight = light
         rule.setContent {
-            CompositionLocalProvider(LocalDs provides designStringsFor(AppLang.French), LocalStrings provides stringsFor(AppLang.French), LocalTouch provides touch) {
+            CompositionLocalProvider(LocalDs provides designStringsFor(lang), LocalStrings provides stringsFor(lang), LocalTouch provides touch) {
                 val inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
                 androidx.compose.runtime.SideEffect { inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
                 Box(Modifier.fillMaxSize().background(Ux.Bg)) { content() }
@@ -120,7 +124,7 @@ class SportHubRenderTest {
         val D = LocalDs.current
         val clock = remember { mutableLongStateOf(now) }
         if (touch) SportTouchContent(st(), D, clock, emptySet(), {}, {}, {}, {}, hub = hub)
-        else SportTvContent(st(), D, clock, emptySet(), {}, {}, {}, {}, hub = hub)
+        else SportTvContent(st(), D, clock, emptySet(), { played = it.title }, {}, {}, {}, hub = hub)
     }
 
     @Test fun accueil_tv_ligueChoisie_scoreEtClassement() {
@@ -134,6 +138,16 @@ class SportHubRenderTest {
         capture("sport-hub-tv-all-nospoiler.png") { home(HubState(lg = lgState(noSpoiler = true), all = true), false) }
         assertTrue(rule.onAllNodesWithText("Canal Football Club").fetchSemanticsNodes().isNotEmpty())
         assertTrue(rule.onAllNodesWithText("Afficher les résultats").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** Tutto+: OK num jogo assiste no melhor canal; a linha « Mais tarde » é um botão só. */
+    @Test fun tv_pt_okNoJogo_assisteNoMelhorCanal() {
+        lang = AppLang.PortugueseBr
+        capture("esportes-tv-pt.png") { home(HubState(lg = lgState(), all = true), false) }
+        rule.onNodeWithText("Assistir em Stade 1").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("Stade 1", played)
+        assertTrue(rule.onAllNodesWithText("Real Madrid x FC Barcelone").fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test fun accueil_tv_clair() { capture("sport-hub-tv-light.png", light = true) { home(HubState(lg = lgState(), all = false), false) } }

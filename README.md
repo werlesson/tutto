@@ -16,10 +16,14 @@ Edite o fim de `android-native/gradle.properties`:
 
 Nunca coloque usuário ou senha da lista neste repositório.
 
+## Conferir sem gerar APK
+
+Em **Actions › Conferir código**, toque em **Run workflow**. Compila, roda os testes das telas e mostra no log o que falhou.
+
 ## Gerar o APK
 
-Em **Actions › Gerar APK**, toque em **Run workflow**. Os APKs ficam em **Artifacts**, no fim da execução.
-Para o Firestick, use o arquivo `armeabi-v7a`.
+Em **Actions › Gerar APK**, toque em **Run workflow**. Os APKs ficam em **Releases**, no fim da execução.
+Para o Firestick, use o arquivo `TuttoPlus-Firestick-armeabi-v7a.apk`.
 
 Para que uma versão atualize a outra, crie uma chave e salve estes segredos em
 **Settings › Secrets and variables › Actions**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.

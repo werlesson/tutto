@@ -828,9 +828,9 @@ private fun dayName(D: com.ultratv.tv.nativeapp.i18n.DesignStrings, offset: Int)
 
 @Composable
 private fun DayChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.Cta else Ux.Card, focusedScale = 1f, ringWidth = 0.dp, modifier = modifier.height(48.designT)) { f ->
-        Box(Modifier.padding(horizontal = 22.design).height(48.designT), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f || selected) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1)
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.NowTint else Ux.Card, focusedScale = 1f, ringWidth = 4.design, modifier = modifier.height(56.designT)) { f ->
+        Box(Modifier.padding(horizontal = 22.design).height(56.designT), contentAlignment = Alignment.Center) {
+            Text(label, color = if (f) Ux.TextOnLight else if (selected) Ux.AccentInk else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
         }
     }
 }
@@ -838,9 +838,9 @@ private fun DayChip(label: String, selected: Boolean, modifier: Modifier = Modif
 /** Catégorie de chaînes du guide : la choisie est pleine d'accent ; OK la sélectionne (filtre la grille). */
 @Composable
 private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.Accent else Ux.Card, focusedScale = 1f, ringWidth = 0.dp, modifier = Modifier.height(48.designT)) { f ->
-        Box(Modifier.padding(horizontal = 20.design).height(48.designT), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f) Ux.TextOnLight else if (selected) Ux.OnAccent else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1)
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(50), bg = if (selected) Ux.NowTint else Ux.Card, focusedScale = 1f, ringWidth = 4.design, modifier = Modifier.height(56.designT)) { f ->
+        Box(Modifier.padding(horizontal = 20.design).height(56.designT), contentAlignment = Alignment.Center) {
+            Text(label, color = if (f) Ux.TextOnLight else if (selected) Ux.AccentInk else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
         }
     }
 }
@@ -1226,7 +1226,7 @@ internal fun GuideTvContent(
             DayChip(D.nowButton, selected = false) { onDay(0) }
             if (previewLabel != null) DayChip(previewLabel, selected = false, onClick = onPreviewSetting, modifier = Modifier.testTag("guide-preview-setting"))
             Box(Modifier.padding(horizontal = 8.design).width(2.design).height(32.design).background(Ux.Line))
-            Text(D.categoryLabel.uppercase(), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, letterSpacing = 0.75.sp, maxLines = 1, softWrap = false)
+            Text(D.categoryLabel, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
             val chipsState = rememberLazyListState()
             LaunchedEffect(groups.size) {
                 val i = groups.indexOfFirst { it.id == group }
@@ -1245,12 +1245,12 @@ internal fun GuideTvContent(
 
         // En-tête des créneaux, puis la grille (colonne des chaînes + programmes) et la ligne « maintenant ».
         Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.design)) {
-            Row(Modifier.fillMaxWidth().height(32.design), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(36.design), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(nameColPx.design), contentAlignment = Alignment.CenterStart) {
-                    Text(dayName(D, day), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 17.spx, maxLines = 1)
+                    Text(dayName(D, day), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
                 }
                 Row(Modifier.weight(1f)) {
-                    for (i in 0 until 6) Text(EpgClock.hm(shownWindow + i * SLOT_MS), color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 17.spx, modifier = Modifier.weight(1f), maxLines = 1)
+                    for (i in 0 until 6) Text(EpgClock.hm(shownWindow + i * SLOT_MS), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, modifier = Modifier.weight(1f), maxLines = 1)
                 }
             }
 

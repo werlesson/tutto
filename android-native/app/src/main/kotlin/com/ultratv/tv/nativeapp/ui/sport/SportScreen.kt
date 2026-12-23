@@ -256,12 +256,12 @@ internal fun shortDay(D: DesignStrings, dayStartMs: Long, nowMs: Long, locale: L
 internal fun SportPill(label: String, onClick: () -> Unit, active: Boolean = false, icon: String? = null) {
     FocusSurface(
         onClick = onClick, shape = RoundedCornerShape(50), bg = if (active) Ux.NowTint else Ux.Button, focusedBg = Ux.Cta,
-        focusedScale = 1f, ringWidth = 0.dp, modifier = Modifier.height(44.designT),
+        focusedScale = 1f, ringWidth = 5.design, modifier = Modifier.height(56.designT),
     ) { f ->
-        Row(Modifier.padding(horizontal = 18.design).height(44.designT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.design)) {
+        Row(Modifier.padding(horizontal = 22.design).height(56.designT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.design)) {
             val ink = if (f) Ux.TextOnLight else if (active) Ux.AccentInk else Ux.Text
-            if (icon != null) DIcon(icon, 18.design, ink, strokeWidth = 2.2f)
-            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1)
+            if (icon != null) DIcon(icon, 24.design, ink, strokeWidth = 2.2f)
+            Text(label, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
         }
     }
 }
@@ -282,20 +282,20 @@ internal fun SportLiveCard(e: SportEntry, clock: State<Long>, width: Dp, alsoCou
     val c = e.channel
     val line = remember(e.prog.title) { matchLineOf(e.prog.title) }
     val kind = remember(e.prog.title, e.prog.description) { kindOf(e) }
-    val comp = (line.competition ?: kind?.let { kindLabel(D, it) } ?: EpgClock.range(e.prog.startMs, e.prog.endMs)).uppercase()
+    val comp = (line.competition ?: kind?.let { kindLabel(D, it) } ?: EpgClock.range(e.prog.startMs, e.prog.endMs))
     // Sur le fond de focus (clair en sombre, encre en clair), l'intitulé reprend l'accent de l'autre palette.
     val focusedComp = if (Ux.palette.light) DarkPalette.accentText else LightPalette.accentText
     FocusSurface(
-        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(24.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 0.dp,
-        modifier = Modifier.width(width).height(250.designT),
+        onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(24.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design,
+        modifier = Modifier.width(width).height(262.designT),
     ) { f ->
         Column(Modifier.fillMaxSize().padding(20.design), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(comp, color = if (f) focusedComp else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.spx, letterSpacing = 1.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(comp, color = if (f) focusedComp else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(10.design))
                 Text(
-                    liveBadgeText(D, e, kind, clock.value), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.spx, maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Ux.Accent).padding(horizontal = 10.design, vertical = 4.design),
+                    liveBadgeText(D, e, kind, clock.value), color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false,
+                    modifier = Modifier.clip(RoundedCornerShape(10.design)).background(Ux.Live).padding(horizontal = 12.design, vertical = 4.design),
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
@@ -303,16 +303,16 @@ internal fun SportLiveCard(e: SportEntry, clock: State<Long>, width: Dp, alsoCou
                 if (line.home != null) {
                     TeamLine(line.home, teamColor)
                     TeamLine(line.away.orEmpty(), teamColor)
-                } else Text(line.title, color = teamColor, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.spx, lineHeight = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                } else Text(line.title, color = teamColor, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx, lineHeight = 36.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
                 LogoBox(c.logo, c.title, Modifier.width(40.design).height(40.design), radius = 11, pad = 4, bg = if (f) Color(0xFFE4E4E7) else Ux.Tile, decodeSize = DpSize(40.design, 40.design))
                 Text(
                     (if (c.num > 0 && com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) "${c.num} · " else "") + c.title,
-                    color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                    color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 // Appui long : les autres chaînes du même événement (« Aussi sur »).
-                if (alsoCount > 0) Text(D.sportAlsoOnN(alsoCount), color = if (f) Ux.OnFocus2 else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.spx, maxLines = 1)
+                if (alsoCount > 0) Text(D.sportAlsoOnN(alsoCount), color = if (f) Ux.OnFocus2 else Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
             }
             EpgProgressBar(e.prog.startMs, e.prog.endMs, clock, heightDp = 4f, track = if (f) Ux.TextOnLight.copy(alpha = 0.12f) else Ux.Text.copy(alpha = 0.10f))
         }
@@ -324,7 +324,7 @@ internal fun SportLiveCard(e: SportEntry, clock: State<Long>, width: Dp, alsoCou
 private fun TeamLine(name: String, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
         TeamBadge(name, 32.design)
-        Text(name, color = color, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, color = color, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -358,23 +358,6 @@ internal fun TeamBadge(teamName: String?, size: Dp) {
     )
 }
 
-/** Carte d'une chaîne de sport : logo, nom, programme en cours si on le connaît. */
-@Composable
-private fun SportChannelCard(c: ChannelEntity, now: String?, modifier: Modifier, onClick: () -> Unit) {
-    FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 0.dp,
-        modifier = modifier.height(88.designT),
-    ) { f ->
-        Row(Modifier.fillMaxSize().padding(14.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
-            LogoBox(c.logo, c.title, Modifier.width(48.design).height(48.design), radius = 13, pad = 4, bg = if (f) Color(0xFFE4E4E7) else Ux.Tile, decodeSize = DpSize(48.design, 48.design))
-            Column(Modifier.weight(1f)) {
-                Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (now != null) Text(now, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 14.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
 // ───────────────────────── Accueil ─────────────────────────
 
 /** Rangée « Sport en direct » de l'accueil TV (n'existe que si la rubrique est activée et qu'un direct de sport est en cours). */
@@ -394,12 +377,12 @@ internal fun SportHomeRow(live: List<SportEntry>, clock: State<Long>, rowModifie
     // Deux matchs sur la même chaîne (programmes qui se chevauchent) : clés départagées, jamais de plantage.
     val shown = androidx.compose.runtime.remember(live) { live.take(HOME_MAX) }
     val keys = com.ultratv.tv.nativeapp.ui.common.rememberUniqueKeys(shown) { "h${it.channel.id}" }
-    Column(verticalArrangement = Arrangement.spacedBy(14.design)) {
-        Text(D.sportHomeRow, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(verticalArrangement = Arrangement.spacedBy(18.design)) {
+        Text(D.sportHomeRow, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 34.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         LazyRow(rowModifier, horizontalArrangement = Arrangement.spacedBy(18.design), contentPadding = contentPadding) {
             items(shown.size, key = { keys[it] }, contentType = { "sport" }) { i -> val e = shown[i]; SportLiveCard(e, clock, 408.design) { onPlayChannel(e.channel) } }
             item(key = "see-all", contentType = "see-all") {
-                FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(24.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 0.dp, modifier = Modifier.width(220.design).height(250.designT)) { f ->
+                FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(24.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(220.design).height(250.designT)) { f ->
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Text(D.seeAll, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.width(10.design))

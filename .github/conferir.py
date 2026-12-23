@@ -10,7 +10,10 @@ for f in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
             print("FALHA|" + case.get("classname").split(".")[-1] + "." + case.get("name"))
             print("\n".join("  " + l[:300] for l in text.splitlines()[:60]))
 
-for f in sorted(glob.glob("app/build/outputs/**/*pt*.png", recursive=True)):
+MOSTRAR = re.compile(r"-tv-pt|^guide-tv-fr|^sport-hub-(match|standings)\.")
+for f in sorted(glob.glob("app/build/outputs/**/*.png", recursive=True)):
+    if not MOSTRAR.search(os.path.basename(f)):
+        continue
     im = Image.open(f).convert("RGB").resize((1280, 720), Image.LANCZOS)
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=80)
     data = base64.b64encode(buf.getvalue()).decode()
