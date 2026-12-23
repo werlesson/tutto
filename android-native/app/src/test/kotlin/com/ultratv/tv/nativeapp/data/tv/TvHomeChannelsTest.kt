@@ -183,11 +183,11 @@ class TvHomeChannelsTest {
     @Test fun programmes_identifiants_stables_et_liens_existants() {
         val v = TvChannelPlan.vodProgram("TOP10", vod("9", "ok"))
         assertEquals("TOP10:MOVIE:1:9", v.internalId)
-        assertEquals("ultratv://moviedetail/1/9", v.link)
+        assertEquals("tutto://moviedetail/1/9", v.link)
         val s = TvChannelPlan.vodProgram("MYLIST", vod("8", "ok", kind = NewsChannelPlan.Kind.SERIES))
-        assertEquals("ultratv://series/1/8", s.link)
+        assertEquals("tutto://series/1/8", s.link)
         val c = TvChannelPlan.channelProgram("CAT", ch("7"), "banner")
-        assertEquals("ultratv://live/1/7", c.link)
+        assertEquals("tutto://live/1/7", c.link)
         assertEquals("banner", c.image)
         assertTrue(c.live)
         // Identifiants des chaînes historiques inchangés.

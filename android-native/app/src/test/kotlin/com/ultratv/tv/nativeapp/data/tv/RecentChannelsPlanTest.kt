@@ -29,7 +29,7 @@ class RecentChannelsPlanTest {
     @Test fun identifiants_distincts_des_favoris_et_lien_de_lecture() {
         val c = ch(5)
         assertEquals("RECENT:LIVE:2:r5", RecentChannelsPlan.internalId(c))
-        assertEquals("ultratv://live/2/r5", RecentChannelsPlan.deepLink(c))
+        assertEquals("tutto://live/2/r5", RecentChannelsPlan.deepLink(c))
         assertNotEquals(FavoritesChannelPlan.signature(listOf(c)), RecentChannelsPlan.signature(listOf(c)))
     }
 

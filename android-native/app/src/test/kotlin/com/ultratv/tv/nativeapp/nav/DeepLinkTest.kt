@@ -18,7 +18,7 @@ class DeepLinkTest {
     @Test fun fiche_film_et_serie_sont_distinguees_de_la_lecture() {
         assertEquals(DeepLink.OpenMovie(2, "a/b 1"), DeepLink.parse(DeepLink.movieDetail(2, "a/b 1")))
         assertEquals(DeepLink.OpenSeries(2, "7"), DeepLink.parse(DeepLink.series(2, "7")))
-        assertNull(DeepLink.parse("ultratv://moviedetail/x/1"))
+        assertNull(DeepLink.parse("tutto://moviedetail/x/1"))
     }
 
     @Test fun recherche_decode_la_requete() {
@@ -28,10 +28,10 @@ class DeepLinkTest {
     @Test fun lien_invalide_ou_etranger_renvoie_null() {
         assertNull(DeepLink.parse(null))
         assertNull(DeepLink.parse("https://exemple.test/live/1/2"))
-        assertNull(DeepLink.parse("ultratv://live/abc/2"))
-        assertNull(DeepLink.parse("ultratv://live/1"))
-        assertNull(DeepLink.parse("ultratv://search?q="))
-        assertNull(DeepLink.parse("ultratv://inconnu/1/2"))
+        assertNull(DeepLink.parse("tutto://live/abc/2"))
+        assertNull(DeepLink.parse("tutto://live/1"))
+        assertNull(DeepLink.parse("tutto://search?q="))
+        assertNull(DeepLink.parse("tutto://inconnu/1/2"))
     }
 }
 

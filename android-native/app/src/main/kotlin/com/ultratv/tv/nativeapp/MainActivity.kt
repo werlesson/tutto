@@ -85,7 +85,7 @@ object StartupNav {
     val pending = MutableStateFlow<Pending?>(null)
     /** Route à ouvrir une fois l'application affichée (ex. « Regarder le direct » depuis le chargement). */
     val pendingRoute = MutableStateFlow<String?>(null)
-    /** Catégorie du direct demandée par lien (`ultratv://live?category=…`) : consommée une fois par l'écran Direct. */
+    /** Catégorie du direct demandée par lien (`tutto://live?category=…`) : consommée une fois par l'écran Direct. */
     val liveCategory = MutableStateFlow<String?>(null)
     /** Écran d'ouverture déjà décidé : avant, l'accueil affiché au démarrage aurait écrasé le « Dernier écran » mémorisé. */
     val startupDecided = MutableStateFlow(false)
@@ -287,9 +287,9 @@ class MainActivity : ComponentActivity() {
         handleDeepLink(intent)
     }
 
-    /** Lien profond `ultratv://…` (notification de rappel, Google TV) : résolu dans le catalogue local. */
+    /** Lien profond `tutto://…` (notification de rappel, Google TV) : résolu dans le catalogue local. */
     private fun handleDeepLink(intent: android.content.Intent?) {
-        // Recherche vocale : ACTION_SEARCH + requête ; sinon lien profond ultratv://… (VIEW).
+        // Recherche vocale : ACTION_SEARCH + requête ; sinon lien profond tutto://… (VIEW).
         val voiceQuery = if (intent?.action == android.content.Intent.ACTION_SEARCH) intent.getStringExtra(android.app.SearchManager.QUERY)?.trim()?.takeIf { it.isNotEmpty() } else null
         val link = voiceQuery?.let { com.ultratv.tv.nativeapp.nav.DeepLink.Search(it) }
             ?: com.ultratv.tv.nativeapp.nav.DeepLink.resolve(intent?.data?.toString()) ?: return

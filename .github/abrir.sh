@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Instala o APK em um Android simulado, abre pelo atalho da TV e mostra no log o que aconteceu (foto e erro).
-# Uso: abrir.sh <apk> <nome>
+# Uso: abrir.sh <apk> <nome> [outro apk que já estava instalado]
 P=app.tutto.tv; F="$1"; N="$2"; TV=android.intent.category.LEANBACK_LAUNCHER
 echo "== Android $(adb shell getprop ro.build.version.release | tr -d '\r') · ABIs $(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
-adb install -r "$F" || exit 1
+[ -n "$3" ] && { echo "== antes: $3"; adb install -r "$3"; }
+adb install -r "$F" || { echo "RESULTADO|$N|não instalou"; exit 1; }
 echo "== atalhos registrados"
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c $TV $P
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $P

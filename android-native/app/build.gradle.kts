@@ -30,7 +30,9 @@ val appVersionCode: Int = run {
     val parts = appVersionName.split(".").map { it.trim().toInt() }
     require(parts.size >= 3) { "VERSION must be x.y.z, got '$appVersionName'" }
     val rc = appRcNumber?.also { require(it in 1..98) { "RC number must be 1..98, got $it" } }
-    parts[0] * 1_000_000 + parts[1] * 10_000 + parts[2] * 100 + (rc ?: 99)
+    // Tutto+ : numeração própria a partir de 1.0.0. O milhão a mais mantém o código acima do 1.3.86 herdado do Ultra TV
+    // (o Android só instala por cima com código igual ou maior).
+    1_000_000 + parts[0] * 1_000_000 + parts[1] * 10_000 + parts[2] * 100 + (rc ?: 99)
 }
 
 val localProps = Properties().apply {

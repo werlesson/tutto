@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Catégorie demandée par lien `ultratv://live?category=…` : jamais une catégorie verrouillée, vide ou inexistante. */
+/** Catégorie demandée par lien `tutto://live?category=…` : jamais une catégorie verrouillée, vide ou inexistante. */
 class RequestedCategoryTest {
     private val cats = listOf(
         DirectCategory(CATEGORY_FAVORITES, null, 3), DirectCategory(CATEGORY_ALL, null, 30),

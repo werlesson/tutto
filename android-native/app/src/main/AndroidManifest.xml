@@ -92,12 +92,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!-- Liens profonds ultratv:// (rappels, Google TV) : résolus dans le catalogue local. -->
+            <!-- Liens profonds tutto:// (rappels, Google TV) : résolus dans le catalogue local. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="ultratv" />
+                <data android:scheme="tutto" />
             </intent-filter>
             <!-- Recherche vocale (Assistant) : ouvre l'écran Recherche avec la requête. -->
             <intent-filter>
@@ -172,7 +172,7 @@
         <!-- Recherche globale Android TV : suggestions (lecture seule, réservée au système de recherche). -->
         <provider
             android:name="com.ultratv.tv.nativeapp.data.tv.SearchSuggestionsProvider"
-            android:authorities="com.ultratv.tv.nativeapp.search"
+            android:authorities="${applicationId}.search"
             android:exported="true"
             android:readPermission="android.permission.GLOBAL_SEARCH" />
 

@@ -47,6 +47,13 @@ jobs:
             grep -qi "e474a489ca20eea796b660abed45cb51ec32c8d47c80f45490697f957692eb95" /tmp/assinatura.txt || { echo "::error::$f saiu com outra chave."; exit 1; }
           done
 
+      # Dois apps com o mesmo provedor não convivem: o Android recusa a instalação (aconteceu com o Ultra TV na mesma TV).
+      - name: Conferir que nada repete o Ultra TV
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$aapt2" dump xmltree --file AndroidManifest.xml app/build/outputs/apk/release/app-armeabi-v7a-release.apk | grep -oE 'authorities[^"]*"[^"]+"' | grep -oE '"[^"]+"' | tr -d '"' | sort -u | tee /tmp/provedores.txt
+          if grep -vE '^(app\.tutto\.tv\.|android\.media\.tv$)' /tmp/provedores.txt; then echo "::error::Provedor sem o nome do Tutto+."; exit 1; fi
+
       # Releases do próprio repositório: não usa o espaço de artefatos do Actions.
       - name: Publicar em Releases
         env:

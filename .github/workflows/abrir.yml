@@ -25,6 +25,8 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install --quiet --break-system-packages pillow
           curl -sSfL -o tutto.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/TuttoPlus-Firestick-armeabi-v7a.apk"
+          # Como na TV do dono: o Ultra TV original já instalado.
+          curl -sSfL -o ultra.apk "https://github.com/vantaflow/ultra-tv/releases/latest/download/UltraTV-android7.apk"
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -34,7 +36,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash .github/abrir.sh tutto.apk android-${{ matrix.api }}
+          script: bash .github/abrir.sh tutto.apk android-${{ matrix.api }} ultra.apk
 
   android7:
     runs-on: ubuntu-latest

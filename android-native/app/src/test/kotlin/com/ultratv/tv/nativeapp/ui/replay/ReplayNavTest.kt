@@ -60,13 +60,13 @@ class ReplayNavTest {
     // ───────────── Lien profond et dernier écran ─────────────
 
     @Test fun lienProfond_replay() {
-        assertEquals(DeepLink.OpenSection(Routes.REPLAY), DeepLink.parse("ultratv://replay"))
-        assertEquals(DeepLink.OpenSection(Routes.REPLAY), DeepLink.resolve("ultratv://replay/"))
+        assertEquals(DeepLink.OpenSection(Routes.REPLAY), DeepLink.parse("tutto://replay"))
+        assertEquals(DeepLink.OpenSection(Routes.REPLAY), DeepLink.resolve("tutto://replay/"))
         assertEquals(DeepLink.OpenSection(Routes.REPLAY), DeepLink.parse(DeepLink.section(Routes.REPLAY)))
         assertTrue(DeepLink.isSectionRoute(Routes.REPLAY))
         // Inconnu : toujours l'accueil.
-        assertEquals(DeepLink.OpenSection(Routes.HOME), DeepLink.resolve("ultratv://replays"))
-        assertEquals(DeepLink.OpenSection(Routes.HOME), DeepLink.resolve("ultratv://replay/1"))
+        assertEquals(DeepLink.OpenSection(Routes.HOME), DeepLink.resolve("tutto://replays"))
+        assertEquals(DeepLink.OpenSection(Routes.HOME), DeepLink.resolve("tutto://replay/1"))
     }
 
     @Test fun dernierEcran_memoriseLeReplay() = assertEquals(Routes.REPLAY, rememberableScreen(Routes.REPLAY))

@@ -5,15 +5,15 @@ import java.net.URLEncoder
 
 /**
  * Liens profonds de l'application (rappels, Google TV : Watch Next, chaîne Favoris, recherche vocale).
- *   ultratv://live/{providerId}/{remoteId}      lecture d'une chaîne
- *   ultratv://movie/{providerId}/{remoteId}     lecture d'un film
- *   ultratv://episode/{providerId}/{remoteId}   lecture d'un épisode
- *   ultratv://series/{providerId}/{remoteId}    fiche d'une série
- *   ultratv://moviedetail/{providerId}/{remoteId} fiche d'un film (sans lancer la lecture)
- *   ultratv://search?q=…                        écran Recherche
- *   ultratv://home|live|guide|movies|series|replay rubrique (launcher Kairo) ; ultratv://live?category=… ouvre le direct
+ *   tutto://live/{providerId}/{remoteId}      lecture d'une chaîne
+ *   tutto://movie/{providerId}/{remoteId}     lecture d'un film
+ *   tutto://episode/{providerId}/{remoteId}   lecture d'un épisode
+ *   tutto://series/{providerId}/{remoteId}    fiche d'une série
+ *   tutto://moviedetail/{providerId}/{remoteId} fiche d'un film (sans lancer la lecture)
+ *   tutto://search?q=…                        écran Recherche
+ *   tutto://home|live|guide|movies|series|replay rubrique (launcher Kairo) ; tutto://live?category=… ouvre le direct
  *                                               sur cette catégorie si elle existe (et n'est ni masquée ni verrouillée)
- * Un lien `ultratv:` inconnu ou mal formé ouvre l'accueil ([resolve]), jamais un écran vide.
+ * Un lien `tutto:` inconnu ou mal formé ouvre l'accueil ([resolve]), jamais un écran vide.
  * Les identifiants distants sont encodés (ils peuvent contenir « / », espaces…). Un lien ne désigne
  * jamais une URL de flux : il est résolu dans le catalogue local de l'utilisateur.
  */
@@ -28,7 +28,7 @@ sealed interface DeepLink {
     data class OpenSection(val route: String, val category: String? = null) : DeepLink
 
     companion object {
-        const val SCHEME = "ultratv"
+        const val SCHEME = "tutto"
 
         /** Rubriques ouvrables par lien : hôte du lien = route de navigation. */
         val SECTIONS = setOf(Routes.HOME, Routes.LIVE, Routes.GUIDE, Routes.MOVIES, Routes.SERIES, Routes.REPLAY)

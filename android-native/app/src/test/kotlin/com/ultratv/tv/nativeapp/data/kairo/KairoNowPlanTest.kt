@@ -49,7 +49,7 @@ class KairoNowPlanTest {
         assertEquals("https://logos.example/7.png", r.logo)
         assertEquals("Le journal", r.nowTitle); assertEquals(1_000L, r.nowStartMs); assertEquals(2_000L, r.nowEndMs); assertEquals("", r.nowImage)
         assertEquals("Météo", r.nextTitle); assertEquals(2_000L, r.nextStartMs); assertEquals(2_500L, r.nextEndMs)
-        assertEquals("ultratv://live/3/r7", r.deepLink); assertEquals(0, r.locked)
+        assertEquals("tutto://live/3/r7", r.deepLink); assertEquals(0, r.locked)
         assertEquals(KairoNowPlan.COLUMNS.size, r.values().size)
         assertFalse(r.values().any { it is String && it.contains("résumé") })
     }

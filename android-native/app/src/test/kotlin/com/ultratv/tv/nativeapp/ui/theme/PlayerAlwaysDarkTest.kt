@@ -13,7 +13,7 @@ class PlayerAlwaysDarkTest {
     }
 
     @Test fun isPlayerShown_lienProfondEmpileUnSecondLecteur_restePresentJusquAuDernier() {
-        // Lien profond ultratv://live/… alors qu'un lecteur est déjà affiché : deux lecteurs coexistent.
+        // Lien profond tutto://live/… alors qu'un lecteur est déjà affiché : deux lecteurs coexistent.
         assertTrue(isPlayerShown(listOf(Routes.HOME, Routes.PLAYER, Routes.PLAYER)))
         // L'ancien sort : le nouveau reste, donc toujours sombre (un compteur se désynchronisait ici).
         assertTrue(isPlayerShown(listOf(Routes.HOME, Routes.PLAYER)))

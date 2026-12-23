@@ -285,7 +285,7 @@ class LiveViewModel @Inject constructor(
         viewModelScope.launch { allInvalidations.collect { allSource?.invalidate() } }
         viewModelScope.launch { visibleIds.debounce(120).collect { loadNowNext(it) } }
         viewModelScope.launch { while (true) { delay(60_000); loadNowNext(visibleIds.value) } }
-        // Lien `ultratv://live?category=…` (Kairo) : catégorie appliquée une fois les catégories connues, sinon ignorée.
+        // Lien `tutto://live?category=…` (Kairo) : catégorie appliquée une fois les catégories connues, sinon ignorée.
         viewModelScope.launch {
             combine(com.ultratv.tv.nativeapp.StartupNav.liveCategory, categories) { req, cats -> req to cats }
                 .collect { (req, cats) ->

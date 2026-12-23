@@ -19,7 +19,7 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * Suggestions de la recherche globale Android TV (« Hey Google, cherche … » / barre de recherche du lanceur).
- * Lecture seule ; chaque suggestion porte un lien profond `ultratv://…` résolu dans le catalogue local.
+ * Lecture seule ; chaque suggestion porte un lien profond `tutto://…` résolu dans le catalogue local.
  */
 class SearchSuggestionsProvider : ContentProvider() {
     @EntryPoint

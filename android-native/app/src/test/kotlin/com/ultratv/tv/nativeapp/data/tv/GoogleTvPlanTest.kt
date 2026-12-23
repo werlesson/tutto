@@ -48,8 +48,8 @@ class WatchNextPlanTest {
     }
 
     @Test fun deepLink_filmEtEpisode() {
-        assertTrue(WatchNextPlan.deepLink(h()).startsWith("ultratv://movie/1/"))
-        assertTrue(WatchNextPlan.deepLink(h("EPISODE")).startsWith("ultratv://episode/1/"))
+        assertTrue(WatchNextPlan.deepLink(h()).startsWith("tutto://movie/1/"))
+        assertTrue(WatchNextPlan.deepLink(h("EPISODE")).startsWith("tutto://episode/1/"))
     }
 }
 
@@ -66,5 +66,5 @@ class FavoritesChannelPlanTest {
         assertEquals(FavoritesChannelPlan.signature(listOf(c("1"))), FavoritesChannelPlan.signature(listOf(c("1"))))
     }
 
-    @Test fun deepLink_versLaChaine() = assertEquals("ultratv://live/1/7", FavoritesChannelPlan.deepLink(c("7")))
+    @Test fun deepLink_versLaChaine() = assertEquals("tutto://live/1/7", FavoritesChannelPlan.deepLink(c("7")))
 }
