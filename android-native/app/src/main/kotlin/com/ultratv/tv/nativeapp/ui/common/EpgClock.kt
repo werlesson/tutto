@@ -33,7 +33,10 @@ object EpgClock {
         ampmCache = code to v
         return v
     }
-    fun use24(): Boolean = TimeFormatPref.parse(timeFormat).use24(system24)
+    /** Automático: segue o aparelho, menos em português, onde a hora é sempre 24 h (o Fire TV pode vir em 12 h). */
+    fun use24(): Boolean = TimeFormatPref.parse(timeFormat).use24(system24 || portuguese())
+    private fun portuguese(): Boolean =
+        (if (langCode == "system" || langCode.isBlank()) Locale.getDefault().language else langCode).startsWith("pt", ignoreCase = true)
 
     /** Fuseau choisi dans les réglages ("" = système). Lu à chaque formatage : un changement s'applique tout de suite. */
     @Volatile var zoneId: String = ""

@@ -28,4 +28,15 @@ class GuideDaysTest {
         assertEquals(0, GuideDays.valid(-4, -1))
         assertEquals(2, GuideDays.valid(2, -1))
     }
+
+    /** A pastilha da hora atual some com o horário que ficaria embaixo dela, e só com ele. */
+    @Test fun pastilhaDaHora_escondeSoOHorarioCoberto() {
+        val w = 1_800_000L * 1000
+        fun hidden(min: Int, use24: Boolean = true) = (0 until 6).filter { slotUnderNowPill(w + min * 60_000L, w, it, use24) }
+        org.junit.Assert.assertEquals(listOf(1), hidden(31))
+        org.junit.Assert.assertEquals(listOf(1), hidden(24))
+        org.junit.Assert.assertEquals(emptyList<Int>(), hidden(50))
+        org.junit.Assert.assertEquals(listOf(1), hidden(50, use24 = false))
+        org.junit.Assert.assertEquals(emptyList<Int>(), hidden(-5))
+    }
 }

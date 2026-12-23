@@ -92,7 +92,7 @@ fun GuideAddressDialog(
     ) {
         FormField(
             D.guideAddressLabel, url, { url = it; failure = null }, keyboardType = KeyboardType.Uri,
-            placeholder = "https://hote.tld/guide.xml.gz", autoFocus = true, last = true, required = !perSource,
+            placeholder = "https://servidor/guia.xml.gz", autoFocus = true, last = true, required = !perSource,
             error = shapeError, testTag = "field-guide-url",
         )
         if (perSource) PrefRow(D.sourceGuideModeLabel, D.sourceGuideMode(mode), hint = D.sourceGuideModeHint(mode)) {

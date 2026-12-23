@@ -76,6 +76,14 @@ class ClockFormatTest {
         assertEquals("4:30 PM", EpgClock.wall(at1630Utc))
     }
 
+    @Test fun epgClock_automaticoEmPortugues_eSempre24h() {
+        EpgClock.zoneId = "UTC"; EpgClock.system24 = false; EpgClock.langCode = "pt-BR"
+        assertEquals("16:30", EpgClock.wall(at1630Utc))
+        // A escolha da pessoa continua valendo.
+        EpgClock.timeFormat = "12"
+        assertTrue(EpgClock.wall(at1630Utc).startsWith("4:30"))
+    }
+
     @Test fun epgClock_reglageExplicite_l_emporteSurLeSysteme() {
         EpgClock.zoneId = "UTC"; EpgClock.system24 = true; EpgClock.langCode = "en"
         EpgClock.timeFormat = "12"

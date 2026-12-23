@@ -69,6 +69,7 @@ class LiveLookTest {
     @Test fun aoVivo_direitaChegaNoGuia() {
         I18n.init(ApplicationProvider.getApplicationContext())
         val lang = AppLang.PortugueseBr
+        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
         var guide = false
         val first = FocusRequester()
         val channels = listOf(

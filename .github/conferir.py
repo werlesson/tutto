@@ -10,7 +10,7 @@ for f in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
             print("FALHA|" + case.get("classname").split(".")[-1] + "." + case.get("name"))
             print("\n".join("  " + l[:300] for l in text.splitlines()[:60]))
 
-MOSTRAR = re.compile(r"-tv-pt|^guide-tv-fr|^sport-hub-(match|standings)\.")
+MOSTRAR = re.compile(r"-tv-pt|^guide-tv-fr\.|^sport-hub-(match|standings)\.")
 for f in sorted(glob.glob("app/build/outputs/**/*.png", recursive=True)):
     if not MOSTRAR.search(os.path.basename(f)):
         continue

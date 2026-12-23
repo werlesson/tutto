@@ -65,11 +65,13 @@ import java.util.Calendar
 class GuideRenderTest {
     /** Langue de l'interface du rendu (variantes anglaises pour le README et le site en anglais). */
     private var lang: AppLang = AppLang.French
+    private var nameCol = 260
+    private var onChannels: (() -> Unit)? = null
     @get:Rule val rule = createComposeRule()
 
     private val outDir = File("build/outputs/ui-v2").also { it.mkdirs() }
 
-    @After fun resetTheme() { Ux.themeLight = false }
+    @After fun resetTheme() { Ux.themeLight = false; com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "system" }
 
     private fun at(h: Int, m: Int): Long = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -122,7 +124,7 @@ class GuideRenderTest {
                         GuideTvContent(
                             channelCount = chans.size, channelAt = { chans[it] }, peekAt = { chans[it] }, itemKey = { chans[it].id },
                             progsFor = { programmes[it].orEmpty() }, windowStart = windowStart, day = 0, D = D, clock = clock,
-                            groups = groups, group = "c3", guideLoad = GuideLoad.Idle, nameColPx = 260,
+                            groups = groups, group = "c3", guideLoad = GuideLoad.Idle, nameColPx = nameCol, onGoChannels = onChannels,
                             groupName = { g ->
                                 when (g.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> g.name.orEmpty() }
                             },
@@ -154,6 +156,13 @@ class GuideRenderTest {
     }
 
     @Test fun capture_tv_fr_sombre() { render(light = false, file = "guide-tv-fr.png") }
+
+    /** Guia como na TV: em português, com a troca Canais | Guia e a coluna de nomes na largura padrão. */
+    @Test fun capture_tv_pt() {
+        lang = AppLang.PortugueseBr; nameCol = com.ultratv.tv.nativeapp.ui.common.GuideNameWidth.NORMAL.tvPx; onChannels = {}
+        com.ultratv.tv.nativeapp.ui.common.EpgClock.langCode = "pt-BR"
+        render(light = false, file = "guia-tv-pt.png")
+    }
 
     @Test fun capture_tv_fr_clair() { render(light = true, file = "guide-tv-fr-light.png") }
 

@@ -73,9 +73,9 @@ fun ManualChannelDialog(
         submitLabel = M.save,
     ) {
         FormField(M.name, name, { name = it }, autoFocus = true, required = true, testTag = "field-name")
-        FormField(M.url, url, { url = it }, keyboardType = KeyboardType.Uri, placeholder = "http://hote.tld/flux.m3u8", required = true,
+        FormField(M.url, url, { url = it }, keyboardType = KeyboardType.Uri, placeholder = "http://servidor/canal.m3u8", required = true,
             error = if (urlOk) null else M.badUrl, testTag = "field-url")
-        FormField(M.logo, logo, { logo = it }, keyboardType = KeyboardType.Uri, placeholder = "https://hote.tld/logo.png",
+        FormField(M.logo, logo, { logo = it }, keyboardType = KeyboardType.Uri, placeholder = "https://servidor/logo.png",
             error = if (logoOk) null else M.badUrl, testTag = "field-logo")
         FormField(M.epg, epg, { epg = it }, testTag = "field-epg")
         // Sélecteur de catégorie : OK passe à la suivante (boucle), un seul élément focalisable.

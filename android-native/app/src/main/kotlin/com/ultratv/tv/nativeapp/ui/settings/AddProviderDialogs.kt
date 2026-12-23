@@ -482,7 +482,7 @@ fun XtreamDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.r
         // Ordre de la maquette : nom (facultatif), serveur, identifiant, mot de passe. Le focus initial est sur le serveur.
         FormField(S.fieldNameOptional, name, { name = it }, placeholder = D.formNamePh, testTag = "field-name")
         FormField(S.fieldServerUrl, url, { url = it }, keyboardType = KeyboardType.Uri,
-            placeholder = "http://serveur:port", autoFocus = true, required = true,
+            placeholder = "http://servidor:porta", autoFocus = true, required = true,
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
         FormField(S.fieldUsername, user, { user = it }, required = true, placeholder = S.fieldUsername, testTag = "field-user")
         FormField(S.fieldPassword, pass, { pass = it }, password = true, last = true, required = true, placeholder = "••••••••", testTag = "field-pass")
@@ -508,7 +508,7 @@ fun M3uDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.repo
     ) {
         FormField(S.fieldNameOptional, name, { name = it }, placeholder = D.formNamePh, testTag = "field-name")
         FormField(S.fieldPlaylistUrl, url, { url = it }, keyboardType = KeyboardType.Uri,
-            placeholder = "https://hote.tld/liste.m3u", autoFocus = true, last = true, required = true,
+            placeholder = "https://servidor/lista.m3u", autoFocus = true, last = true, required = true,
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
         if (recognized) Text(D.xtreamRecognized, fontFamily = Manrope, fontSize = 22.spx, color = Ux.Text3, maxLines = 2, modifier = Modifier.testTag("xtream-recognized"))
     }
@@ -576,7 +576,7 @@ fun StalkerDialog(onDismiss: () -> Unit, busy: Boolean = false, onBack: (() -> U
     ) {
         FormField(S.fieldNameOptional, name, { name = it }, placeholder = D.formNamePh, testTag = "field-name")
         FormField(D.fieldPortalUrl, url, { url = it }, keyboardType = KeyboardType.Uri,
-            placeholder = "http://portail:8080/c/", autoFocus = true, required = true,
+            placeholder = "http://portal:8080/c/", autoFocus = true, required = true,
             error = if (urlOk) null else S.wiz.invalidUrl, testTag = "field-url")
         FormField(D.fieldMac, mac, { mac = macDigits(it) }, keyboardType = KeyboardType.Ascii,
             placeholder = "00:1A:79:XX:XX:XX", required = true, visual = MacVisualTransformation, testTag = "field-mac")

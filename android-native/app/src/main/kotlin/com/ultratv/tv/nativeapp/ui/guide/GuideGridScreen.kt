@@ -583,14 +583,14 @@ internal fun ProgramInfo(
         val head = (if (isNow) "${D.nowBadge} · " else "") + "${ch.title} · ${EpgClock.range(p.startMs, p.endMs)}"
         Column(Modifier.weight(1f, fill = false).clipToBounds(), verticalArrangement = Arrangement.spacedBy(12.design)) {
             Text(
-                head.uppercase(), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 17.spx, letterSpacing = 0.75.sp,
+                head.uppercase(), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, letterSpacing = 0.5.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             )
-            Text(p.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 52.spx, lineHeight = 58.spx, letterSpacing = (-1).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 48.spx, lineHeight = 54.spx, letterSpacing = (-1).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isNow) Row(Modifier.widthIn(max = 900.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(p.startMs, p.endMs, clock, heightDp = 4f) }
-                Text(D.minutesRemaining(com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(p.endMs, nowMs)), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 20.spx, maxLines = 1, softWrap = false)
+                Text(D.minutesRemaining(com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(p.endMs, nowMs)), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
             }
             // La description prend la place qui reste : deux lignes si elles tiennent, une sinon, et rien plutôt que coupée.
             p.description?.takeIf { it.isNotBlank() }?.let { desc -> FittingDescription(desc, Modifier.weight(1f, fill = false)) }
@@ -599,7 +599,7 @@ internal fun ProgramInfo(
         val acts = programActionState(p, null, nowMs)
         ProgramButtons(sel, acts.remindEnabled, acts.recordEnabled, D, onWatch, onRemind, onRecord)
         // Des programmes sont déjà là mais le guide continue d'arriver : progression visible, jamais muette.
-        if (progressLine != null) Text(progressLine, color = Ux.AccentInk, fontFamily = Manrope, fontSize = 16.spx, maxLines = 1)
+        if (progressLine != null) Text(progressLine, color = Ux.AccentInk, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1)
     }
     }
 }
@@ -614,8 +614,8 @@ private fun FittingDescription(desc: String, modifier: Modifier = Modifier) {
     val width = Modifier.widthIn(max = 900.design)
     androidx.compose.ui.layout.Layout(
         content = {
-            Text(desc, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = width)
-            Text(desc, color = Ux.Text2, fontFamily = Manrope, fontSize = 22.spx, lineHeight = 32.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = width)
+            Text(desc, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 33.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = width)
+            Text(desc, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 33.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = width)
         },
         // Un seul nœud d'accessibilité (le texte complet) quelle que soit la variante posée.
         modifier = modifier.descriptionSemantics(desc),
@@ -644,9 +644,9 @@ private fun ProgramButtons(
 ) {
     ProbeButtons()
     Row(Modifier.padding(top = 6.design), horizontalArrangement = Arrangement.spacedBy(12.design)) {
-        com.ultratv.tv.nativeapp.ui.design.PillButton(D.watch, onClick = { sel.value?.let { (ch, _) -> onWatch(ch) } }, heightPx = 56, hPadPx = 26, fontPx = 19, weight = FontWeight.Bold, bg = Ux.Accent)
-        if (remind) com.ultratv.tv.nativeapp.ui.design.PillButton(D.sportRemind, onClick = { sel.value?.let { (ch, p) -> onRemind(ch, p) } }, heightPx = 56, hPadPx = 26, fontPx = 19)
-        if (record) com.ultratv.tv.nativeapp.ui.design.PillButton(D.pRecord, onClick = { sel.value?.let { (ch, p) -> onRecord(ch, p) } }, heightPx = 56, hPadPx = 26, fontPx = 19)
+        com.ultratv.tv.nativeapp.ui.design.PillButton(D.watch, onClick = { sel.value?.let { (ch, _) -> onWatch(ch) } }, heightPx = 56, hPadPx = 26, fontPx = 24, weight = FontWeight.Bold, bg = Ux.Accent)
+        if (remind) com.ultratv.tv.nativeapp.ui.design.PillButton(D.sportRemind, onClick = { sel.value?.let { (ch, p) -> onRemind(ch, p) } }, heightPx = 56, hPadPx = 26, fontPx = 24)
+        if (record) com.ultratv.tv.nativeapp.ui.design.PillButton(D.pRecord, onClick = { sel.value?.let { (ch, p) -> onRecord(ch, p) } }, heightPx = 56, hPadPx = 26, fontPx = 24)
     }
 }
 
@@ -660,15 +660,22 @@ internal fun rememberFocusedChannel(sel: androidx.compose.runtime.State<Pair<Cha
     return remember(sel) { androidx.compose.runtime.derivedStateOf { sel.value?.first ?: fb.value } }
 }
 
+/** A pastilha da hora atual fica na linha dos horários: o horário que ela cobriria ([i], de meia em meia hora) some. */
+internal fun slotUnderNowPill(nowMs: Long, windowStart: Long, i: Int, use24: Boolean): Boolean {
+    val frac = com.ultratv.tv.nativeapp.ui.common.EpgProgress.nowLineFraction(nowMs, windowStart, GUIDE_WINDOW_MS) ?: return false
+    val d = frac * 6 - i
+    return if (use24) d > -0.27f && d < 0.55f else d > -0.36f && d < 0.85f
+}
+
 /** Pastille « maintenant » au-dessus de la ligne d'accent : l'heure courante, seulement si elle est dans la fenêtre. */
 @Composable
 private fun NowPill(clock: androidx.compose.runtime.State<Long>, windowStart: Long, nameCol: Dp, gridW: Dp) {
     val frac = com.ultratv.tv.nativeapp.ui.common.EpgProgress.nowLineFraction(clock.value, windowStart, GUIDE_WINDOW_MS) ?: return
     Text(
-        EpgClock.wall(clock.value), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.spx, maxLines = 1, softWrap = false,
+        EpgClock.wall(clock.value), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false,
         modifier = Modifier
-            .offset { androidx.compose.ui.unit.IntOffset((nameCol + gridW * frac - 30.design).roundToPx(), -(66.design).roundToPx()) }
-            .clip(RoundedCornerShape(50)).background(Ux.Accent).padding(horizontal = 10.design, vertical = 4.design),
+            .offset { androidx.compose.ui.unit.IntOffset((nameCol + gridW * frac - (if (EpgClock.use24()) 43 else 60).design).roundToPx(), -(45.design).roundToPx()) }
+            .clip(RoundedCornerShape(50)).background(Ux.Accent).padding(horizontal = 10.design, vertical = 2.design),
     )
 }
 
@@ -918,8 +925,8 @@ private fun GuideCellTexts(content: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(content, Modifier.fillMaxSize()) { ms, c ->
         val W = c.maxWidth; val H = c.maxHeight
         if (W < 45.dp.roundToPx() || ms.isEmpty()) return@Layout layout(W, H) {}
-        val all = W >= 100.dp.roundToPx()
-        val padH = (if (all) 18 else 10).design.roundToPx(); val padV = 12.design.roundToPx(); val gap = 4.design.roundToPx()
+        val all = W >= (if (EpgClock.use24()) 100.dp else 130.dp).roundToPx()
+        val padH = (if (all) 18 else 10).design.roundToPx(); val padV = 8.design.roundToPx(); val gap = 2.design.roundToPx()
         val inner = androidx.compose.ui.unit.Constraints(0, maxOf(0, W - 2 * padH), 0, maxOf(0, H - 2 * padV))
         val pls = (if (all) ms else ms.take(1)).map { it.measure(inner) }.toMutableList()
         // Ce qui ne tient pas en hauteur tombe (l'horaire, puis le badge Replay) : le titre n'est jamais rogné.
@@ -932,7 +939,10 @@ private fun GuideCellTexts(content: @Composable () -> Unit) {
     }
 }
 
-/** Ligne de 84 px : colonne chaîne (logo fixe + nom) puis programmes positionnés par l'heure, 8 px d'écart. */
+/** Altura da linha do Guia na TV (maquete): título e horário a 24 px, legíveis do sofá, com a barra de progresso embaixo. */
+private const val GUIDE_ROW_PX = 100
+
+/** Linha de [GUIDE_ROW_PX] : colonne chaîne (logo fixe + nom) puis programmes positionnés par l'heure, 8 px d'écart. */
 @Composable
 private fun GuideRow(
     c: ChannelEntity, progs: List<EpgEntity>, windowStart: Long, window: androidx.compose.runtime.State<Long>, gridW: Dp, nameColPx: Int, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, clock: androidx.compose.runtime.State<Long>,
@@ -949,19 +959,19 @@ private fun GuideRow(
         androidx.compose.runtime.derivedStateOf { clock.value; val n = nowProvider(); progs.firstOrNull { it.startMs <= n && it.endMs > n }?.startMs ?: Long.MIN_VALUE }
     }
     val ended by remember(progs, nowProvider) { androidx.compose.runtime.derivedStateOf { clock.value; val n = nowProvider(); progs.count { it.endMs <= n } } }
-    Row(Modifier.fillMaxWidth().height(84.designT)) {
+    Row(Modifier.fillMaxWidth().height(GUIDE_ROW_PX.designT)) {
         // Cellule de la chaîne (maquette) : numéro, logo 48 et nom dans une carte arrondie, 8 px avant les programmes.
         Row(Modifier.width(nameColPx.design).fillMaxHeight().padding(end = 8.design).clip(RoundedCornerShape(18.design)).background(Ux.Card2).padding(horizontal = 14.design), verticalAlignment = Alignment.CenterVertically) {
             com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(c)?.let { n ->
-                Text(n.toString(), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 20.spx, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(40.design))
-                Spacer(Modifier.width(14.design))
+                Text(n.toString(), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.widthIn(min = 32.design))
+                Spacer(Modifier.width(12.design))
             }
             if (LocalChannelDisplay.current.showLogos) {
                 LogoBox(c.logo, c.title, Modifier.width(48.design).height(48.design), radius = 12, pad = 4, bg = Ux.Tile)
-                Spacer(Modifier.width(14.design))
+                Spacer(Modifier.width(12.design))
             }
             // Deux lignes au lieu d'un nom coupé.
-            Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, lineHeight = 22.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+            Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, lineHeight = 28.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
             // Variantes de qualité (« 13EME RUE » HD / SD) : un badge les distingue.
             val q = remember(c.id) { com.ultratv.tv.nativeapp.data.repo.TitleCleaner.clean(c.name, live = true).quality }
@@ -1042,9 +1052,9 @@ private fun GuideCell(
         // 90 et 200 px : titre seul) : la largeur qui change au bord de la fenêtre ne recompose pas la case.
         GuideCellTexts {
             // softWrap = false : un titre trop long sur une ligne coupée, sans quoi la cellule repoussait l'horaire hors du cadre.
-            Text(p.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+            Text(p.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 26.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             if (replay) Text(D.replayTag, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(6.design)).background(if (f) Ux.OnFocus2.copy(alpha = 0.25f) else Ux.Surface2).padding(horizontal = 8.design, vertical = 2.design))
-            Text(EpgClock.range(p.startMs, p.endMs), color = if (f) Ux.OnFocus2 else if (isNow) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = 15.spx, maxLines = 1, overflow = TextOverflow.Clip)
+            Text(EpgClock.range(p.startMs, p.endMs), color = if (f) Ux.OnFocus2 else if (isNow) Ux.AccentInk else Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
         }
         // Progression dans le programme en cours : fine barre en pied de case, dessinée depuis l'horloge partagée.
         if (isNow) com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(p.startMs, p.endMs, clock, Modifier.align(Alignment.BottomStart).padding(horizontal = 12.design, vertical = 8.design), heightDp = 2.5f, track = if (f) Color(0x33000000) else Ux.Surface)
@@ -1226,7 +1236,6 @@ internal fun GuideTvContent(
             DayChip(D.nowButton, selected = false) { onDay(0) }
             if (previewLabel != null) DayChip(previewLabel, selected = false, onClick = onPreviewSetting, modifier = Modifier.testTag("guide-preview-setting"))
             Box(Modifier.padding(horizontal = 8.design).width(2.design).height(32.design).background(Ux.Line))
-            Text(D.categoryLabel, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, softWrap = false)
             val chipsState = rememberLazyListState()
             LaunchedEffect(groups.size) {
                 val i = groups.indexOfFirst { it.id == group }
@@ -1250,7 +1259,8 @@ internal fun GuideTvContent(
                     Text(dayName(D, day), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1)
                 }
                 Row(Modifier.weight(1f)) {
-                    for (i in 0 until 6) Text(EpgClock.hm(shownWindow + i * SLOT_MS), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, modifier = Modifier.weight(1f), maxLines = 1)
+                    for (i in 0 until 6) Text(EpgClock.hm(shownWindow + i * SLOT_MS), color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1,
+                        modifier = Modifier.weight(1f).graphicsLayer { alpha = if (slotUnderNowPill(clock.value, shownWindow, i, EpgClock.use24())) 0f else 1f })
                 }
             }
 
@@ -1430,7 +1440,7 @@ internal fun GuideTvContent(
                                     nowProvider = nowProvider,
                                 )
                             }
-                        } else Spacer(Modifier.height(84.designT))
+                        } else Spacer(Modifier.height(GUIDE_ROW_PX.designT))
                     }
                 }
                 }
@@ -1460,8 +1470,8 @@ private fun GuideWindowEmpty(
     ) {
         Text(D.guideWindowEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = 24.spx, lineHeight = 33.spx, maxLines = 3)
         Row(horizontalArrangement = Arrangement.spacedBy(12.design)) {
-            com.ultratv.tv.nativeapp.ui.design.PillButton(D.guideBackToNow, onClick = onNow, heightPx = 56, hPadPx = 26, fontPx = 19, weight = FontWeight.Bold, bg = Ux.Accent, modifier = Modifier.focusRequester(nowAction))
-            if (showAll) com.ultratv.tv.nativeapp.ui.design.PillButton(D.guideAllChannels, onClick = onAll, heightPx = 56, hPadPx = 26, fontPx = 19)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(D.guideBackToNow, onClick = onNow, heightPx = 56, hPadPx = 26, fontPx = 24, weight = FontWeight.Bold, bg = Ux.Accent, modifier = Modifier.focusRequester(nowAction))
+            if (showAll) com.ultratv.tv.nativeapp.ui.design.PillButton(D.guideAllChannels, onClick = onAll, heightPx = 56, hPadPx = 26, fontPx = 24)
         }
     }
 }
@@ -1479,15 +1489,15 @@ private const val RESCUE_MAX_FRAMES = 90
 private fun GuideNoProgrammeRow(c: ChannelEntity, nameColPx: Int, D: com.ultratv.tv.nativeapp.i18n.DesignStrings) {
     val label = D.guideNoProgrammeDay
     Row(
-        Modifier.fillMaxWidth().height(40.designT).clearAndSetSemantics { contentDescription = "${c.title}, $label" },
+        Modifier.fillMaxWidth().height(48.designT).clearAndSetSemantics { contentDescription = "${c.title}, $label" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            c.title, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            c.title, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(nameColPx.design).padding(horizontal = 14.design),
             style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
         )
-        Text(label, color = Ux.Text3, fontFamily = Manrope, fontSize = 15.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 18.design))
+        Text(label, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 18.design))
     }
 }
 
