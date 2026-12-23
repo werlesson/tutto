@@ -254,6 +254,7 @@ internal fun PosterCellTv(
                     PosterImage(
                         item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
                         decodeSize = imageWidth?.let { DpSize(it, it * 1.5f) },
+                        showName = true,
                     )
                     com.ultratv.tv.nativeapp.ui.common.LangBadge(item.lang, modifier = Modifier.align(Alignment.TopStart).padding(10.design))
                     if (item.watched) WatchedBadge(Modifier.align(Alignment.BottomEnd).padding(8.design))

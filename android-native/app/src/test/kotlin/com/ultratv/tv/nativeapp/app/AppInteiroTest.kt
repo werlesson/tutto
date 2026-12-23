@@ -166,6 +166,8 @@ class AppInteiroTest {
             runCatching { bloco(); foto(nome) }.onFailure { erros += "$nome: $it"; println("TELA|$nome|ERRO"); it.printStackTrace(System.out) }
         }
         tela("inicio") { anda(1_500) }
+        tela("continuar-menu") { tecla(KeyEvent.KEYCODE_DPAD_DOWN, 2); tecla(KeyEvent.KEYCODE_MENU); anda(600) }
+        tecla(KeyEvent.KEYCODE_BACK)
         tela("ao-vivo") { vai(Routes.LIVE) }
         tela("guia") { vai(Routes.GUIDE, 3_500) }
         tela("filmes") { vai(Routes.MOVIES) }

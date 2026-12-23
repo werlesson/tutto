@@ -194,13 +194,16 @@ fun SportScreen(
         // Feuille de match (plein écran) : OK sur un match du direct ou de « À venir ».
         sheet?.let { s ->
             val live = lg.matches.firstOrNull { it.id == s.match.id } ?: lg.liveAll.values.firstNotNullOfOrNull { l -> l.firstOrNull { it.id == s.match.id } } ?: s.match
+            val channels = remember(live, st.entries, s.channels) {
+                com.ultratv.tv.nativeapp.data.sport.SportMatching.orderChannels(
+                    (s.channels + LeagueChannels.channelsFor(live, st.entries)).distinctBy { it.channel.id },
+                )
+            }
+            val startOver = remember(channels, locked) { vm.startOverOf(channels.filter { "${it.channel.providerId}:${it.channel.remoteId}" !in locked }) }
             MatchSheetScreen(
                 D, live, s.sheet, s.loading, lg.noSpoiler, s.match.id in lg.revealed,
-                channels = remember(live, st.entries, s.channels) {
-                    com.ultratv.tv.nativeapp.data.sport.SportMatching.orderChannels(
-                        (s.channels + LeagueChannels.channelsFor(live, st.entries)).distinctBy { it.channel.id },
-                    )
-                },
+                channels = channels,
+                onStartOver = startOver?.let { e -> { lvm.closeMatch(); vm.startOver(e, onPlay) } },
                 league = s.league, programme = s.programme,
                 onReveal = { lvm.reveal(s.match.id) }, onPlay = { c -> lvm.closeMatch(); play(c) }, onClose = lvm::closeMatch,
             )

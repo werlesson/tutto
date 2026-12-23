@@ -58,6 +58,9 @@
     <string name="tutto_sub_until">Vence em %1$s</string>
     <string name="tutto_sub_screens">%1$d de %2$d telas em uso</string>
     <string name="tutto_sub_active">Ativa</string>
+    <string name="tutto_from_start">Ver do início</string>
+    <string name="tutto_remove_from_row">Tirar %1$s daqui</string>
+    <string name="tutto_removed_from_row">Tirado daqui. Volta quando você assistir de novo.</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d itens</item>

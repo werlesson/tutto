@@ -43,6 +43,39 @@ object ZapLogic {
 }
 
 /**
+ * OK no ao vivo, com os comandos fechados: toque curto abre a lista de canais (ao soltar); segurar volta ao último canal, como a
+ * tecla « último canal » dos controles antigos, que o do Fire TV não tem. Puro: quem chama conta o tempo ([HOLD_MS]).
+ */
+class OkHold {
+    var waiting = false
+        private set
+    private var fired = false
+
+    /** Tecla apertada; true = começou agora, contar o tempo. Repetição do controle (ou tecla já apertada ao abrir o player): nada. */
+    fun press(repeatCount: Int): Boolean {
+        if (repeatCount > 0) return false
+        waiting = true; fired = false
+        return true
+    }
+
+    /** Passou [HOLD_MS]: true = continua apertada, voltar ao último canal. */
+    fun held(): Boolean {
+        if (!waiting || fired) return false
+        fired = true
+        return true
+    }
+
+    /** Soltou: true = foi um toque curto, abrir a lista. */
+    fun release(): Boolean {
+        val short = waiting && !fired
+        waiting = false
+        return short
+    }
+
+    companion object { const val HOLD_MS = 600L }
+}
+
+/**
  * Saisie du numéro de chaîne à la télécommande. Validation automatique après [autoCommitMs] sans nouvelle touche,
  * ou immédiatement avec OK. Pure : l'horloge est fournie par l'appelant.
  */

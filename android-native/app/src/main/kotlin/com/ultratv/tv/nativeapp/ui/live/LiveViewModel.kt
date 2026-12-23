@@ -78,6 +78,7 @@ class LiveViewModel @Inject constructor(
     private val db: com.ultratv.tv.nativeapp.data.db.UltraDb,
     private val channelOrder: com.ultratv.tv.nativeapp.data.repo.ChannelOrderRepository,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appCtx: android.content.Context,
+    private val replay: com.ultratv.tv.nativeapp.data.replay.ReplayService,
 ) : ViewModel() {
 
     private val _locked = lockedStore
@@ -383,6 +384,15 @@ class LiveViewModel @Inject constructor(
                 onReady(url, channel.title)
             } finally { _resolving.value = false }
         }
+    }
+
+    /** O programa que está no ar em [c] pode ser visto do início? */
+    fun canStartOver(c: ChannelEntity, now: EpgEntity?): Boolean = replay.startOverUrl(c, now) != null
+
+    /** « Ver do início »: mesmo contexto do ao vivo (zapping, favoritos), com o programa guardado pelo provedor. */
+    fun startOver(c: ChannelEntity, now: EpgEntity, onReady: (url: String, title: String) -> Unit) {
+        val url = replay.startOverUrl(c, now) ?: return
+        resolveAndPlay(c, exact = true) { _, title -> replay.armFromGuide(now, c.providerId); onReady(url, now.title.ifBlank { title }) }
     }
 
     fun refresh() {

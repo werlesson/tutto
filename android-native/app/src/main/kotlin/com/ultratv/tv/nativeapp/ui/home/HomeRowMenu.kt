@@ -30,6 +30,8 @@ import com.ultratv.tv.nativeapp.i18n.rowMenuDown
 import com.ultratv.tv.nativeapp.i18n.rowMenuHide
 import com.ultratv.tv.nativeapp.i18n.rowMenuSettings
 import com.ultratv.tv.nativeapp.i18n.rowMenuUp
+import com.ultratv.tv.nativeapp.i18n.tuttoRemoveFromRow
+import com.ultratv.tv.nativeapp.i18n.tuttoRemovedFromRow
 import com.ultratv.tv.nativeapp.ui.common.ModalFocusScope
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.FocusSurface
@@ -58,6 +60,9 @@ internal fun HomeRowMenuHost(
     shown: List<HomeBlock>,
     onSave: (HomeLayout) -> Unit,
     onDone: (refocus: HomeBlock?) -> Unit,
+    /** Cartão em foco em « Continuar assistindo » (ou nos canais vistos): a primeira opção é tirá-lo da fileira. */
+    cardTitle: String? = null,
+    onRemoveCard: () -> Unit = {},
 ) {
     val D = LocalDs.current
     val S = LocalStrings.current
@@ -66,7 +71,8 @@ internal fun HomeRowMenuHost(
     when (step) {
         0 -> RowMenuDialog(
             title = name, hint = null,
-            entries = listOf(
+            entries = listOfNotNull(
+                cardTitle?.let { t -> RowMenuEntry(D.tuttoRemoveFromRow(t), true) { com.ultratv.tv.nativeapp.ui.common.Toaster.show(D.tuttoRemovedFromRow); onRemoveCard() } },
                 RowMenuEntry(D.rowMenuUp, layout.canMoveAmong(block, -1, shown)) { onSave(layout.moveAmong(block, -1, shown)); onDone(block) },
                 RowMenuEntry(D.rowMenuDown, layout.canMoveAmong(block, 1, shown)) { onSave(layout.moveAmong(block, 1, shown)); onDone(block) },
                 RowMenuEntry(D.rowMenuHide, true) { step = 1 },

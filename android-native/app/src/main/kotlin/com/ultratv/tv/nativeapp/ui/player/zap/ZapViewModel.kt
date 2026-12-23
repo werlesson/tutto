@@ -62,7 +62,11 @@ class ZapViewModel @Inject constructor(
         if (ref == currentRef) return
         previous = currentRef ?: previous
         currentRef = ref
-        viewModelScope.launch { recents.record(ref) }
+        viewModelScope.launch {
+            // Player recém-aberto: o último canal é o visto antes, mesmo que tenha sido escolhido na lista.
+            if (previous == null) { val before = recents.recent.first().firstOrNull { it != ref }; if (previous == null) previous = before }
+            recents.record(ref)
+        }
     }
 
     fun hasPrevious(): Boolean = previous != null

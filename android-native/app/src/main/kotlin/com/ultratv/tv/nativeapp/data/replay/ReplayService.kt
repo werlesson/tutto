@@ -83,6 +83,10 @@ object ReplayTransport {
     /** Retour arrière proposé depuis le direct. */
     const val LIVE_REWIND_SEC = 300
 
+    /** « Ver do início » só vale a pena num programa que está no ar e já começou há um tempo. */
+    fun worthStartingOver(prog: EpgEntity, nowMs: Long): Boolean = nowMs - prog.startMs >= START_OVER_AFTER_MS && nowMs < prog.endMs
+    private const val START_OVER_AFTER_MS = 2 * 60_000L
+
     /** Heure réelle (murale) de la position [positionMs] d'un replay qui démarre à [startMs]. */
     fun wallClockMs(startMs: Long, positionMs: Long): Long = startMs + positionMs.coerceAtLeast(0)
 
@@ -130,6 +134,10 @@ class ReplayService @Inject constructor(
         ReplayUrls.build(channel, programme, nowMs, styleFor(channel.providerId), zoneFor(channel.providerId))
 
     fun styleFor(providerId: Long): ReplayStyle = styles[providerId] ?: ReplayStyle.PATH
+
+    /** « Ver do início »: endereço do programa que está no ar, do começo; null = o canal não guarda, ou acabou de começar. */
+    fun startOverUrl(channel: ChannelEntity, now: EpgEntity?, nowMs: Long = System.currentTimeMillis()): String? =
+        now?.takeIf { ReplayTransport.worthStartingOver(it, nowMs) }?.let { urlFor(channel, it, nowMs) }
 
     suspend fun availability(programme: EpgEntity, nowMs: Long = System.currentTimeMillis()): ReplayAvailability {
         val ch = channelDao.byId(programme.channelId) ?: return ReplayAvailability.NOT_ARCHIVED

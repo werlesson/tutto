@@ -76,6 +76,7 @@ class SportViewModel @Inject constructor(
     lockedStore: LockedChannelsStore,
     parentalLocks: com.ultratv.tv.nativeapp.data.parental.ParentalLocks,
     private val teamBadges: com.ultratv.tv.nativeapp.data.sport.TeamBadgeRepository,
+    private val replay: com.ultratv.tv.nativeapp.data.replay.ReplayService,
 ) : ViewModel() {
     /** Source active (la première active, sinon la première) : même règle que l'accueil. */
     private val pid = provider.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
@@ -141,6 +142,14 @@ class SportViewModel @Inject constructor(
             runCatching { liveZap.prepare(c.providerId, c.remoteId, c.title, c.logo, c.streamUrl) }
             then()
         }
+    }
+
+    /** Primeiro canal do jogo que guarda o que passou: é por ele que dá para ver do início. */
+    fun startOverOf(channels: List<SportEntry>): SportEntry? = channels.firstOrNull { replay.startOverUrl(it.channel, it.prog) != null }
+
+    fun startOver(e: SportEntry, onReady: (url: String, title: String) -> Unit) {
+        val url = replay.startOverUrl(e.channel, e.prog) ?: return
+        play(e.channel) { replay.armFromGuide(e.prog, e.channel.providerId); onReady(url, e.prog.title.ifBlank { e.channel.title }) }
     }
 
     fun addReminder(channel: ChannelEntity, prog: EpgEntity) {

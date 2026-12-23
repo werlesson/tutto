@@ -103,6 +103,7 @@ class HomeViewModel @Inject constructor(
     private val channelDao: com.ultratv.tv.nativeapp.data.db.ChannelDao,
     private val movieDao: com.ultratv.tv.nativeapp.data.db.MovieDao,
     private val seriesDao: com.ultratv.tv.nativeapp.data.db.SeriesDao,
+    private val resumeHidden: com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore,
 ) : ViewModel() {
 
     /**
@@ -215,7 +216,9 @@ class HomeViewModel @Inject constructor(
     }
 
     val continueWatching: StateFlow<List<WatchHistoryEntity>> = combine(pid
-        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.continueWatching(id, 12) }, libraryResume) { a, b -> mergeResume(a, b, 12) }
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.continueWatching(id, RESUME_READ) }, libraryResume, resumeHidden.hidden) { a, b, off ->
+            mergeResume(a.filter { com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore.shows(it, off) }, b.filter { com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore.shows(it, off) }, 12)
+        }
         // Reçu d'un autre appareil sans adresse locale (épisode d'une série jamais ouverte ici) : pas de carte cliquable.
         // Épisode sans image (anciennes lignes) : affiche de la série.
         .map { l -> l.filter { it.streamUrl.isNotBlank() }.map { h ->
@@ -287,7 +290,7 @@ class HomeViewModel @Inject constructor(
      */
     val recentChannels: StateFlow<List<WatchHistoryEntity>> = pid
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.recentByKind(id, "LIVE", RECENT_CHANNELS_READ) }
-        .map { l -> l.filter { it.streamUrl.isNotBlank() } }
+        .combine(resumeHidden.hidden) { l, off -> l.filter { it.streamUrl.isNotBlank() && com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore.shows(it, off) } }
         .combine(historyGuard) { l, g -> l to g }.mapLatest { (l, g) -> guardHistory(l, g).take(RECENT_CHANNELS_SHOWN) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -598,7 +601,8 @@ class HomeViewModel @Inject constructor(
         ))
     }
 
-    fun dismiss(h: WatchHistoryEntity) { viewModelScope.launch { history.remove(h.providerId, h.kind, h.remoteId) } }
+    /** « Tirar daqui »: o título sai da fileira; o histórico e o ponto em que parou continuam guardados. */
+    fun hideFromRow(h: WatchHistoryEntity) { viewModelScope.launch { resumeHidden.hide(h) } }
 
     fun refresh() {
         val id = providers.value.firstOrNull { it.active }?.id ?: providers.value.firstOrNull()?.id ?: return
@@ -608,6 +612,8 @@ class HomeViewModel @Inject constructor(
 
 /** « Dernières chaînes regardées » : entrées lues dans l'historique avant filtre, puis affichées. */
 private const val RECENT_CHANNELS_READ = 60
+/** Lidos para « Continuar assistindo »: mais que os 12 mostrados, porque os tirados da fileira ficam de fora. */
+private const val RESUME_READ = 40
 private const val RECENT_CHANNELS_SHOWN = 12
 /** Lidos para achar o último canal permitido (alguns podem estar travados). */
 private const val LAST_CHANNEL_READ = 12

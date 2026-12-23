@@ -245,7 +245,7 @@ fun HomeScreen(
         heroFocusDone = heroFocusDone, onHeroFocused = onHeroFocused,
         playHistory = playHistory, openPoster = openPoster, playChannel = playChannel, onShortcut = onShortcut, onGoSport = onGoSport,
         onWatchHero = watchHero, onInfoHero = openHero, onHeroStep = stepHero, onHeroBlockFocus = holdHero,
-        homeLayout = homeLayout, onHomeLayout = saveLayout,
+        homeLayout = homeLayout, onHomeLayout = saveLayout, onRemoveResume = vm::hideFromRow,
         emptyTop = {
             when (slot) {
                 HomeTopSlot.NO_SOURCE -> EmptyCard(D.homeNoSource, D.tuttoNoSourceHint, D.addSource, onGoSettings)
@@ -285,6 +285,8 @@ internal fun HomeTvContent(
     /** Disposition des rangées ; null = pas de menu de rangée (rendus de test). */
     homeLayout: HomeLayout? = null,
     onHomeLayout: (HomeLayout) -> Unit = {},
+    /** « Tirar daqui » no menu da fileira (segurar OK num cartão de « Continuar assistindo »). */
+    onRemoveResume: (WatchHistoryEntity) -> Unit = {},
     /** Tutto+: último canal visto (padrão dos testes: já lido, nenhum), jogo do dia e o que OK faz no jogo. */
     last: LastChannelUi = LastChannelUi(loaded = true),
     game: com.ultratv.tv.nativeapp.data.sport.GameOfDay? = null,
@@ -329,6 +331,9 @@ internal fun HomeTvContent(
     // Menu d'une rangée (appui long sur OK / touche Menu) : bloc visé, puis focus rendu à la rangée (même déplacée).
     val shownBlocks = remember(order) { movableShown(order) }
     var menuFor by remember { mutableStateOf<HomeBlock?>(null) }
+    // Último cartão de « Continuar » que teve foco: é dele que o menu da fileira fala. Lido só ao abrir o menu.
+    val resumeCard = remember { arrayOfNulls<ResumeCardUi>(1) }
+    val onResumeFocus: (ResumeCardUi) -> Unit = remember { { c -> resumeCard[0] = c } }
     var refocus by remember { mutableStateOf<HomeBlock?>(null) }
     val rowFocus = remember { HashMap<HomeBlock, FocusRequester>() }
     LaunchedEffect(refocus, order) {
@@ -388,7 +393,7 @@ internal fun HomeTvContent(
                                         val n = e.nativeKeyEvent
                                         keys.handle(n.keyCode, e.type == KeyEventType.KeyDown, n.repeatCount, n.downTime, n.eventTime) { menuFor = b }
                                     }.focusGroup(),
-                                ) { HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut) }
+                                ) { HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut, onResumeFocus) }
                             } else HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut)
                         }
                         if (sportOn && id == sportAnchor) Column(verticalArrangement = Arrangement.spacedBy(30.design)) {
@@ -404,6 +409,13 @@ internal fun HomeTvContent(
     if (target != null && homeLayout != null) HomeRowMenuHost(
         target, homeLayout, shownBlocks, onSave = onHomeLayout,
         onDone = { b -> menuFor = null; refocus = b },
+        cardTitle = resumeCard[0]?.title?.takeIf { target == HomeBlock.RESUME || target == HomeBlock.RECENT_CHANNELS },
+        onRemoveCard = {
+            resumeCard[0]?.let { onRemoveResume(it.entry) }
+            // Era o único: a fileira some e o foco vai para o alto da tela.
+            val left = (if (target == HomeBlock.RESUME) rows.resume else rows.recentChannels).size > 1
+            menuFor = null; refocus = if (left) target else null
+        },
     )
 }
 
@@ -447,12 +459,13 @@ private fun HomeSection(
     openPoster: (PosterCardUi) -> Unit,
     playChannel: (ChannelEntity) -> Unit,
     onShortcut: (ShortcutId) -> Unit,
+    onResumeFocus: (ResumeCardUi) -> Unit = {},
 ) {
     val D = LocalDs.current
     when (id) {
         HomeSectionId.SHORTCUTS -> ShortcutsRow(rows.shortcuts, sportTile, onShortcut)
         HomeSectionId.TOP10 -> Section(D.homeTop10) { Top10Row(rows.top10, openPoster) }
-        HomeSectionId.RESUME -> Section(D.continueWatching) { ResumeRow(rows.resume, playHistory) }
+        HomeSectionId.RESUME -> Section(D.continueWatching) { ResumeRow(rows.resume, onResumeFocus, playHistory) }
         // Trakt : seulement ce qui est disponible dans la playlist (rien si le compte n'est pas lié).
         HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6 ->
             rows.libraries.getOrNull(id.libraryIndex)?.let { l ->
@@ -467,7 +480,7 @@ private fun HomeSection(
         HomeSectionId.NEW_EPISODES -> Section(D.extNewEpisodes) { NewEpisodesRow(rows.newEpisodes, openPoster) }
         HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3, HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5 ->
             rows.traktLists.getOrNull(id.traktListIndex)?.let { l -> Section(D.traktListRow(l.name)) { PosterRow(l.cards, openPoster) } }
-        HomeSectionId.RECENT_CHANNELS -> Section(D.recentlyWatched) { ResumeRow(rows.recentChannels, playHistory) }
+        HomeSectionId.RECENT_CHANNELS -> Section(D.recentlyWatched) { ResumeRow(rows.recentChannels, onResumeFocus, playHistory) }
         HomeSectionId.LATEST_MOVIES -> Section(D.latestMovies) { PosterRow(rows.latestMovies, openPoster) }
         HomeSectionId.LATEST_SERIES -> Section(D.latestSeries) { PosterRow(rows.latestSeries, openPoster) }
         HomeSectionId.BECAUSE_WATCHED -> Section(D.becauseWatched(rows.becauseTitle)) { PosterRow(rows.because, openPoster) }
@@ -481,10 +494,10 @@ private fun HomeSection(
 }
 
 @Composable
-private fun ResumeRow(rawCards: List<ResumeCardUi>, onPlay: (WatchHistoryEntity) -> Unit) {
+private fun ResumeRow(rawCards: List<ResumeCardUi>, onFocusCard: (ResumeCardUi) -> Unit, onPlay: (WatchHistoryEntity) -> Unit) {
     val cards = remember(rawCards) { rawCards.withUniqueKeys() }
     LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(28.design), contentPadding = PaddingValues(start = RowBleed, end = 96.design)) {
-        items(cards, key = { it.key }, contentType = { "resume" }) { c -> ResumeCard(c) { onPlay(c.entry) } }
+        items(cards, key = { it.key }, contentType = { "resume" }) { c -> ResumeCard(c, Modifier.width(340.design).height(192.design).onFocusChanged { if (it.isFocused) onFocusCard(c) }) { onPlay(c.entry) } }
     }
 }
 

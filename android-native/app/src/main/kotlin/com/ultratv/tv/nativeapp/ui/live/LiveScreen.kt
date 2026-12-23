@@ -85,6 +85,7 @@ import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.ProgressLine
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.components.endGoesTo
+import com.ultratv.tv.nativeapp.i18n.tuttoFromStart
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.common.peekOrNull
@@ -241,6 +242,9 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         val selectedCatFocus = remember { FocusRequester() }
         val catListFocus = remember { FocusRequester() }
         var contentFocused by remember { mutableStateOf(false) }
+        // « Ver do início » do canal mostrado: Direita, a partir da lista, chega nele; sem ele, chega na troca Canais | Guia.
+        val startOverFocus = remember { FocusRequester() }
+        var hasStartOver by remember { mutableStateOf(false) }
         // Colonne des catégories : état de défilement gardé, positionnée sur la catégorie en cours à l'ouverture.
         val selectedCatIndex = cats.indexOfFirst { it.id == selected }
         val catState = rememberLiveCategoryListState(selectedCatIndex)
@@ -276,7 +280,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         // ── Chaînes (640) ──
         Column(
             Modifier.width(700.design).fillMaxHeight().padding(horizontal = 32.design)
-                .then(if (onGoGuide != null) Modifier.endGoesTo(switchFocus) else Modifier)
+                .then(if (hasStartOver) Modifier.endGoesTo(startOverFocus) else if (onGoGuide != null) Modifier.endGoesTo(switchFocus) else Modifier)
                 // Haut/Bas dans la liste : l'aperçu suit de nouveau le focus (fin du maintien après le plein écran).
                 .onPreviewKeyEvent { e -> if (holdAfterReturn && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) holdAfterReturn = false; false },
             verticalArrangement = Arrangement.spacedBy(12.design),
@@ -315,6 +319,12 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                 shown != null && (holdAfterReturn || shared.rowKey == channelKey(shown))
         }
         val shownNow = shown?.let { nowNext[it.id]?.first }
+        val startOver: (() -> Unit)? = shown?.let { c ->
+            val now = shownNow
+            if (now == null || channelKey(c) in locked || !remember(c.id, now.id, now.startMs) { vm.canStartOver(c, now) }) null
+            else ({ shared?.stopPreview(); vm.startOver(c, now, onPlay) })
+        }
+        androidx.compose.runtime.SideEffect { hasStartOver = startOver != null }
         // Les deux programmes à venir de la chaîne montrée (cartes « Ensuite ») : une seule lecture, hors thread principal.
         val upcoming by androidx.compose.runtime.produceState(emptyList<EpgEntity>(), shown?.id, shownNow?.id) {
             val id = shown?.id
@@ -324,7 +334,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             channel = shown,
             now = shownNow,
             upcoming = upcoming, clock = clock,
-            D = D, modifier = Modifier.weight(1f).fillMaxHeight(),
+            D = D, modifier = Modifier.weight(1f).fillMaxHeight(), onStartOver = startOver, startOverFocus = startOverFocus,
             video = if (videoSession != null && shared != null) ({ logo -> SharedVideo(videoSession, shared, logo) }) else null,
         )
         }
@@ -746,6 +756,9 @@ internal fun Preview(
     channel: ChannelEntity?, now: EpgEntity?, upcoming: List<EpgEntity>, clock: androidx.compose.runtime.State<Long>, D: DesignStrings, modifier: Modifier,
     /** Vidéo de l'aperçu (session partagée) ; reçoit le logo à superposer tant que l'image n'est pas là. */
     video: (@Composable (logo: @Composable () -> Unit) -> Unit)? = null,
+    /** « Ver do início » do programa no ar; null = o canal não guarda o que passou, ou acabou de começar. */
+    onStartOver: (() -> Unit)? = null,
+    startOverFocus: FocusRequester = remember { FocusRequester() },
 ) {
     // Vidéo active : cadre vidéo compact au-dessus, texte resserré. Sinon : logo en en-tête et grand titre.
     val withVideo = video != null
@@ -776,6 +789,7 @@ internal fun Preview(
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 4f) }
                 Text(EpgClock.hm(now.endMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
             }
+            if (onStartOver != null) PillButton(D.tuttoFromStart, onClick = onStartOver, iconPath = com.ultratv.tv.nativeapp.ui.player.osd.OsdIcons.REPLAY, modifier = Modifier.focusRequester(startOverFocus))
         } else {
             Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
         }

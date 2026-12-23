@@ -862,7 +862,7 @@
     <string name="pex_skip_recap">Pular resumo</string>
     <string name="pex_skip_credits">Pular créditos</string>
     <string name="pex_next_episode">Próximo episódio</string>
-    <string name="pex_from_start">Desde o início</string>
+    <string name="pex_from_start">Ver do início</string>
     <string name="pex_seek_bar">Barra de progresso</string>
     <string name="pex_back_to_live">Voltar ao vivo</string>
     <string name="pex_prev_programme">Programa anterior</string>
@@ -1561,9 +1561,9 @@
     <string name="osd_history">Histórico</string>
     <string name="osd_history_empty">Nenhum canal recente ainda</string>
     <string name="osd_remaining">Faltam %1$s</string>
-    <string name="osd_banner_hint">OK Canais · ▲▼ Controles · ◀ ▶ Anterior / próximo · 0-9 Número</string>
+    <string name="osd_banner_hint">OK Canais · Segure OK Último canal · ▲▼ Controles · ◀ ▶ Anterior / próximo</string>
     <string name="osd_drawer_all">Todos os canais</string>
-    <string name="osd_no_previous">Nenhum canal anterior</string>
+    <string name="osd_no_previous">Você ainda não viu outro canal</string>
     <string name="osd_drawer_hint">OK trocar · ▲▼ navegar · ◀ categorias · ▶ canais · ‹ fechar</string>
     <string name="osd_recents_short">RECENTES</string>
     <string name="osd_now">AGORA</string>

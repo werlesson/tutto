@@ -1228,6 +1228,9 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             else -> leave()
         }
     }
+    // OK no ao vivo: toque curto = lista de canais; segurar = último canal.
+    val okHold = remember { com.ultratv.tv.nativeapp.ui.player.zap.OkHold() }
+    val okHoldJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
     // OSD refermé : le focus revient à la racine, où les touches du Direct sont lues.
@@ -1462,6 +1465,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             .onPreviewKeyEvent { ev ->
                 if (ev.type == KeyEventType.KeyUp && scrub != null && (ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight || ev.key == Key.MediaFastForward || ev.key == Key.MediaRewind))
                     { scrubKeyDown = false; scrub = scrub?.let { SeekScrubLogic.release(it, System.currentTimeMillis()) } }
+                // OK solto: toque curto abre a lista de canais (segurado, já voltou ao último canal).
+                if (ev.type == KeyEventType.KeyUp && okHold.waiting && isOkKey(ev.key)) {
+                    okHoldJob[0]?.cancel()
+                    if (okHold.release() && isLive && panel == Panel.None && !drawerOpen && !controlsEngaged && pinPending == null && !infoOpen && state.phase != Phase.ERROR) drawerOpen = true
+                    return@onPreviewKeyEvent true
+                }
                 if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 // Retour n'est JAMAIS consommé ici : c'est le BackHandler qui ferme ce qui est ouvert puis quitte le lecteur.
                 // Avant, commandes masquées (film / épisode), Retour servait à les afficher : l'appui « Down » consommé, Android 11
@@ -1512,7 +1521,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                     if (zap.isEntering && (ev.key == Key.Enter || ev.key == Key.DirectionCenter || ev.key == Key.NumPadEnter)) { zap.commitNow(); return@onPreviewKeyEvent true }
                 }
                 val hidden = !overlayVisible && panel == Panel.None && !drawerOpen
-                val okKey = ev.key == Key.DirectionCenter || ev.key == Key.Enter || ev.key == Key.NumPadEnter || ev.key == Key.ButtonSelect || ev.key == Key.ButtonA
+                val okKey = isOkKey(ev.key)
                 // Bouton « Passer l'intro » affiché (commandes masquées) : OK l'exécute au lieu d'afficher les commandes.
                 if (hidden && okKey && skipOffer != null) { doSkip(); return@onPreviewKeyEvent true }
                 if (isLive && panel == Panel.None && !drawerOpen) {
@@ -1540,7 +1549,17 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                             else if (osdKey == OsdKey.LEFT) Toaster.show(O.noPreviousChannel)   // Gauche : rien à rappeler, on le dit
                             return@onPreviewKeyEvent true
                         }
-                        OsdDecision.OpenChannels -> { drawerOpen = true; return@onPreviewKeyEvent true }
+                        OsdDecision.OpenChannels -> {
+                            if (osdKey != OsdKey.OK) drawerOpen = true
+                            else if (okHold.press(ev.nativeKeyEvent.repeatCount)) {
+                                okHoldJob[0]?.cancel()
+                                okHoldJob[0] = scope.launch {
+                                    delay(com.ultratv.tv.nativeapp.ui.player.zap.OkHold.HOLD_MS)
+                                    if (okHold.held()) { touch(); if (zap.hasPrevious()) zap.recallPrevious { currentUrl = it } else Toaster.show(O.noPreviousChannel) }
+                                }
+                            }
+                            return@onPreviewKeyEvent true
+                        }
                         // Touches chaîne +/- : zap, quel que soit l'état de la surcouche.
                         is OsdDecision.Zap -> {
                             touch(); if (d.closeOsd) controlsEngaged = false
@@ -2167,3 +2186,5 @@ internal fun liveRecordOptions(nowMs: Long, programmeEndMs: Long?, zone: java.ut
 
 /** « 30 min », « 1 h », « 2 h »… */
 internal fun liveRecordDurationLabel(minutes: Int): String = if (minutes < 60) "$minutes min" else if (minutes % 60 == 0) "${minutes / 60} h" else "${minutes / 60} h ${minutes % 60}"
+
+private fun isOkKey(k: Key) = k == Key.DirectionCenter || k == Key.Enter || k == Key.NumPadEnter || k == Key.ButtonSelect || k == Key.ButtonA

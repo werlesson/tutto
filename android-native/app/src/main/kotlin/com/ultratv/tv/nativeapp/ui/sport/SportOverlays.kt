@@ -51,6 +51,7 @@ import com.ultratv.tv.nativeapp.data.sport.SpoilerLogic
 import com.ultratv.tv.nativeapp.data.sport.StandingRow
 import com.ultratv.tv.nativeapp.data.sport.StandingZones
 import com.ultratv.tv.nativeapp.data.sport.Zone
+import com.ultratv.tv.nativeapp.i18n.tuttoFromStart
 import com.ultratv.tv.nativeapp.i18n.sportProgramme
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.sportBack
@@ -131,6 +132,8 @@ internal fun MatchSheetScreen(
     D: DesignStrings, m: LeagueMatch, sheet: MatchSheet?, loading: Boolean, noSpoiler: Boolean, revealed: Boolean,
     channels: List<SportEntry>, onReveal: () -> Unit, onPlay: (ChannelEntity) -> Unit, onClose: () -> Unit,
     league: String? = null, programme: SportEntry? = null,
+    /** « Ver do início » do jogo que está no ar; null = nenhum canal dele guarda o que passou. */
+    onStartOver: (() -> Unit)? = null,
 ) {
     val touch = LocalTouch.current
     val show = !noSpoiler || revealed
@@ -157,20 +160,20 @@ internal fun MatchSheetScreen(
             if (programme != null) {
                 // Aucun score relié (compétition non couverte) : le programme du guide et le choix de la chaîne.
                 if (touch) {
-                    WatchPanel(D, m, channels, onPlay, Modifier.fillMaxWidth())
+                    WatchPanel(D, m, channels, onPlay, onStartOver, Modifier.fillMaxWidth())
                     ProgrammePanel(D, programme, Modifier.fillMaxWidth())
                 } else Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.design)) {
                     ProgrammePanel(D, programme, Modifier.weight(1f).fillMaxHeight())
-                    WatchPanel(D, m, channels, onPlay, Modifier.weight(1f).fillMaxHeight())
+                    WatchPanel(D, m, channels, onPlay, onStartOver, Modifier.weight(1f).fillMaxHeight())
                 }
             } else if (touch) {
                 Moments(D, m, sheet, loading, show, Modifier.fillMaxWidth())
                 StatsPanel(D, sheet, loading, show, Modifier.fillMaxWidth())
-                WatchPanel(D, m, channels, onPlay, Modifier.fillMaxWidth())
+                WatchPanel(D, m, channels, onPlay, onStartOver, Modifier.fillMaxWidth())
             } else Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.design)) {
                 Moments(D, m, sheet, loading, show, Modifier.weight(1f).fillMaxHeight())
                 StatsPanel(D, sheet, loading, show, Modifier.weight(1f).fillMaxHeight())
-                WatchPanel(D, m, channels, onPlay, Modifier.width(560.design).fillMaxHeight())
+                WatchPanel(D, m, channels, onPlay, onStartOver, Modifier.width(560.design).fillMaxHeight())
             }
         }
         if (touch) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(16.design)) { body() }
@@ -270,11 +273,12 @@ private fun StatsPanel(D: DesignStrings, sheet: MatchSheet?, loading: Boolean, s
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun WatchPanel(D: DesignStrings, m: LeagueMatch, channels: List<SportEntry>, onPlay: (ChannelEntity) -> Unit, modifier: Modifier) {
+private fun WatchPanel(D: DesignStrings, m: LeagueMatch, channels: List<SportEntry>, onPlay: (ChannelEntity) -> Unit, onStartOver: (() -> Unit)?, modifier: Modifier) {
     Panel(D.sportMatchWatch, modifier) {
         if (m.state == MatchState.POST || channels.isEmpty()) Text(D.sportMatchNoChannel, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)
         else Column(Modifier.focusRestorer().focusGroup(), verticalArrangement = Arrangement.spacedBy(16.design)) {
             for (e in channels) ChannelButton(e.channel, onClick = { onPlay(e.channel) })
+            if (onStartOver != null) SportPill(D.tuttoFromStart, onStartOver, icon = com.ultratv.tv.nativeapp.ui.player.osd.OsdIcons.REPLAY)
         }
         Spacer(Modifier.weight(1f, fill = false))
         Text(D.sportWatchHint, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx)

@@ -67,6 +67,8 @@ fun SlotImage(
     initialsSize: Int = 22,
     onFail: (() -> Unit)? = null,
     decodeSize: DpSize? = null,
+    /** Sem imagem, mostra o nome inteiro em vez das iniciais: pôster cujo título não aparece embaixo. */
+    showName: Boolean = false,
 ) {
     val lowRam = LocalLowRam.current
     // Synthèse des images introuvables de l'écran (null hors des écrans qui la fournissent) : lue une fois par image.
@@ -79,7 +81,10 @@ fun SlotImage(
         // Initiales seulement sans image ou si elle a échoué : pendant le chargement, le fond suffit. Avant, chaque carte
         // entrant à l'écran au défilement composait et mesurait aussi ce texte (coût mesurable sur une box 2 Go).
         if (!loaded && (url.isNullOrBlank() || failed) && name.isNotBlank()) {
-            Text(
+            if (showName) Text(
+                name, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 6, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.design),
+            ) else Text(
                 initialsOf(name), color = Ux.Text3, fontFamily = Sora, fontWeight = FontWeight.Bold,
                 fontSize = initialsSize.spx, maxLines = 1, overflow = TextOverflow.Clip,
             )
@@ -120,7 +125,7 @@ val LocalPosterKind = androidx.compose.runtime.compositionLocalOf<TmdbKind?> { n
  * cherchée sur TMDB (cache persistant, hors fil principal, appareil appairé seulement).
  */
 @Composable
-fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Radius.ROW, kind: TmdbKind? = LocalPosterKind.current, year: Int? = null, decodeSize: DpSize? = null) {
+fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Radius.ROW, kind: TmdbKind? = LocalPosterKind.current, year: Int? = null, decodeSize: DpSize? = null, showName: Boolean = false) {
     var fallback by remember(url, name) { mutableStateOf<String?>(null) }
     var failed by remember(url) { mutableStateOf(false) }
     val ctx = LocalContext.current
@@ -132,7 +137,7 @@ fun PosterImage(url: String?, name: String, modifier: Modifier, radius: Int = Ra
     SlotImage(
         fallback ?: url, name, modifier, RoundedCornerShape(radius.design), SlotFit.Crop, Ux.Surface, initialsSize = 36,
         onFail = if (kind != null && fallback == null) ({ failed = true }) else null,
-        decodeSize = decodeSize,
+        decodeSize = decodeSize, showName = showName,
     )
 }
 

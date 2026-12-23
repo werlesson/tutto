@@ -241,13 +241,12 @@ object TvBar {
     )
 
     /**
-     * Botões à vista. Vendo com atraso ou um programa gravado pelo provedor, « voltar ao vivo » é o que mais se procura:
-     * entra na barra, no lugar do favorito.
+     * Botões à vista. « Ver do início » (canal que guarda o que passou) e, vendo com atraso ou do início, « voltar ao vivo » são
+     * o que mais se procura: entram na barra, no lugar do favorito.
      */
     fun main(actions: List<OsdAction>): List<OsdAction> {
         val byId = actions.associateBy { it.id }
-        val back = byId[OsdActionId.REPLAY]?.takeIf { it.active }
-        val ids = if (back == null) MAIN else MAIN.flatMap { if (it == OsdActionId.JUMP_FORWARD) listOf(it, OsdActionId.REPLAY) else listOf(it) } - OsdActionId.FAVORITE
+        val ids = if (OsdActionId.REPLAY !in byId) MAIN else MAIN.flatMap { if (it == OsdActionId.JUMP_FORWARD) listOf(it, OsdActionId.REPLAY) else listOf(it) } - OsdActionId.FAVORITE
         return ids.mapNotNull { byId[it] }
     }
 

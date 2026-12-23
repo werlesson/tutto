@@ -57,6 +57,9 @@
     <string name="tutto_sub_until">Valid until %1$s</string>
     <string name="tutto_sub_screens">%1$d of %2$d screens in use</string>
     <string name="tutto_sub_active">Active</string>
+    <string name="tutto_from_start">Watch from the start</string>
+    <string name="tutto_remove_from_row">Remove %1$s from here</string>
+    <string name="tutto_removed_from_row">Removed. It comes back when you watch it again.</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

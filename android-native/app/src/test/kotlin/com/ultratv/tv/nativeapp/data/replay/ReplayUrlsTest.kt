@@ -51,4 +51,15 @@ class ReplayUrlsTest {
     @Test fun source_non_xtream_sans_modele_non_supportee() {
         assertEquals(ReplayAvailability.UNSUPPORTED_SOURCE, ReplayUrls.availability(ch(url = "http://example.test/a.m3u8"), prog(), now))
     }
+
+    // « Ver do início »: só num programa no ar que já começou há um tempo.
+    @Test fun verDoInicio_soProgramaNoArQueJaComecou() {
+        val m = 60_000L
+        fun prog(from: Long, to: Long) = com.ultratv.tv.nativeapp.data.db.EpgEntity(channelId = 1, title = "Azul x Verde", description = null, startMs = from, endMs = to)
+        val now = 1_000 * m
+        org.junit.Assert.assertTrue(ReplayTransport.worthStartingOver(prog(now - 20 * m, now + 40 * m), now))
+        org.junit.Assert.assertFalse(ReplayTransport.worthStartingOver(prog(now - 1 * m, now + 40 * m), now))
+        org.junit.Assert.assertFalse(ReplayTransport.worthStartingOver(prog(now - 60 * m, now - 5 * m), now))
+        org.junit.Assert.assertFalse(ReplayTransport.worthStartingOver(prog(now + 5 * m, now + 40 * m), now))
+    }
 }

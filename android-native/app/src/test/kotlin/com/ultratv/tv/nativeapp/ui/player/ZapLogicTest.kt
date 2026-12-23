@@ -4,6 +4,7 @@ import com.ultratv.tv.nativeapp.data.db.ChannelEntity
 import com.ultratv.tv.nativeapp.data.prefs.ChannelRef
 import com.ultratv.tv.nativeapp.data.prefs.RecentChannelsStore
 import com.ultratv.tv.nativeapp.ui.player.zap.NumberEntry
+import com.ultratv.tv.nativeapp.ui.player.zap.OkHold
 import com.ultratv.tv.nativeapp.ui.player.zap.ZapLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,5 +86,27 @@ class ZapLogicTest {
         assertEquals(0, NumberEntry.digitOfKeyCode(7)); assertEquals(9, NumberEntry.digitOfKeyCode(16))
         assertEquals(0, NumberEntry.digitOfKeyCode(144)); assertEquals(9, NumberEntry.digitOfKeyCode(153))
         assertNull(NumberEntry.digitOfKeyCode(66))
+    }
+
+    // ── OK no ao vivo: toque curto abre a lista, segurar volta ao último canal ──
+
+    @Test fun ok_toque_curto_abre_a_lista_ao_soltar() {
+        val h = OkHold()
+        assertTrue(h.press(0)); assertTrue(h.waiting)
+        assertTrue(h.release()); assertFalse(h.waiting)
+    }
+
+    @Test fun ok_segurado_volta_uma_vez_e_nao_abre_a_lista() {
+        val h = OkHold()
+        assertTrue(h.press(0)); assertFalse(h.press(1)); assertFalse(h.press(2))
+        assertTrue(h.held()); assertFalse(h.held())
+        assertFalse(h.release())
+        assertTrue(h.press(0)); assertTrue(h.release())   // o toque seguinte volta a ser normal
+    }
+
+    /** O canal foi escolhido na lista com OK e a tecla ainda está apertada: o player não faz nada com as repetições. */
+    @Test fun ok_ja_apertado_ao_abrir_nao_conta() {
+        val h = OkHold()
+        assertFalse(h.press(3)); assertFalse(h.waiting); assertFalse(h.held()); assertFalse(h.release())
     }
 }

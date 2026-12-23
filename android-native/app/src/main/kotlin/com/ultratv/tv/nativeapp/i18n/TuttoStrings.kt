@@ -60,3 +60,6 @@ fun DesignStrings.tuttoSubScreens(v1: Int, v2: Int) = tx(R.string.tutto_sub_scre
 val DesignStrings.tuttoSubActive get() = tx(R.string.tutto_sub_active)
 fun DesignStrings.tuttoSpaceItems(n: Int) = tp(R.plurals.tutto_space_items, n, n)
 fun DesignStrings.tuttoSpaceReady(n: Int) = tp(R.plurals.tutto_space_ready, n, n)
+val DesignStrings.tuttoFromStart get() = tx(R.string.tutto_from_start)
+fun DesignStrings.tuttoRemoveFromRow(v1: String) = tx(R.string.tutto_remove_from_row, v1)
+val DesignStrings.tuttoRemovedFromRow get() = tx(R.string.tutto_removed_from_row)

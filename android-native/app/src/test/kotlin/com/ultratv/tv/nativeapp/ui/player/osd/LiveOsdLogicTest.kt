@@ -231,8 +231,10 @@ class LiveOsdLogicTest {
 
     @Test fun tv_barra_cincoBotoes_eOResto_emMais_semAtalhos() {
         val all = OsdActions.build(inputs(replay = "From start"), labels)
-        assertEquals(listOf(OsdActionId.PLAY_PAUSE, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT, OsdActionId.FAVORITE), TvBar.main(all).map { it.id })
-        assertEquals(listOf(OsdActionId.SUBS, OsdActionId.RECORD, OsdActionId.PIP, OsdActionId.REPLAY, OsdActionId.SLEEP, OsdActionId.PLAYER), TvBar.more(all).map { it.id })
+        assertEquals(listOf(OsdActionId.PLAY_PAUSE, OsdActionId.REPLAY, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT), TvBar.main(all).map { it.id })
+        assertEquals(listOf(OsdActionId.SUBS, OsdActionId.FAVORITE, OsdActionId.RECORD, OsdActionId.PIP, OsdActionId.SLEEP, OsdActionId.PLAYER), TvBar.more(all).map { it.id })
+        // Canal que não guarda o que passou: sem « Ver do início », o favorito fica à vista.
+        assertEquals(OsdActionId.FAVORITE, TvBar.main(OsdActions.build(inputs(), labels)).last().id)
     }
 
     @Test fun tv_barra_comAtraso_mostraSaltosEVoltarAoVivo() {
