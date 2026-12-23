@@ -246,6 +246,13 @@ fun FocusSurface(
     com.ultratv.tv.nativeapp.ui.common.LocalFirstFocusSlot.current?.let { slot ->
         androidx.compose.runtime.DisposableEffect(slot) { slot.offer(self); onDispose { slot.release(self) } }
     }
+    // Volta de outra tela : o item que a abriu recebe o foco de novo.
+    val screen = com.ultratv.tv.nativeapp.ui.common.LocalScreenEntry.current
+    val mark = androidx.compose.runtime.currentCompositeKeyHashCode.hashCode()
+    if (screen != null) {
+        if (screen.returning == mark) androidx.compose.runtime.LaunchedEffect(screen) { screen.takeBack(mark, self) { focused } }
+        if (focused) androidx.compose.runtime.LaunchedEffect(screen, mark) { screen.focusedOn(mark) }
+    }
     // Contorno : um só na janela, que desliza de um item para o outro ([FocusGlide]) ; sem ele, o próprio item o desenha.
     val glide = if (focused && ringWidth.value > 0f) glideHere() else null
     if (glide != null) GlideTo(glide, self, RingSpec(shape, ringWidth, scale = anim.focusScale(focusedScale)))
@@ -264,7 +271,7 @@ fun FocusSurface(
             .background(if (focused) focusedBg else bg)
             .combinedClickable(
                 interactionSource = interaction, indication = null,
-                onClick = { com.ultratv.tv.nativeapp.ui.common.ModalOpener.mark(self); onClick() },
+                onClick = { com.ultratv.tv.nativeapp.ui.common.ModalOpener.mark(self); screen?.opened(mark); onClick() },
                 onLongClick = onLongClick?.let { lc -> { com.ultratv.tv.nativeapp.ui.common.ModalOpener.mark(self); lc() } },
             ),
     ) { content(focused) }

@@ -92,7 +92,10 @@ fun RequestInitialFocus(
 ) {
     // Tactile : aucun focus programmatique (il afficherait un anneau sur un élément que personne n'a visé).
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) return
+    val screen = LocalScreenEntry.current
     LaunchedEffect(key) {
+        // Volta de outra tela : o foco é do item que a abriu ([ScreenEntry]) ; o foco inicial só vale se ele não existir mais.
+        if (screen != null && screen.cameBack()) return@LaunchedEffect
         repeat(attempts) {
             if (hasFocus()) return@LaunchedEffect
             val ok = runCatching { (target?.invoke() ?: requester).requestFocus() }.getOrDefault(false)
@@ -113,11 +116,13 @@ fun ScreenFocusHost(
     content: @Composable () -> Unit,
 ) {
     val requester = remember { FocusRequester() }
-    val entry = remember { ScreenEntry() }
     var hasFocus by remember { mutableStateOf(false) }
     // Navigation déclenchée depuis la barre de navigation : le focus reste dans
     // la barre (l'utilisateur appuie sur droite pour entrer dans l'écran).
     val keepNavFocus = remember { NavFocusHint.consume() }
+    // Item em que se deu OK antes de sair desta tela : guardado com ela, devolve o foco na volta.
+    val opener = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
+    val entry = remember { ScreenEntry(opener, returning = if (keepNavFocus) null else opener.value) }
     if (!keepNavFocus) RequestInitialFocus(requester, hasFocus = { hasFocus }, target = { if (entry.attached) entry.requester else requester })
     Box(
         modifier
@@ -413,10 +418,46 @@ val LocalContentFocusMemory = androidx.compose.runtime.staticCompositionLocalOf<
 fun towardContent(dir: androidx.compose.ui.unit.LayoutDirection): FocusDirection =
     if (dir == androidx.compose.ui.unit.LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
 
-/** Cible d'entrée d'un écran (voir [screenEntryTarget]), une par [ScreenFocusHost]. */
-class ScreenEntry {
+/**
+ * Cible d'entrée d'un écran (voir [screenEntryTarget]), une par [ScreenFocusHost].
+ *
+ * Guarda também o item em que se deu OK : ao voltar da tela que ele abriu, o foco cai nele de novo, com a lista na mesma
+ * posição. O item é reconhecido pelo lugar dele na composição (com a chave da lista), que é o mesmo quando a tela é remontada.
+ */
+class ScreenEntry(private val opener: androidx.compose.runtime.MutableState<Int?> = mutableStateOf(null), internal var returning: Int? = null) {
     internal val requester = FocusRequester()
     internal var attached by mutableStateOf(false)
+    private var returnedAt = 0L
+
+    /** OK no item [mark]. */
+    internal fun opened(mark: Int) { opener.value = mark }
+
+    /** Foco noutro item depois do OK : ele não abriu uma tela, então não há para onde voltar. */
+    internal fun focusedOn(mark: Int) { if (returning == null && opener.value != null && opener.value != mark) opener.value = null }
+
+    /** Devolve o foco ao item [mark], já de volta à tela ; tenta até ele aceitar. */
+    internal suspend fun takeBack(mark: Int, requester: FocusRequester, focused: () -> Boolean) {
+        repeat(24) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (returning != mark) return
+            if (focused()) { returnedAt = System.nanoTime(); returning = null; return }
+            runCatching { requester.requestFocus() }
+        }
+        returning = null
+    }
+
+    /** Espera a volta do foco, se houver uma ; true se o foco voltou ao item. */
+    internal suspend fun cameBack(): Boolean {
+        val limit = System.nanoTime() + BACK_WAIT_NS
+        var frames = 0
+        while (returning != null) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (++frames > BACK_WAIT_FRAMES && System.nanoTime() > limit || frames > 10 * BACK_WAIT_FRAMES) returning = null
+        }
+        return returnedAt != 0L && System.nanoTime() - returnedAt < BACK_WAIT_NS
+    }
+
+    private companion object { const val BACK_WAIT_NS = 1_200_000_000L; const val BACK_WAIT_FRAMES = 30 }
 }
 
 val LocalScreenEntry = androidx.compose.runtime.compositionLocalOf<ScreenEntry?> { null }
