@@ -102,6 +102,7 @@ import com.ultratv.tv.nativeapp.ui.design.Radius
  */
 @Composable
 fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> Unit)? = null, vm: LiveViewModel = hiltViewModel()) {
+    com.ultratv.tv.nativeapp.ui.common.LocalScreenEntry.current?.handleOwnReturn()
     val D = LocalDs.current
     // Qualités mesurées en lecture (#312) : petit fichier lu une fois, hors du fil principal.
     val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext

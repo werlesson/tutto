@@ -307,7 +307,8 @@ private fun androidx.compose.foundation.layout.BoxScope.CatalogHeroArtTv(url: St
             .graphicsLayer {
                 val hero = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "hero" }
                 if (hero != null && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) rest[0] = hero.offset
-                if (hero == null) alpha = 0f else if (rest[0] != Int.MIN_VALUE) translationY = (hero.offset - rest[0]).toFloat()
+                // Lista reaberta já rolada (volta de uma ficha) : sem o ponto de partida, a arte não tem onde ficar.
+                if (hero == null || rest[0] == Int.MIN_VALUE) alpha = 0f else translationY = (hero.offset - rest[0]).toFloat()
             }
             .drawWithContent {
                 drawContent()

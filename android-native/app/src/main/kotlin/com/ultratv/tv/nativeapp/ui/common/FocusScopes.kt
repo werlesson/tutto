@@ -437,8 +437,12 @@ class ScreenEntry(private val opener: androidx.compose.runtime.MutableState<Int?
     /** Voltando de outra tela, com o foco ainda a caminho do item : nada deve rolar a lista para o topo neste meio-tempo. */
     val comingBack: Boolean get() = returning != null
 
+    /** A tela cuida da própria volta (Ao vivo : o foco vai para o canal que estava passando, não para o que foi aberto). */
+    private var ownReturn = false
+    internal fun handleOwnReturn() { if (!ownReturn) { ownReturn = true; returning = null; opener.value = null } }
+
     /** OK no item [mark]. */
-    internal fun opened(mark: Int) { opener.value = mark }
+    internal fun opened(mark: Int) { if (!ownReturn) opener.value = mark }
 
     /** Foco noutro item depois do OK : ele não abriu uma tela, então não há para onde voltar. */
     internal fun focusedOn(mark: Int) { if (returning == null && opener.value != null && opener.value != mark) opener.value = null }

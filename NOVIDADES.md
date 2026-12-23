@@ -1,3 +1,13 @@
+## 1.0.4
+### Novidades
+- Tela da série nova: abre com a arte e o resumo, e os episódios sobem quando você desce
+- A capa cresce e vira a tela do filme ou da série; ao voltar, encolhe para o lugar dela
+- O contorno do foco desliza de um item para o outro, e o topo de Filmes e Séries mostra o título escolhido
+- Troca de canal com linha de luz e o nome do canal, no lugar da tela preta
+### Correções
+- Voltar de um filme ou série não perde mais o lugar na lista
+- O destaque do Início não tem mais uma faixa escura no meio da imagem
+
 ## 1.0.3
 ### Novidades
 - Abertura nova: as barras viram os dois "t" e o play entra no "o"

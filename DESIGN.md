@@ -84,3 +84,20 @@ pequeno (Continuar assistindo), fica a parte de cima, onde estão os rostos.
 Menos de 2 segundos, por cima do app já carregando; qualquer botão dispensa. O símbolo apagado da tela do sistema acende, as barras
 viram os dois "t" e o play entra no "o". O desenho sai de `.github/abertura.py` (`python3 .github/abertura.py avd
 android-native/app/src/main/res/drawable/abertura.xml`).
+
+## Movimento (`Motion.kt`)
+- Um movimento só existe para mostrar de onde algo veio ou para onde foi. Nada se mexe sozinho com a tela parada.
+- Tudo é camada por cima ou camada que já existia: nenhuma tela é montada de novo a cada quadro. Por isso vale também em aparelho modesto; só sai com Animações desligadas (`Animations.motion`).
+- Um quadro atrasado não faz a animação pular (`MotionMath.MAX_STEP_MS`).
+- **Foco:** um contorno para a janela inteira (`FocusGlide`), 230 ms. `FocusSurface` já o usa; componente com contorno próprio usa `GlideTo` + `glideTarget`. Capas têm o reflexo de luz (`sheen`). Além de 62% da largura da tela ele aparece no lugar novo, sem atravessar.
+- **Capa que vira tela:** `PosterZoom`, 470 ms na ida e 360 ms na volta. Chamar `open` no OK de toda capa que abre uma ficha.
+- **Troca de canal:** `ZapCurtain`: faixas pretas por cima do vídeo, linha de luz e barras do símbolo. O canal não espera por ela.
+- **Volta:** o foco cai no item que abriu a tela (`ScreenEntry`). Tela com regra própria chama `handleOwnReturn` (Ao vivo).
+
+## Tela da série
+- Topo de 768 px: arte inteira, título, dados, resumo de 3 linhas, botões. As temporadas começam em 768 e os episódios aparecem na beira da tela.
+- Com o foco nos episódios, as temporadas sobem para 150 e a arte escurece. Ordem para baixo: botões, episódios, baixar, elenco. Para cima dos episódios: temporadas, depois botões.
+- Episódio sem imagem própria: a arte da série escurecida com o número grande.
+
+## Fileiras de Filmes e Séries
+- Com o foco numa fileira, um painel de 500 px no alto mostra nome, dados, resumo e a arte do título em foco. A arte só é pedida quando o foco para (420 ms).
