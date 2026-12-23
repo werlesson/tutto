@@ -47,7 +47,7 @@ import java.io.File
 class DetailRenderTest {
     /** Langue de l'interface du rendu (variantes anglaises pour le README et le site en anglais). */
     private var lang: AppLang = AppLang.French
-    private fun tr(fr: String, en: String) = if (lang == AppLang.English) en else fr
+    private fun tr(fr: String, en: String, pt: String = en) = when (lang) { AppLang.English -> en; AppLang.PortugueseBr -> pt; else -> fr }
     @get:Rule val rule = createComposeRule()
 
     private val outDir = File("build/outputs/ui-v2").also { it.mkdirs() }
@@ -77,15 +77,15 @@ class DetailRenderTest {
     private fun movieModel() = MovieDetailTvModel(
         title = "Orbite basse", backdrop = null, poster = null,
         chips = listOf("2024", "Science-fiction", "Thriller", "4K", "VF"),
-        ratings = listOf(RatingCell("7,6", "IMDb"), RatingCell("88 %", "Rotten Tomatoes"), RatingCell("2 h 06", tr("Durée", "Runtime"))),
-        synopsis = "Une ingénieure coincée dans une station orbitale en perdition a six heures pour ramener son équipage sur Terre, alors que les communications avec le sol se coupent une à une.",
-        skeleton = false, primaryLabel = tr("Reprendre à 31:12", "Resume at 31:12"), fromStartLabel = tr("Depuis le début", "From the start"), trailerLabel = tr("Bande-annonce", "Trailer"),
-        progress = 0.25f, progressLine = tr("Reprendre à 31:12 · 94 min restantes", "Resume at 31:12 · 94 min left"),
+        ratings = listOf(RatingCell("7,6", "IMDb"), RatingCell("88 %", "Rotten Tomatoes"), RatingCell("2 h 06", tr("Durée", "Runtime", "Duração"))),
+        synopsis = tr("Une ingénieure coincée dans une station orbitale en perdition a six heures pour ramener son équipage sur Terre, alors que les communications avec le sol se coupent une à une.", "Une ingénieure coincée dans une station orbitale en perdition a six heures pour ramener son équipage sur Terre, alors que les communications avec le sol se coupent une à une.", "Uma engenheira presa em uma estação orbital à deriva tem seis horas para trazer a equipe de volta à Terra, enquanto as comunicações com o solo caem uma a uma."),
+        skeleton = false, primaryLabel = tr("Reprendre à 31:12", "Resume at 31:12", "Continuar de 31:12"), fromStartLabel = tr("Depuis le début", "From the start", "Do início"), trailerLabel = tr("Bande-annonce", "Trailer", "Trailer"),
+        progress = 0.25f, progressLine = tr("Reprendre à 31:12 · 94 min restantes", "Resume at 31:12 · 94 min left", "Parou em 31:12 · faltam 94 min"),
         cast = listOf(
             CastUi("Nora Valin", "Elsa", null), CastUi("Tom Reyes", "Malik", null), CastUi("Ana Kiel", null, null),
-            CastUi("Jo Bram", null, null), CastUi("Lou Marez", null, null), CastUi("Sam Doré", tr("Réalisation", "Director"), null),
+            CastUi("Jo Bram", null, null), CastUi("Lou Marez", null, null), CastUi("Sam Doré", tr("Réalisation", "Director", "Direção"), null),
         ),
-        castTitle = tr("Distribution", "Cast"), backDescription = tr("Retour", "Back"),
+        castTitle = tr("Distribution", "Cast", "Elenco"), backDescription = tr("Retour", "Back", "Voltar"),
     )
 
     private fun renderMovie(file: String, light: Boolean): Int = capture(file, light) {
@@ -99,14 +99,14 @@ class DetailRenderTest {
     private fun seriesData(): SeriesDetailData {
         val series = SeriesEntity(
             providerId = 1, remoteId = "s1", name = "Les Gardiens du phare", poster = null, categoryId = null, year = 2023, rating = 8.1,
-            plot = "Sur une île coupée du monde, trois gardiens découvrent que le phare guide autre chose que des bateaux.",
+            plot = tr("Sur une île coupée du monde, trois gardiens découvrent que le phare guide autre chose que des bateaux.", "Sur une île coupée du monde, trois gardiens découvrent que le phare guide autre chose que des bateaux.", "Em uma ilha isolada, três faroleiros descobrem que o farol guia mais do que barcos."),
             genre = "Drame", cast = "Mara Aubin, Yann Kerel, Léa Tanguy, Paul Guen, Sofia Ruiz, Noé Bastin",
         )
-        val titles = listOf("Le signal", "Brouillard", "La lanterne", "Marée basse", "Le registre")
+        val titles = if (lang == AppLang.PortugueseBr) listOf("O sinal", "Neblina", "A lanterna", "Maré baixa", "O registro") else listOf("Le signal", "Brouillard", "La lanterne", "Marée basse", "Le registre")
         val eps = titles.mapIndexed { i, t ->
             EpisodeEntity(
                 seriesId = 1, remoteId = "e${i + 2}", season = 2, episode = i + 2, title = t, streamUrl = "", container = null,
-                plot = "Une lumière répond à celle du phare, et personne ne sait d'où elle vient.", duration = "49",
+                plot = tr("Une lumière répond à celle du phare, et personne ne sait d'où elle vient.", "Une lumière répond à celle du phare, et personne ne sait d'où elle vient.", "Uma luz responde à do farol, e ninguém sabe de onde ela vem."), duration = "49",
             )
         } + (1..3).map { n -> EpisodeEntity(seriesId = 1, remoteId = "a$n", season = 1, episode = n, title = "Pilote $n", streamUrl = "", container = null, plot = null) } +
             (1..3).map { n -> EpisodeEntity(seriesId = 1, remoteId = "c$n", season = 3, episode = n, title = "Final $n", streamUrl = "", container = null, plot = null) }
@@ -119,14 +119,14 @@ class DetailRenderTest {
             series = series, episodes = eps, seasons = listOf(1, 2, 3), activeSeason = 2, target = eps.first { it.remoteId == "e4" }, resuming = true,
             progress = progress, traktSeen = emptySet(), ratings = null, trailerUrl = "dQw4w9WgXcQ", downloads = emptyMap(), loading = false,
             // Ligne TVmaze (fictive) ; logo Fanart absent : le titre texte reste affiché.
-            episodeLine = tr("Prochain épisode : S2 É7 · La relève · Demain", "Next episode: S2 E7 · The relief · Tomorrow"),
+            episodeLine = tr("Prochain épisode : S2 É7 · La relève · Demain", "Next episode: S2 E7 · The relief · Tomorrow", "Próximo episódio: T2 E7 · A troca · Amanhã"),
         )
     }
 
     private fun renderSeries(file: String, light: Boolean): Int = capture(file, light) {
         SeriesDetailTvContent(
             data = seriesData(), onSeason = {}, onPlayTarget = {}, onPlayEpisode = {}, onOpenPerson = {}, onBack = {},
-            onLongPressEpisode = {}, downloadLabel = tr("Télécharger la saison", "Download season"), onDownloadSeason = {},
+            onLongPressEpisode = {}, downloadLabel = tr("Télécharger la saison", "Download season", "Baixar temporada"), onDownloadSeason = {},
             favorite = { V2IconButton("M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z", "Favori", {}) }, trakt = {},
         )
     }
@@ -161,6 +161,9 @@ class DetailRenderTest {
         }
         assertTrue(rule.onAllNodesWithText("Orbite basse").fetchSemanticsNodes().isNotEmpty())
     }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filme() { lang = AppLang.PortugueseBr; renderMovie("filme-detalhe-tv-pt.png", light = false) }
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_serie() { lang = AppLang.PortugueseBr; renderSeries("serie-detalhe-tv-pt.png", light = false) }
 
     @Test fun capture_film_tv_en() { lang = AppLang.English; renderMovie("movie-detail-tv-en.png", light = false) }
     @Test fun capture_serie_tv_en() { lang = AppLang.English; renderSeries("series-detail-tv-en.png", light = false) }

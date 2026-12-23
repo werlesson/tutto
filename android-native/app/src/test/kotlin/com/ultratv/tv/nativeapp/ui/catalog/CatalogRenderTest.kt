@@ -62,8 +62,10 @@ class CatalogRenderTest {
 
     private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String) {
         I18n.init(ApplicationProvider.getApplicationContext())
-        val chips = listOf(CategoryChip("action", "Action", 120), CategoryChip("comedie", "Comédie", 90), CategoryChip("familial", "Familial", 60))
-        val data = chips.associate { it.remoteId to posters(if (series) "Série ${it.name}" else "Film ${it.name}", 8) }
+        val pt = lang == AppLang.PortugueseBr
+        val chips = if (pt) listOf(CategoryChip("action", "Lançamentos", 120), CategoryChip("comedie", "Comédia", 90), CategoryChip("familial", "Família", 60))
+            else listOf(CategoryChip("action", "Action", 120), CategoryChip("comedie", "Comédie", 90), CategoryChip("familial", "Familial", 60))
+        val data = chips.associate { it.remoteId to posters(if (series) "Série ${it.name}" else if (pt) "Filme ${it.name}" else "Film ${it.name}", 8) }
         val focus = FocusRequester()
         val previous = Ux.themeLight
         Ux.themeLight = light
@@ -74,7 +76,7 @@ class CatalogRenderTest {
                     androidx.compose.runtime.SideEffect { inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
                     val D = LocalDs.current
                     Box(Modifier.fillMaxSize().background(Ux.Bg)) {
-                        val hero = remember { heroOf(data.getValue("action").first()).copy(synopsis = "Une ingénieure coincée dans une station en perdition a six heures pour ramener son équipage sur Terre.") }
+                        val hero = remember { heroOf(data.getValue("action").first()).copy(synopsis = if (pt) "Uma engenheira presa em uma estação à deriva tem seis horas para trazer a equipe de volta à Terra." else "Une ingénieure coincée dans une station en perdition a six heures pour ramener son équipage sur Terre.") }
                         CatalogRowsTv(
                             tabs = listOf(CatalogTabUi(null, D.allChip)) + chips.map { CatalogTabUi(it.remoteId, it.name) },
                             selectedKey = null, onTab = {}, filters = {},
@@ -103,6 +105,9 @@ class CatalogRenderTest {
     @Test fun capture_movies_tv_fr_dark() { render(AppLang.French, light = false, series = false, file = "movies-tv-fr-dark.png") }
     @Test fun capture_movies_tv_fr_light() { render(AppLang.French, light = true, series = false, file = "movies-tv-fr-light.png") }
     @Test fun capture_series_tv_fr_dark() { render(AppLang.French, light = false, series = true, file = "series-tv-fr-dark.png") }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filmes() { render(AppLang.PortugueseBr, light = false, series = false, file = "filmes-tv-pt.png") }
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_series() { render(AppLang.PortugueseBr, light = false, series = true, file = "series-tv-pt.png") }
 
     @Test fun capture_dimensions() {
         render(AppLang.French, light = false, series = false, file = "movies-tv-fr-dark.png")

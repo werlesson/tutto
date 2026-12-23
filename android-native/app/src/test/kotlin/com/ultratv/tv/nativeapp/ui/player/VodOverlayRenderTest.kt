@@ -82,8 +82,8 @@ class VodOverlayRenderTest {
                     val pos = if (episode) 3_046_000L else 1_872_000L
                     val dur = if (episode) 3_240_000L else 7_560_000L
                     VodOverlay(
-                        title = if (episode) "La lanterne" else "Orbite basse",
-                        kicker = if (episode) "LES GARDIENS DU PHARE · S02E04" else "FILM",
+                        title = if (lang == AppLang.PortugueseBr) (if (episode) "A lanterna" else "Órbita baixa") else if (episode) "La lanterne" else "Orbite basse",
+                        kicker = if (episode) (if (lang == AppLang.PortugueseBr) "OS FAROLEIROS · T2 E4" else "LES GARDIENS DU PHARE · S02E04") else if (lang == AppLang.PortugueseBr) "FILME" else "FILM",
                         episode = episode,
                         badges = if (episode) TechBadges("FHD", null, "2.0") else TechBadges("4K", "HEVC", "5.1", "HDR10"),
                         pos = { pos }, dur = { dur }, buffered = { if (episode) 3_100_000L else 2_900_000L }, speed = 1f,
@@ -93,7 +93,7 @@ class VodOverlayRenderTest {
                         onPrev = {}, onSeek = {}, onToggle = {}, onNext = {}, onSubs = {}, onSleep = {}, onOptions = {}, onAudio = {},
                     )
                     if (episode) NextEpisodeCard(
-                        tag = "É5", label = "ÉPISODE SUIVANT · 12 s", title = "5. Marée basse", summary = "Un bateau s'échoue sans équipage", image = null, fraction = 0.2f,
+                        tag = "É5", label = if (lang == AppLang.PortugueseBr) "PRÓXIMO EPISÓDIO · 12 s" else "ÉPISODE SUIVANT · 12 s", title = if (lang == AppLang.PortugueseBr) "5. Maré baixa" else "5. Marée basse", summary = if (lang == AppLang.PortugueseBr) "Um barco encalha sem tripulação" else "Un bateau s'échoue sans équipage", image = null, fraction = 0.2f,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.design, bottom = 330.design),
                     )
                 }
@@ -121,6 +121,9 @@ class VodOverlayRenderTest {
         assertEquals(1920, bmp.width); assertEquals(1080, bmp.height)
         assertTrue(File(outDir, "movie-player-tv-fr.png").length() > 10_000)
     }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_playerFilme() { lang = AppLang.PortugueseBr; render(episode = false, file = "player-filme-tv-pt.png") }
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_playerSerie() { lang = AppLang.PortugueseBr; render(episode = true, file = "player-serie-tv-pt.png", steps = 4) }
 
     @Test fun capture_movie_player_tv_en() { lang = AppLang.English; render(episode = false, file = "movie-player-tv-en.png") }
 }

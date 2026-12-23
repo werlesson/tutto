@@ -1,0 +1,178 @@
+package com.ultratv.tv.nativeapp.app
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.KeyEvent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ultratv.tv.nativeapp.MainActivity
+import com.ultratv.tv.nativeapp.StartupNav
+import com.ultratv.tv.nativeapp.UltraTvApp
+import com.ultratv.tv.nativeapp.data.db.CategoryEntity
+import com.ultratv.tv.nativeapp.data.db.ChannelEntity
+import com.ultratv.tv.nativeapp.data.db.EpgEntity
+import com.ultratv.tv.nativeapp.data.db.FavoriteEntity
+import com.ultratv.tv.nativeapp.data.db.MovieEntity
+import com.ultratv.tv.nativeapp.data.db.ProviderEntity
+import com.ultratv.tv.nativeapp.data.db.RecordingEntity
+import com.ultratv.tv.nativeapp.data.db.SeriesEntity
+import com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity
+import com.ultratv.tv.nativeapp.di.DatabaseModule
+import com.ultratv.tv.nativeapp.nav.Routes
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import java.time.Duration
+
+/**
+ * O app INTEIRO (MainActivity, banco, telas reais) com uma lista fictícia, percorrido como na TV: abre cada tela, espera
+ * os dados e guarda a foto em `build/outputs/ui-v2/app-*-tv-pt.png`. Pega o que o teste de uma tela sozinha não pega:
+ * travamento ao abrir, consulta errada, tela vazia.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-land-television-xhdpi")
+class AppInteiroTest {
+    @get:Rule val rule = createEmptyComposeRule()
+
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private val out = File("build/outputs/ui-v2").also { it.mkdirs() }
+    private lateinit var cena: ActivityScenario<MainActivity>
+    private val min = 60_000L
+
+    /** Faz passar o tempo da interface, do Android e (de verdade) das consultas ao banco em segundo plano. */
+    private fun anda(ms: Long) {
+        var t = 0L
+        while (t < ms) {
+            rule.mainClock.advanceTimeBy(48)
+            ShadowLooper.idleMainLooper(48, java.util.concurrent.TimeUnit.MILLISECONDS)
+            Thread.sleep(6)
+            t += 48
+        }
+    }
+
+    private fun tecla(codigo: Int, vezes: Int = 1) = repeat(vezes) {
+        cena.onActivity { a ->
+            val t = SystemClock.uptimeMillis()
+            a.dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, codigo, 0))
+            a.dispatchKeyEvent(KeyEvent(t, t + 40, KeyEvent.ACTION_UP, codigo, 0))
+        }
+        anda(400)
+    }
+
+    private fun foto(nome: String) {
+        val raizes = rule.onAllNodes(isRoot())
+        val n = raizes.fetchSemanticsNodes(atLeastOneRootRequired = false).size
+        println("TELA|$nome|raizes=$n")
+        val bmp = raizes[0].captureToImage().asAndroidBitmap()
+        File(out, "app-$nome-tv-pt.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun vai(rota: String, ms: Long = 2_500) {
+        StartupNav.pendingRoute.value = rota
+        anda(ms)
+    }
+
+    private fun lista() {
+        val agora = System.currentTimeMillis()
+        val db = DatabaseModule.provideDb(ctx)
+        runBlocking {
+            val pid = db.providerDao().upsert(
+                ProviderEntity(name = "Minha lista", kind = "XTREAM", baseUrl = "http://lista-ficticia.invalid:8080", username = "teste", password = "teste",
+                    lastLiveSyncAt = agora, lastVodSyncAt = agora, lastSeriesSyncAt = agora, lastEpgSyncAt = agora),
+            )
+            db.categoryDao().upsertAll(
+                listOf("Esportes", "Abertos", "Notícias", "Infantil").mapIndexed { i, n -> CategoryEntity(providerId = pid, kind = "LIVE", remoteId = "l$i", name = n) } +
+                    listOf("Lançamentos", "Ação", "Comédia", "Família").mapIndexed { i, n -> CategoryEntity(providerId = pid, kind = "MOVIE", remoteId = "m$i", name = n) } +
+                    listOf("Drama", "Suspense", "Animação").mapIndexed { i, n -> CategoryEntity(providerId = pid, kind = "SERIES", remoteId = "s$i", name = n) },
+            )
+            val canais = listOf("Arena 1 FHD" to "l0", "Arena 2 HD" to "l0", "Canal da Praia HD" to "l1", "TV Serra" to "l1", "Notícias 24h HD" to "l2", "Jornal Já" to "l2", "Turminha" to "l3", "Lua Kids" to "l3")
+            db.channelDao().upsertAll(canais.mapIndexed { i, (n, c) ->
+                ChannelEntity(providerId = pid, remoteId = "${100 + i}", name = n, logo = null, categoryId = c, streamUrl = "http://lista-ficticia.invalid/$i.ts", num = i + 1, seq = i + 1,
+                    catchupSource = if (i < 4) "http://lista-ficticia.invalid/replay/$i/\${start}/\${duration}" else null, catchupDays = if (i < 4) 7 else 0)
+            })
+            val ids = db.query("SELECT id FROM channel ORDER BY num", null).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
+            val nomes = listOf("Azul x Verde", "Mesa-redonda", "Jornal da noite", "Cinema: O Farol", "Documentário: Oceanos", "Programa da tarde", "Desenhos", "Boletim do tempo")
+            db.epgDao().upsertAll(ids.flatMapIndexed { c, id ->
+                (-30..12).map { k ->
+                    val ini = agora / (30 * min) * (30 * min) + (k * 60L - 20) * min
+                    EpgEntity(channelId = id, title = nomes[(c + k + 40) % nomes.size], description = "Com transmissão completa e comentários da equipe, do começo ao fim.", startMs = ini, endMs = ini + 60 * min)
+                }
+            })
+            val filmes = listOf("Órbita Baixa", "O Farol do Norte", "Maré Alta", "Cidade de Vidro", "A Última Safra", "Vento Sul", "Rua Sete", "Noite de Feira", "O Relojoeiro", "Dois Irmãos e um Barco", "Serra Acima", "Quase Verão")
+            db.movieDao().upsertAll(filmes.mapIndexed { i, n ->
+                MovieEntity(providerId = pid, remoteId = "${500 + i}", name = n, poster = null, categoryId = "m${i % 4}", streamUrl = "http://lista-ficticia.invalid/f$i.mp4", container = "mp4", year = 2012 + i, rating = 6.0 + (i % 5) * 0.6,
+                    plot = "Uma história de encontro e coragem em uma pequena cidade do litoral.", genre = "Drama, Aventura", cast = "Nora Valim, Tomás Reis, Ana Quil", duration = "01:4$i:00".take(8))
+            })
+            db.seriesDao().upsertAll(listOf("Os Faroleiros", "Linha 9", "Casa Aberta", "O Arquivo", "Marés", "Quintal").mapIndexed { i, n ->
+                SeriesEntity(providerId = pid, remoteId = "${700 + i}", name = n, poster = null, categoryId = "s${i % 3}", year = 2018 + i, rating = 7.0 + i * 0.2, plot = "Em uma ilha isolada, três faroleiros descobrem que o farol guia mais do que barcos.", genre = "Drama", cast = "Mara Alvim, Ian Queiroz")
+            })
+            for (r in listOf("100", "102")) db.favoriteDao().add(FavoriteEntity(pid, "LIVE", r))
+            for (r in listOf("500", "503")) db.favoriteDao().add(FavoriteEntity(pid, "MOVIE", r))
+            db.watchHistoryDao().upsert(WatchHistoryEntity(pid, "LIVE", "100", "Arena 1", null, "http://lista-ficticia.invalid/0.ts", watchedAt = agora - 10 * min))
+            db.watchHistoryDao().upsert(WatchHistoryEntity(pid, "MOVIE", "500", "Órbita Baixa", null, "http://lista-ficticia.invalid/f0.mp4", positionMs = 31 * min, durationMs = 126 * min, watchedAt = agora - 90 * min))
+            fun grav(t: String, st: String, b: Long, tot: Long, ini: Long = 0) = RecordingEntity(providerId = pid, kind = "LIVE", remoteId = t, title = t, sourceUrl = "http://lista-ficticia.invalid/0.ts", filePath = "/tmp/$t.ts", status = st, downloadedBytes = b, totalBytes = tot,
+                channelName = "Arena 1", scheduledStartMs = ini, scheduledEndMs = if (ini > 0) ini + 120 * min else 0, completedAt = if (st == "done") agora - 600 * min else null)
+            db.recordingDao().upsert(grav("Azul x Verde", "running", 850_000_000, 0, agora - 20 * min))
+            db.recordingDao().upsert(grav("Mesa-redonda", "scheduled", 0, 0, agora + 300 * min))
+            db.recordingDao().upsert(grav("Jornal da noite", "done", 1_900_000_000, 1_900_000_000))
+            db.recordingDao().upsert(grav("Cinema: O Farol", "failed", 120_000_000, 0))
+        }
+        db.close()
+    }
+
+    private fun abre(comLista: Boolean) {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        if (comLista) { lista(); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
+        rule.mainClock.autoAdvance = false
+        cena = ActivityScenario.launch(Intent(ctx, MainActivity::class.java))
+        anda(6_000)
+    }
+
+    @Test fun percorreAsTelas() {
+        abre(comLista = true)
+        val erros = mutableListOf<String>()
+        fun tela(nome: String, bloco: () -> Unit) {
+            runCatching { bloco(); foto(nome) }.onFailure { erros += "$nome: $it"; println("TELA|$nome|ERRO"); it.printStackTrace(System.out) }
+        }
+        tela("inicio") { anda(1_500) }
+        tela("ao-vivo") { vai(Routes.LIVE) }
+        tela("guia") { vai(Routes.GUIDE, 3_500) }
+        tela("filmes") { vai(Routes.MOVIES) }
+        tela("series") { vai(Routes.SERIES) }
+        tela("busca") { vai(Routes.SEARCH) }
+        tela("busca-resultado") { StartupNav.debugQuery.value = "far"; anda(3_000) }
+        tela("replay") { vai(Routes.REPLAY) }
+        tela("gravacoes") { vai(Routes.RECORDINGS) }
+        tela("favoritos") { vai(Routes.FAVORITES) }
+        tela("downloads") { vai(Routes.DOWNLOADS) }
+        tela("ajustes") { vai(Routes.SETTINGS) }
+        tela("ajustes-categorias") { StartupNav.debugRub.value = 2; anda(2_500) }
+        cena.close()
+        assertTrue(erros.joinToString("\n"), erros.isEmpty())
+    }
+
+    @Test fun primeiraAbertura() {
+        abre(comLista = false)
+        foto("boas-vindas")
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_000)
+        foto("escolha-da-lista")
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_000)
+        foto("login")
+        cena.close()
+    }
+}
