@@ -108,8 +108,13 @@ internal fun CatalogRowsTv(
     kind: TmdbKind? = null,
     modifier: Modifier = Modifier,
 ) {
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    var heroFocused by remember { mutableStateOf(false) }
+    // Na TV, a lista rola para deixar o item em foco a um terço da tela, e isso escondia as categorias. Com o foco no destaque,
+    // o topo inteiro (categorias, filtros e destaque) cabe: volta ao começo.
+    androidx.compose.runtime.LaunchedEffect(heroFocused) { if (heroFocused) { androidx.compose.runtime.withFrameNanos { }; state.animateScrollToItem(0) } }
     LazyColumn(
-        modifier.fillMaxSize(),
+        modifier.fillMaxSize(), state = state,
         verticalArrangement = Arrangement.spacedBy(28.design),
         contentPadding = PaddingValues(top = 54.design, bottom = 54.design),
     ) {
@@ -122,7 +127,7 @@ internal fun CatalogRowsTv(
         item(key = "filters", contentType = "filters") { Box(Modifier.padding(start = 72.design, end = 96.design)) { filters() } }
         if (hero != null) item(key = "hero", contentType = "hero") {
             // Foco inicial em « Assistir »: com ele na primeira fileira, a lista rolava e escondia as abas e o destaque.
-            CatalogHeroTv(hero, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
+            CatalogHeroTv(hero, featuredLabel, watchLabel, Modifier.focusRequester(firstPoster).onFocusChanged { f -> heroFocused = f.isFocused; onFirstPosterFocus(f.isFocused) }, { onWatch(hero.id) }, heroExtra)
         }
         // Identifiant de catégorie ou d'affiche répété par le fournisseur : clés départagées (règle commune).
         val rowKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }

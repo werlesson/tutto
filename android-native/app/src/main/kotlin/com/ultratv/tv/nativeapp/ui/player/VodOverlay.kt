@@ -78,7 +78,7 @@ import com.ultratv.tv.nativeapp.i18n.tuttoPlay
  */
 private val P = DarkPalette
 
-private val DOCK_BG: Color get() = Ux.VeilStrong
+private val DOCK_BG: Color get() = Ux.Glass
 private val PILL_EDGE: Color get() = Ux.GlassEdge
 private val TRACK: Color get() = Ux.Glass
 private val BUFFERED: Color get() = Ux.GlassEdge

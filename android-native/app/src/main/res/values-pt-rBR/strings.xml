@@ -506,8 +506,8 @@
     <string name="dsb1_trakt_trending">Em alta (Trakt)</string>
     <string name="dsb1_trakt_popular">Populares (Trakt)</string>
     <string name="dsb1_trakt_watched">Assistidos</string>
-    <string name="dsb1_kind_stalker">Portal Stalker (MAC)</string>
-    <string name="dsb1_form_sub_stalker">Endereço do portal e o endereço MAC registrado pela sua operadora</string>
+    <string name="dsb1_kind_stalker">Portal Stalker</string>
+    <string name="dsb1_form_sub_stalker">Endereço do portal e MAC</string>
     <string name="dsb1_field_portal_url">Endereço do portal</string>
     <string name="dsb1_field_mac">Endereço MAC</string>
     <string name="dsb1_mac_hint">Digite só números e letras de A a F: os dois-pontos são adicionados para você</string>
