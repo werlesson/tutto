@@ -201,6 +201,7 @@ class AppInteiroTest {
         val antes = foco(); foto("antes-da-ficha")
         tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(2_500)
         foto("ficha-da-serie")
+        anda(35_000)   // tempo de assistir : as consultas da lista param e recomeçam na volta
         cena.onActivity { a -> for (k in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) a.dispatchKeyEvent(KeyEvent(k, KeyEvent.KEYCODE_BACK)) }
         val passos = StringBuilder()
         repeat(40) { anda(48); passos.append(foco()?.let { "${it.left.toInt()},${it.top.toInt()} " } ?: "- ") }
