@@ -22,31 +22,32 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6
 
+      # Sem a chave certa, para aqui: um APK com outra chave não instala por cima do anterior.
+      - name: Preparar a chave de assinatura
+        working-directory: .
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: bash .github/chave.sh
+
       - name: Instalar NDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
 
-      # Opcional: com os segredos abaixo, todo APK sai com a mesma chave e atualiza por cima do anterior.
-      - name: Preparar a chave de assinatura
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/app.keystore"
-            echo "ULTRA_KEYSTORE=$RUNNER_TEMP/app.keystore" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Sem chave própria: APK de teste. Será preciso desinstalar antes de instalar o próximo."
-          fi
-
       - name: Gerar APK
-        env:
-          ULTRA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          ULTRA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          ULTRA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --console=plain --stacktrace
 
-      # Releases do próprio repositório (privado): não usa o espaço de artefatos do Actions.
+      # O APK do Firestick precisa sair com a chave do Tutto+ e ser aceito desde o Android 7.1 (Fire OS 6).
+      - name: Conferir a assinatura do APK
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for f in app/build/outputs/apk/release/app-armeabi-v7a-release.apk app/build/outputs/apk/release/app-arm64-v8a-release.apk; do
+            "$apksigner" verify --verbose --print-certs --min-sdk-version 25 "$f" | tee /tmp/assinatura.txt
+            grep -qi "e474a489ca20eea796b660abed45cb51ec32c8d47c80f45490697f957692eb95" /tmp/assinatura.txt || { echo "::error::$f saiu com outra chave."; exit 1; }
+          done
+
+      # Releases do próprio repositório: não usa o espaço de artefatos do Actions.
       - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}

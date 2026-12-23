@@ -25,13 +25,11 @@ Em **Actions › Conferir código**, toque em **Run workflow**. Compila, roda os
 Em **Actions › Gerar APK**, toque em **Run workflow**. Os APKs ficam em **Releases**, no fim da execução.
 Para o Firestick, use o arquivo `TuttoPlus-Firestick-armeabi-v7a.apk`.
 
-Para que uma versão atualize a outra, crie uma chave e salve estes segredos em
-**Settings › Secrets and variables › Actions**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+O APK só sai com a chave do Tutto+, para cada versão instalar por cima da anterior. Ela fica em dois segredos, em
+**Settings › Secrets and variables › Actions**: `KEYSTORE_BASE64` e `KEYSTORE_PASSWORD`. Para conferir se estão certos,
+rode **Actions › Conferir chave**.
 
-    keytool -genkeypair -v -keystore app.keystore -alias app -keyalg RSA -keysize 4096 -validity 10000
-    base64 -w0 app.keystore
-
-Guarde uma cópia da chave fora do GitHub.
+Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha dela neste repositório.
 
 ## O que mudou em relação ao Ultra TV
 
