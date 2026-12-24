@@ -1161,6 +1161,7 @@ private fun AboutPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app:
     androidx.tv.material3.Text(D.dataSources, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx)
     SettingsCard {
         PrefRow("TMDB", "themoviedb.org") { }
+        PrefRow("JustWatch", "justwatch.com") { }   // catálogo dos streamings nas listas, exigido pelo TMDB
         PrefRow("Fanart.tv", "fanart.tv") { }
         PrefRow("TVmaze (CC BY-SA 4.0)", "tvmaze.com", hint = "https://creativecommons.org/licenses/by-sa/4.0/") { }
         PrefRow("TheSportsDB", "thesportsdb.com") { }

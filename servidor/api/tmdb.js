@@ -47,11 +47,11 @@ const dia = (agora, dias) => new Date(agora + dias * 86_400_000).toISOString().s
 export function receita(tipo, nome, agora = Date.now()) {
   const populares = (extra) => ({ caminho: `discover/${tipo}`, params: { sort_by: 'popularity.desc', ...(tipo === 'tv' ? { without_genres: SEM_NOTICIA } : {}), ...extra } })
   if (nome === 'momento') return { caminho: `trending/${tipo}/week`, params: {} }
-  if (nome === 'avaliados') return { caminho: `${tipo}/top_rated`, params: {} }
+  if (nome === 'avaliados') return { caminho: `discover/${tipo}`, params: { sort_by: 'vote_average.desc', 'vote_count.gte': tipo === 'tv' ? '800' : '2500' } }
   if (nome === 'brasil') return populares({ with_origin_country: 'BR' })
   if (Object.hasOwn(STREAMING, nome)) return populares({ with_watch_providers: String(STREAMING[nome]), watch_region: 'BR', with_watch_monetization_types: 'flatrate' })
-  if (nome === 'cinema' && tipo === 'movie') return populares({ region: 'BR', with_release_type: '2|3', 'release_date.gte': dia(agora, -180), 'release_date.lte': dia(agora, -21) })
-  if (nome === 'semana' && tipo === 'tv') return populares({ 'air_date.gte': dia(agora, -6), 'air_date.lte': dia(agora, 0) })
+  if (nome === 'cinema' && tipo === 'movie') return populares({ region: 'BR', with_release_type: '2|3', 'release_date.gte': dia(agora, -180), 'release_date.lte': dia(agora, -21), 'primary_release_date.gte': dia(agora, -400) })   // sem relançamentos
+  if (nome === 'semana' && tipo === 'tv') return populares({ 'air_date.gte': dia(agora, -6), 'air_date.lte': dia(agora, 0), 'vote_count.gte': '20' })
   return null
 }
 

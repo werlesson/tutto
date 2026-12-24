@@ -1,4 +1,9 @@
-## 1.1.2
+## 1.2.0
+### Novidades
+- Botão Listas em Filmes e Séries: da semana, em alta na Netflix, no Prime Video, no Globoplay e na HBO Max, saíram do cinema, com episódio novo, mais bem avaliados e brasileiros, só com o que existe na sua lista
+- Filmes passando agora no Início: capa, nota e o canal, a partir do guia; abrir a capa já liga no canal
+- Seus canais mais vistos no Início, contados a partir desta versão
+- Séries da semana e Filmes da semana, no lugar de "do momento", com atalho para a lista inteira
 ### Correções
 - Filmes e episódios não ficam mais pausados ao abrir quando a TV troca de frequência; antes, era preciso apertar Play
 

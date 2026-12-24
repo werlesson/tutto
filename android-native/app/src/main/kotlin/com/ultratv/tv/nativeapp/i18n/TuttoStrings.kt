@@ -114,3 +114,21 @@ val DesignStrings.tuttoBackupRestore get() = tx(R.string.tutto_backup_restore)
 val DesignStrings.tuttoTrendingSeries get() = tx(R.string.tutto_trending_series)
 val DesignStrings.tuttoTrendingMovies get() = tx(R.string.tutto_trending_movies)
 val DesignStrings.tuttoRating get() = tx(R.string.tutto_rating)
+val DesignStrings.tuttoLists get() = tx(R.string.tutto_lists)
+val DesignStrings.tuttoListEmpty get() = tx(R.string.tutto_list_empty)
+val DesignStrings.tuttoTopChannels get() = tx(R.string.tutto_top_channels)
+val DesignStrings.tuttoNowMovies get() = tx(R.string.tutto_now_movies)
+fun DesignStrings.tuttoUntil(v1: String, v2: String) = tx(R.string.tutto_until, v1, v2)
+
+/** Nome de uma lista de Filmes ([movies]) ou de Séries. */
+fun DesignStrings.listName(l: com.ultratv.tv.nativeapp.data.tmdb.TitleList, movies: Boolean): String = when (l) {
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.WEEK -> if (movies) tuttoTrendingMovies else tuttoTrendingSeries
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.NEW_EPISODE -> tx(R.string.tutto_list_new_episode)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.CINEMA -> tx(R.string.tutto_list_cinema)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.NETFLIX -> tx(R.string.tutto_list_netflix)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.PRIME -> tx(R.string.tutto_list_prime)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.GLOBOPLAY -> tx(R.string.tutto_list_globoplay)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.MAX -> tx(R.string.tutto_list_max)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.TOP -> tx(if (movies) R.string.tutto_list_top_movies else R.string.tutto_list_top_series)
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.BRAZIL -> tx(if (movies) R.string.tutto_list_brazil_movies else R.string.tutto_list_brazil_series)
+}

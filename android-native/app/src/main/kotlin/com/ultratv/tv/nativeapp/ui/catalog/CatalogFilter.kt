@@ -18,6 +18,17 @@ data class CatalogFilter(val sort: Sort = Sort.PROVIDER, val minRating: Int = 0,
     /** Un filtre restreint le catalogue : la vue « Tous » passe alors de rangées par catégorie à une grille filtrée. */
     val narrows get() = minRating > 0 || period != Period.ALL || sort != Sort.PROVIDER
 
+    /** O mesmo filtro sobre uma lista já pronta ([com.ultratv.tv.nativeapp.data.tmdb.TitleList]) ; sem ordem escolhida, vale a da lista. */
+    fun <T> applyTo(l: List<T>, rating: (T) -> Double?, year: (T) -> Int?, added: (T) -> Long, titleKey: (T) -> String): List<T> {
+        val kept = l.filter { (minRating == 0 || (rating(it) ?: 0.0) >= minRating) && (period == Period.ALL || year(it).let { y -> y != null && y > 0 && y >= yearFrom && (yearTo == 0 || y <= yearTo) }) }
+        return when (sort) {
+            Sort.PROVIDER -> kept
+            Sort.RECENT -> kept.sortedByDescending(added)
+            Sort.RATING -> kept.sortedByDescending { rating(it) ?: 0.0 }
+            Sort.TITLE -> kept.sortedBy(titleKey)
+        }
+    }
+
     companion object {
         val DEFAULT = CatalogFilter()
         /** Seuils de note proposés (0 = toutes). */

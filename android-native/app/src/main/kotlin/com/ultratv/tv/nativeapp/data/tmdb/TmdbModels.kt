@@ -79,3 +79,6 @@ object TmdbImages {
     /** Vignette d'épisode (`still_path`) : w300, assez pour une carte 16:9 de liste d'épisodes. */
     fun still(path: String) = BASE + "w300" + path
 }
+
+/** Filme achado pelo nome (programação dos canais). */
+data class TmdbFilm(val title: String, val year: Int?, val posterPath: String?, val rating: Double, val votes: Int)

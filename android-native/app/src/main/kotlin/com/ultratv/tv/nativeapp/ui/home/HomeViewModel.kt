@@ -107,6 +107,8 @@ class HomeViewModel @Inject constructor(
     private val seriesDao: com.ultratv.tv.nativeapp.data.db.SeriesDao,
     private val resumeHidden: com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore,
     private val trendingRepo: com.ultratv.tv.nativeapp.data.tmdb.TrendingRepository,
+    private val nowMoviesRepo: com.ultratv.tv.nativeapp.data.tmdb.NowMoviesRepository,
+    private val channelUsage: com.ultratv.tv.nativeapp.data.prefs.ChannelUsageStore,
 ) : ViewModel() {
 
     /**
@@ -316,6 +318,41 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun movieItem(m: com.ultratv.tv.nativeapp.data.db.MovieEntity) = com.ultratv.tv.nativeapp.ui.catalog.PosterItem(m.id, m.title, m.poster, m.year, m.rating, tags = tagger.movie(m))
     private suspend fun seriesItem(s: com.ultratv.tv.nativeapp.data.db.SeriesEntity) = com.ultratv.tv.nativeapp.ui.catalog.PosterItem(s.id, s.title, s.poster, s.year, s.rating, tags = tagger.series(s))
+
+    /** « Seus canais mais vistos » : pelos minutos assistidos neste perfil, com o programa de agora. */
+    val topChannels: StateFlow<List<ChannelCardUi>> = combine(pid, profileRepo.currentId, channelUsage.scores) { id, prof, m ->
+        id to (id?.let { com.ultratv.tv.nativeapp.data.prefs.ChannelUsage.top(m, prof, it, System.currentTimeMillis(), TOP_CHANNELS_READ) }.orEmpty())
+    }.distinctUntilChanged().combine(historyGuard) { (id, rids), g -> Triple(id, rids, g) }
+        .flatMapLatest { (id, rids, g) ->
+            if (id == null || rids.isEmpty()) flowOf(emptyList()) else flow {
+                val byId = channelDao.byRemoteIds(id, rids).associateBy { it.remoteId }
+                val chans = rids.mapNotNull(byId::get).filter(g::allowsChannel).take(12)
+                while (true) {
+                    val now = System.currentTimeMillis()
+                    val on = epgDao.rangeForChannels(chans.map { it.id }, now, now + 60_000).filter { it.startMs <= now && it.endMs > now }.associateBy { it.channelId }
+                    emit(chans.map { channelCardOf(it, on[it.id], now) })
+                    delay(60_000)
+                }
+            }
+        }
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** « Filmes passando agora » : refeito a cada 5 minutos, fora do caminho de quem está usando o controle. */
+    val nowMovies: StateFlow<List<NowMovieUi>> = combine(pid, guard) { id, g -> id to g }
+        .flatMapLatest { (id, g) ->
+            if (id == null) flowOf(emptyList()) else flow {
+                delay(3_000)
+                while (true) {
+                    com.ultratv.tv.nativeapp.ui.common.InputClock.awaitQuiet(BACKGROUND_QUIET_MS, BACKGROUND_QUIET_MAX_MS)
+                    val l = try { nowMoviesRepo.load(id, TRENDING_SHOWN, visible = g::allowsChannel) } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+                    emit(l.map(::nowMovieOf))
+                    delay(5 * 60_000L)
+                }
+            }
+        }
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Muda ao fim de cada sincronização : hora de procurar de novo no catálogo os títulos do momento. */
     private val settled: Flow<Int> = syncing.runningFold(0) { n, busy -> if (busy) n else n + 1 }.distinctUntilChanged()
@@ -593,7 +630,7 @@ class HomeViewModel @Inject constructor(
         }.flowOn(kotlinx.coroutines.Dispatchers.IO)
 
     val rows: StateFlow<HomeRows> = combine(
-        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, nowPlaying, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies),
+        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, nowPlaying, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies, topChannels, nowMovies),
     ) { a ->
         @Suppress("UNCHECKED_CAST") val resume = a[0] as List<WatchHistoryEntity>
         val t = a[1] as com.ultratv.tv.nativeapp.data.trakt.TraktRows
@@ -633,6 +670,8 @@ class HomeViewModel @Inject constructor(
             topSeries = (a[10] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
             becauseTitle = (a[11] as BecauseUi).title,
             because = (a[11] as BecauseUi).let { b -> b.items.map { catalogPosterOf(it, isShow = b.isShow) } }.distinctKeys { it.key },
+            topChannels = a[17] as List<ChannelCardUi>,
+            nowMovies = a[18] as List<NowMovieUi>,
             tmdbSeries = (a[15] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
             tmdbMovies = (a[16] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
         )
@@ -680,3 +719,4 @@ private const val RECENT_CHANNELS_SHOWN = 12
 private const val LAST_CHANNEL_READ = 12
 private const val WATCHED_READ = 80
 private const val TRENDING_SHOWN = 20
+private const val TOP_CHANNELS_READ = 24

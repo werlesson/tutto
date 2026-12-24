@@ -2,6 +2,9 @@ package com.ultratv.tv.nativeapp.ui.mobile
 
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoTopChannels
+import com.ultratv.tv.nativeapp.i18n.tuttoNowMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoUntil
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
 import com.ultratv.tv.nativeapp.ui.common.uniqueItems
 import androidx.compose.foundation.background
@@ -236,6 +239,16 @@ fun MobileHomeScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
                             items(rows.channels.distinctBy { it.channel.id }, key = { it.channel.id }, contentType = { "channel" }) { c -> FavChannelCard(c) { playChannel(c.channel) } }
                         }
+                    }
+                    HomeSectionId.TOP_CHANNELS -> Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                        SectionHeader(D.tuttoTopChannels, null, {}, onTitleLongPress = rowMenu(id))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                            items(rows.topChannels.distinctBy { it.channel.id }, key = { it.channel.id }, contentType = { "channel" }) { c -> FavChannelCard(c) { playChannel(c.channel) } }
+                        }
+                    }
+                    HomeSectionId.NOW_MOVIES -> {
+                        val cards = remember(rows.nowMovies, D.lang) { rows.nowMovies.map { m -> PosterCardUi("now-${m.channel.id}", m.poster.copy(title = D.tuttoUntil("${m.poster.title} · ${m.channel.title}", m.until)), false, com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE) } }
+                        TraktPosterRow(D.tuttoNowMovies, cards, wide, { p -> rows.nowMovies.firstOrNull { it.channel.id == p.item.id }?.let { playChannel(it.channel) } }, rowMenu(id))
                     }
                     // Rangées propres à la TV (filtrées par mobileSectionOrder).
                     else -> Unit

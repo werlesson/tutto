@@ -23,6 +23,8 @@ enum class HomeSectionId(val contentType: String) {
     // Tutto+: primeiro o que é da pessoa (seus canais, continuar assistindo, canais vistos), depois as sugestões.
     RESUME("resume"),
     RECENT_CHANNELS("resume"),
+    TOP_CHANNELS("channels"),
+    NOW_MOVIES("nowmovies"),
     TOP10("top10"),
     TRAKT_UP_NEXT("posters"),
     /** Titres de la watchlist (Trakt ou Simkl) devenus disponibles dans la source après une synchro du catalogue. */
@@ -63,6 +65,7 @@ enum class HomeSectionId(val contentType: String) {
  * ajoutés » restaient cochées dans les réglages sans jamais apparaître sur le téléphone.
  */
 val MOBILE_SECTIONS: Set<HomeSectionId> = setOf(
+    HomeSectionId.TOP_CHANNELS, HomeSectionId.NOW_MOVIES,
     HomeSectionId.RECENT_CHANNELS, HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES, HomeSectionId.TOP10,
     HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6,
     HomeSectionId.RESUME, HomeSectionId.TRAKT_AVAILABLE, HomeSectionId.TRAKT_WATCHLIST, HomeSectionId.TRAKT_RECOMMENDED,
@@ -215,6 +218,8 @@ data class HomeRows(
     /** « Parce que vous avez regardé [becauseTitle] » : films proches du dernier film regardé. */
     val becauseTitle: String = "",
     val because: List<PosterCardUi> = emptyList(),
+    val topChannels: List<ChannelCardUi> = emptyList(),
+    val nowMovies: List<NowMovieUi> = emptyList(),
     val tmdbSeries: List<PosterCardUi> = emptyList(),
     val tmdbMovies: List<PosterCardUi> = emptyList(),
     val topMovies: List<PosterCardUi> = emptyList(),
@@ -240,12 +245,15 @@ fun homeSectionOrder(rows: HomeRows): List<HomeSectionId> = rows.layout.apply(pr
 
 /** Rangées calculées en local : affichées seulement avec assez de titres (une rangée de 2 affiches fait vide). */
 const val MIN_LOCAL_ROW = 4
+const val MIN_CHANNELS_ROW = 3
 
 private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.shortcuts.isNotEmpty()) add(HomeSectionId.SHORTCUTS)
     if (rows.channels.isNotEmpty()) add(HomeSectionId.CHANNELS)
     if (rows.resume.isNotEmpty()) add(HomeSectionId.RESUME)
     if (rows.recentChannels.isNotEmpty()) add(HomeSectionId.RECENT_CHANNELS)
+    if (rows.topChannels.size >= MIN_CHANNELS_ROW) add(HomeSectionId.TOP_CHANNELS)
+    if (rows.nowMovies.size >= MIN_CHANNELS_ROW) add(HomeSectionId.NOW_MOVIES)
     if (rows.top10.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP10)
     if (rows.upNext.isNotEmpty()) add(HomeSectionId.TRAKT_UP_NEXT)
     if (rows.availableNow.isNotEmpty()) add(HomeSectionId.TRAKT_AVAILABLE)
@@ -515,3 +523,13 @@ data class BecauseUi(val title: String = "", val isShow: Boolean = false, val it
 /** De onde partem as sugestões : o último visto primeiro ; o outro tipo fica de reserva, se o primeiro render pouca coisa. */
 fun becauseSeeds(movie: WatchHistoryEntity?, episode: WatchHistoryEntity?): List<WatchHistoryEntity> =
     listOfNotNull(movie, episode?.takeIf { it.parentRemoteId != null }).sortedByDescending { it.watchedAt }
+
+/** Um filme no ar : a capa abre o canal. [until] : hora em que acaba, já escrita. */
+@Immutable
+data class NowMovieUi(val channel: ChannelEntity, val poster: PosterItem, val until: String)
+
+fun nowMovieOf(m: com.ultratv.tv.nativeapp.data.tmdb.NowMovie): NowMovieUi = NowMovieUi(
+    m.channel,
+    PosterItem(m.channel.id, m.film.title, m.film.posterPath?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbImages::poster342), m.film.year, m.film.rating.takeIf { it > 0 }),
+    com.ultratv.tv.nativeapp.ui.common.EpgClock.hm(m.endsAt),
+)

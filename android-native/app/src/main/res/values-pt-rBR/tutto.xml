@@ -117,7 +117,22 @@
     <string name="tutto_backup_restored_detail">%1$d favoritos e %2$d itens do histórico. Os canais e filmes carregam em instantes.</string>
     <string name="tutto_backup_done">Concluir</string>
     <string name="tutto_backup_restore">Restaurar um backup</string>
-    <string name="tutto_trending_series">Séries do momento</string>
-    <string name="tutto_trending_movies">Filmes do momento</string>
+    <string name="tutto_trending_series">Séries da semana</string>
+    <string name="tutto_trending_movies">Filmes da semana</string>
     <string name="tutto_rating">Nota</string>
+    <string name="tutto_lists">Listas</string>
+    <string name="tutto_list_empty">Nada desta lista existe na sua, ou o app está sem internet</string>
+    <string name="tutto_list_new_episode">Com episódio novo</string>
+    <string name="tutto_list_cinema">Saíram do cinema</string>
+    <string name="tutto_list_netflix">Em alta na Netflix</string>
+    <string name="tutto_list_prime">Em alta no Prime Video</string>
+    <string name="tutto_list_globoplay">Em alta no Globoplay</string>
+    <string name="tutto_list_max">Em alta na HBO Max</string>
+    <string name="tutto_list_top_movies">Mais bem avaliados</string>
+    <string name="tutto_list_top_series">Mais bem avaliadas</string>
+    <string name="tutto_list_brazil_movies">Brasileiros em alta</string>
+    <string name="tutto_list_brazil_series">Brasileiras em alta</string>
+    <string name="tutto_top_channels">Seus canais mais vistos</string>
+    <string name="tutto_now_movies">Filmes passando agora</string>
+    <string name="tutto_until">%1$s · até %2$s</string>
 </resources>

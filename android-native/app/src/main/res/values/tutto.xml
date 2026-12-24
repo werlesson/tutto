@@ -116,7 +116,22 @@
     <string name="tutto_backup_restored_detail">%1$d favorites and %2$d history items. Channels and movies will load in a moment.</string>
     <string name="tutto_backup_done">Done</string>
     <string name="tutto_backup_restore">Restore a backup</string>
-    <string name="tutto_trending_series">Trending series</string>
-    <string name="tutto_trending_movies">Trending movies</string>
+    <string name="tutto_trending_series">Series of the week</string>
+    <string name="tutto_trending_movies">Movies of the week</string>
     <string name="tutto_rating">Rating</string>
+    <string name="tutto_lists">Lists</string>
+    <string name="tutto_list_empty">Nothing from this list is in your playlist, or there is no internet</string>
+    <string name="tutto_list_new_episode">New episode this week</string>
+    <string name="tutto_list_cinema">Recently in theaters</string>
+    <string name="tutto_list_netflix">Popular on Netflix</string>
+    <string name="tutto_list_prime">Popular on Prime Video</string>
+    <string name="tutto_list_globoplay">Popular on Globoplay</string>
+    <string name="tutto_list_max">Popular on HBO Max</string>
+    <string name="tutto_list_top_movies">Best rated of all time</string>
+    <string name="tutto_list_top_series">Best rated of all time</string>
+    <string name="tutto_list_brazil_movies">Popular Brazilian movies</string>
+    <string name="tutto_list_brazil_series">Popular Brazilian series</string>
+    <string name="tutto_top_channels">Your most watched channels</string>
+    <string name="tutto_now_movies">Movies on now</string>
+    <string name="tutto_until">%1$s · until %2$s</string>
 </resources>

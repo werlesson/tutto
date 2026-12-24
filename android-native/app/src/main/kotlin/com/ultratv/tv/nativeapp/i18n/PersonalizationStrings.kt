@@ -129,6 +129,8 @@ fun DesignStrings.homeBlockName(b: HomeBlock): String = when (b) {
     HomeBlock.LATEST_MOVIES -> latestMovies
     HomeBlock.LATEST_SERIES -> latestSeries
     HomeBlock.BECAUSE_WATCHED -> becauseWatchedBlock
+    HomeBlock.TOP_CHANNELS -> tuttoTopChannels
+    HomeBlock.NOW_MOVIES -> tuttoNowMovies
     HomeBlock.TMDB_SERIES -> tuttoTrendingSeries
     HomeBlock.TMDB_MOVIES -> tuttoTrendingMovies
     HomeBlock.TOP_MOVIES -> topRatedMovies

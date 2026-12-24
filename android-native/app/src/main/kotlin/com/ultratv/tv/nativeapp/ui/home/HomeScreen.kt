@@ -2,6 +2,9 @@ package com.ultratv.tv.nativeapp.ui.home
 
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoTopChannels
+import com.ultratv.tv.nativeapp.i18n.tuttoNowMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoUntil
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.common.RowBleed
@@ -504,8 +507,10 @@ private fun HomeSection(
         HomeSectionId.LATEST_MOVIES -> Section(D.latestMovies) { PosterRow(rows.latestMovies, openPoster) }
         HomeSectionId.LATEST_SERIES -> Section(D.latestSeries) { PosterRow(rows.latestSeries, openPoster) }
         HomeSectionId.BECAUSE_WATCHED -> Section(D.becauseWatched(rows.becauseTitle)) { PosterRow(rows.because, openPoster) }
-        HomeSectionId.TMDB_SERIES -> Section(D.tuttoTrendingSeries) { PosterRow(rows.tmdbSeries, openPoster) }
-        HomeSectionId.TMDB_MOVIES -> Section(D.tuttoTrendingMovies) { PosterRow(rows.tmdbMovies, openPoster) }
+        HomeSectionId.TMDB_SERIES -> Section(D.tuttoTrendingSeries) { PosterRow(rows.tmdbSeries, openPoster, D.seeAll) { openWeekList(); onShortcut(ShortcutId.SERIES) } }
+        HomeSectionId.TMDB_MOVIES -> Section(D.tuttoTrendingMovies) { PosterRow(rows.tmdbMovies, openPoster, D.seeAll) { openWeekList(); onShortcut(ShortcutId.MOVIES) } }
+        HomeSectionId.TOP_CHANNELS -> Section(D.tuttoTopChannels) { ChannelRow(rows.topChannels, playChannel) }
+        HomeSectionId.NOW_MOVIES -> Section(D.tuttoNowMovies) { NowMoviesRow(rows.nowMovies, playChannel) }
         HomeSectionId.TOP_MOVIES -> Section(D.topRatedMovies) { PosterRow(rows.topMovies, openPoster) }
         HomeSectionId.TOP_SERIES -> Section(D.topRatedSeries) { PosterRow(rows.topSeries, openPoster) }
         // « En direct maintenant » (maquette) ; le libellé est celui de la rubrique Sport, même sens.
@@ -539,28 +544,52 @@ private fun NewEpisodesRow(cards: List<NewEpisodeCardUi>, onOpen: (PosterCardUi)
 
 /** Rangée d'affiches (catalogue ou Trakt, films et séries mêlés) ; sélectionner ouvre la fiche existante. */
 @Composable
-private fun PosterRow(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Unit) {
+private fun PosterRow(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Unit, seeAll: String? = null, onSeeAll: () -> Unit = {}) {
     val cards = remember(rawCards) { rawCards.withUniqueKeys() }
     LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(28.design), contentPadding = PosterRowPadding) {
         items(cards, key = { it.key }, contentType = { "poster" }) { p ->
             com.ultratv.tv.nativeapp.ui.catalog.PosterCell(p.item, Modifier.width(PosterWidth), kind = p.kind, imageWidth = PosterWidth) { onOpen(p) }
         }
+        if (seeAll != null) item(key = "see-all", contentType = "see-all") { SeeAllCard(seeAll, Modifier.width(PosterWidth).height(PosterWidth * 1.5f), onSeeAll) }
+    }
+}
+
+/** A lista inteira abre em Filmes ou Séries. */
+private fun openWeekList() { com.ultratv.tv.nativeapp.ui.catalog.CatalogSourceChoice.pendingCategory.value = com.ultratv.tv.nativeapp.data.tmdb.TitleList.WEEK.id }
+
+/** Filmes no ar : a capa traz o nome do canal, e abri-la já liga nele. */
+@Composable
+internal fun NowMoviesRow(cards: List<NowMovieUi>, onPlay: (ChannelEntity) -> Unit) {
+    val D = LocalDs.current
+    val unique = remember(cards) { cards.distinctBy { it.channel.id } }
+    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(28.design), contentPadding = PosterRowPadding) {
+        items(unique, key = { it.channel.id }, contentType = { "nowmovie" }) { m ->
+            Box(Modifier.width(PosterWidth)) {
+                val item = remember(m, D.lang) { m.poster.copy(title = D.tuttoUntil(m.poster.title, m.until)) }
+                com.ultratv.tv.nativeapp.ui.catalog.PosterCell(item, Modifier.fillMaxWidth(), kind = com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, imageWidth = PosterWidth) { onPlay(m.channel) }
+                Text(
+                    m.channel.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.design, end = 8.design, bottom = 108.design)
+                        .clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Bg.copy(alpha = 0.86f)).padding(horizontal = 10.design, vertical = 4.design),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ChannelRow(cards: List<ChannelCardUi>, onPlay: (ChannelEntity) -> Unit, seeAll: String, onSeeAll: () -> Unit) {
+private fun ChannelRow(cards: List<ChannelCardUi>, onPlay: (ChannelEntity) -> Unit, seeAll: String? = null, onSeeAll: () -> Unit = {}) {
     LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(16.design), contentPadding = PaddingValues(start = RowBleed, end = 96.design)) {
         items(cards.distinctBy { it.channel.id }, key = { it.channel.id }, contentType = { "channel" }) { c -> ChannelCard(c) { onPlay(c.channel) } }
         // « Tout voir » : dernière carte de la rangée (un lien en haut à droite du titre capterait le focus en descendant).
-        item(key = "see-all", contentType = "see-all") { SeeAllCard(seeAll, onSeeAll) }
+        if (seeAll != null) item(key = "see-all", contentType = "see-all") { SeeAllCard(seeAll, Modifier.width(220.design).height(CHANNEL_CARD_HEIGHT), onSeeAll) }
     }
 }
 
 /** Dernière carte d'une rangée : ouvre l'écran complet. */
 @Composable
-private fun SeeAllCard(label: String, onClick: () -> Unit) {
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(220.design).height(CHANNEL_CARD_HEIGHT)) { f ->
+private fun SeeAllCard(label: String, modifier: Modifier, onClick: () -> Unit) {
+    FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = modifier) { f ->
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(10.design))

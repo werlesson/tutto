@@ -209,7 +209,14 @@ class PlayerViewModel @Inject constructor(
     private val recScheduler: com.ultratv.tv.nativeapp.data.recording.RecordingScheduler,
     private val handoffSender: com.ultratv.tv.nativeapp.data.config.HandoffSender,
     private val mediaServer: com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient,
+    private val channelUsage: com.ultratv.tv.nativeapp.data.prefs.ChannelUsageStore,
 ) : ViewModel() {
+
+    /** Mais um minuto neste canal (« Seus canais mais vistos »). */
+    fun countChannelMinute() {
+        val c = playback.current.value?.takeIf { it.kind == "LIVE" } ?: return
+        channelUsage.addMinute(profiles.currentIdNow, c.providerId, c.remoteId)
+    }
 
     /**
      * Rapport de lecture vers le serveur Jellyfin / Emby de l'élément en cours (reprise « Continuer à regarder » côté serveur).
@@ -1089,6 +1096,10 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         if (dur <= 0) emptyList() else skipSegs.map { sg -> (sg.startMs.toFloat() / dur).coerceIn(0f, 1f) to ((sg.endMs ?: dur).toFloat() / dur).coerceIn(0f, 1f) }
     }
     var playing by remember { mutableStateOf(true) }
+    LaunchedEffect(liveWatchKey, livePlaying && playing) {
+        if (liveWatchKey == null || !livePlaying || !playing) return@LaunchedEffect
+        while (true) { delay(60_000); vm.countChannelMinute() }
+    }
     // Temps d'écran : la lecture effective compte ici (pas les menus) ; hors plage ou limite atteinte, la lecture est mise en pause en continu.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.screenTime.setPlaying(false) } }
     val screenTimeState by vm.screenTime.state.collectAsState()

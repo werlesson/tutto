@@ -73,6 +73,19 @@ object TmdbParser {
         return out.values.toList()
     }
 
+    /** Filme da busca com exatamente este nome (e ano ±1, se conhecido) ; entre homônimos, o mais votado. */
+    fun film(json: String, query: TmdbQuery): TmdbFilm? {
+        val arr = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return null
+        fun str(o: JSONObject, k: String) = o.optString(k).trim().takeIf { it.isNotEmpty() && it != "null" }
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val title = str(o, "title") ?: return@mapNotNull null
+            val year = o.optString("release_date").take(4).toIntOrNull()
+            if (!PersonLogic.matches(PersonCredit(false, title, str(o, "original_title"), year), query.title, query.year)) return@mapNotNull null
+            TmdbFilm(title, year, str(o, "poster_path"), o.optDouble("vote_average", 0.0), o.optInt("vote_count", 0))
+        }.maxByOrNull { it.votes }
+    }
+
     private val IMDB_ID = Regex("^tt[0-9]{5,10}$")
 
     /** Identifiant IMDb valide (« tt » + chiffres) ; null sinon. */

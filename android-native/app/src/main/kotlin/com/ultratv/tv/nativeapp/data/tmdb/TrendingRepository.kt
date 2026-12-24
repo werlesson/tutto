@@ -7,6 +7,9 @@ import com.ultratv.tv.nativeapp.data.repo.CatalogRepository
 import com.ultratv.tv.nativeapp.data.repo.RelatedMovies
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -43,8 +46,29 @@ object TrendingCodec {
 }
 
 /**
- * « Séries do momento » e « Filmes do momento » : os mais vistos da semana no TMDB, só os que existem na lista da pessoa. O ranking fica
- * guardado por 12 h ; a procura no catálogo é local. Nada da lista sai do aparelho.
+ * Listas de Filmes e Séries feitas pela função do Tutto+ (pasta servidor/) com dados do TMDB. [key] é o nome delas lá ; [id], o que a tela usa
+ * no lugar de uma categoria.
+ */
+enum class TitleList(val key: String, private val only: TmdbKind? = null) {
+    WEEK("momento"), NEW_EPISODE("semana", TmdbKind.TV), CINEMA("cinema", TmdbKind.MOVIE),
+    NETFLIX("netflix"), PRIME("prime"), GLOBOPLAY("globoplay"), MAX("max"),
+    TOP("avaliados"), BRAZIL("brasil");
+
+    val id: String get() = PREFIX + key
+
+    companion object {
+        private const val PREFIX = "@lista:"
+        fun of(id: String?): TitleList? = id?.takeIf { it.startsWith(PREFIX) }?.let { x -> entries.firstOrNull { it.id == x } }
+        fun forKind(kind: TmdbKind): List<TitleList> = entries.filter { it.only == null || it.only == kind }
+    }
+}
+
+/** Títulos de uma lista já achados no catálogo ; [done] = a procura terminou. */
+class FoundTitles<T>(val items: List<T>, val done: Boolean)
+
+/**
+ * As listas de [TitleList], só com o que existe na lista da pessoa. Cada uma fica guardada por 12 h ; a procura no catálogo é local, e
+ * os achados vão saindo aos poucos. Nada da lista da pessoa sai do aparelho.
  */
 @Singleton
 class TrendingRepository @Inject constructor(
@@ -53,25 +77,44 @@ class TrendingRepository @Inject constructor(
     private val catalog: CatalogRepository,
     @ApplicationContext ctx: Context,
 ) {
-    private val dir = File(ctx.cacheDir, "tmdb_trending")
+    private val dir = File(ctx.cacheDir, "tmdb_listas")
     private val lock = Mutex()
 
-    suspend fun series(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> =
-        RelatedMovies.match(titles(TmdbKind.TV), NO_SEED, "", limit, { it.id }, { it.title }, { it.year }, { !it.poster.isNullOrBlank() }, MAX_TITLES) { q -> catalog.seriesNamed(pid, q, visible) }
+    /** Fileiras do Início : o começo do ranking da semana. */
+    suspend fun series(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> = matchSeries(pid, titles(TmdbKind.TV), limit, HOME_TITLES, visible)
+    suspend fun movies(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> = matchMovies(pid, titles(TmdbKind.MOVIE), limit, HOME_TITLES, visible)
 
-    suspend fun movies(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> =
-        RelatedMovies.match(titles(TmdbKind.MOVIE), NO_SEED, "", limit, { it.id }, { it.title }, { it.year }, { !it.poster.isNullOrBlank() }, MAX_TITLES) { q -> catalog.moviesNamed(pid, q, visible) }
+    /** A lista inteira, para a grade de Séries / Filmes. */
+    fun allSeries(pid: Long, list: TitleList, visible: (SeriesEntity) -> Boolean): Flow<FoundTitles<SeriesEntity>> =
+        gradually(TmdbKind.TV, list, { it.id }) { matchSeries(pid, it, it.size, it.size, visible) }
+    fun allMovies(pid: Long, list: TitleList, visible: (MovieEntity) -> Boolean): Flow<FoundTitles<MovieEntity>> =
+        gradually(TmdbKind.MOVIE, list, { it.id }) { matchMovies(pid, it, it.size, it.size, visible) }
 
-    /** Ranking do TMDB : o guardado, se recente ; senão o de agora ; sem internet, o último que ainda serve. */
-    suspend fun titles(kind: TmdbKind, now: Long = System.currentTimeMillis()): List<PersonCredit> {
+    private suspend fun matchSeries(pid: Long, l: List<PersonCredit>, limit: Int, max: Int, visible: (SeriesEntity) -> Boolean) =
+        RelatedMovies.match(l, NO_SEED, "", limit, { it.id }, { it.title }, { it.year }, { !it.poster.isNullOrBlank() }, max) { q -> catalog.seriesNamed(pid, q, visible) }
+    private suspend fun matchMovies(pid: Long, l: List<PersonCredit>, limit: Int, max: Int, visible: (MovieEntity) -> Boolean) =
+        RelatedMovies.match(l, NO_SEED, "", limit, { it.id }, { it.title }, { it.year }, { !it.poster.isNullOrBlank() }, max) { q -> catalog.moviesNamed(pid, q, visible) }
+
+    private fun <T> gradually(kind: TmdbKind, list: TitleList, idOf: (T) -> Long, match: suspend (List<PersonCredit>) -> List<T>): Flow<FoundTitles<T>> = flow {
+        val parts = titles(kind, list).chunked(STEP)
+        if (parts.isEmpty()) emit(FoundTitles(emptyList(), true))
+        val out = LinkedHashMap<Long, T>()
+        parts.forEachIndexed { i, part ->
+            match(part).forEach { out.putIfAbsent(idOf(it), it) }
+            emit(FoundTitles(out.values.toList(), i == parts.lastIndex))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    /** Títulos da lista : os guardados, se recentes ; senão os de agora ; sem internet, os últimos que ainda servem. */
+    suspend fun titles(kind: TmdbKind, list: TitleList = TitleList.WEEK, now: Long = System.currentTimeMillis()): List<PersonCredit> {
         if (!api.isEnabled()) return emptyList()
         val lang = tmdb.lang()
         return lock.withLock {
             withContext(Dispatchers.IO) {
-                val f = File(dir, "${kind.path}-$lang.json")
+                val f = File(dir, "${list.key}-${kind.path}-$lang.json")
                 val saved = runCatching { if (f.isFile) TrendingCodec.decode(f.readText(), kind == TmdbKind.TV) else null }.getOrNull()
                 if (saved != null && saved.fresh(now)) return@withContext saved.titles
-                val got = try { api.trending(kind, lang) } catch (e: java.io.IOException) { emptyList() }
+                val got = try { api.list(kind, list, lang) } catch (e: java.io.IOException) { emptyList() }
                 if (got.isEmpty()) return@withContext saved?.takeIf { it.usable(now) }?.titles.orEmpty()
                 runCatching { dir.mkdirs(); f.writeText(TrendingCodec.encode(now, got)) }
                 got
@@ -81,6 +124,7 @@ class TrendingRepository @Inject constructor(
 
     private companion object {
         const val NO_SEED = -1L
-        const val MAX_TITLES = 60
+        const val HOME_TITLES = 100
+        const val STEP = 40
     }
 }

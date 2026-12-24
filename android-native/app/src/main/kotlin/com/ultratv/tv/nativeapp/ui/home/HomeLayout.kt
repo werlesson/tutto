@@ -12,6 +12,8 @@ enum class HomeBlock(val sections: List<HomeSectionId>) {
     CHANNELS(listOf(HomeSectionId.CHANNELS)),
     RESUME(listOf(HomeSectionId.RESUME)),
     RECENT_CHANNELS(listOf(HomeSectionId.RECENT_CHANNELS)),
+    TOP_CHANNELS(listOf(HomeSectionId.TOP_CHANNELS)),
+    NOW_MOVIES(listOf(HomeSectionId.NOW_MOVIES)),
     TOP10(listOf(HomeSectionId.TOP10)),
     TRAKT_UP_NEXT(listOf(HomeSectionId.TRAKT_UP_NEXT)),
     TRAKT_AVAILABLE(listOf(HomeSectionId.TRAKT_AVAILABLE)),

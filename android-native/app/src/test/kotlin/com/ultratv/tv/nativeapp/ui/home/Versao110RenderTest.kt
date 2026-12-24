@@ -88,6 +88,16 @@ class Versao110RenderTest {
         save("proximo-episodio-tv-pt.png")
     }
 
+    @Test fun filmes_passando_agora() {
+        fun m(id: Long, film: String, canal: String, nota: Double) = NowMovieUi(
+            com.ultratv.tv.nativeapp.data.db.ChannelEntity(id = id, providerId = 1, remoteId = "c$id", name = canal, logo = null, categoryId = null, streamUrl = "u"),
+            com.ultratv.tv.nativeapp.ui.catalog.PosterItem(id, film, null, 2019, nota), "22:15",
+        )
+        show { Box(Modifier.padding(top = 200.design)) { NowMoviesRow(listOf(m(1, "Maré Alta", "Cine Um", 8.2), m(2, "A Travessia", "Canal de Filmes Dois", 7.4), m(3, "Vale Escuro", "Cine Três", 7.0))) {} } }
+        rule.onNodeWithText("Cine Um").assertIsDisplayed()
+        save("filmes-agora-tv-pt.png")
+    }
+
     private fun backup(ui: com.ultratv.tv.nativeapp.ui.settings.PhoneBackupUi, file: String, text: String) {
         show { com.ultratv.tv.nativeapp.ui.settings.PhoneBackupContent(ui, designStringsFor(lang)) {} }
         rule.onNodeWithText(text, substring = true).assertExists()

@@ -1360,6 +1360,14 @@ interface EpgDao {
     @Query("SELECT id, channelId, title, NULL AS description, startMs, endMs FROM epg WHERE channelId IN (:channelIds) AND endMs > :nowMs AND startMs <= :toMs ORDER BY startMs")
     suspend fun sportRange(channelIds: List<Long>, nowMs: Long, toMs: Long): List<EpgEntity>
 
+    /** Programas no ar com duração entre [minMs] e [maxMs], sem a descrição : ver NowMoviesRepository. */
+    @Query("""
+        SELECT e.id, e.channelId, e.title, NULL AS description, e.startMs, e.endMs FROM epg e JOIN channel c ON c.id = e.channelId
+        WHERE c.providerId = :pid AND c.junk = 0 AND c.isSeparator = 0 AND ${Hid.C}
+          AND e.endMs > :nowMs AND e.startMs <= :nowMs AND e.endMs - e.startMs BETWEEN :minMs AND :maxMs LIMIT :limit
+    """)
+    suspend fun airingNow(pid: Long, nowMs: Long, minMs: Long, maxMs: Long, limit: Int): List<EpgEntity>
+
     /** Rubrique Sport : pré-filtre des titres (LIKE construit par SportRepository), sans description. */
     @RawQuery
     suspend fun epgRaw(query: SupportSQLiteQuery): List<EpgEntity>
