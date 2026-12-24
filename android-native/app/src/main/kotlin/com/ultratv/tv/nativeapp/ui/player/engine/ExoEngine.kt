@@ -77,6 +77,12 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
     /** Voies CC (CEA-608/708) dont des données ont réellement été reçues : seules celles-ci sont proposées. */
     private val ccProbe = LiveCaptions.CcProbe()
 
+    private val onTv = com.ultratv.tv.nativeapp.ui.common.isTelevision(ctx)
+    /** Quando o vídeo foi aberto e quando veio a primeira imagem (relógio do aparelho) : ver [NoisyPause]. */
+    private var openedAt = 0L
+    private var pictureAt: Long? = null
+    internal val wantsToPlay: Boolean get() = player.playWhenReady
+
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(state: Int) {
             when (state) {
@@ -85,7 +91,14 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
                 Player.STATE_ENDED -> _events.tryEmit(EngineEvent.Ended)
             }
         }
-        override fun onRenderedFirstFrame() { firstFrameRendered = true; _events.tryEmit(EngineEvent.FirstFrame); applyFrameRate() }
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (playWhenReady || reason != Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            val undo = NoisyPause.undo(onTv, now - openedAt, pictureAt?.let { now - it }, DisplayModeGate.settling())
+            com.ultratv.tv.nativeapp.UtvLog.i(com.ultratv.tv.nativeapp.UtvLog.PLAY, "pausa por saída de som desconectada : ${if (undo) "desfeita (começo ou troca de frequência)" else "mantida"}")
+            if (undo) mainHandler.post { if (!released) player.play() }
+        }
+        override fun onRenderedFirstFrame() { if (pictureAt == null) pictureAt = android.os.SystemClock.elapsedRealtime(); firstFrameRendered = true; _events.tryEmit(EngineEvent.FirstFrame); applyFrameRate() }
         override fun onPlayerError(error: PlaybackException) {
             val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
             val cur = player.currentMediaItem?.localConfiguration
@@ -381,6 +394,7 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
     }
 
     private fun openItem(item: MediaItem, startPositionMs: Long, play: Boolean = true) {
+        openedAt = android.os.SystemClock.elapsedRealtime(); pictureAt = null
         player.setMediaItem(item)
         player.prepare()
         if (startPositionMs > 5_000) player.seekTo(startPositionMs)

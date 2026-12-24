@@ -1,3 +1,7 @@
+## 1.1.2
+### Correções
+- Filmes e episódios não ficam mais pausados ao abrir quando a TV troca de frequência; antes, era preciso apertar Play
+
 ## 1.1.1
 ### Novidades
 - Séries do momento e Filmes do momento no Início: os mais vistos da semana no TMDB que existem na sua lista
