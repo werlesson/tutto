@@ -1,0 +1,7 @@
+{
+  "name": "tutto-tmdb",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": { "test": "node --test" }
+}

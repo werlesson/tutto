@@ -1,0 +1,86 @@
+// Ponte entre o Tutto+ e o TMDB. A chave fica só aqui, na variável TMDB_API_KEY da Vercel: nunca no app nem no repositório.
+// Só leitura, e só as consultas que o app faz. Nada é registrado.
+
+const ID = '[1-9][0-9]{0,9}'
+const CAMINHOS = [
+  /^search\/(movie|tv|person)$/,
+  new RegExp(`^(movie|tv)/${ID}$`),
+  new RegExp(`^(movie|tv)/${ID}/(recommendations|similar)$`),
+  new RegExp(`^tv/${ID}/season/[0-9]{1,4}$`),
+  new RegExp(`^person/${ID}$`),
+  new RegExp(`^person/${ID}/combined_credits$`),
+]
+
+const PARAMETROS = {
+  query: (v) => v.length <= 200,
+  year: (v) => /^[0-9]{4}$/.test(v),
+  first_air_date_year: (v) => /^[0-9]{4}$/.test(v),
+  language: (v) => /^[a-z]{2}(-[A-Z]{2})?$/.test(v),
+  include_video_language: (v) => /^[a-z,]{2,30}$/.test(v),
+  append_to_response: (v) => v.split(',').every((p) => ['credits', 'videos', 'external_ids'].includes(p)),
+}
+
+/** Endereço no TMDB, ou null se não for uma consulta do Tutto+. */
+export function destino(caminho, params) {
+  if (!CAMINHOS.some((r) => r.test(caminho))) return null
+  const url = new URL(`https://api.themoviedb.org/3/${caminho}`)
+  for (const [nome, vale] of Object.entries(PARAMETROS)) {
+    const v = params.get(nome)
+    if (v === null) continue
+    if (!vale(v)) return null
+    url.searchParams.set(nome, v)
+  }
+  if (caminho.startsWith('search/') && !url.searchParams.get('query')?.trim()) return null
+  return url
+}
+
+// Limite por endereço. Vale por instância da função: segura abuso simples, não um ataque de verdade.
+const JANELA_MS = 60_000
+const MAXIMO = 120
+const uso = new Map()
+export function passou(ip, agora = Date.now()) {
+  const u = uso.get(ip)
+  if (!u || agora - u.desde >= JANELA_MS) {
+    if (uso.size > 5000) uso.clear()
+    uso.set(ip, { desde: agora, n: 1 })
+    return false
+  }
+  u.n += 1
+  return u.n > MAXIMO
+}
+
+const responder = (status, corpo, extra = {}) =>
+  new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } })
+
+export async function GET(req) {
+  const pedido = new URL(req.url)
+  const caminho = pedido.searchParams.get('caminho') ?? pedido.pathname.replace(/^\/api\/tmdb\/?/, '')
+  const url = destino(caminho, pedido.searchParams)
+  if (!url) return responder(404, { error: 'not_found' })
+
+  const chave = process.env.TMDB_API_KEY?.trim()
+  if (!chave) return responder(503, { error: 'not_configured' })
+
+  const ip = req.headers.get('x-real-ip') ?? 'desconhecido'
+  if (passou(ip)) return responder(429, { error: 'rate_limited' }, { 'retry-after': '60' })
+
+  const headers = { accept: 'application/json' }
+  // Aceita os dois formatos do painel do TMDB: o token longo vai no cabeçalho, a API Key curta vai no endereço.
+  if (chave.startsWith('eyJ')) headers.authorization = `Bearer ${chave}`
+  else url.searchParams.set('api_key', chave)
+
+  let r
+  try {
+    r = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) })
+  } catch {
+    return responder(502, { error: 'tmdb_unreachable' })
+  }
+  if (r.status === 404) return responder(404, { error: 'not_found' }, { 'cache-control': 'public, s-maxage=86400' })
+  if (r.status === 429) return responder(429, { error: 'rate_limited' }, { 'retry-after': r.headers.get('retry-after') ?? '10' })
+  // Chave recusada pelo TMDB: não repassa a resposta dele.
+  if (!r.ok) return responder(502, { error: 'tmdb_error', status: r.status })
+  return new Response(await r.text(), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
+  })
+}
