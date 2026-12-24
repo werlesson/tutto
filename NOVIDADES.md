@@ -1,3 +1,10 @@
+## 1.0.5
+### Novidades
+- Ao atualizar por aqui, o app confere o espaço antes de baixar e diz quanto falta liberar
+- Se o aparelho recusar a instalação, o app mostra o motivo exato
+### Correções
+- Arquivos de atualizações antigas são apagados depois de instalar
+
 ## 1.0.4
 ### Novidades
 - Tela da série nova: abre com a arte e o resumo, e os episódios sobem quando você desce
