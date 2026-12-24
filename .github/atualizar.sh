@@ -15,7 +15,10 @@ P
 }
 # Toca no primeiro texto da tela que combinar com a expressão.
 tocar() {
-  adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1
+  # Com a tela em movimento a leitura falha: apaga a anterior e tenta de novo, senão procuraria na tela de antes.
+  rm -f t.xml; adb shell rm -f /sdcard/t.xml
+  for k in 1 2 3 4; do adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1 && break; sleep 2; done
+  [ -f t.xml ] || { echo "== não consegui ler a tela"; return 1; }
   local xy; xy=$(python3 - "$1" <<'P'
 import re,sys
 s=open('t.xml',encoding='utf-8').read()
