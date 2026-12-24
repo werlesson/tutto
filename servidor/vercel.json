@@ -1,5 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
   "functions": { "api/tmdb.js": { "maxDuration": 15 } },
-  "rewrites": [{ "source": "/api/tmdb/:caminho*", "destination": "/api/tmdb?caminho=:caminho*" }]
+  "rewrites": [{ "source": "/api/tmdb/:caminho*", "destination": "/api/tmdb?caminho=:caminho*" }],
+  "headers": [
+    {
+      "source": "/entrar",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
 }

@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -92,6 +92,13 @@ class Versao110RenderTest {
         show { com.ultratv.tv.nativeapp.ui.settings.PhoneBackupContent(ui, designStringsFor(lang)) {} }
         rule.onNodeWithText(text, substring = true).assertExists()
         save(file)
+    }
+
+    /** Primeira abertura: « Restaurar um backup » cabe na tela, com o controle já em « Começar ». */
+    @Test fun boas_vindas_com_restaurar() {
+        show { Box(Modifier.padding(horizontal = 96.design, vertical = 120.design)) { com.ultratv.tv.nativeapp.ui.onboarding.WelcomeStep(stringsFor(lang).wiz, {}, {}, {}) } }
+        rule.onNodeWithText("Restaurar um backup").assertIsDisplayed()
+        save("boas-vindas-tv-pt.png")
     }
 
     @Test fun backup_com_qr() = backup(com.ultratv.tv.nativeapp.ui.settings.PhoneBackupUi.Ready("http://192.168.0.20:8800/backup?k=a1b2c3d4e5f60718293a4b5c6d7e8f90"), "backup-qr-tv-pt.png", "192.168.0.20:8800/backup")

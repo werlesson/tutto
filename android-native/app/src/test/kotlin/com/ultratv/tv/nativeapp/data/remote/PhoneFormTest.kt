@@ -73,6 +73,13 @@ class PhoneFormTest {
         assertEquals(listOf(PhoneSource("", "http://s.invalid", "a", "b")), got)
     }
 
+    @Test fun endereco_do_qr_leva_a_chave_so_depois_do_jogo_da_velha() {
+        assertEquals("http://192.168.0.20:8790/lista?k=abc", PhoneFormHost.address(null, "192.168.0.20:8790", "abc"))
+        val u = java.net.URI(PhoneFormHost.address("https://site.invalid", "192.168.0.20:8790", "abc"))
+        assertEquals("o servidor só vê a página", "/entrar", u.rawPath); assertNull(u.rawQuery)
+        assertEquals("t=192.168.0.20:8790&k=abc", u.rawFragment)
+    }
+
     @Test fun ida_e_volta_pela_rede() {
         RemoteServer(router, InetAddress.getByName("127.0.0.1"), firstPort = 18790).use { srv ->
             srv.start()

@@ -2,6 +2,7 @@
 ### Novidades
 - Terminou o episódio e saiu? O próximo fica esperando em Continuar assistindo
 - Paulista, Carioca, Mineiro, Gaúcho e Copa do Nordeste em Esportes, em Meu time e no jogo do dia
+- Entrar pelo celular sem digitar de novo: ele lembra a sua lista, e basta tocar em Entrar
 - Backup pelo celular, com QR code: listas, perfis, favoritos, histórico e preferências
 - Dá para restaurar um backup já na primeira tela, em um aparelho novo
 - Mais filmes e séries com resumo, elenco, nota e trailer, vindos do TMDB

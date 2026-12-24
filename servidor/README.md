@@ -1,4 +1,11 @@
-# Função do TMDB
+# O que o Tutto+ tem na Vercel
+
+## Entrar pelo celular (`public/entrar.html`)
+
+O QR code da TV abre esta página. Ela guarda a lista no próprio celular, para não digitar de novo, e a entrega à TV pela rede de casa.
+O endereço da TV e a lista andam depois do `#` do link, que o navegador não manda a servidor nenhum. Só aceita TV em rede doméstica.
+
+## Função do TMDB
 
 O Tutto+ pergunta a esta função, e ela pergunta ao TMDB. A chave fica só na Vercel, na variável `TMDB_API_KEY`:
 não entra no app, no APK nem neste repositório.

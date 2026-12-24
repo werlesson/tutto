@@ -61,7 +61,12 @@ class PhoneFormRouter(
 }
 
 /** Servidor do formulário: existe só enquanto o formulário da TV está aberto. */
-class PhoneFormHost(private val lang: String, private val login: Boolean, private val onSource: (PhoneSource) -> Unit) : AutoCloseable {
+class PhoneFormHost(
+    private val lang: String, private val login: Boolean,
+    /** Site com a página que lembra a lista no celular (« https://… »); null = o QR code abre direto a página da TV. */
+    private val site: String? = null,
+    private val onSource: (PhoneSource) -> Unit,
+) : AutoCloseable {
     private var server: RemoteServer? = null
     private var closed = false
 
@@ -73,13 +78,22 @@ class PhoneFormHost(private val lang: String, private val login: Boolean, privat
         val token = RemoteNet.newToken()
         val s = runCatching { RemoteServer(PhoneFormRouter(token, lang, login, onSource), ip, firstPort = FIRST_PORT) }.getOrNull() ?: return null
         s.start(); server = s
-        return "http://${ip.hostAddress}:${s.port}${PhoneFormRouter.PATH}?k=$token"
+        return address(site.takeIf { login }, "${ip.hostAddress}:${s.port}", token)
     }
 
     @Synchronized
     override fun close() { closed = true; server?.close(); server = null }
 
-    private companion object { const val FIRST_PORT = 8790 }
+    companion object {
+        private const val FIRST_PORT = 8790
+
+        /**
+         * Endereço do QR code. Pelo [site], o endereço da TV e a chave vão depois do « # », que o navegador não manda ao servidor; a página
+         * de lá devolve a lista para a da TV do mesmo jeito.
+         */
+        internal fun address(site: String?, tv: String, token: String): String =
+            if (site != null) "$site/entrar#t=$tv&k=$token" else "http://$tv${PhoneFormRouter.PATH}?k=$token"
+    }
 }
 
 /** Página do formulário: um documento só, sem nada de fora, com as cores do Tutto+. Português, inglês e espanhol. */
@@ -186,6 +200,18 @@ el('f').onsubmit=function(ev){
     return r.json().then(function(j){back();say(E[j.error]||E.url);var f=el(j.error);if(f)f.focus()});
   }).catch(function(){back();say('{{enet}}')});
 };
+// Veio da página que lembra a lista: preenche e envia, sem deixar os dados no endereço nem no histórico.
+var m=/^#l=([A-Za-z0-9_-]+)$/.exec(location.hash);
+if(m){
+  history.replaceState(null,'',location.pathname+location.search);
+  try{
+    var b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);
+    for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    var o=JSON.parse(new TextDecoder().decode(u));
+    el('url').value=o.url||'';el('user').value=o.user||'';el('pass').value=o.pass||'';el('name').value=o.name||'';
+    el('f').onsubmit({preventDefault:function(){}});
+  }catch(e){}
+}
 })();
 </script>
 </body>

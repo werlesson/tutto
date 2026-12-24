@@ -32,6 +32,9 @@ class TmdbGateway internal constructor(private val tokens: DeviceTokenStore, pri
     }
 
     companion object {
+        /** Site do Tutto+ na Vercel: a função do TMDB e a página « Entrar pelo celular ». */
+        val site: String? get() = address(BuildConfig.TMDB_FUNCAO, android.os.Build.FINGERPRINT)
+
         /** Só https. Desligado nos testes automáticos, que não podem consultar a internet. */
         internal fun address(raw: String, fingerprint: String?): String? =
             if (fingerprint == null || fingerprint == "robolectric") null else WorkerUrl.normalize(raw, allowCleartext = false)

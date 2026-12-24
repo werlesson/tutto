@@ -314,7 +314,7 @@ internal fun fitTitleSizePx(text: String, basePx: Int = Txt.DISPLAY, maxWidthPx:
 // ───────────────────────── Étape 1 : Bienvenue ─────────────────────────
 
 @Composable
-private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Unit, onRestored: () -> Unit) {
+internal fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Unit, onRestored: () -> Unit) {
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         TouchStepColumn {
             Eyebrow(W.stepLabel.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), 1))
