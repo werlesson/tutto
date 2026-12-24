@@ -6,7 +6,6 @@ import com.ultratv.tv.nativeapp.data.profile.ProfileRepository
 import com.ultratv.tv.nativeapp.data.repo.ProviderRepository
 import com.ultratv.tv.nativeapp.data.sport.GameOfDay
 import com.ultratv.tv.nativeapp.data.sport.GameOfDayLogic
-import com.ultratv.tv.nativeapp.data.sport.LeagueCatalog
 import com.ultratv.tv.nativeapp.data.sport.LeagueLogic
 import com.ultratv.tv.nativeapp.data.sport.LeagueMatch
 import com.ultratv.tv.nativeapp.data.sport.LeaguePrefs
@@ -29,7 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /**
- * Jogo do dia no Início. Consulta no máximo [GameOfDayLogic.LEAGUES] competições, pelas mesmas respostas guardadas que a tela
+ * Jogo do dia no Início. Consulta só as competições de [GameOfDayLogic.leagues], pelas mesmas respostas guardadas que a tela
  * Esportes usa, e só enquanto o Início está aberto.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,14 +40,13 @@ class GameOfDayViewModel @Inject constructor(
     profiles: ProfileRepository,
 ) : ViewModel() {
     private val pid = providers.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
-    private val followed = profiles.currentSportLeagues.map { LeaguePrefs.decode(it).visible().take(GameOfDayLogic.LEAGUES) }.distinctUntilChanged()
+    private val followed = profiles.currentSportLeagues.map { LeaguePrefs.decode(it).visible() }.distinctUntilChanged()
 
     /** Modo sem spoiler: o cartão aparece sem o placar. */
     val hideScore: StateFlow<Boolean> = profiles.currentSportNoSpoiler.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     val game: StateFlow<GameOfDay?> = combine(pid, followed, profiles.currentMyTeam) { id, list, team -> Triple(id, list, team) }.flatMapLatest { (id, list0, team) ->
-        // A competição do time seguido é sempre consultada, mesmo escondida ou fora das primeiras.
-        val list = list0 + listOfNotNull(team?.let { t -> LeagueCatalog.of(t.league) }?.takeIf { l -> list0.none { it.key == l.key } })
+        val list = GameOfDayLogic.leagues(list0, team, java.time.LocalDate.now().monthValue)
         flow {
             if (id == null) { emit(null); return@flow }
             while (true) {

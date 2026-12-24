@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.mobile
 
+import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.ui.common.uniqueItems
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -343,15 +344,15 @@ private fun ResumeCard(c: ResumeCardUi, D: DesignStrings, onClick: () -> Unit) {
     val e = c.entry
     val progress = c.progress
     // Titre nettoyé dans le ViewModel ; seul le libellé localisé est formaté ici, une fois.
-    val meta = remember(c.minutesLeft, D) {
+    val meta = remember(c.minutesLeft, c.next, D) {
         val mins = c.minutesLeft
-        mins?.let { com.ultratv.tv.nativeapp.ui.home.minutesLeftLabel(D, it) }
+        if (c.next) D.tuttoNextUp else mins?.let { com.ultratv.tv.nativeapp.ui.home.minutesLeftLabel(D, it) }
     }
     val title = c.title
     Column(Modifier.width(200.dp).clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = title, onClick = onClick), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.fillMaxWidth().height(112.dp)) {
             ThumbImage(e.poster, e.title, Modifier.fillMaxSize(), radius = 28, decodeSize = androidx.compose.ui.unit.DpSize(200.dp, 112.dp))
-            ProgressLine(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 8, track = Color(0x66000000))
+            if (!c.next) ProgressLine(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 8, track = Color(0x66000000))
         }
         Column(Modifier.padding(horizontal = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

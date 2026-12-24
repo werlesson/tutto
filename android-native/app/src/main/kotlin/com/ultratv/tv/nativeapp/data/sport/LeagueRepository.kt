@@ -72,7 +72,12 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
     }
 
     private suspend fun <T : Any> loadLocked(key: String, path: String, ttlMs: Long, now: Long, parse: (String?) -> T?): LeagueResult<T> {
-        if (!api.isEnabled()) return LeagueResult.NotPaired
+        if (!api.isEnabled()) {
+            // Sem servidor de reserva, uma falha da ESPN é « fora do ar », com o último valor conhecido se houver; nunca « associe o aparelho ».
+            if (!espnFailedAt.containsKey(key)) return LeagueResult.NotPaired
+            @Suppress("UNCHECKED_CAST")
+            return (lastGood[key] as T?)?.let { LeagueResult.Ok(it, true) } ?: LeagueResult.Unavailable
+        }
         @Suppress("UNCHECKED_CAST")
         fresh[key]?.let { if (now - it.at in 0 until ttlMs) return LeagueResult.Ok(it.value as T) }
         @Suppress("UNCHECKED_CAST")
@@ -178,6 +183,8 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         ) + mapOf(
             "brasileirao" to "bra.1", "brasileiraob" to "bra.2", "copadobrasil" to "bra.copa_do_brazil",
             "libertadores" to "conmebol.libertadores", "sudamericana" to "conmebol.sudamericana",
+            "paulista" to "bra.camp.paulista", "carioca" to "bra.camp.carioca", "mineiro" to "bra.camp.mineiro",
+            "gaucho" to "bra.camp.gaucho", "nordeste" to "bra.copa_do_nordeste",
             "ligue1" to "fra.1", "premier" to "eng.1", "liga" to "esp.1", "seriea" to "ita.1",
             "bundesliga" to "ger.1", "ucl" to "uefa.champions",
         ).mapValues { "/apis/site/v2/sports/soccer/${it.value}" }

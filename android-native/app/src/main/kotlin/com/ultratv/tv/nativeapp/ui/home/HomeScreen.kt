@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.home
 
+import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.common.RowBleed
 import com.ultratv.tv.nativeapp.ui.common.rowBleedStart
@@ -873,7 +874,7 @@ internal fun ResumeCard(c: ResumeCardUi, modifier: Modifier = Modifier.width(340
     val e = c.entry
     val live = e.kind == "LIVE"
     // Título e andamento vêm prontos do ViewModel; aqui só o texto traduzido, uma vez.
-    val meta = remember(c.minutesLeft, live, D) { if (live) D.tuttoKindChannel else c.minutesLeft?.let { minutesLeftLabel(D, it) } }
+    val meta = remember(c.minutesLeft, live, c.next, D) { if (live) D.tuttoKindChannel else if (c.next) D.tuttoNextUp else c.minutesLeft?.let { minutesLeftLabel(D, it) } }
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Card, focusedScale = 1.04f, ringWidth = 5.design, modifier = modifier) {
         Box(Modifier.fillMaxSize()) {
             val size = DpSize(340.design, 192.design)
@@ -886,7 +887,7 @@ internal fun ResumeCard(c: ResumeCardUi, modifier: Modifier = Modifier.width(340
                 Text(c.title, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (meta != null) Text(meta, color = Ux.OnImage2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (!live) ProgressLine(c.progress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 6, track = Ux.Glass)
+            if (!live && !c.next) ProgressLine(c.progress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), heightPx = 6, track = Ux.Glass)
         }
     }
 }

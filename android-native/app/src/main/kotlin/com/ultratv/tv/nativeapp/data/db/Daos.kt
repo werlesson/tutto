@@ -1208,6 +1208,10 @@ interface WatchHistoryDao {
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND positionMs > 0 AND (durationMs = 0 OR positionMs < durationMs - 60000) ORDER BY watchedAt DESC LIMIT :limit")
     fun observeContinueWatching(profileId: Long, pid: Long, limit: Int = 20): Flow<List<WatchHistoryEntity>>
 
+    /** Episódios vistos por último, terminados ou não: de cada série, o mais recente diz qual é o próximo ([com.ultratv.tv.nativeapp.ui.home.NextUp]). */
+    @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = 'EPISODE' AND parentRemoteId IS NOT NULL AND positionMs > 0 ORDER BY watchedAt DESC LIMIT :limit")
+    fun observeRecentEpisodes(profileId: Long, pid: Long, limit: Int): Flow<List<WatchHistoryEntity>>
+
     /** Progression des épisodes d'une série (fiche série : barre de progression, « Reprendre »). */
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = 'EPISODE' AND parentRemoteId = :parent ORDER BY watchedAt DESC")
     fun observeEpisodesOf(profileId: Long, pid: Long, parent: String): Flow<List<WatchHistoryEntity>>

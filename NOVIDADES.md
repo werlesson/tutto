@@ -1,3 +1,15 @@
+## 1.1.0
+### Novidades
+- Terminou o episódio e saiu? O próximo fica esperando em Continuar assistindo
+- Paulista, Carioca, Mineiro, Gaúcho e Copa do Nordeste em Esportes, em Meu time e no jogo do dia
+- Backup pelo celular, com QR code: listas, perfis, favoritos, histórico e preferências
+- Dá para restaurar um backup já na primeira tela, em um aparelho novo
+- Mais filmes e séries com resumo, elenco, nota e trailer, vindos do TMDB
+### Correções
+- O backup agora leva os canais favoritos; antes, só filmes e séries
+- Se os placares estiverem fora do ar, o app diz isso, em vez de pedir para associar uma conta
+- Competições sem fonte de placar (Fórmula 1, Top 14, Premiership Rugby e Botola) saíram da lista
+
 ## 1.0.5
 ### Novidades
 - Ao atualizar por aqui, o app confere o espaço antes de baixar e diz quanto falta liberar

@@ -1,8 +1,5 @@
 package com.ultratv.tv.nativeapp.data.tmdb
 
-import com.ultratv.tv.nativeapp.BuildConfig
-import com.ultratv.tv.nativeapp.data.config.DeviceTokenStore
-import com.ultratv.tv.nativeapp.data.config.WorkerUrl
 import com.ultratv.tv.nativeapp.data.db.MovieEntity
 import com.ultratv.tv.nativeapp.data.db.SeriesEntity
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
@@ -15,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,25 +29,22 @@ interface TmdbApi {
     suspend fun season(tvId: Int, season: Int, lang: String): List<TmdbEpisode>? = null
 }
 
-/** Client du proxy TMDB du Worker (/api/tmdb/…) : jeton d'appareil en Bearer, pas de redirection suivie. */
+/** Cliente do TMDB pela função do Tutto+ ([TmdbGateway]) : não segue redirecionamento. */
 @Singleton
 class TmdbHttpApi @Inject constructor(
     okHttp: OkHttpClient,
-    private val tokens: DeviceTokenStore,
-    private val prefs: UserPreferencesStore,
+    private val gateway: TmdbGateway,
 ) : TmdbApi {
     private val http = okHttp.newBuilder().followRedirects(false).followSslRedirects(false).build()
     /** Pause commune à toutes les requêtes TMDB après un 429 (Retry-After respecté, plus de rafale). */
     private val rateLimit = TmdbRateLimit()
 
-    override fun isEnabled() = tokens.isPaired
+    override fun isEnabled() = gateway.enabled
 
     private suspend fun get(pathAndQuery: String): String? = withContext(Dispatchers.IO) {
-        val token = tokens.token() ?: return@withContext null
-        val base = WorkerUrl.normalize(WorkerUrl.resolve(prefs.flow.first().workerBaseUrl), BuildConfig.DEBUG) ?: return@withContext null
         // Pause en cours après un 429 : aucune requête (même erreur qu'un 429, rien n'est mémorisé).
         rateLimit.remainingMs().let { if (it > 0) throw TmdbRateLimitedException((it + 999) / 1000) }
-        val req = Request.Builder().url("$base/api/tmdb/$pathAndQuery").header("Authorization", "Bearer $token").get().build()
+        val req = gateway.request(pathAndQuery) ?: return@withContext null
         http.newCall(req).execute().use { r ->
             when {
                 r.code == 404 -> null

@@ -6,7 +6,10 @@ import org.json.JSONObject
 /** Une ligue proposée par l'espace Sport. [key] : clé de la liste blanche du Worker ; [name] : nom propre (non traduit). */
 data class League(val key: String, val name: String, val kind: SportKind?)
 
-/** Catalogue des ligues (mêmes clés que `LEAGUES` du Worker) dans l'ordre par défaut. */
+/**
+ * Competições na ordem padrão. Só entra aqui o que a ESPN publica: Fórmula 1, Top 14, Premiership Rugby e Botola dependiam do servidor
+ * do Ultra TV e ficavam vazias. Uma escolha antiga que cite uma delas é ignorada ao ler ([LeaguePrefs.decode]).
+ */
 object LeagueCatalog {
     val all: List<League> = listOf(
         League("brasileirao", "Brasileirão Série A", SportKind.FOOTBALL),
@@ -14,22 +17,25 @@ object LeagueCatalog {
         League("copadobrasil", "Copa do Brasil", SportKind.FOOTBALL),
         League("libertadores", "Libertadores", SportKind.FOOTBALL),
         League("sudamericana", "Sul-Americana", SportKind.FOOTBALL),
+        League("paulista", "Paulista", SportKind.FOOTBALL),
+        League("carioca", "Carioca", SportKind.FOOTBALL),
+        League("mineiro", "Mineiro", SportKind.FOOTBALL),
+        League("gaucho", "Gaúcho", SportKind.FOOTBALL),
+        League("nordeste", "Copa do Nordeste", SportKind.FOOTBALL),
         League("ligue1", "Ligue 1", SportKind.FOOTBALL),
         League("premier", "Premier League", SportKind.FOOTBALL),
         League("liga", "LaLiga", SportKind.FOOTBALL),
         League("seriea", "Serie A (Itália)", SportKind.FOOTBALL),
         League("bundesliga", "Bundesliga", SportKind.FOOTBALL),
         League("ucl", "Champions League", SportKind.FOOTBALL),
-        League("botola", "Botola Pro", SportKind.FOOTBALL),
         League("nba", "NBA", SportKind.BASKET),
         League("nfl", "NFL", SportKind.AMERICAN_FOOTBALL),
         League("nhl", "NHL", SportKind.HOCKEY),
         League("mlb", "MLB", SportKind.BASEBALL),
-        League("top14", "Top 14", SportKind.RUGBY),
-        League("premrugby", "Premiership Rugby", SportKind.RUGBY),
-        League("f1", "Formula 1", SportKind.MOTOR),
     )
     private val byKey = all.associateBy { it.key }
+    /** Estaduais e Copa do Nordeste: jogados no primeiro semestre. */
+    val regional: Set<String> = setOf("paulista", "carioca", "mineiro", "gaucho", "nordeste")
     fun of(key: String): League? = byKey[key]
 }
 

@@ -158,6 +158,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val r = backupRepo.import(text, password)
+                r.newProviderIds.forEach { sync.request(it, force = true) }
                 com.ultratv.tv.nativeapp.ui.common.Toaster.ok(
                     restoredTemplate.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), r.providers, r.favorites, r.historyEntries)
                 )

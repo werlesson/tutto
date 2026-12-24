@@ -22,6 +22,12 @@ class HistoryRepository @Inject constructor(
     fun continueWatching(pid: Long, limit: Int = 20): Flow<List<WatchHistoryEntity>> =
         profiles.currentId.flatMapLatest { dao.observeContinueWatching(it, pid, limit) }
 
+    fun recentEpisodes(pid: Long, limit: Int): Flow<List<WatchHistoryEntity>> =
+        profiles.currentId.flatMapLatest { dao.observeRecentEpisodes(it, pid, limit) }
+
+    /** O que está gravado deste título no perfil atual, ou null. */
+    suspend fun entryOf(pid: Long, kind: String, rid: String): WatchHistoryEntity? = dao.get(profiles.currentIdNow, pid, kind, rid)
+
     fun episodesOf(pid: Long, seriesRemoteId: String): Flow<List<WatchHistoryEntity>> =
         profiles.currentId.flatMapLatest { dao.observeEpisodesOf(it, pid, seriesRemoteId) }
 

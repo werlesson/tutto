@@ -33,7 +33,10 @@ class SportLeaguesTest {
     @Test fun catalogue_memeClesQueLeWorker() {
         val keys = LeagueCatalog.all.map { it.key }
         assertEquals(keys.size, keys.toSet().size)
-        assertTrue(keys.containsAll(listOf("ligue1", "premier", "liga", "seriea", "bundesliga", "ucl", "botola", "nba", "nfl", "nhl", "mlb", "f1")))
+        assertTrue(keys.containsAll(listOf("ligue1", "premier", "liga", "seriea", "bundesliga", "ucl", "nba", "nfl", "nhl", "mlb", "paulista", "carioca", "mineiro", "gaucho", "nordeste")))
+        // Só com servidor próprio havia placar destas: não aparecem, e uma ordem antiga que as cite continua valendo.
+        assertTrue(listOf("f1", "top14", "premrugby", "botola").none { it in keys })
+        assertEquals(listOf("nba", "ucl"), LeaguePrefs.decode("f1,nba,-top14,ucl").order.take(2))
     }
 
     @Test fun ordreEtMasquage_codageAller_retour() {

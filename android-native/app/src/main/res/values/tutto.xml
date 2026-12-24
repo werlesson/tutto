@@ -102,4 +102,18 @@
         <item quantity="one">%1$d ready</item>
         <item quantity="other">%1$d ready</item>
     </plurals>
+    <string name="tutto_next_up">Next episode</string>
+    <string name="tutto_backup_row">Backup on the phone</string>
+    <string name="tutto_backup_row_hint">Save or restore playlists, profiles, favorites, history and preferences</string>
+    <string name="tutto_backup_title">Your backup, on the phone</string>
+    <string name="tutto_backup_step1">Point the phone camera at the QR code.</string>
+    <string name="tutto_backup_step2">To save, create a password and download the file.</string>
+    <string name="tutto_backup_step3">To restore, choose the file and type its password.</string>
+    <string name="tutto_backup_same_wifi">The phone must be on the same Wi-Fi as the TV. Keep this screen open.</string>
+    <string name="tutto_backup_no_network">No local network. Connect the TV to the Wi-Fi and open this screen again.</string>
+    <string name="tutto_backup_saved">Backup sent to the phone</string>
+    <string name="tutto_backup_restored">Backup restored</string>
+    <string name="tutto_backup_restored_detail">%1$d favorites and %2$d history items. Channels and movies will load in a moment.</string>
+    <string name="tutto_backup_done">Done</string>
+    <string name="tutto_backup_restore">Restore a backup</string>
 </resources>

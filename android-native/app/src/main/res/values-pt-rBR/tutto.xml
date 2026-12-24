@@ -103,4 +103,18 @@
         <item quantity="one">%1$d pronta</item>
         <item quantity="other">%1$d prontas</item>
     </plurals>
+    <string name="tutto_next_up">Próximo episódio</string>
+    <string name="tutto_backup_row">Backup pelo celular</string>
+    <string name="tutto_backup_row_hint">Salvar ou restaurar listas, perfis, favoritos, histórico e preferências</string>
+    <string name="tutto_backup_title">Seu backup, no celular</string>
+    <string name="tutto_backup_step1">Aponte a câmera do celular para o QR code.</string>
+    <string name="tutto_backup_step2">Para salvar, crie uma senha e baixe o arquivo.</string>
+    <string name="tutto_backup_step3">Para restaurar, escolha o arquivo e digite a senha dele.</string>
+    <string name="tutto_backup_same_wifi">O celular precisa estar no mesmo Wi-Fi da TV. Deixe esta tela aberta.</string>
+    <string name="tutto_backup_no_network">Sem rede local. Conecte a TV ao Wi-Fi e abra esta tela de novo.</string>
+    <string name="tutto_backup_saved">Backup enviado para o celular</string>
+    <string name="tutto_backup_restored">Backup restaurado</string>
+    <string name="tutto_backup_restored_detail">%1$d favoritos e %2$d itens do histórico. Os canais e filmes carregam em instantes.</string>
+    <string name="tutto_backup_done">Concluir</string>
+    <string name="tutto_backup_restore">Restaurar um backup</string>
 </resources>

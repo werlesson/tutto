@@ -14,6 +14,17 @@ object GameOfDayLogic {
     const val AHEAD_MS = 12L * 3_600_000L
     /** Competições consultadas: as primeiras da ordem escolhida em Esportes. */
     const val LEAGUES = 5
+    /**
+     * O que o Início consulta: as [LEAGUES] primeiras competições nacionais ou de fora, os regionais visíveis enquanto são jogados
+     * (janeiro a junho) e a competição do time seguido, mesmo escondida. [month] de 1 a 12.
+     */
+    fun leagues(visible: List<League>, team: MyTeam?, month: Int): List<League> {
+        val (regional, others) = visible.partition { it.key in LeagueCatalog.regional }
+        val base = others.take(LEAGUES) + if (month in 1..6) regional else emptyList()
+        val mine = team?.let { LeagueCatalog.of(it.league) }?.takeIf { l -> base.none { it.key == l.key } }
+        return base + listOfNotNull(mine)
+    }
+
     /** Jogo do time seguido: aparece desde 4 dias antes, o intervalo comum entre dois jogos. */
     const val TEAM_AHEAD_MS = 4L * 86_400_000L
 

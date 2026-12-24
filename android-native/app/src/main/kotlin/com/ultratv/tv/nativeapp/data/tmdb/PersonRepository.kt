@@ -1,8 +1,5 @@
 package com.ultratv.tv.nativeapp.data.tmdb
 
-import com.ultratv.tv.nativeapp.BuildConfig
-import com.ultratv.tv.nativeapp.data.config.DeviceTokenStore
-import com.ultratv.tv.nativeapp.data.config.WorkerUrl
 import com.ultratv.tv.nativeapp.data.db.MovieDao
 import com.ultratv.tv.nativeapp.data.db.MovieEntity
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
@@ -13,7 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,7 +24,7 @@ data class PersonWorks(val movies: List<MovieEntity>, val series: List<SeriesEnt
 @Singleton
 class PersonRepository @Inject constructor(
     okHttp: OkHttpClient,
-    private val tokens: DeviceTokenStore,
+    private val gateway: TmdbGateway,
     private val prefs: UserPreferencesStore,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
@@ -100,10 +96,8 @@ class PersonRepository @Inject constructor(
     }
 
     private suspend fun tmdbGet(path: String): String? = withContext(Dispatchers.IO) {
-        if (!tokens.isPaired) return@withContext null
-        val token = tokens.token() ?: return@withContext null
-        val base = WorkerUrl.normalize(WorkerUrl.resolve(prefs.flow.first().workerBaseUrl), BuildConfig.DEBUG) ?: return@withContext null
-        http.newCall(Request.Builder().url("$base/api/tmdb/$path").header("Authorization", "Bearer $token").get().build())
+        val req = gateway.request(path) ?: return@withContext null
+        http.newCall(req)
             .execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
     }
 

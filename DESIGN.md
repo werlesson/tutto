@@ -99,5 +99,12 @@ android-native/app/src/main/res/drawable/abertura.xml`).
 - Com o foco nos episódios, as temporadas sobem para 150 e a arte escurece. Ordem para baixo: botões, episódios, baixar, elenco. Para cima dos episódios: temporadas, depois botões.
 - Episódio sem imagem própria: a arte da série escurecida com o número grande.
 
+## Continuar assistindo
+Uma entrada por série: o episódio parado no meio ou, se o último visto terminou (faltam menos de 5% ou de 1 minuto), o seguinte. O
+seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série inteira, até ela ser vista de novo.
+
+## Backup
+Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha errada não muda nada.
+
 ## Fileiras de Filmes e Séries
 - Com o foco numa fileira, um painel de 500 px no alto mostra nome, dados, resumo e a arte do título em foco. A arte só é pedida quando o foco para (420 ms).

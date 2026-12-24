@@ -78,6 +78,7 @@ val ultraEdition = resolveBuildConfigValue("ULTRA_EDITION", "standard")
 val appNome = resolveBuildConfigValue("APP_NOME", "Tutto+")
 val appPacote = resolveBuildConfigValue("APP_PACOTE", "app.tutto.tv")
 val servidorPadrao = resolveBuildConfigValue("SERVIDOR_PADRAO", "")
+val tmdbFuncao = resolveBuildConfigValue("TMDB_FUNCAO", "")
 val repoAtualizacoes = resolveBuildConfigValue("REPO_ATUALIZACOES", "")
 val temChaveDeAssinatura = !System.getenv("ULTRA_KEYSTORE").isNullOrBlank()
 
@@ -112,6 +113,7 @@ android {
         // Édition déclarée au tableau de bord du compte (en-tête X-Ultra-Edition) ; « pro » dans la variante revendeur.
         buildConfigField("String", "EDITION", "\"$ultraEdition\"")
         buildConfigField("String", "SERVIDOR_PADRAO", "\"$servidorPadrao\"")
+        buildConfigField("String", "TMDB_FUNCAO", "\"$tmdbFuncao\"")
         buildConfigField("String", "REPO_ATUALIZACOES", "\"$repoAtualizacoes\"")
         // Étiquette de publication (« v1.3.73-rc2 ») posée par le workflow de publication (GITHUB_REF_NAME) : distingue une
         // pré-version de la version stable du même numéro pour la mise à jour intégrée (canal Stable / Pré-version). Vide en local.

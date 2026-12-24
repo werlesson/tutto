@@ -22,6 +22,8 @@ class RemoteServer(
     bindAddress: InetAddress,
     firstPort: Int = DEFAULT_PORT,
     private val localOnly: Boolean = true,
+    /** Tamanho máximo do que o celular pode mandar. */
+    private val maxBody: Int = HttpParser.MAX_BODY,
 ) : AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val slots = Semaphore(8)
@@ -43,7 +45,7 @@ class RemoteServer(
         s.use {
             try {
                 s.soTimeout = 5_000
-                val req = HttpParser.read(s.getInputStream())
+                val req = HttpParser.read(s.getInputStream(), maxBody)
                 val resp = router.handle(req)
                 // Mauvais jeton : petit délai, contre les essais en rafale.
                 if (resp.status == 401) delay(300)

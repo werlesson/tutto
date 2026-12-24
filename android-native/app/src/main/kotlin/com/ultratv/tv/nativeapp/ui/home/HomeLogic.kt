@@ -117,6 +117,8 @@ data class ResumeCardUi(
     val progress: Float,
     /** Minutes restantes, null si la durée est inconnue (aucune méta affichée). */
     val minutesLeft: Int?,
+    /** Próximo episódio de uma série em dia: nada foi visto dele, então sem barra nem minutos. */
+    val next: Boolean = false,
 )
 
 /** Affiche d'une rangée (catalogue ou Trakt) : clé unique dans la rangée et type d'œuvre pour le repli TMDB. */

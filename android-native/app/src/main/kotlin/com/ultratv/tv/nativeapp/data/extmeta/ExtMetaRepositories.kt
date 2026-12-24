@@ -41,6 +41,7 @@ class FanartRepository @Inject constructor(private val api: ExtMetaApi) {
 @Singleton
 class TvMazeRepository @Inject constructor(private val api: ExtMetaApi) {
     private val cache = MemoCache<TvShowInfo>(max = 200, ttlMs = TTL_MS)
+    val available: Boolean get() = api.isEnabled()
 
     suspend fun show(ids: ExternalIds, now: Long = System.currentTimeMillis()): TvShowInfo? {
         val q = ids.imdbId?.let { "imdb=$it" } ?: ids.tvdbId?.let { "tvdb=$it" } ?: return null

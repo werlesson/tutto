@@ -32,7 +32,7 @@ object HttpParser {
 
     class Bad(val status: Int) : Exception()
 
-    fun read(input: InputStream): HttpRequest {
+    fun read(input: InputStream, maxBody: Int = MAX_BODY): HttpRequest {
         val head = readHead(input)
         val lines = head.split("\r\n")
         val parts = lines.first().split(' ')
@@ -40,7 +40,7 @@ object HttpParser {
         val headers = HashMap<String, String>()
         for (l in lines.drop(1)) { val i = l.indexOf(':'); if (i > 0) headers[l.substring(0, i).trim().lowercase()] = l.substring(i + 1).trim() }
         val len = headers["content-length"]?.toIntOrNull() ?: 0
-        if (len < 0 || len > MAX_BODY) throw Bad(413)
+        if (len < 0 || len > maxBody) throw Bad(413)
         val body = if (len == 0) "" else {
             val buf = ByteArray(len); var n = 0
             while (n < len) { val r = input.read(buf, n, len - n); if (r < 0) throw Bad(400); n += r }

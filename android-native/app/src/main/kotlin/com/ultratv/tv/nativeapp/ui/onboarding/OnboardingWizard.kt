@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.onboarding
 
+import com.ultratv.tv.nativeapp.i18n.tuttoBackupRestore
 import com.ultratv.tv.nativeapp.data.repo.atMostEvery
 import com.ultratv.tv.nativeapp.ui.startup.catchWithFallback
 import com.ultratv.tv.nativeapp.ui.startup.markStartup
@@ -189,7 +190,7 @@ fun OnboardingWizard(
         Header(W, step)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = if (touch) Alignment.TopStart else Alignment.CenterStart) {
             when (step) {
-                Step.Welcome -> WelcomeStep(W, onStart = { step = Step.Source }, onSkip = { vm.dismiss() })
+                Step.Welcome -> WelcomeStep(W, onStart = { step = Step.Source }, onSkip = { vm.dismiss() }, onRestored = { vm.dismiss() })
                 Step.Source -> SourceStep(W, onAdded = { step = Step.Ready }, onXtreamAdded = { id -> pendingProvider = id; step = Step.Languages }, onLater = { vm.dismiss() })
                 Step.Languages -> LanguagesStep(pendingProvider ?: 0L, vm, onDone = { step = Step.Ready })
                 Step.Ready -> ReadyStep(
@@ -313,7 +314,7 @@ internal fun fitTitleSizePx(text: String, basePx: Int = Txt.DISPLAY, maxWidthPx:
 // ───────────────────────── Étape 1 : Bienvenue ─────────────────────────
 
 @Composable
-private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Unit) {
+private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Unit, onRestored: () -> Unit) {
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         TouchStepColumn {
             Eyebrow(W.stepLabel.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), 1))
@@ -351,6 +352,10 @@ private fun WelcomeStep(W: WizardStrings, onStart: () -> Unit, onSkip: () -> Uni
                 Spacer(Modifier.width(28.design))
                 SecondaryButton(W.skip, onSkip)
             }
+            // Aparelho novo: quem tem um backup recupera tudo daqui, sem digitar a lista antes.
+            var restoring by remember { mutableStateOf(false) }
+            SecondaryButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.tuttoBackupRestore) { restoring = true }
+            if (restoring) com.ultratv.tv.nativeapp.ui.settings.PhoneBackupDialog(hiltViewModel()) { restored -> restoring = false; if (restored) onRestored() }
         }
         Spacer(Modifier.width(96.design))
         // Maquette à la lettre : section flex 1 de 760/1080 de haut ; rendu statique (une simple

@@ -1,5 +1,7 @@
 package com.ultratv.tv.nativeapp.ui.settings
 
+import com.ultratv.tv.nativeapp.i18n.tuttoBackupRow
+import com.ultratv.tv.nativeapp.i18n.tuttoBackupRowHint
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
@@ -160,7 +162,7 @@ import com.ultratv.tv.nativeapp.ui.profile.TechnicalGate
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
 
-private enum class OpenDialog { NONE, ADD_CHOOSER, XTREAM, M3U_URL, STALKER, JELLYFIN, EMBY, PLEX, NAS, MEDIA_FIND, MEDIA_KIND, CLOUD, PHONE, REMOTE, WORKER, SOURCE_ACTIONS, SOURCE_GUIDE, EDIT_SOURCE, WORKER_URL, SHARE, RENAME_DEVICE }
+private enum class OpenDialog { NONE, ADD_CHOOSER, XTREAM, M3U_URL, STALKER, JELLYFIN, EMBY, PLEX, NAS, MEDIA_FIND, MEDIA_KIND, CLOUD, PHONE, REMOTE, BACKUP, WORKER, SOURCE_ACTIONS, SOURCE_GUIDE, EDIT_SOURCE, WORKER_URL, SHARE, RENAME_DEVICE }
 /** [technicalOnly] : rubrique ENTIÈREMENT technique, masquée au niveau Simple (aucune aujourd'hui : chacune garde au moins un réglage simple). */
 private enum class Rub(val icon: String, val technicalOnly: Boolean = false) {
     SOURCES("M3 5h18v12H3zM8 21h8M12 17v4"), SYNC("M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"), CATEGORIES("M4 6h16M4 12h16M4 18h10"),
@@ -575,8 +577,12 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
     GroupLabel(D.backup)
     SettingsCard {
-        PrefRow(D.exportBackup, "") { vm.prepareBackup(S.toastBackupReady, password = backupPwd.takeIf { it.isNotEmpty() }); saveBackup.launchOrToast("tutto-backup-${System.currentTimeMillis()}.json", D.filePickerUnavailable) }
-        PrefRow(D.importBackup, "") { loadBackup.launchOrToast(arrayOf("application/json", "*/*"), D.filePickerUnavailable) }
+        // Na TV, pelo celular: o Fire OS costuma não ter o seletor de arquivos do Android.
+        if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) PrefRow(D.tuttoBackupRow, "", hint = D.tuttoBackupRowHint) { dialog = OpenDialog.BACKUP }
+        else {
+            PrefRow(D.exportBackup, "") { vm.prepareBackup(S.toastBackupReady, password = backupPwd.takeIf { it.isNotEmpty() }); saveBackup.launchOrToast("tutto-backup-${System.currentTimeMillis()}.json", D.filePickerUnavailable) }
+            PrefRow(D.importBackup, "") { loadBackup.launchOrToast(arrayOf("application/json", "*/*"), D.filePickerUnavailable) }
+        }
     }
 
     when (dialog) {
@@ -585,6 +591,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
             + (if (!com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) emptyList() else listOf(OpenDialog.PHONE to D.cardPhone))).filter { it.first != OpenDialog.CLOUD || com.ultratv.tv.nativeapp.data.config.CloudFeatures.AVAILABLE }, null,
             onPick = { k -> if (k == OpenDialog.NONE) { dialog = OpenDialog.NONE; pickFile.launchOrToast(arrayOf("*/*"), D.filePickerUnavailable) } else { mediaPrefill = ""; dialog = k } }, onDismiss = { dialog = OpenDialog.NONE })
         OpenDialog.CLOUD -> { dialog = OpenDialog.NONE; vm.startPairing() }
+        OpenDialog.BACKUP -> PhoneBackupDialog(hiltViewModel(), onClose = { dialog = OpenDialog.NONE })
         OpenDialog.REMOTE -> PhoneRemoteDialog(hiltViewModel(), onClose = { dialog = OpenDialog.NONE })
         OpenDialog.PHONE -> { dialog = OpenDialog.NONE; vm.startWebSend(phoneReceived, stalkerFailed) }
         OpenDialog.XTREAM -> XtreamDialog({ dialog = OpenDialog.NONE }) { n, u, user, pw -> vm.addAndSync(n, u, user, pw); dialog = OpenDialog.NONE }

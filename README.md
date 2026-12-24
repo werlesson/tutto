@@ -13,6 +13,7 @@ Edite o fim de `android-native/gradle.properties`:
 | `APP_PACOTE` | Identificador do app. Não mude depois de instalar, ou vira outro app |
 | `SERVIDOR_PADRAO` | Endereço já preenchido no login. Fica vazio: cada pessoa digita o seu |
 | `REPO_ATUALIZACOES` | Vazio = sem atualização automática |
+| `TMDB_FUNCAO` | Endereço da função do TMDB. Vazio = sem informações extras |
 
 Nunca coloque endereço, usuário ou senha da lista neste repositório.
 
@@ -33,10 +34,11 @@ Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha del
 
 ## O que mudou em relação ao Ultra TV
 
-- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização,
-  envio de lista pelo celular, Trakt, OpenSubtitles e as informações extras do TMDB.
-- Atualização automática do Ultra TV desligada.
-- Brasileirão A e B, Copa do Brasil, Libertadores e Sul-Americana, lidos direto da ESPN (API sem documentação oficial).
+- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização, Trakt e OpenSubtitles.
+- Lista e backup pelo celular, direto pela rede de casa, com QR code.
+- Resumo, elenco, nota e trailer do TMDB por uma função própria (pasta `servidor/`). A chave fica só nela.
+- Atualização pelas versões publicadas neste repositório, por dentro do app.
+- Brasileirão A e B, Copa do Brasil, Libertadores, Sul-Americana, estaduais (SP, RJ, MG, RS) e Copa do Nordeste, lidos direto da ESPN (API sem documentação oficial).
 - Principais ligas europeias também lidas direto da ESPN.
 - Reconhecimento de Premiere, SporTV, CazéTV e de títulos como "Flamengo x Palmeiras".
 - Formato da imagem (Ajustar, Preencher, Zoom…) lembrado entre canais e filmes.

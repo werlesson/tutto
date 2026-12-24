@@ -176,6 +176,8 @@ class CatalogRepository @Inject constructor(
     suspend fun lockedCategoryIds(pid: Long, kind: String): Set<String> =
         categoryDao.lockedIds(pid, kind).toSet()
     suspend fun seriesByRemote(pid: Long, remoteId: String): SeriesEntity? = seriesDao.byRemoteId(pid, remoteId)
+    /** Episódios guardados da série, em ordem; vazio se a página dela nunca foi aberta neste aparelho. */
+    suspend fun episodesNow(seriesId: Long): List<EpisodeEntity> = episodeDao.forSeries(seriesId)
     suspend fun episodeById(id: Long): EpisodeEntity? = episodeDao.byId(id)
 
     /**

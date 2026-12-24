@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.data.prefs
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -453,7 +454,39 @@ class UserPreferencesStore @Inject constructor(
         it[Keys.playerEngine] = "auto"; it[Keys.decoderMode] = "auto"; it[Keys.bufferPreset] = "auto"; it[Keys.preferSwDec] = false; it[Keys.maxHeight] = "auto"
     }
 
+    /** Preferências do aparelho para o backup, com o tipo na frente (« b:true »). Ficam de fora as de [NOT_IN_BACKUP]. */
+    suspend fun exportForBackup(): Map<String, String> = ctx.userPrefsDs.data.first().asMap().entries
+        .filter { it.key.name !in NOT_IN_BACKUP }
+        .mapNotNull { (k, v) -> PrefText.encode(v)?.let { k.name to it } }.toMap()
+
+    /** Grava o que veio de um backup. Chave ou valor que este app não entende é ignorado. */
+    suspend fun importFromBackup(values: Map<String, String>) = update { p ->
+        for ((k, raw) in values) {
+            if (k in NOT_IN_BACKUP) continue
+            when (val v = PrefText.decode(raw)) {
+                is Boolean -> p[booleanPreferencesKey(k)] = v
+                is Int -> p[intPreferencesKey(k)] = v
+                is Long -> p[longPreferencesKey(k)] = v
+                is String -> p[stringPreferencesKey(k)] = v
+            }
+        }
+    }
+
     private suspend inline fun update(crossinline block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         ctx.userPrefsDs.edit { block(it) }
+    }
+}
+
+/** Só fazem sentido neste aparelho, ou são segredo: endereço e senha de servidor próprio, pasta local, datas e primeira abertura. */
+private val NOT_IN_BACKUP = setOf("worker_base_url", "config_password", "telemetry_enabled", "local_logos_uri", "last_sync_at_ms", "last_screen", "has_seen_onboarding")
+
+/** Valor de preferência em texto, com o tipo na frente: b (sim ou não), i (inteiro), l (inteiro longo), s (texto). */
+internal object PrefText {
+    fun encode(v: Any?): String? = when (v) {
+        is Boolean -> "b:$v"; is Int -> "i:$v"; is Long -> "l:$v"; is String -> "s:$v"; else -> null
+    }
+
+    fun decode(raw: String): Any? = when (raw.take(2)) {
+        "b:" -> raw.drop(2).toBooleanStrictOrNull(); "i:" -> raw.drop(2).toIntOrNull(); "l:" -> raw.drop(2).toLongOrNull(); "s:" -> raw.drop(2); else -> null
     }
 }

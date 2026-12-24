@@ -217,7 +217,7 @@ class HomeViewModel @Inject constructor(
     }
 
     val continueWatching: StateFlow<List<WatchHistoryEntity>> = combine(pid
-        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.continueWatching(id, RESUME_READ) }, libraryResume, resumeHidden.hidden) { a, b, off ->
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else combine(history.continueWatching(id, RESUME_READ), history.recentEpisodes(id, EPISODES_READ)) { h, eps -> h to eps }.mapLatest { (h, eps) -> withNextEpisodes(id, h, eps) } }, libraryResume, resumeHidden.hidden) { a, b, off ->
             mergeResume(a.filter { com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore.shows(it, off) }, b.filter { com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore.shows(it, off) }, 12)
         }
         // Reçu d'un autre appareil sans adresse locale (épisode d'une série jamais ouverte ici) : pas de carte cliquable.
@@ -229,6 +229,22 @@ class HomeViewModel @Inject constructor(
         } }
         .combine(guard) { l, g -> l to g }.mapLatest { (l, g) -> guardHistory(l, g) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * « Continuar assistindo » com uma entrada por série: o episódio parado no meio, ou, se o último visto terminou, o seguinte. Só lê o
+     * que já está guardado; série sem episódio seguinte sai da fileira.
+     */
+    private suspend fun withNextEpisodes(pid: Long, resume: List<WatchHistoryEntity>, episodes: List<WatchHistoryEntity>): List<WatchHistoryEntity> {
+        val latest = NextUp.latestPerSeries(episodes)
+        val others = resume.filter { it.kind != "EPISODE" || it.parentRemoteId == null }
+        val shows = latest.take(NEXT_UP_MAX).mapNotNull { h ->
+            if (!NextUp.finished(h)) return@mapNotNull h
+            val s = catalog.seriesByRemote(pid, h.parentRemoteId ?: return@mapNotNull null) ?: return@mapNotNull null
+            val next = NextUp.after(catalog.episodesNow(s.id), h.remoteId) ?: return@mapNotNull null
+            NextUp.entry(h, next, s.poster ?: s.backdrop, history.entryOf(pid, "EPISODE", next.remoteId))
+        }
+        return (others + shows).sortedByDescending { it.watchedAt }
+    }
 
     /**
      * Rangées Trakt (watchlist, recommandations) : UNIQUEMENT les éléments présents dans la source active, dans l'ordre
@@ -438,7 +454,8 @@ class HomeViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private suspend fun resolveNewEpisodes(pid: Long, rids: List<String>): List<NewEpisodeCardUi> {
-        if (rids.isEmpty()) return emptyList()
+        // Sem o calendário das séries não há o que mostrar: nem procura os títulos no TMDB.
+        if (rids.isEmpty() || !tvMaze.available) return emptyList()
         val g = guard.first()
         val now = System.currentTimeMillis()
         val gate = kotlinx.coroutines.sync.Semaphore(2)
@@ -554,7 +571,7 @@ class HomeViewModel @Inject constructor(
         @Suppress("UNCHECKED_CAST") val libs = a[14] as List<LibraryShelfUi>
         HomeRows(
             libraries = libs,
-            resume = resume.map { resumeCardOf(it, "", clean) }.distinctKeys { it.key }.oneCardPerTitle(),
+            resume = resume.map { resumeCardOf(it, "", clean).copy(next = NextUp.isNext(it)) }.distinctKeys { it.key }.oneCardPerTitle(),
             watchlist = t.watchlist.map(::traktPosterOf).distinctKeys { it.key },
             availableNow = t.recent.map(::traktPosterOf).distinctKeys { it.key },
             recommended = t.recommendations.map(::traktPosterOf).distinctKeys { it.key },
@@ -615,6 +632,9 @@ class HomeViewModel @Inject constructor(
 private const val RECENT_CHANNELS_READ = 60
 /** Lidos para « Continuar assistindo »: mais que os 12 mostrados, porque os tirados da fileira ficam de fora. */
 private const val RESUME_READ = 40
+/** Episódios lidos para achar o mais recente de cada série, e quantas séries entram na conta. */
+private const val EPISODES_READ = 120
+private const val NEXT_UP_MAX = 20
 private const val RECENT_CHANNELS_SHOWN = 12
 /** Lidos para achar o último canal permitido (alguns podem estar travados). */
 private const val LAST_CHANNEL_READ = 12
