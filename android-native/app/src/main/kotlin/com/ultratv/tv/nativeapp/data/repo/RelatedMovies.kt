@@ -19,12 +19,12 @@ object RelatedMovies {
      */
     suspend fun <T> match(
         credits: List<PersonCredit>, seedId: Long, seedTitle: String, limit: Int,
-        idOf: (T) -> Long, titleOf: (T) -> String, yearOf: (T) -> Int?, accept: (T) -> Boolean = { true },
+        idOf: (T) -> Long, titleOf: (T) -> String, yearOf: (T) -> Int?, accept: (T) -> Boolean = { true }, max: Int = MAX_CREDITS,
         lookup: suspend (String) -> List<T>,
     ): List<T> {
         val seedKey = PersonLogic.key(seedTitle)
         val out = LinkedHashMap<Long, T>()
-        for (c in credits.take(MAX_CREDITS)) {
+        for (c in credits.take(max)) {
             if (out.size >= limit) break
             var found: T? = null
             for (q in listOf(c.title) + listOfNotNull(c.originalTitle)) {

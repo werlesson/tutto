@@ -66,6 +66,7 @@ import com.ultratv.tv.nativeapp.i18n.trailerLabel
 import com.ultratv.tv.nativeapp.i18n.typeMovie
 import com.ultratv.tv.nativeapp.i18n.directorLabel
 import com.ultratv.tv.nativeapp.i18n.similarTitles
+import com.ultratv.tv.nativeapp.i18n.tuttoRating
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
@@ -465,7 +466,11 @@ private fun MovieDetailBody(
         listOfNotNull(year) + genre?.split(',', '/', '|', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.take(3).orEmpty() + listOfNotNull(shownQuality, langBadge, seenBadge)
     }
     val ratingCells = buildList {
-        (extRatings?.imdb ?: rating)?.let { add(com.ultratv.tv.nativeapp.ui.detail.RatingCell(String.format(java.util.Locale.ROOT, "%.1f", it), "IMDb")) }
+        // « IMDb » só quando a nota é mesmo de lá ; a da lista ou do TMDB leva a estrela, como nas séries.
+        extRatings?.imdb.let { imdb ->
+            if (imdb != null) add(com.ultratv.tv.nativeapp.ui.detail.RatingCell(String.format(java.util.Locale.ROOT, "%.1f", imdb), "IMDb"))
+            else rating?.let { add(com.ultratv.tv.nativeapp.ui.detail.RatingCell(String.format(java.util.Locale.ROOT, "★ %.1f", it), D.tuttoRating)) }
+        }
         extRatings?.rt?.let { add(com.ultratv.tv.nativeapp.ui.detail.RatingCell("$it %", "Rotten Tomatoes")) }
         duration?.let { add(com.ultratv.tv.nativeapp.ui.detail.RatingCell(it, com.ultratv.tv.nativeapp.ui.detail.durationLabel(D))) }
     }

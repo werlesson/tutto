@@ -71,12 +71,13 @@ fun SeriesDetailScreen(
     onPlayEpisode: (url: String, title: String) -> Unit,
     onBack: () -> Unit = {},
     onOpenPerson: (String) -> Unit = {},
+    onOpenSeries: (Long) -> Unit = {},
     vm: SeriesDetailViewModel = hiltViewModel(),
 ) {
     // Images introuvables de la fiche : UNE ligne de journal à la sortie de l'écran (jamais une par image).
     val tally = com.ultratv.tv.nativeapp.ui.common.rememberImageFailureTally("series")
     androidx.compose.runtime.CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.common.LocalImageFailures provides tally) {
-        SeriesDetailBody(seriesId, onPlayEpisode, onBack, onOpenPerson, vm)
+        SeriesDetailBody(seriesId, onPlayEpisode, onBack, onOpenPerson, onOpenSeries, vm)
     }
 }
 
@@ -87,6 +88,7 @@ private fun SeriesDetailBody(
     onPlayEpisode: (url: String, title: String) -> Unit,
     onBack: () -> Unit,
     onOpenPerson: (String) -> Unit,
+    onOpenSeries: (Long) -> Unit,
     vm: SeriesDetailViewModel,
 ) {
     val s by vm.series.collectAsState()
@@ -229,19 +231,20 @@ private fun SeriesDetailBody(
         return
     }
 
+    val similar by vm.similar.collectAsState()
     com.ultratv.tv.nativeapp.ui.detail.SeriesDetailTv(
         data = com.ultratv.tv.nativeapp.ui.detail.SeriesDetailData(
             series = series, episodes = eps, seasons = seasons, activeSeason = activeSeason, target = target, resuming = resuming,
             progress = progress, traktSeen = traktSeen, ratings = extRatings, trailerUrl = trailerUrl, downloads = downloads, loading = loading,
             episodesError = epError, logo = logo,
             episodeLine = remember(epLine, D.lang) { com.ultratv.tv.nativeapp.ui.detail.episodeLineText(D, epLine, System.currentTimeMillis()) },
-            versions = versionsUi, favoriteRemoteId = vm.openedRemoteId,
+            versions = versionsUi, favoriteRemoteId = vm.openedRemoteId, similar = similar,
         ),
         onSeason = { season = it },
         onPlayTarget = { target?.let { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) } },
         onPlayEpisode = { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) },
         onOpenPerson = onOpenPerson,
-        dlVm = dlVm, dlStrings = dlStrings, onBack = onBack, onRetryEpisodes = vm::retryEpisodes, onSelectVersion = vm::selectVersion,
+        dlVm = dlVm, dlStrings = dlStrings, onBack = onBack, onRetryEpisodes = vm::retryEpisodes, onSelectVersion = vm::selectVersion, onOpenSeries = onOpenSeries,
     )
 }
 

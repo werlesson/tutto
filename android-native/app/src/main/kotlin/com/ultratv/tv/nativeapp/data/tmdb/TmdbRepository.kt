@@ -25,6 +25,8 @@ interface TmdbApi {
     suspend fun searchPoster(kind: TmdbKind, query: TmdbQuery, lang: String): String? = null
     /** Titres recommandés par TMDB puis « similaires », dans l'ordre, sans doublon. Vide si rien ; IOException si le réseau échoue. */
     suspend fun related(kind: TmdbKind, id: Int, lang: String): List<PersonCredit> = emptyList()
+    /** Os mais vistos da semana no TMDB, na ordem dele. Vazio se nada ; IOException si le réseau échoue. */
+    suspend fun trending(kind: TmdbKind, lang: String): List<PersonCredit> = emptyList()
     /** Épisodes d'une saison de série (`tv/{id}/season/{n}`) ; null si inconnue (404) ; IOException si le réseau échoue. */
     suspend fun season(tvId: Int, season: Int, lang: String): List<TmdbEpisode>? = null
 }
@@ -76,6 +78,16 @@ class TmdbHttpApi @Inject constructor(
         return (rec + sim).distinctBy { "${PersonLogic.key(it.title)}|${it.year ?: ""}" }
     }
 
+    override suspend fun trending(kind: TmdbKind, lang: String): List<PersonCredit> {
+        val out = ArrayList<PersonCredit>()
+        for (page in 1..TRENDING_PAGES) {
+            // Sem a primeira página não há ranking ; faltando outra, fica o que já veio.
+            val body = try { get("trending/${kind.path}/week?language=$lang&page=$page") } catch (e: java.io.IOException) { if (page == 1) throw e else null } ?: break
+            out += TmdbParser.related(body, kind == TmdbKind.TV)
+        }
+        return out.distinctBy { "${PersonLogic.key(it.title)}|${it.year ?: ""}" }
+    }
+
     override suspend fun season(tvId: Int, season: Int, lang: String): List<TmdbEpisode>? =
         get("tv/$tvId/season/$season?language=$lang")?.let(TmdbSeasonCodec::parse)
 
@@ -116,6 +128,8 @@ fun tmdbLang(appLang: AppLang): String = when (appLang) {
  * rend la ligne périmée si elle existe : la fiche reste lisible.
  */
 private const val RELATED_TTL_MS = 6L * 3_600_000
+/** Páginas do ranking da semana (20 títulos cada). */
+private const val TRENDING_PAGES = 3
 
 @Singleton
 class TmdbRepository @Inject constructor(
@@ -180,6 +194,19 @@ class TmdbRepository @Inject constructor(
         return try {
             val id = parseSourceTmdbId(sourceTmdbId) ?: forMovie(m, null, now)?.tmdbId ?: return emptyList<PersonCredit>().also { relatedCache[key] = RelatedEntry(now, it) }
             api.related(TmdbKind.MOVIE, id, currentLang()).also { relatedCache[key] = RelatedEntry(now, it) }
+        } catch (e: java.io.IOException) {
+            emptyList()
+        }
+    }
+
+    /** O mesmo que [relatedMovies], para uma série. */
+    suspend fun relatedSeries(s: SeriesEntity, now: Long = System.currentTimeMillis()): List<PersonCredit> {
+        if (!api.isEnabled()) return emptyList()
+        val key = "tv:${s.providerId}:${s.remoteId}"
+        relatedCache[key]?.takeIf { now - it.at < RELATED_TTL_MS }?.let { return it.titles }
+        return try {
+            val id = forSeries(s, null, now)?.tmdbId ?: return emptyList()
+            api.related(TmdbKind.TV, id, currentLang()).also { relatedCache[key] = RelatedEntry(now, it) }
         } catch (e: java.io.IOException) {
             emptyList()
         }

@@ -116,4 +116,7 @@
     <string name="tutto_backup_restored_detail">%1$d favorites and %2$d history items. Channels and movies will load in a moment.</string>
     <string name="tutto_backup_done">Done</string>
     <string name="tutto_backup_restore">Restore a backup</string>
+    <string name="tutto_trending_series">Trending series</string>
+    <string name="tutto_trending_movies">Trending movies</string>
+    <string name="tutto_rating">Rating</string>
 </resources>

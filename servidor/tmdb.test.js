@@ -14,15 +14,17 @@ beforeEach(() => {
 afterEach(() => { globalThis.fetch = original; delete process.env.TMDB_API_KEY })
 
 test('aceita só as consultas do app', () => {
-  for (const c of ['movie/603', 'tv/1399', 'tv/1399/season/0', 'movie/603/similar', 'person/6384/combined_credits', 'person/6384']) assert.ok(destino(c, p()), c)
+  for (const c of ['movie/603', 'tv/1399', 'tv/1399/season/0', 'movie/603/similar', 'person/6384/combined_credits', 'person/6384', 'trending/tv/week', 'trending/movie/week']) assert.ok(destino(c, p()), c)
   assert.ok(destino('search/tv', p('query=Lost&first_air_date_year=2004')))
-  for (const c of ['', 'account', 'authentication/token/new', 'movie/603/rating', '../4/list/1', 'movie/603/../../4', 'movie/0', 'movie/abc', 'https://x', 'search/movie']) assert.equal(destino(c, p()), null, c)
+  for (const c of ['', 'account', 'authentication/token/new', 'movie/603/rating', '../4/list/1', 'movie/603/../../4', 'movie/0', 'movie/abc', 'trending/all/week', 'trending/person/week', 'trending/tv/year', 'https://x', 'search/movie']) assert.equal(destino(c, p()), null, c)
 })
 
 test('parâmetro desconhecido não passa, e valor errado recusa', () => {
   const u = destino('movie/603', p('language=pt-BR&session_id=1&api_key=outra'))
   assert.equal(u.search, '?language=pt-BR')
   assert.equal(destino('movie/603', p('language=<script>')), null)
+  assert.ok(destino('trending/tv/week', p('language=pt-BR&page=3')))
+  assert.equal(destino('trending/tv/week', p('page=400')), null)
   assert.equal(destino('movie/603', p('append_to_response=credits,account_states')), null)
 })
 

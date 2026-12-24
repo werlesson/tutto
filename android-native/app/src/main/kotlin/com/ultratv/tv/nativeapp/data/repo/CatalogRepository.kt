@@ -112,6 +112,32 @@ class CatalogRepository @Inject constructor(
         emptyList()
     }
 
+    /**
+     * Séries do catálogo que o TMDB recomenda a partir de [remoteId], na ordem dele. Título da série de partida em primeiro ;
+     * null se ela saiu do catálogo. Vazio sem TMDB. [visible] : o que o perfil pode ver.
+     */
+    suspend fun similarSeries(pid: Long, remoteId: String, limit: Int, visible: (SeriesEntity) -> Boolean = { true }): Pair<String, List<SeriesEntity>>? {
+        val seed = seriesDao.byRemoteId(pid, remoteId) ?: return null
+        val found = try {
+            RelatedMovies.match(
+                tmdb.relatedSeries(seed), seed.id, seed.title, limit, { it.id }, { it.title }, { it.year },
+                accept = { !it.poster.isNullOrBlank() && (seed.groupKey.isBlank() || it.groupKey != seed.groupKey) },
+            ) { q -> seriesNamed(pid, q, visible) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+        return seed.title to found
+    }
+
+    /** Candidatas a um título do TMDB : a melhor cópia de cada uma, as de ano conhecido antes (o ano confirma o título). */
+    suspend fun seriesNamed(pid: Long, title: String, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> =
+        FtsQuery.of(title)?.let { seriesDao.searchFts(pid, it, NAMED_POOL) }.orEmpty().bestCopies(visible).sortedByDescending { it.year != null }
+
+    suspend fun moviesNamed(pid: Long, title: String, visible: (MovieEntity) -> Boolean): List<MovieEntity> =
+        FtsQuery.of(title)?.let { movieDao.searchFts(pid, it, NAMED_POOL) }.orEmpty().bestCopies(visible).sortedByDescending { it.year != null }
+
     private suspend fun localSimilar(pid: Long, seed: MovieEntity, info: VodInfoEntity?, limit: Int): List<MovieEntity> {
         val remoteId = seed.remoteId
         val seedFacts = SimilarMovies.Facts(
@@ -503,3 +529,6 @@ private const val SIMILAR_POOL = 200
 
 /** Candidats lus pour la recherche approchée (classés ensuite en mémoire). */
 private const val FUZZY_POOL = 800
+
+/** Resultados lidos por título procurado : um nome comum (« Ela ») aparece em muitos outros. */
+private const val NAMED_POOL = 60

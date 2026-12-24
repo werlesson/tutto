@@ -836,6 +836,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
                 onPlayEpisode = { url, title -> nav.navigate(Routes.player(url, title)) },
                 onBack = { nav.popBackStack() },
                 onOpenPerson = { name -> nav.navigate(Routes.person(name)) },
+                onOpenSeries = { sid -> nav.navigate(Routes.seriesDetail(sid)) },
             )
         }
         screen(Routes.SEARCH) {

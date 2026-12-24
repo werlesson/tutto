@@ -1,3 +1,11 @@
+## 1.1.1
+### Novidades
+- Séries do momento e Filmes do momento no Início: os mais vistos da semana no TMDB que existem na sua lista
+- "Porque você assistiu" agora vale também para séries, e parte do que você viu por último
+- Tela da série com títulos semelhantes, depois do elenco
+### Correções
+- A nota dos filmes não diz mais "IMDb" quando vem da lista ou do TMDB; agora leva uma estrela, como nas séries
+
 ## 1.1.0
 ### Novidades
 - Terminou o episódio e saiu? O próximo fica esperando em Continuar assistindo

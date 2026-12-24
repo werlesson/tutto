@@ -1,6 +1,8 @@
 package com.ultratv.tv.nativeapp.ui.home
 
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
+import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.common.RowBleed
 import com.ultratv.tv.nativeapp.ui.common.rowBleedStart
@@ -502,6 +504,8 @@ private fun HomeSection(
         HomeSectionId.LATEST_MOVIES -> Section(D.latestMovies) { PosterRow(rows.latestMovies, openPoster) }
         HomeSectionId.LATEST_SERIES -> Section(D.latestSeries) { PosterRow(rows.latestSeries, openPoster) }
         HomeSectionId.BECAUSE_WATCHED -> Section(D.becauseWatched(rows.becauseTitle)) { PosterRow(rows.because, openPoster) }
+        HomeSectionId.TMDB_SERIES -> Section(D.tuttoTrendingSeries) { PosterRow(rows.tmdbSeries, openPoster) }
+        HomeSectionId.TMDB_MOVIES -> Section(D.tuttoTrendingMovies) { PosterRow(rows.tmdbMovies, openPoster) }
         HomeSectionId.TOP_MOVIES -> Section(D.topRatedMovies) { PosterRow(rows.topMovies, openPoster) }
         HomeSectionId.TOP_SERIES -> Section(D.topRatedSeries) { PosterRow(rows.topSeries, openPoster) }
         // « En direct maintenant » (maquette) ; le libellé est celui de la rubrique Sport, même sens.

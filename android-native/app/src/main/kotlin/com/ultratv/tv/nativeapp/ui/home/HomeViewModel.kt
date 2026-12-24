@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.mapLatest
@@ -105,6 +106,7 @@ class HomeViewModel @Inject constructor(
     private val movieDao: com.ultratv.tv.nativeapp.data.db.MovieDao,
     private val seriesDao: com.ultratv.tv.nativeapp.data.db.SeriesDao,
     private val resumeHidden: com.ultratv.tv.nativeapp.data.prefs.ResumeHiddenStore,
+    private val trendingRepo: com.ultratv.tv.nativeapp.data.tmdb.TrendingRepository,
 ) : ViewModel() {
 
     /**
@@ -289,16 +291,52 @@ class HomeViewModel @Inject constructor(
         .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** « Parce que vous avez regardé X » : films proches du dernier film regardé (calcul local, sans Trakt). */
-    val because: StateFlow<Pair<String, List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>>> = pid
+    /** « Porque você assistiu a X » : parecidos com o último filme ou a última série que a pessoa viu, o que for mais recente. */
+    val because: StateFlow<BecauseUi> = pid
         .flatMapLatest { id ->
-            if (id == null) flowOf(null)
-            else history.recentByKind(id, "MOVIE", 1).map { it.firstOrNull()?.remoteId }.distinctUntilChanged()
-                .map { rid -> if (rid == null) null else runCatching { catalog.similarMovies(id, rid, 15) }.getOrNull() }
-                .combine(guard) { r, g -> r?.let { it.first to it.second.filter { m -> g.allows("MOVIE", m.providerId, m.categoryId, m.title) } } }
+            if (id == null) flowOf(BecauseUi())
+            else combine(history.recentByKind(id, "MOVIE", 1), history.recentEpisodes(id, 1)) { m, e -> becauseSeeds(m.firstOrNull(), e.firstOrNull()) }
+                .distinctUntilChanged { a, b -> a.map { it.kind to (it.parentRemoteId ?: it.remoteId) } == b.map { it.kind to (it.parentRemoteId ?: it.remoteId) } }
+                .combine(guard) { l, g -> l to g }
+                .mapLatest { (l, g) -> guardHistory(l, g).firstNotNullOfOrNull { h -> becauseOf(id, h, g).takeIf { it.items.size >= MIN_LOCAL_ROW } } ?: BecauseUi() }
         }
-        .map { r -> if (r == null) "" to emptyList() else r.first to r.second.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it)) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "" to emptyList())
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BecauseUi())
+
+    private suspend fun becauseOf(id: Long, h: WatchHistoryEntity, g: HomeGuard): BecauseUi = try {
+        if (h.kind == "EPISODE") catalog.similarSeries(id, h.parentRemoteId.orEmpty(), 15) { g.allows("SERIES", it.providerId, it.categoryId, it.title) }
+            ?.let { (t, l) -> BecauseUi(t, true, l.map { seriesItem(it) }) } ?: BecauseUi()
+        else catalog.similarMovies(id, h.remoteId, 15)
+            ?.let { (t, l) -> BecauseUi(t, false, l.filter { g.allows("MOVIE", it.providerId, it.categoryId, it.title) }.map { movieItem(it) }) } ?: BecauseUi()
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        BecauseUi()
+    }
+
+    private suspend fun movieItem(m: com.ultratv.tv.nativeapp.data.db.MovieEntity) = com.ultratv.tv.nativeapp.ui.catalog.PosterItem(m.id, m.title, m.poster, m.year, m.rating, tags = tagger.movie(m))
+    private suspend fun seriesItem(s: com.ultratv.tv.nativeapp.data.db.SeriesEntity) = com.ultratv.tv.nativeapp.ui.catalog.PosterItem(s.id, s.title, s.poster, s.year, s.rating, tags = tagger.series(s))
+
+    /** Muda ao fim de cada sincronização : hora de procurar de novo no catálogo os títulos do momento. */
+    private val settled: Flow<Int> = syncing.runningFold(0) { n, busy -> if (busy) n else n + 1 }.distinctUntilChanged()
+
+    private fun trendingRow(load: suspend (Long, HomeGuard) -> List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>): StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> =
+        combine(pid, guard, settled) { id, g, _ -> id to g }
+            .mapLatest { (id, g) ->
+                try {
+                    if (id == null) emptyList<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>() else load(id, g)
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emptyList<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>()
+                }
+            }
+            .flowOn(kotlinx.coroutines.Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** « Séries / Filmes do momento » : ranking da semana do TMDB, só com o que existe na lista e o perfil pode ver. */
+    val tmdbSeries = trendingRow { id, g -> trendingRepo.series(id, TRENDING_SHOWN) { g.allows("SERIES", id, it.categoryId, it.title) }.map { seriesItem(it) } }
+    val tmdbMovies = trendingRow { id, g -> trendingRepo.movies(id, TRENDING_SHOWN) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
 
     /**
      * Dernières chaînes regardées (historique du profil). Filtre de l'historique ([HomeGuard.forHistory]) et non celui des
@@ -555,7 +593,7 @@ class HomeViewModel @Inject constructor(
         }.flowOn(kotlinx.coroutines.Dispatchers.IO)
 
     val rows: StateFlow<HomeRows> = combine(
-        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, nowPlaying, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves),
+        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, nowPlaying, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies),
     ) { a ->
         @Suppress("UNCHECKED_CAST") val resume = a[0] as List<WatchHistoryEntity>
         val t = a[1] as com.ultratv.tv.nativeapp.data.trakt.TraktRows
@@ -593,8 +631,10 @@ class HomeViewModel @Inject constructor(
             layout = a[8] as HomeLayout,
             topMovies = (a[9] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
             topSeries = (a[10] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
-            becauseTitle = (a[11] as Pair<String, List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>>).first,
-            because = (a[11] as Pair<String, List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>>).second.map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
+            becauseTitle = (a[11] as BecauseUi).title,
+            because = (a[11] as BecauseUi).let { b -> b.items.map { catalogPosterOf(it, isShow = b.isShow) } }.distinctKeys { it.key },
+            tmdbSeries = (a[15] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
+            tmdbMovies = (a[16] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
         )
     }.flowOn(kotlinx.coroutines.Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeRows.EMPTY)
@@ -639,3 +679,4 @@ private const val RECENT_CHANNELS_SHOWN = 12
 /** Lidos para achar o último canal permitido (alguns podem estar travados). */
 private const val LAST_CHANNEL_READ = 12
 private const val WATCHED_READ = 80
+private const val TRENDING_SHOWN = 20

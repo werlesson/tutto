@@ -36,6 +36,7 @@ Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha del
 
 - Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização, Trakt e OpenSubtitles.
 - Lista e backup pelo celular, direto pela rede de casa, com QR code.
+- Séries e filmes do momento, sugestões e títulos semelhantes, só com o que existe na lista.
 - Resumo, elenco, nota e trailer do TMDB por uma função própria (pasta `servidor/`). A chave fica só nela.
 - Atualização pelas versões publicadas neste repositório, por dentro do app.
 - Brasileirão A e B, Copa do Brasil, Libertadores, Sul-Americana, estaduais (SP, RJ, MG, RS) e Copa do Nordeste, lidos direto da ESPN (API sem documentação oficial).

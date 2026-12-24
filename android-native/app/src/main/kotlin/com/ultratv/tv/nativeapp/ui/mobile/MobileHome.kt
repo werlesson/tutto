@@ -1,6 +1,8 @@
 package com.ultratv.tv.nativeapp.ui.mobile
 
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
+import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
+import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
 import com.ultratv.tv.nativeapp.ui.common.uniqueItems
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -211,6 +213,8 @@ fun MobileHomeScreen(
                     HomeSectionId.TRAKT_POPULAR -> TraktPosterRow(D.traktPopular, rows.popular, wide, openPoster, rowMenu(id))
                     HomeSectionId.TRAKT_UP_NEXT -> TraktPosterRow(D.traktUpNext, rows.upNext, wide, openPoster, rowMenu(id))
                     HomeSectionId.BECAUSE_WATCHED -> TraktPosterRow(D.becauseWatched(rows.becauseTitle), rows.because, wide, openPoster, rowMenu(id))
+                    HomeSectionId.TMDB_SERIES -> TraktPosterRow(D.tuttoTrendingSeries, rows.tmdbSeries, wide, openPoster, rowMenu(id))
+                    HomeSectionId.TMDB_MOVIES -> TraktPosterRow(D.tuttoTrendingMovies, rows.tmdbMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.TOP_MOVIES -> TraktPosterRow(D.topRatedMovies, rows.topMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_MOVIES -> TraktPosterRow(D.latestMovies, rows.latestMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_SERIES -> TraktPosterRow(D.latestSeries, rows.latestSeries, wide, openPoster, rowMenu(id))

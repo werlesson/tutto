@@ -92,6 +92,7 @@ import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.downloads.DownloadActionsViewModel
 import com.ultratv.tv.nativeapp.ui.downloads.DownloadStrings
 import com.ultratv.tv.nativeapp.ui.movies.movieDuration
+import com.ultratv.tv.nativeapp.i18n.similarTitles
 import com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -122,6 +123,8 @@ class SeriesDetailData(
     val versions: VersionsUi? = null,
     /** Copie d'où l'on vient : « Ma liste » lui reste attachée quelle que soit la version affichée ; null = la série affichée. */
     val favoriteRemoteId: String? = null,
+    /** Séries parecidas que existem na lista ; vazio = sem a fileira. */
+    val similar: List<SeriesEntity> = emptyList(),
 )
 
 /**
@@ -140,11 +143,12 @@ fun SeriesDetailTv(
     onBack: () -> Unit = {},
     onRetryEpisodes: () -> Unit = {},
     onSelectVersion: (String) -> Unit = {},
+    onOpenSeries: (Long) -> Unit = {},
 ) {
     val series = data.series
     SeriesDetailTvContent(
         data = data, onSeason = onSeason, onPlayTarget = onPlayTarget, onPlayEpisode = onPlayEpisode, onOpenPerson = onOpenPerson, onBack = onBack,
-        onRetryEpisodes = onRetryEpisodes, onSelectVersion = onSelectVersion,
+        onRetryEpisodes = onRetryEpisodes, onSelectVersion = onSelectVersion, onOpenSeries = onOpenSeries,
         onLongPressEpisode = { ep -> val d = data.downloads[ep.remoteId]; if (d != null) dlVm.act(d, dlStrings) else dlVm.downloadEpisode(series, ep, dlStrings) },
         downloadLabel = dlStrings.downloadSeason,
         onDownloadSeason = { dlVm.downloadSeason(series, data.episodes.filter { it.season == data.activeSeason }, dlStrings) },
@@ -183,6 +187,7 @@ fun SeriesDetailTvContent(
     favorite: @Composable () -> Unit,
     trakt: @Composable () -> Unit,
     onSelectVersion: (String) -> Unit = {},
+    onOpenSeries: (Long) -> Unit = {},
 ) {
     val series = data.series
     val versions = data.versions
@@ -236,14 +241,16 @@ fun SeriesDetailTvContent(
     // Nouvelle saison : la rangée repart de son point d'entrée (la reprise si elle y est, sinon le début).
     LaunchedEffect(data.activeSeason, shown.isEmpty()) { if (shown.isNotEmpty()) listState.scrollToItem(entryNow) }
 
-    // ─── Rolagem em dois tempos : topo (arte) e episódios. A rolagem automática até o item em foco fica desligada na coluna. ───
+    // ─── Rolagem em tempos : topo (arte), episódios e, no fim, as séries parecidas. A rolagem automática até o item em foco fica desligada na coluna. ───
     val anim = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current
     val scroll = rememberScrollState()
     var headerPx by remember { mutableIntStateOf(0) }
     var down by remember { mutableStateOf(false) }
     val tabsTop = with(LocalDensity.current) { SeriesLayout.TABS_TOP.design.roundToPx() }
-    LaunchedEffect(down, headerPx) {
-        val to = if (down) (headerPx - tabsTop).coerceAtLeast(0) else 0
+    var atSimilar by remember { mutableStateOf(false) }
+    val endPx = if (atSimilar) scroll.maxValue else 0
+    LaunchedEffect(down, headerPx, atSimilar, endPx) {
+        val to = if (!down) 0 else if (atSimilar) endPx else (headerPx - tabsTop).coerceAtLeast(0)
         if (scroll.value != to) {
             if (anim.motion) scroll.animateScrollTo(to, androidx.compose.animation.core.tween(440, easing = com.ultratv.tv.nativeapp.ui.design.MotionMath.Out)) else scroll.scrollTo(to)
         }
@@ -381,6 +388,18 @@ fun SeriesDetailTvContent(
                                 .map { CastUi(it, null, null) }
                         }
                         V2CastRow(D.castTitle, cast, onOpenPerson, Modifier.padding(start = SeriesLayout.SIDE.design), rowModifier = Modifier.focusGroup(), avatarPx = 80, cellPx = 150, max = 8)
+                        if (data.similar.isNotEmpty()) Column(
+                            Modifier.fillMaxWidth().onFocusChanged { atSimilar = it.hasFocus }.focusGroup(), verticalArrangement = Arrangement.spacedBy(16.design),
+                        ) {
+                            Text(D.similarTitles, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, modifier = Modifier.padding(start = SeriesLayout.SIDE.design))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(20.design), contentPadding = PaddingValues(start = SeriesLayout.SIDE.design, end = 96.design)) {
+                                val keys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(data.similar) { it.id }
+                                items(data.similar.size, key = { keys[it] }, contentType = { "similar" }) { i ->
+                                    val sm = data.similar[i]
+                                    com.ultratv.tv.nativeapp.ui.design.VodCard(T.tidy(sm.title), sm.poster, Modifier.width(170.design).testTag("dt-similar-${sm.id}"), kind = com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV, year = sm.year) { onOpenSeries(sm.id) }
+                                }
+                            }
+                        }
                     }
                 }
             }

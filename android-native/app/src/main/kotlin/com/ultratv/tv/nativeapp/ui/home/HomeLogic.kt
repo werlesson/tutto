@@ -38,6 +38,9 @@ enum class HomeSectionId(val contentType: String) {
     LIBRARY_6("posters"),
     // Rangées calculées en local (sans Trakt), montées juste sous « Reprendre » pour qu'on les remarque.
     BECAUSE_WATCHED("posters"),
+    /** Os mais vistos da semana no TMDB que existem na lista. */
+    TMDB_SERIES("posters"),
+    TMDB_MOVIES("posters"),
     TOP_MOVIES("posters"),
     TOP_SERIES("posters"),
     TRAKT_WATCHLIST("posters"),
@@ -66,7 +69,7 @@ val MOBILE_SECTIONS: Set<HomeSectionId> = setOf(
     HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR, HomeSectionId.CHANNELS,
     HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3,
     HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5,
-    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
+    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
     HomeSectionId.SHORTCUTS,
 )
 
@@ -212,6 +215,8 @@ data class HomeRows(
     /** « Parce que vous avez regardé [becauseTitle] » : films proches du dernier film regardé. */
     val becauseTitle: String = "",
     val because: List<PosterCardUi> = emptyList(),
+    val tmdbSeries: List<PosterCardUi> = emptyList(),
+    val tmdbMovies: List<PosterCardUi> = emptyList(),
     val topMovies: List<PosterCardUi> = emptyList(),
     val topSeries: List<PosterCardUi> = emptyList(),
     val channels: List<ChannelCardUi> = emptyList(),
@@ -247,6 +252,8 @@ private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.newEpisodes.isNotEmpty()) add(HomeSectionId.NEW_EPISODES)
     rows.libraries.take(LIBRARY_SECTIONS.size).forEachIndexed { i, l -> if (l.cards.isNotEmpty()) add(LIBRARY_SECTIONS[i]) }
     if (rows.because.size >= MIN_LOCAL_ROW) add(HomeSectionId.BECAUSE_WATCHED)
+    if (rows.tmdbSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_SERIES)
+    if (rows.tmdbMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_MOVIES)
     if (rows.topMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_MOVIES)
     if (rows.topSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_SERIES)
     if (rows.watchlist.isNotEmpty()) add(HomeSectionId.TRAKT_WATCHLIST)
@@ -500,3 +507,11 @@ internal class RowMenuKeys(private val longMs: Long = 500L) {
 /** Blocs de l'accueil affichés, dans l'ordre, sans les tuiles de raccourcis (non déplaçables depuis l'accueil). */
 internal fun movableShown(order: List<HomeSectionId>): List<HomeBlock> =
     order.map { it.block }.distinct().filter { it != HomeBlock.SHORTCUTS }
+
+/** « Porque você assistiu a… » : título de partida e sugestões do mesmo tipo (filmes ou séries). */
+@Immutable
+data class BecauseUi(val title: String = "", val isShow: Boolean = false, val items: List<PosterItem> = emptyList())
+
+/** De onde partem as sugestões : o último visto primeiro ; o outro tipo fica de reserva, se o primeiro render pouca coisa. */
+fun becauseSeeds(movie: WatchHistoryEntity?, episode: WatchHistoryEntity?): List<WatchHistoryEntity> =
+    listOfNotNull(movie, episode?.takeIf { it.parentRemoteId != null }).sortedByDescending { it.watchedAt }

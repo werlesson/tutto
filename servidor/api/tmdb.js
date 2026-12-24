@@ -5,6 +5,7 @@ const ID = '[1-9][0-9]{0,9}'
 const CAMINHOS = [
   /^search\/(movie|tv|person)$/,
   new RegExp(`^(movie|tv)/${ID}$`),
+  /^trending\/(movie|tv)\/week$/,
   new RegExp(`^(movie|tv)/${ID}/(recommendations|similar)$`),
   new RegExp(`^tv/${ID}/season/[0-9]{1,4}$`),
   new RegExp(`^person/${ID}$`),
@@ -15,6 +16,7 @@ const PARAMETROS = {
   query: (v) => v.length <= 200,
   year: (v) => /^[0-9]{4}$/.test(v),
   first_air_date_year: (v) => /^[0-9]{4}$/.test(v),
+  page: (v) => /^[1-3]$/.test(v),
   language: (v) => /^[a-z]{2}(-[A-Z]{2})?$/.test(v),
   include_video_language: (v) => /^[a-z,]{2,30}$/.test(v),
   append_to_response: (v) => v.split(',').every((p) => ['credits', 'videos', 'external_ids'].includes(p)),

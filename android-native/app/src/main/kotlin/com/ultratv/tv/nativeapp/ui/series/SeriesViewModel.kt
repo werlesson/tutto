@@ -324,6 +324,7 @@ class SeriesDetailViewModel @Inject constructor(
                 UiLog.failure("series", "episodes-base", t)
             }
         }
+        launch { loadSimilar(s0) }
         _loading.value = true
         fetchEpisodes(id)
         // loadEpisodes complète plot / genre / année / distribution
@@ -338,6 +339,20 @@ class SeriesDetailViewModel @Inject constructor(
             it.tmdbId?.let { tid -> loadExtras(tid) }
             _tmdbId.value = it.tmdbId
         }
+    }
+
+    /** Séries parecidas que existem na lista (recomendações do TMDB) ; nada de categoria travada ou escondida. */
+    private val _similar = MutableStateFlow<List<SeriesEntity>>(emptyList())
+    val similar: StateFlow<List<SeriesEntity>> = _similar.asStateFlow()
+
+    private suspend fun loadSimilar(s: SeriesEntity) {
+        _similar.value = uiAttempt("series", "parecidas") {
+            val hidden = kotlinx.coroutines.withTimeoutOrNull(3_000) { profiles.hiddenCategoryKeys.first() } ?: return@uiAttempt emptyList()
+            val locked = catalog.lockedCategoryIds(s.providerId, "SERIES")
+            catalog.similarSeries(s.providerId, s.remoteId, 12) {
+                detailLockOf("SERIES", it.providerId, it.categoryId, locked, hidden, false) == DetailLock.NONE && !com.ultratv.tv.nativeapp.data.profile.AdultHeuristic.isAdult(it.title)
+            }?.second.orEmpty()
+        }.getOrNull().orEmpty()
     }
 
     /**
