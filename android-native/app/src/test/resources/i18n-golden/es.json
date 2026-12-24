@@ -928,6 +928,8 @@
   "DesignStrings/PersonalizationStringsKt.homeBlockName(RECENT_CHANNELS)": "Vistos recientemente",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(RESUME)": "Seguir viendo",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(SHORTCUTS)": "Accesos directos",
+  "DesignStrings/PersonalizationStringsKt.homeBlockName(TMDB_MOVIES)": "Trending movies",
+  "DesignStrings/PersonalizationStringsKt.homeBlockName(TMDB_SERIES)": "Trending series",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(TOP10)": "Top 10 de hoy",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(TOP_MOVIES)": "Películas mejor valoradas",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(TOP_SERIES)": "Series mejor valoradas",
