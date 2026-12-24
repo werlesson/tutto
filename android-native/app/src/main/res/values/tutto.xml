@@ -83,6 +83,17 @@
     <string name="tutto_still_setting">Ask if you are still watching</string>
     <string name="tutto_still_setting_hint">After 3 episodes in a row without touching the remote.</string>
     <string name="tutto_channel_number">Channel %1$d</string>
+    <string name="tutto_update_confirm">Confirm in the window that opens. The app closes to update; open it again right after.</string>
+    <string name="tutto_update_space">Not enough free space on the device. Free up at least %1$d MB and try again.</string>
+    <string name="tutto_update_no_space">The device refused it: not enough free space. Free up some space and try again.</string>
+    <string name="tutto_update_conflict">The device refused it: it conflicts with an app already installed.</string>
+    <string name="tutto_update_blocked">The device blocked the installation.</string>
+    <string name="tutto_update_incompatible">The device says this version is not compatible with it.</string>
+    <string name="tutto_update_bad_file">The device could not read the downloaded file.</string>
+    <string name="tutto_update_cancelled">Installation cancelled.</string>
+    <string name="tutto_update_refused">The device refused the installation.</string>
+    <string name="tutto_update_code">Reason given by the system: %1$s</string>
+    <string name="tutto_update_other_way">Use the device installer</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

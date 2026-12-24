@@ -153,6 +153,15 @@
             android:name="com.ultratv.tv.nativeapp.update.UpdateInstallReceiver"
             android:exported="false" />
 
+        <!-- App trocado por uma versão nova: apaga o arquivo baixado e volta a abrir se a atualização foi pedida aqui dentro. -->
+        <receiver
+            android:name="com.ultratv.tv.nativeapp.update.AppUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name="com.ultratv.tv.nativeapp.data.reminders.ReminderReceiver"
             android:exported="false">

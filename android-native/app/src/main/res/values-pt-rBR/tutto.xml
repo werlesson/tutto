@@ -84,6 +84,17 @@
     <string name="tutto_still_setting">Perguntar se ainda está assistindo</string>
     <string name="tutto_still_setting_hint">Depois de 3 episódios seguidos sem ninguém mexer no controle.</string>
     <string name="tutto_channel_number">Canal %1$d</string>
+    <string name="tutto_update_confirm">Confirme na janela que se abre. O app fecha para atualizar; abra de novo em seguida.</string>
+    <string name="tutto_update_space">Falta espaço no aparelho. Libere pelo menos mais %1$d MB e tente de novo.</string>
+    <string name="tutto_update_no_space">O aparelho recusou por falta de espaço. Libere espaço e tente de novo.</string>
+    <string name="tutto_update_conflict">O aparelho recusou: há conflito com um app já instalado.</string>
+    <string name="tutto_update_blocked">O aparelho bloqueou a instalação.</string>
+    <string name="tutto_update_incompatible">O aparelho diz que esta versão não é compatível com ele.</string>
+    <string name="tutto_update_bad_file">O aparelho não conseguiu ler o arquivo baixado.</string>
+    <string name="tutto_update_cancelled">Instalação cancelada.</string>
+    <string name="tutto_update_refused">O aparelho recusou a instalação.</string>
+    <string name="tutto_update_code">Motivo dado pelo sistema: %1$s</string>
+    <string name="tutto_update_other_way">Usar o instalador do aparelho</string>
     <plurals name="tutto_space_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d itens</item>

@@ -9,7 +9,7 @@ object UpdateAssets {
     const val UNIVERSAL = "UltraTV-debug.apk"
     const val SUMS = "SHA256SUMS.txt"
 
-    data class Asset(val name: String, val url: String)
+    data class Asset(val name: String, val url: String, val size: Long = 0L)
 
     /** [sha256Url] : fichier d'un seul condensat (universel) ; [sumsUrl] : SHA256SUMS.txt (APK par ABI). Exactement l'un des deux. */
     data class Choice(

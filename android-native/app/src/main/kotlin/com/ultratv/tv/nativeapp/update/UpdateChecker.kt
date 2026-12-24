@@ -56,6 +56,8 @@ object UpdateChecker {
         val preRelease: Boolean = false,
         /** Rang comparable (voir [UpdateVersions.Version.rank]) ; 0 = inconnu (comparaison par [versionCode]). */
         val rank: Long = 0L,
+        /** Tamanho do APK, para conferir o espaço antes de baixar ; 0 = desconhecido. */
+        val apkBytes: Long = 0L,
     )
 
     private val _state = MutableStateFlow<UpdateInfo?>(null)
@@ -109,7 +111,7 @@ object UpdateChecker {
                 val assets = buildList {
                     if (assetsJson != null) for (i in 0 until assetsJson.length()) {
                         val a = assetsJson.getJSONObject(i)
-                        add(UpdateAssets.Asset(a.optString("name"), a.optString("browser_download_url")))
+                        add(UpdateAssets.Asset(a.optString("name"), a.optString("browser_download_url"), a.optLong("size", 0L)))
                     }
                 }
                 // APK adapté au processeur (plus léger) s'il est publié, sinon l'universel historique.
@@ -119,7 +121,7 @@ object UpdateChecker {
                     return@use null
                 }
                 val info = UpdateInfo(tag, verName, remote.androidCode, choice.apkUrl, notes, choice.sha256Url, choice.apkName, choice.sumsUrl, choice.dmName, choice.dmUrl,
-                    preRelease = remote.isPreRelease || chosen.preRelease, rank = remote.rank)
+                    preRelease = remote.isPreRelease || chosen.preRelease, rank = remote.rank, apkBytes = assets.firstOrNull { it.url == choice.apkUrl }?.size ?: 0L)
                 _state.value = info
                 RemoteLog.info(TAG, "update available: $tag (rank ${remote.rank})")
                 info
@@ -137,14 +139,23 @@ object UpdateChecker {
      */
     private val single = kotlinx.coroutines.sync.Mutex()
 
-    suspend fun downloadAndInstall(ctx: Context, info: UpdateInfo, onProgress: (Float) -> Unit = {}) {
+    /**
+     * [checkSpace] : recusa antes de baixar quando não cabe ([NotEnoughSpaceException]). [system] : usa direto o instalador do
+     * sistema, em vez da sessão que informa o motivo de uma recusa.
+     */
+    suspend fun downloadAndInstall(ctx: Context, info: UpdateInfo, checkSpace: Boolean = true, system: Boolean = false, onProgress: (Float) -> Unit = {}) {
         single.withLock {
             withContext(Dispatchers.IO) {
+                UpdateInstaller.set(UpdateInstaller.Step.Idle)
+                if (checkSpace) {
+                    val lack = InstallSpace.missingMb(InstallSpace.usable(ctx), info.apkBytes, verifiedApk(ctx, info) != null)
+                    if (lack > 0) { RemoteLog.warn(TAG, "not enough space: missing $lack MB"); throw NotEnoughSpaceException(lack) }
+                }
                 val apk = fetchVerified(ctx, info, onProgress)
                 if (!sameSigner(ctx, apk)) throw SignatureMismatchException()
                 val dm = runCatching { fetchDm(info, apk) }
                     .onFailure { RemoteLog.warn(TAG, "dm skipped for ${info.tag}: ${it.message}") }.getOrNull()
-                if (dm == null || !UpdateInstaller.trySession(ctx, apk, dm)) installApk(ctx, apk)
+                if (system || !UpdateInstaller.start(ctx, apk, dm)) installApk(ctx, apk)
             }
         }
     }

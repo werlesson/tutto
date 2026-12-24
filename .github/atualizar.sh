@@ -43,6 +43,16 @@ for i in 1 2 3 4 5; do sleep 8; tocar "Skip for now|Agora não|Pular por enquant
 sleep 45; foto aviso
 tocar "Install now|Instalar agora" || { echo "RESULTADO|$N|sem aviso"; exit 1; }
 textos() { adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1; grep -oE 'text="[^"]+"' t.xml | sort -u | tr '\n' ' ' | cut -c1-600; echo; }
+# RECUSA=1: sem espaço, o app precisa dizer quanto falta e, se a pessoa insistir, mostrar o motivo dado pelo sistema.
+if [ -n "$RECUSA" ]; then
+  sleep 8; foto falta; F=$(textos); echo "falta: $F"
+  tocar "Install now|Instalar agora"
+  for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" > /dev/null && { echo "== confirmado"; break; }; done
+  sleep 25; foto motivo; M=$(textos); echo "motivo: $M"; adb logcat -d | grep -iE "session (refused|install)|not enough space|allocat" | tail -6 | cut -c1-220
+  echo "$F" | grep -qiE "Falta espaço|Not enough free space" && echo "$M" | grep -qiE "Motivo dado pelo sistema|Reason given by the system" \
+    && echo "RESULTADO|$N|disse quanto falta e o motivo" || { echo "RESULTADO|$N|não explicou a recusa"; exit 1; }
+  exit 0
+fi
 for i in $(seq 1 12); do sleep 5; tocar "Update|Install|Atualizar|Instalar" > /dev/null && { echo "== confirmado"; break; }; done
 for i in 1 2 3 4 5 6; do sleep 4; textos; done
 foto instalado

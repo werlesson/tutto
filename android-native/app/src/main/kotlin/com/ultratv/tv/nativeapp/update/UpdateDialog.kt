@@ -1,5 +1,16 @@
 package com.ultratv.tv.nativeapp.update
 
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateConfirm
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateSpace
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateNoSpace
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateConflict
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateBlocked
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateIncompatible
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateBadFile
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateCancelled
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateRefused
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateCode
+import com.ultratv.tv.nativeapp.i18n.tuttoUpdateOtherWay
 import com.ultratv.tv.nativeapp.ui.design.Ux
 
 import androidx.compose.foundation.background
@@ -73,7 +84,10 @@ fun UpdateDialog(onClose: () -> Unit = {}) {
     var job by remember(update.tag) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     // « Plus tard » et Retour ferment TOUJOURS, même pendant le téléchargement (annulé) :
     // avant, la carte restait bloquée sur « Téléchargement… » si l'installation n'aboutissait pas.
-    val close: () -> Unit = { job?.cancel(); downloading = false; dismissed = true; onClose() }
+    var lack by remember(update.tag) { mutableStateOf(0) }
+    val step by UpdateInstaller.step.collectAsState()
+    val refused = step as? UpdateInstaller.Step.Refused
+    val close: () -> Unit = { job?.cancel(); downloading = false; dismissed = true; UpdateInstaller.set(UpdateInstaller.Step.Idle); onClose() }
     val s = LocalStrings.current
     val D = LocalDs.current
 
@@ -90,6 +104,17 @@ fun UpdateDialog(onClose: () -> Unit = {}) {
             title = if (update.preRelease) D.updateTitle(update.versionName) + " · " + D.updatePreReleaseTag else D.updateTitle(update.versionName),
             body = when {
                 mismatch -> D.updateSignatureMismatch
+                lack > 0 -> D.tuttoUpdateSpace(lack)
+                refused != null -> when (refused.why) {
+                    InstallRefusal.SPACE -> D.tuttoUpdateNoSpace
+                    InstallRefusal.CONFLICT -> D.tuttoUpdateConflict
+                    InstallRefusal.BLOCKED -> D.tuttoUpdateBlocked
+                    InstallRefusal.INCOMPATIBLE -> D.tuttoUpdateIncompatible
+                    InstallRefusal.BAD_FILE -> D.tuttoUpdateBadFile
+                    InstallRefusal.CANCELLED -> D.tuttoUpdateCancelled
+                    InstallRefusal.OTHER -> D.tuttoUpdateRefused
+                } + if (refused.why == InstallRefusal.CANCELLED) "" else "\n" + D.tuttoUpdateCode(refused.code)
+                step == UpdateInstaller.Step.Asked -> D.tuttoUpdateConfirm
                 failed -> D.updateFailed
                 launched -> D.updateLaunched
                 update.preRelease -> D.updateDefaultBody + "\n" + D.updatePreReleaseBody
@@ -97,20 +122,23 @@ fun UpdateDialog(onClose: () -> Unit = {}) {
             },
             iconPath = StateIcons.Download,
             // Résumé des nouveautés (notes de la release, tirées du CHANGELOG) ; masqué en cas d'erreur.
-            details = if (mismatch || failed || launched) emptyList() else remember(update.notes) { UpdateNotes.summary(update.notes) },
+            details = if (mismatch || failed || launched || lack > 0 || step != UpdateInstaller.Step.Idle) emptyList() else remember(update.notes) { UpdateNotes.summary(update.notes) },
             detailsTitle = D.updateWhatsNew,
-            primaryLabel = if (downloading) s.updateDownloading else s.updateInstall,
+            primaryLabel = if (downloading) s.updateDownloading else if (refused != null && refused.why != InstallRefusal.CANCELLED) D.tuttoUpdateOtherWay else s.updateInstall,
             onPrimary = {
                 if (downloading || mismatch) return@StateCard
-                downloading = true; failed = false; launched = false
+                // Recusada pela sessão : a segunda tentativa vai pelo instalador do aparelho. Espaço : a segunda tentativa não confere de novo.
+                val system = refused != null && refused.why != InstallRefusal.CANCELLED
+                val again = lack > 0
+                downloading = true; failed = false; launched = false; lack = 0
                 job = scope.launch {
                     runCatching {
                         // Revérifier juste avant : si une version plus récente est sortie depuis l'invite
                         // (ex. 1.2.4 affichée, 1.2.5 publiée entre-temps), c'est elle qu'on installe.
                         val target = UpdateChecker.checkForUpdate()?.takeIf { if (it.rank > 0 && update.rank > 0) it.rank >= update.rank else it.versionCode >= update.versionCode } ?: update
-                        withContext(Dispatchers.IO) { UpdateChecker.downloadAndInstall(ctx, target) { p -> progress = p } }
+                        withContext(Dispatchers.IO) { UpdateChecker.downloadAndInstall(ctx, target, checkSpace = !again && !system, system = system) { p -> progress = p } }
                     }.onSuccess { launched = true }
-                     .onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e; if (e is SignatureMismatchException) mismatch = true else failed = true }
+                     .onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e; if (e is SignatureMismatchException) mismatch = true else if (e is NotEnoughSpaceException) lack = e.missingMb else failed = true }
                     downloading = false
                 }
             },
