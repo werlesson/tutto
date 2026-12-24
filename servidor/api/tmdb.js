@@ -36,6 +36,58 @@ export function destino(caminho, params) {
   return url
 }
 
+// Listas prontas de Filmes e Séries: o app pede pelo nome, e a receita fica aqui (dá para ajustar sem lançar versão nova).
+const PAGINAS = 15   // 20 títulos cada: 300 no total
+const STREAMING = { netflix: 8, prime: 119, globoplay: 307, max: 1899 }
+const SEM_NOTICIA = '10763,10767'   // telejornais e programas de entrevista
+
+const dia = (agora, dias) => new Date(agora + dias * 86_400_000).toISOString().slice(0, 10)
+
+/** Consulta ao TMDB de uma lista, sem a página, ou null se ela não existir para esse tipo. */
+export function receita(tipo, nome, agora = Date.now()) {
+  const populares = (extra) => ({ caminho: `discover/${tipo}`, params: { sort_by: 'popularity.desc', ...(tipo === 'tv' ? { without_genres: SEM_NOTICIA } : {}), ...extra } })
+  if (nome === 'momento') return { caminho: `trending/${tipo}/week`, params: {} }
+  if (nome === 'avaliados') return { caminho: `${tipo}/top_rated`, params: {} }
+  if (nome === 'brasil') return populares({ with_origin_country: 'BR' })
+  if (Object.hasOwn(STREAMING, nome)) return populares({ with_watch_providers: String(STREAMING[nome]), watch_region: 'BR', with_watch_monetization_types: 'flatrate' })
+  if (nome === 'cinema' && tipo === 'movie') return populares({ region: 'BR', with_release_type: '2|3', 'release_date.gte': dia(agora, -180), 'release_date.lte': dia(agora, -21) })
+  if (nome === 'semana' && tipo === 'tv') return populares({ 'air_date.gte': dia(agora, -6), 'air_date.lte': dia(agora, 0) })
+  return null
+}
+
+/** Só o que o app usa para achar o título na lista da pessoa. */
+export function enxuga(tipo, paginas) {
+  const [nome, original, data] = tipo === 'tv' ? ['name', 'original_name', 'first_air_date'] : ['title', 'original_title', 'release_date']
+  const vistos = new Set()
+  return paginas.flatMap((p) => p?.results ?? []).filter((x) => x[nome] && !vistos.has(x.id) && vistos.add(x.id))
+    .map((x) => ({ id: x.id, [nome]: x[nome], [original]: x[original], [data]: x[data] }))
+}
+
+async function lista(tipo, nome, idioma, chave) {
+  const l = receita(tipo, nome)
+  if (!l) return responder(404, { error: 'not_found' })
+  const paginas = await Promise.all(Array.from({ length: PAGINAS }, async (_, i) => {
+    const url = new URL(`https://api.themoviedb.org/3/${l.caminho}`)
+    for (const [k, v] of Object.entries({ ...l.params, language: idioma, page: String(i + 1) })) url.searchParams.set(k, v)
+    const headers = autoriza(url, chave)
+    try {
+      const r = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) })
+      return r.ok ? await r.json() : null
+    } catch { return null }
+  }))
+  if (!paginas[0]) return responder(502, { error: 'tmdb_error' })
+  const inteira = paginas.every(Boolean)
+  return responder(200, { results: enxuga(tipo, paginas) }, { 'cache-control': `public, max-age=3600, s-maxage=${inteira ? 21600 : 300}` })
+}
+
+/** Aceita os dois formatos do painel do TMDB: o token longo vai no cabeçalho, a API Key curta vai no endereço. */
+function autoriza(url, chave) {
+  const headers = { accept: 'application/json' }
+  if (chave.startsWith('eyJ')) headers.authorization = `Bearer ${chave}`
+  else url.searchParams.set('api_key', chave)
+  return headers
+}
+
 // Limite por endereço. Vale por instância da função: segura abuso simples, não um ataque de verdade.
 const JANELA_MS = 60_000
 const MAXIMO = 120
@@ -58,7 +110,8 @@ export async function GET(req) {
   const pedido = new URL(req.url)
   const caminho = pedido.searchParams.get('caminho') ?? pedido.pathname.replace(/^\/api\/tmdb\/?/, '')
   const url = destino(caminho, pedido.searchParams)
-  if (!url) return responder(404, { error: 'not_found' })
+  const pronta = /^lista\/(movie|tv)\/([a-z]{1,20})$/.exec(caminho)
+  if (!url && !pronta) return responder(404, { error: 'not_found' })
 
   const chave = process.env.TMDB_API_KEY?.trim()
   if (!chave) return responder(503, { error: 'not_configured' })
@@ -66,10 +119,11 @@ export async function GET(req) {
   const ip = req.headers.get('x-real-ip') ?? 'desconhecido'
   if (passou(ip)) return responder(429, { error: 'rate_limited' }, { 'retry-after': '60' })
 
-  const headers = { accept: 'application/json' }
-  // Aceita os dois formatos do painel do TMDB: o token longo vai no cabeçalho, a API Key curta vai no endereço.
-  if (chave.startsWith('eyJ')) headers.authorization = `Bearer ${chave}`
-  else url.searchParams.set('api_key', chave)
+  if (pronta) {
+    const idioma = pedido.searchParams.get('language') ?? 'pt-BR'
+    return PARAMETROS.language(idioma) ? lista(pronta[1], pronta[2], idioma, chave) : responder(404, { error: 'not_found' })
+  }
+  const headers = autoriza(url, chave)
 
   let r
   try {

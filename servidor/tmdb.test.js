@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, destino, passou } from './api/tmdb.js'
+import { GET, destino, enxuga, passou, receita } from './api/tmdb.js'
 
 const p = (s = '') => new URLSearchParams(s)
 const pedir = (c, ip = '1.1.1.1') => GET(new Request(`https://x.test/api/tmdb?caminho=${c}`, { headers: { 'x-real-ip': ip } }))
@@ -60,4 +60,29 @@ test('limite por endereço', () => {
   for (let i = 0; i < 120; i++) assert.equal(passou('9.9.9.9', 1000), false)
   assert.equal(passou('9.9.9.9', 1000), true)
   assert.equal(passou('9.9.9.9', 62_000), false)
+})
+
+test('receitas das listas', () => {
+  const hoje = Date.parse('2026-12-24T12:00:00Z')
+  assert.equal(receita('tv', 'momento').caminho, 'trending/tv/week')
+  assert.equal(receita('movie', 'globoplay').params.with_watch_providers, '307')
+  assert.equal(receita('movie', 'cinema', hoje).params['release_date.lte'], '2026-12-03')
+  assert.equal(receita('tv', 'semana', hoje).params['air_date.gte'], '2026-12-18')
+  for (const [t, n] of [['tv', 'cinema'], ['movie', 'semana'], ['movie', 'constructor'], ['movie', 'xyz']]) assert.equal(receita(t, n), null)
+})
+
+test('lista junta as páginas, sem repetir e sem mandar o resto', async () => {
+  globalThis.fetch = async (u) => {
+    chamadas.push(String(u))
+    const n = Number(new URL(u).searchParams.get('page'))
+    return n === 3 ? new Response('{}', { status: 500 }) : Response.json({ results: [{ id: n, name: `S${n}`, original_name: `O${n}`, first_air_date: '2024-01-01', overview: 'x' }, { id: 1, name: 'S1' }] })
+  }
+  const r = await pedir('lista/tv/netflix&language=pt-BR', '3.3.3.3')
+  const { results } = await r.json()
+  assert.equal(chamadas.length, 15)
+  assert.equal(results.length, 14)
+  assert.deepEqual(results[0], { id: 1, name: 'S1', original_name: 'O1', first_air_date: '2024-01-01' })
+  assert.match(r.headers.get('cache-control'), /s-maxage=300$/)
+  assert.equal((await pedir('lista/tv/xyz', '3.3.3.3')).status, 404)
+  assert.deepEqual(enxuga('movie', [null]), [])
 })
