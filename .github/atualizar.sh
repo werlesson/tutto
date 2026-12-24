@@ -41,7 +41,14 @@ adb shell am start -W -n $P/com.ultratv.tv.nativeapp.MainActivity
 # O aviso só aparece dentro do app, nunca por cima das boas-vindas.
 for i in 1 2 3 4 5; do sleep 8; tocar "Skip for now|Agora não|Pular por enquanto|Configurar depois|Fazer depois" && break; done
 sleep 45; foto aviso
-tocar "Install now|Instalar agora" || { echo "RESULTADO|$N|sem aviso"; exit 1; }
+# O GitHub só responde 60 consultas por hora a cada endereço sem conta, e as máquinas de teste dividem o endereço com outras.
+cota() { curl -s https://api.github.com/rate_limit | python3 -c 'import json,sys; c=json.load(sys.stdin)["resources"]["core"]; print(c["remaining"], "de", c["limit"])' 2>/dev/null; }
+echo "== consultas restantes neste endereço: $(cota)"
+if ! tocar "Install now|Instalar agora"; then
+  adb logcat -d | grep -iE "github|update" | grep -v "WM-\|Nodeinfo" | tail -8 | cut -c1-200
+  case "$(cota)" in "0 de"*) echo "RESULTADO|$N|sem aviso porque o GitHub limitou este endereço de teste";; *) echo "RESULTADO|$N|sem aviso";; esac
+  exit 1
+fi
 textos() { adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1; adb pull /sdcard/t.xml t.xml >/dev/null 2>&1; grep -oE 'text="[^"]+"' t.xml | sort -u | tr '\n' ' ' | cut -c1-600; echo; }
 # RECUSA=1: sem espaço, o app precisa dizer quanto falta e, se a pessoa insistir, mostrar o motivo dado pelo sistema.
 if [ -n "$RECUSA" ]; then
