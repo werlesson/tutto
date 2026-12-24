@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.data.repo
 
+import com.ultratv.tv.nativeapp.data.versions.bestCopies
 import com.ultratv.tv.nativeapp.data.db.CategoryDao
 import com.ultratv.tv.nativeapp.data.db.CategoryEntity
 import com.ultratv.tv.nativeapp.data.db.ChannelDao
