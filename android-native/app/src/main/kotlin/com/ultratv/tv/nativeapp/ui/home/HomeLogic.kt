@@ -20,6 +20,8 @@ enum class HomeSectionId(val contentType: String) {
     // Accueil v2 : raccourcis (Direct, Films, Séries…) et rangée « Direct » juste sous l'image « À la une », puis le Top 10.
     SHORTCUTS("shortcuts"),
     CHANNELS("channels"),
+    /** « Esportes ao vivo »: fileira própria, que se move e se oculta sem levar os canais. */
+    SPORT("sport"),
     // Tutto+: primeiro o que é da pessoa (seus canais, continuar assistindo, canais vistos), depois as sugestões.
     RESUME("resume"),
     RECENT_CHANNELS("resume"),
@@ -248,6 +250,8 @@ data class HomeRows(
     val shortcuts: List<ShortcutUi> = emptyList(),
     val top10: List<PosterCardUi> = emptyList(),
     val showingFavorites: Boolean = false,
+    /** Há jogo ou programa de esporte no ar: posto pela tela, que é quem sabe. */
+    val sport: Boolean = false,
     /** Ordre et rangées masquées choisis par l'utilisateur (Réglages › Affichage). */
     val layout: HomeLayout = HomeLayout.DEFAULT,
 ) {
@@ -270,6 +274,7 @@ const val MIN_CHANNELS_ROW = 3
 private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.shortcuts.isNotEmpty()) add(HomeSectionId.SHORTCUTS)
     if (rows.channels.isNotEmpty()) add(HomeSectionId.CHANNELS)
+    if (rows.sport) add(HomeSectionId.SPORT)
     if (rows.resume.isNotEmpty()) add(HomeSectionId.RESUME)
     if (rows.recentChannels.isNotEmpty()) add(HomeSectionId.RECENT_CHANNELS)
     if (rows.topChannels.size >= MIN_CHANNELS_ROW) add(HomeSectionId.TOP_CHANNELS)

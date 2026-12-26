@@ -344,8 +344,12 @@ internal fun HomeTvContent(
     // Atalhos ao lado do destaque só quando não há nada mais útil para esse lugar; com o último canal na tela eles somem
     // (são as mesmas entradas do menu lateral).
     val embedShortcuts = (lastCard != null || slot == HomeTopSlot.HERO && hero != null) && HomeSectionId.SHORTCUTS in rows.order
-    val order = remember(rows, embedShortcuts) { if (embedShortcuts) rows.order.filter { it != HomeSectionId.SHORTCUTS } else rows.order }
-    val sportAnchor = if (HomeSectionId.CHANNELS in order) HomeSectionId.CHANNELS else order.lastOrNull()
+    // Sem nada de esporte no ar, a fileira não entra: vazia, ela deixaria um espaço em dobro.
+    val sportNow = sportOn && (sportLive ?: 0) > 0
+    val order = remember(rows, embedShortcuts, sportNow) {
+        val o = (if (sportNow) rows.copy(sport = true) else rows).order
+        if (embedShortcuts) o.filter { it != HomeSectionId.SHORTCUTS } else o
+    }
     // Menu d'une rangée (appui long sur OK / touche Menu) : bloc visé, puis focus rendu à la rangée (même déplacée).
     val shownBlocks = remember(order) { movableShown(order) }
     var menuFor by remember { mutableStateOf<HomeBlock?>(null) }
@@ -394,25 +398,22 @@ internal fun HomeTvContent(
             items(order, key = { it.name }, contentType = { it.contentType }) { id ->
                 CompositionLocalProvider(LocalBringIntoViewSpec provides inheritedSpec) {
                     Box(Modifier.padding(start = HomeStart)) {
-                        // Rubrique Sport activée : « Sport en direct » juste sous la rangée « Direct » (à défaut, en dernier).
-                        val section: @Composable () -> Unit = {
-                            val b = id.block
-                            if (homeLayout != null && b != HomeBlock.SHORTCUTS) {
-                                // Rangée réglable : appui long sur OK ou touche Menu ouvre son menu (bandeau et tuiles exclus).
-                                val keys = remember { RowMenuKeys() }
-                                val req = rowFocus.getOrPut(b) { FocusRequester() }
-                                Box(
-                                    Modifier.focusRequester(req).focusRestorer().onPreviewKeyEvent { e ->
-                                        val n = e.nativeKeyEvent
-                                        keys.handle(n.keyCode, e.type == KeyEventType.KeyDown, n.repeatCount, n.downTime, n.eventTime) { menuFor = b }
-                                    }.focusGroup(),
-                                ) { HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut, onResumeFocus) }
-                            } else HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut)
+                        val body: @Composable () -> Unit = {
+                            if (id == HomeSectionId.SPORT) sportRow(Modifier.homeRow(), PaddingValues(start = RowBleed, end = 96.design))
+                            else HomeSection(id, rows, sportTile, playHistory, openPoster, playChannel, onShortcut, onResumeFocus)
                         }
-                        if (sportOn && id == sportAnchor) Column(verticalArrangement = Arrangement.spacedBy(30.design)) {
-                            section()
-                            sportRow(Modifier.homeRow(), PaddingValues(start = RowBleed, end = 96.design))
-                        } else section()
+                        val b = id.block
+                        if (homeLayout != null && b != HomeBlock.SHORTCUTS) {
+                            // Rangée réglable : appui long sur OK ou touche Menu ouvre son menu (bandeau et tuiles exclus).
+                            val keys = remember { RowMenuKeys() }
+                            val req = rowFocus.getOrPut(b) { FocusRequester() }
+                            Box(
+                                Modifier.focusRequester(req).focusRestorer().onPreviewKeyEvent { e ->
+                                    val n = e.nativeKeyEvent
+                                    keys.handle(n.keyCode, e.type == KeyEventType.KeyDown, n.repeatCount, n.downTime, n.eventTime) { menuFor = b }
+                                }.focusGroup(),
+                            ) { body() }
+                        } else body()
                     }
                 }
             }
@@ -476,6 +477,7 @@ private fun HomeSection(
 ) {
     val D = LocalDs.current
     when (id) {
+        HomeSectionId.SPORT -> Unit   // desenhada pela tela (sportRow)
         HomeSectionId.SHORTCUTS -> ShortcutsRow(rows.shortcuts, sportTile, onShortcut)
         HomeSectionId.TOP10 -> Section(D.homeTop10) { Top10Row(rows.top10, openPoster) }
         HomeSectionId.RESUME -> Section(D.continueWatching) { ResumeRow(rows.resume, onResumeFocus, playHistory) }

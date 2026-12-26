@@ -44,6 +44,16 @@ class HomeLayoutTest {
         assertEquals(HomeBlock.entries.size, l.order.size)
     }
 
+    /** Quem já tinha arrumado as fileiras: Esportes entra embaixo dos canais, onde sempre esteve, e a partir daí anda sozinha. */
+    @Test fun esportes_entra_sob_os_canais_e_depois_e_independente() {
+        val antigo = HomeBlock.entries.filter { it != HomeBlock.SPORT }.reversed().joinToString(",") { it.name }
+        val l = HomeLayout.parse(antigo, "")
+        assertEquals(l.order.indexOf(HomeBlock.CHANNELS) + 1, l.order.indexOf(HomeBlock.SPORT))
+        assertEquals(listOf(HomeSectionId.CHANNELS), HomeLayout.DEFAULT.hide(HomeBlock.SPORT).apply(listOf(HomeSectionId.CHANNELS, HomeSectionId.SPORT)))
+        assertEquals(listOf(HomeSectionId.SPORT), HomeLayout.DEFAULT.hide(HomeBlock.CHANNELS).apply(listOf(HomeSectionId.CHANNELS, HomeSectionId.SPORT)))
+        assertEquals(listOf(HomeSectionId.SPORT, HomeSectionId.CHANNELS), HomeLayout.DEFAULT.move(HomeBlock.SPORT, -1).apply(listOf(HomeSectionId.CHANNELS, HomeSectionId.SPORT)))
+    }
+
     @Test fun parse_premierBlocAbsent_inseréEnTete() {
         val l = HomeLayout.parse(HomeBlock.entries.drop(1).joinToString(",") { it.name }, "")
         assertEquals(HomeBlock.SHORTCUTS, l.order.first())

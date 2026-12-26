@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
 enum class HomeBlock(val sections: List<HomeSectionId>) {
     SHORTCUTS(listOf(HomeSectionId.SHORTCUTS)),
     CHANNELS(listOf(HomeSectionId.CHANNELS)),
+    SPORT(listOf(HomeSectionId.SPORT)),
     RESUME(listOf(HomeSectionId.RESUME)),
     RECENT_CHANNELS(listOf(HomeSectionId.RECENT_CHANNELS)),
     TOP_CHANNELS(listOf(HomeSectionId.TOP_CHANNELS)),

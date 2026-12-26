@@ -136,6 +136,7 @@ fun DesignStrings.homeBlockName(b: HomeBlock): String = when (b) {
     HomeBlock.TOP_MOVIES -> topRatedMovies
     HomeBlock.TOP_SERIES -> topRatedSeries
     HomeBlock.CHANNELS -> directTitle
+    HomeBlock.SPORT -> sportHomeRow
     HomeBlock.SHORTCUTS -> homeShortcutsRow
     HomeBlock.TOP10 -> homeTop10
 }
