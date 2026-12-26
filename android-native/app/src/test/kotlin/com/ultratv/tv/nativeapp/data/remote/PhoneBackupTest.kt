@@ -39,10 +39,10 @@ class PhoneBackupTest {
     }
 
     @Test fun salvar_exige_senha() {
-        assertEquals("short", error(call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "12345"))))
+        assertEquals("short", error(call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "senha1234"))))
         assertTrue(calls.isEmpty())
         val r = call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "senha12345"))
-        assertEquals(200, r.status); assertEquals("ARQUIVO", String(r.body)); assertEquals(listOf("save:senha123"), calls)
+        assertEquals(200, r.status); assertEquals("ARQUIVO", String(r.body)); assertEquals(listOf("save:senha12345"), calls)
         assertEquals("um link não basta para baixar", 404, call("GET", PhoneBackupRouter.SAVE).status)
     }
 
@@ -72,7 +72,7 @@ class PhoneBackupTest {
             }
         }
         assertTrue(send(PhoneBackupRouter.MAX_BYTES).startsWith("HTTP/1.1 200"))
-        assertEquals(listOf("restore:1500000:senha123"), calls)
+        assertEquals(listOf("restore:1500000:senha12345"), calls)
         send(HttpParser.MAX_BODY)
         assertEquals("o servidor comum recusa", 1, calls.size)
     }
