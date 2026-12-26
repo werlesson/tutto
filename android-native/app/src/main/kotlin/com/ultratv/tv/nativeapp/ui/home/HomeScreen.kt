@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -561,7 +562,7 @@ internal fun NowMoviesRow(cards: List<NowMovieUi>, onPlay: (ChannelEntity) -> Un
                 HomePoster(item, Modifier.fillMaxWidth(), kind = com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE) { onPlay(m.channel) }
                 Text(
                     m.channel.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.design)
+                    modifier = Modifier.align(Alignment.TopStart).zIndex(2f).padding(8.design)
                         .clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Bg.copy(alpha = 0.86f)).padding(horizontal = 10.design, vertical = 4.design),
                 )
             }
@@ -601,7 +602,7 @@ private fun Top10Row(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Uni
                 // Posição no pé da capa; o nome em foco fica acima dela.
                 Text(
                     "${i + 1}", color = Ux.OnAccent, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.design, bottom = 12.design)
+                    modifier = Modifier.align(Alignment.BottomStart).zIndex(2f).padding(start = 12.design, bottom = 12.design)
                         .clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Accent).padding(horizontal = 14.design, vertical = 2.design),
                 )
             }

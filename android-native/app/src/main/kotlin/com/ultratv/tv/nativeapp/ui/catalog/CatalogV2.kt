@@ -443,7 +443,7 @@ internal fun PosterCellTv(
                     PosterImage(
                         item.poster, item.title, Modifier.fillMaxSize(), radius = Radius.ROW, kind = kind,
                         decodeSize = decode,
-                        showName = true,
+                        showName = !(compact && f),
                     )
                     PosterTagsLayer(item)
                     if (compact && f) PosterFoot(item, foot)
