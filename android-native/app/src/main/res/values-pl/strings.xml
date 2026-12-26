@@ -666,14 +666,14 @@
     <string name="perso_reset_default">Resetuj</string>
     <string name="perso_done_label">Gotowe</string>
     <string name="perso_trakt_lists_row">Moje listy Trakt</string>
-    <string name="perso_accent_name_red">Czerwony (domyślny)</string>
+    <string name="perso_accent_name_red">Czerwony</string>
     <string name="perso_accent_name_blue">Niebieski</string>
     <string name="perso_accent_name_violet">Fioletowy</string>
     <string name="perso_accent_name_green">Zielony</string>
     <string name="perso_accent_name_orange">Pomarańczowy</string>
     <string name="perso_accent_name_pink">Różowy</string>
     <string name="perso_accent_name_ocean">Błękit oceanu</string>
-    <string name="perso_accent_name_emerald">Szmaragdowy</string>
+    <string name="perso_accent_name_emerald">Szmaragdowy (domyślny)</string>
     <string name="perso_accent_name_amber">Bursztynowy</string>
     <string name="perso_accent_name_teal">Turkusowy</string>
     <string name="perso_accent_name_indigo">Indygo</string>

@@ -645,14 +645,14 @@
     <string name="perso_reset_default">Đặt lại</string>
     <string name="perso_done_label">Xong</string>
     <string name="perso_trakt_lists_row">Danh sách Trakt của tôi</string>
-    <string name="perso_accent_name_red">Đỏ (mặc định)</string>
+    <string name="perso_accent_name_red">Đỏ</string>
     <string name="perso_accent_name_blue">Xanh dương</string>
     <string name="perso_accent_name_violet">Tím</string>
     <string name="perso_accent_name_green">Xanh lá</string>
     <string name="perso_accent_name_orange">Cam</string>
     <string name="perso_accent_name_pink">Hồng</string>
     <string name="perso_accent_name_ocean">Xanh đại dương</string>
-    <string name="perso_accent_name_emerald">Xanh ngọc lục bảo</string>
+    <string name="perso_accent_name_emerald">Xanh ngọc lục bảo (mặc định)</string>
     <string name="perso_accent_name_amber">Hổ phách</string>
     <string name="perso_accent_name_teal">Xanh ngọc</string>
     <string name="perso_accent_name_indigo">Chàm</string>

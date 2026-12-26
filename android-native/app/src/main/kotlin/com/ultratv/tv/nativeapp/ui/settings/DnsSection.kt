@@ -24,7 +24,7 @@ import com.ultratv.tv.nativeapp.data.net.dns.SwitchableDns
 import com.ultratv.tv.nativeapp.data.repo.ProviderRepository
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.ui.common.design
-import com.ultratv.tv.nativeapp.ui.design.ChoiceDialog
+import com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow
 import com.ultratv.tv.nativeapp.ui.design.GroupLabel
 import com.ultratv.tv.nativeapp.ui.design.Icons
 import com.ultratv.tv.nativeapp.ui.design.Manrope
@@ -116,9 +116,30 @@ internal fun DnsSection(vm: DnsSettingsViewModel = hiltViewModel()) {
     Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
         GroupLabel(L.group)
         SettingsCard {
-        PrefRow(L.server, dnsModeLabel(L, s), hint = L.vlcNote) { choice = "mode" }
+        ChoicePrefRow(
+            L.server, dnsModeLabel(L, s),
+            listOf(
+                DnsMode.SYSTEM to L.system,
+                DnsMode.GOOGLE to "Google (8.8.8.8)",
+                DnsMode.CLOUDFLARE to "Cloudflare (1.1.1.1)",
+                DnsMode.QUAD9 to "Quad9 (9.9.9.9)",
+                DnsMode.DOH to L.doh,
+                DnsMode.CUSTOM to L.custom,
+            ),
+            s.mode, hint = L.vlcNote,
+        ) { m ->
+            vm.update { it.copy(mode = m) }
+            // Personnalisé sans adresse / DoH personnalisé sans URL : on enchaîne directement sur la saisie.
+            choice = when {
+                m == DnsMode.CUSTOM && s.primary.isBlank() -> "ips"
+                m == DnsMode.DOH && s.dohPreset == DohPreset.CUSTOM && s.dohUrl.isBlank() -> "dohUrl"
+                else -> ""
+            }
+        }
         if (s.mode == DnsMode.DOH) {
-            PrefRow(L.dohProvider, dohPresetLabel(L, s.dohPreset)) { choice = "doh" }
+            ChoicePrefRow(L.dohProvider, dohPresetLabel(L, s.dohPreset), DohPreset.entries.map { it to (if (it == DohPreset.CUSTOM) L.custom else dohPresetLabel(L, it)) }, s.dohPreset) { p ->
+                vm.update { it.copy(dohPreset = p) }; if (p == DohPreset.CUSTOM && s.dohUrl.isBlank()) choice = "dohUrl"
+            }
             if (s.dohPreset == DohPreset.CUSTOM) PrefRow(L.dohUrl, s.dohUrl.ifBlank { L.notSet }) { choice = "dohUrl" }
         }
         if (s.mode == DnsMode.CUSTOM) {
@@ -144,35 +165,6 @@ internal fun DnsSection(vm: DnsSettingsViewModel = hiltViewModel()) {
     }
 
     when (choice) {
-        "mode" -> ChoiceDialog(
-            L.server,
-            listOf(
-                DnsMode.SYSTEM to L.system,
-                DnsMode.GOOGLE to "Google (8.8.8.8 · 8.8.4.4)",
-                DnsMode.CLOUDFLARE to "Cloudflare (1.1.1.1 · 1.0.0.1)",
-                DnsMode.QUAD9 to "Quad9 (9.9.9.9 · 149.112.112.112)",
-                DnsMode.DOH to L.doh,
-                DnsMode.CUSTOM to L.custom,
-            ),
-            s.mode,
-            { m ->
-                vm.update { it.copy(mode = m) }
-                // Personnalisé sans adresse / DoH personnalisé sans URL : on enchaîne directement sur la saisie.
-                choice = when {
-                    m == DnsMode.CUSTOM && s.primary.isBlank() -> "ips"
-                    m == DnsMode.DOH && s.dohPreset == DohPreset.CUSTOM && s.dohUrl.isBlank() -> "dohUrl"
-                    else -> ""
-                }
-            },
-            { choice = "" },
-        )
-        "doh" -> ChoiceDialog(
-            L.dohProvider,
-            DohPreset.entries.map { it to (if (it == DohPreset.CUSTOM) L.custom else "${dohPresetLabel(L, it)} · ${it.url.removePrefix("https://")}") },
-            s.dohPreset,
-            { p -> vm.update { it.copy(dohPreset = p) }; choice = if (p == DohPreset.CUSTOM && s.dohUrl.isBlank()) "dohUrl" else "" },
-            { choice = "" },
-        )
         "dohUrl" -> DohUrlDialog(L, s.dohUrl, onSave = { url -> vm.update { it.copy(dohUrl = url) }; choice = "" }, onDismiss = { choice = "" })
         "ips" -> DnsServersDialog(L, s.primary, s.secondary, onSave = { a, b -> vm.update { it.copy(primary = a, secondary = b) }; choice = "" }, onDismiss = { choice = "" })
     }

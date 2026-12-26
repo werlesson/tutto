@@ -673,14 +673,14 @@
     <string name="perso_reset_default">Resetează</string>
     <string name="perso_done_label">Gata</string>
     <string name="perso_trakt_lists_row">Listele mele Trakt</string>
-    <string name="perso_accent_name_red">Roșu (implicit)</string>
+    <string name="perso_accent_name_red">Roșu</string>
     <string name="perso_accent_name_blue">Albastru</string>
     <string name="perso_accent_name_violet">Violet</string>
     <string name="perso_accent_name_green">Verde</string>
     <string name="perso_accent_name_orange">Portocaliu</string>
     <string name="perso_accent_name_pink">Roz</string>
     <string name="perso_accent_name_ocean">Albastru oceanic</string>
-    <string name="perso_accent_name_emerald">Verde smarald</string>
+    <string name="perso_accent_name_emerald">Verde smarald (implicit)</string>
     <string name="perso_accent_name_amber">Chihlimbar</string>
     <string name="perso_accent_name_teal">Turcoaz</string>
     <string name="perso_accent_name_indigo">Indigo</string>

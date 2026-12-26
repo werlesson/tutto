@@ -104,6 +104,8 @@ object StartupNav {
     val debugTheme = MutableStateFlow<String?>(null)
     /** Accueil vide (tactile) : ouvrir Réglages et lancer l'appairage cloud. */
     val startPairing = MutableStateFlow(false)
+    /** Abrir Configurações já em Lista e canais (sem lista, ou lista com erro). */
+    val openLists = MutableStateFlow(false)
 }
 
 @AndroidEntryPoint
@@ -565,7 +567,7 @@ private fun Root(vm: AppViewModel = hiltViewModel()) {
                             ui,
                             onWatchLive = { StartupNav.pendingRoute.value = Routes.LIVE; first.leaveToLive() },
                             onRetry = { first.retry(ui.providerId) },
-                            onFixSource = { StartupNav.pendingRoute.value = Routes.SETTINGS; first.dismiss() },
+                            onFixSource = { StartupNav.openLists.value = true; StartupNav.pendingRoute.value = Routes.SETTINGS; first.dismiss() },
                         )
                         else -> Box(Modifier.fillMaxSize()) { UltraTvAppRoot(prefs.sidebarPosition, com.ultratv.tv.nativeapp.ui.simple.homeKindFor(prefs, touch = !com.ultratv.tv.nativeapp.ui.common.isTelevision(androidx.compose.ui.platform.LocalContext.current)) == com.ultratv.tv.nativeapp.ui.simple.HomeKind.SIMPLE, com.ultratv.tv.nativeapp.ui.simple.SimpleSize.parse(prefs.simpleSize).scale) }
                     }
@@ -680,11 +682,11 @@ private fun UltraTvAppRoot(sidebarPosition: SidebarPosition, simpleHome: Boolean
                     layout = layout, navController = nav, fullscreen = onPlayer,
                     profile = prof?.let { com.ultratv.tv.nativeapp.ui.mobile.ProfileChip(it.initial, it.color) },
                     onProfile = { profileVm.requestSwitch() },
-                    banner = { com.ultratv.tv.nativeapp.ui.common.SyncStatusBanner(onFixSource = { nav.navigate(Routes.SETTINGS) }) },
+                    banner = { com.ultratv.tv.nativeapp.ui.common.SyncStatusBanner(onFixSource = { StartupNav.openLists.value = true; nav.navigate(Routes.SETTINGS) }) },
                 ) { ScaledForSimple(simpleHome, simpleScale) { NavGraph(nav, simpleHome) } }
             }
             com.ultratv.tv.nativeapp.ui.mobile.NavLayout.TV_RAIL -> Column(Modifier.fillMaxSize()) {
-                com.ultratv.tv.nativeapp.ui.common.SyncStatusBanner(onFixSource = { nav.navigate(Routes.SETTINGS) })
+                com.ultratv.tv.nativeapp.ui.common.SyncStatusBanner(onFixSource = { StartupNav.openLists.value = true; nav.navigate(Routes.SETTINGS) })
                 // Le contenu est décalé de la largeur REPLIÉE du rail ; le rail déplié passe par-dessus
                 // (même Box) sans jamais décaler ni re-mesurer le contenu.
                 // Le lecteur est plein écran : ni rail ni marge (sinon le rail volerait le focus et recouvrirait la vidéo).
@@ -776,7 +778,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
                 onGoLive = { nav.navigate(Routes.LIVE) },
                 onGoMovies = { nav.navigate(Routes.MOVIES) },
                 onGoSeries = { nav.navigate(Routes.SERIES) },
-                onGoSettings = { nav.navigate(Routes.SETTINGS) },
+                onGoSettings = { StartupNav.openLists.value = true; nav.navigate(Routes.SETTINGS) },
                 onGoCloud = { StartupNav.cloudPairRequest.value = true; nav.navigate(Routes.SETTINGS) },
                 onGoPhone = { StartupNav.phoneSendRequest.value = true; nav.navigate(Routes.SETTINGS) },
                 onGoGuide = { nav.navigate(Routes.GUIDE) },
@@ -861,7 +863,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
         screen(Routes.SPORT) {
             com.ultratv.tv.nativeapp.ui.sport.SportScreen(
                 onPlay = { url, title -> nav.navigate(Routes.player(url, title)) },
-                onGoSettings = { nav.navigate(Routes.SETTINGS) },
+                onGoSettings = { StartupNav.openLists.value = true; nav.navigate(Routes.SETTINGS) },
             )
         }
         // Rubrique Replay : chaînes à archive de la source active, jours, programmes passés (lecture par le rattrapage).
@@ -869,7 +871,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
             com.ultratv.tv.nativeapp.ui.replay.ReplayScreen(
                 onPlay = { url, title -> nav.navigate(Routes.player(url, title)) },
                 onGoLive = { nav.navigateTopLevel(Routes.LIVE) },
-                onGoSettings = { nav.navigate(Routes.SETTINGS) },
+                onGoSettings = { StartupNav.openLists.value = true; nav.navigate(Routes.SETTINGS) },
             )
         }
         screen(Routes.GUIDE) {
@@ -893,6 +895,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
         screen("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
         screen("account") { com.ultratv.tv.nativeapp.ui.account.AccountScreen() }
         screen("connection-test") { com.ultratv.tv.nativeapp.ui.settings.ConnectionTestScreen() }
+        com.ultratv.tv.nativeapp.ui.settings.SettingsPage.entries.forEach { page -> screen(page.route) { com.ultratv.tv.nativeapp.ui.settings.SettingsPageScreen(page) } }
         screen("diagnostic") { com.ultratv.tv.nativeapp.ui.settings.DiagnosticScreen() }
         screen("locked-channels") { com.ultratv.tv.nativeapp.ui.parental.LockedChannelsScreen(onBack = { nav.popBackStack() }) }
         screen("recordings") {

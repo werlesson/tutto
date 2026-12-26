@@ -653,14 +653,14 @@
 <string name="perso_reset_default">Sıfırla</string>
 <string name="perso_done_label">Bitti</string>
 <string name="perso_trakt_lists_row">Trakt listelerim</string>
-<string name="perso_accent_name_red">Kırmızı (varsayılan)</string>
+<string name="perso_accent_name_red">Kırmızı</string>
 <string name="perso_accent_name_blue">Mavi</string>
 <string name="perso_accent_name_violet">Mor</string>
 <string name="perso_accent_name_green">Yeşil</string>
 <string name="perso_accent_name_orange">Turuncu</string>
 <string name="perso_accent_name_pink">Pembe</string>
 <string name="perso_accent_name_ocean">Okyanus mavisi</string>
-<string name="perso_accent_name_emerald">Zümrüt yeşili</string>
+<string name="perso_accent_name_emerald">Zümrüt yeşili (varsayılan)</string>
 <string name="perso_accent_name_amber">Kehribar</string>
 <string name="perso_accent_name_teal">Turkuaz</string>
 <string name="perso_accent_name_indigo">Çivit mavisi</string>

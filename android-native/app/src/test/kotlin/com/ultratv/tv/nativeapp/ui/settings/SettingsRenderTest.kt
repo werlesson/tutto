@@ -59,17 +59,17 @@ class SettingsRenderTest {
     @After fun resetTheme() { Ux.themeLight = false }
 
     private val rubs = listOf(
-        SettingsRubUi(Icons.List, "Sources", "3 sources · Xtream, M3U"),
-        SettingsRubUi(Icons.Live, "Synchronisation", "Il y a 12 min"),
-        SettingsRubUi(Icons.Guide, "Catégories", "120 actives · 8 désactivées"),
-        SettingsRubUi(Icons.Settings, "Affichage", "Thème sombre · Sport : désactivé"),
-        SettingsRubUi(Icons.Play, "Lecture", "Moteur, qualité, direct"),
-        SettingsRubUi(Icons.Account, "Contrôle parental", "Code et chaînes verrouillées"),
-        SettingsRubUi(Icons.Globe, "Langues", "Français"),
-        SettingsRubUi(Icons.Heart, "Profils", "Qui regarde, code, enfants"),
-        SettingsRubUi(Icons.Record, "Mémoire et stockage", "Images, base, espace libre"),
-        SettingsRubUi(Icons.Search, "Messages", "Annonces reçues de l'équipe"),
-        SettingsRubUi(Icons.Info, "À propos", "Version 1.2.97"),
+        SettingsRubUi(Icons.List, "Sources"),
+        SettingsRubUi(Icons.Live, "Synchronisation"),
+        SettingsRubUi(Icons.Guide, "Catégories"),
+        SettingsRubUi(Icons.Settings, "Affichage"),
+        SettingsRubUi(Icons.Play, "Lecture"),
+        SettingsRubUi(Icons.Account, "Contrôle parental"),
+        SettingsRubUi(Icons.Globe, "Langues"),
+        SettingsRubUi(Icons.Heart, "Profils"),
+        SettingsRubUi(Icons.Record, "Mémoire et stockage"),
+        SettingsRubUi(Icons.Search, "Messages"),
+        SettingsRubUi(Icons.Info, "À propos"),
     )
 
     private fun render(light: Boolean, file: String) {

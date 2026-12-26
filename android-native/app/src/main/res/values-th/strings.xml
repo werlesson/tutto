@@ -645,14 +645,14 @@
     <string name="perso_reset_default">รีเซ็ต</string>
     <string name="perso_done_label">เสร็จสิ้น</string>
     <string name="perso_trakt_lists_row">รายการ Trakt ของฉัน</string>
-    <string name="perso_accent_name_red">แดง (ค่าเริ่มต้น)</string>
+    <string name="perso_accent_name_red">แดง</string>
     <string name="perso_accent_name_blue">น้ำเงิน</string>
     <string name="perso_accent_name_violet">ม่วง</string>
     <string name="perso_accent_name_green">เขียว</string>
     <string name="perso_accent_name_orange">ส้ม</string>
     <string name="perso_accent_name_pink">ชมพู</string>
     <string name="perso_accent_name_ocean">น้ำเงินทะเล</string>
-    <string name="perso_accent_name_emerald">เขียวมรกต</string>
+    <string name="perso_accent_name_emerald">เขียวมรกต (ค่าเริ่มต้น)</string>
     <string name="perso_accent_name_amber">เหลืองอำพัน</string>
     <string name="perso_accent_name_teal">เขียวเทอร์ควอยซ์</string>
     <string name="perso_accent_name_indigo">น้ำเงินคราม</string>

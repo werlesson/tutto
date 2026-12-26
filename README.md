@@ -12,7 +12,7 @@ O app não traz canais: ele reproduz a lista que você adiciona. Versão atual n
 - **Esportes:** placares, tabelas e o canal de cada jogo. Com o Meu time escolhido, avisa 10 minutos antes do jogo e a cada gol dele.
 - **Legendas:** busca no OpenSubtitles para filmes e séries, com acerto do atraso.
 - **Celular:** entrar na TV sem digitar a lista de novo, e backup completo por QR code.
-- **Teste de conexão:** em Configurações › Listas, diz se o travamento vem da sua internet ou da lista.
+- **Teste de conexão:** em Configurações › Lista e canais, diz se o travamento vem da sua internet ou da lista.
 
 ## Instalar
 

@@ -27,6 +27,7 @@ import com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity
 import com.ultratv.tv.nativeapp.di.DatabaseModule
 import com.ultratv.tv.nativeapp.nav.Routes
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -184,12 +185,70 @@ class AppInteiroTest {
         tela("favoritos") { vai(Routes.FAVORITES) }
         tela("downloads") { vai(Routes.DOWNLOADS) }
         tela("ajustes") { vai(Routes.SETTINGS) }
-        tela("ajustes-exibicao") { StartupNav.debugRub.value = 3; anda(2_000) }
-        tela("ajustes-player") { StartupNav.debugRub.value = 4; anda(2_000) }
-        tela("ajustes-categorias") { StartupNav.debugRub.value = 2; anda(2_000); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_500) }
+        tela("ajustes-aparencia") { StartupNav.debugRub.value = 2; anda(2_000) }
+        for ((i, n) in listOf(1 to "lista", 3 to "assistir", 4 to "esportes", 5 to "familia", 6 to "aparelho", 7 to "avancado")) tela("ajustes-$n") { StartupNav.debugRub.value = i; anda(2_000) }
+        tela("ajustes-memoria") { vai("settings-memory") }
+        tela("ajustes-sobre") { vai("settings-about") }
+        tela("ajustes-categorias") { vai("categories") }
         tela("menu-aberto") { vai(Routes.HOME); tecla(KeyEvent.KEYCODE_DPAD_LEFT); anda(800) }
         cena.close()
         assertTrue(erros.joinToString("\n"), erros.isEmpty())
+    }
+
+    /** Configurações: uma tarefa de Principais leva à seção certa, com o foco nela; uma página volta para a linha que a abriu. */
+    @Test fun d_configuracoes() {
+        abre(comLista = true)
+        fun textos(n: androidx.compose.ui.semantics.SemanticsNode): List<String> = n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.map { it.text } + n.children.flatMap { textos(it) }
+        fun foco() = rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes(false).flatMap { textos(it) }
+        fun voltar() { cena.onActivity { a -> for (k in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) a.dispatchKeyEvent(KeyEvent(k, KeyEvent.KEYCODE_BACK)) }; anda(2_500) }
+        fun ate(alvo: String) { repeat(20) { if (alvo in foco()) return; tecla(KeyEvent.KEYCODE_DPAD_DOWN) }; throw AssertionError("não chegou a $alvo, foco em ${foco()}") }
+        vai(Routes.SETTINGS)
+        assertTrue("abre em Principais : ${foco()}", "Principais" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("primeira tarefa : ${foco()}", "Está travando?" in foco())
+        fun naTela(s: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(s), useUnmergedTree = true).fetchSemanticsNodes(false).isNotEmpty()
+        assertTrue("o painel traz o botão", naTela("Começar o teste"))
+        // Direita entra no painel ; a tela que o botão abre volta para a linha.
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); assertTrue("no painel : ${foco()}", "Começar o teste" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_UP); tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("o foco não escapa do painel : ${foco()}", "Começar o teste" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(2_500)
+        assertTrue("abriu o teste de conexão", "Está travando?" !in foco() && !naTela("Principais"))
+        voltar(); assertTrue("volta à linha : ${foco()}", "Está travando?" in foco())
+        // Tamanho da letra : Voltar não muda nada, OK muda e devolve o foco.
+        ate("Tamanho da letra"); tecla(KeyEvent.KEYCODE_DPAD_CENTER); assertTrue("na escolha atual : ${foco()}", "Normal" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("${foco()}", "Grande" in foco()); foto("painel-letra")
+        voltar(); assertTrue("${foco()}", "Tamanho da letra" in foco())
+        assertEquals(1f, com.ultratv.tv.nativeapp.ui.design.Ux.textScale, 0.001f)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_DOWN); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_500)
+        assertEquals(1.15f, com.ultratv.tv.nativeapp.ui.design.Ux.textScale, 0.001f)
+        assertTrue("${foco()}", "Tamanho da letra" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_UP); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_500)
+        assertEquals(1f, com.ultratv.tv.nativeapp.ui.design.Ux.textScale, 0.001f)
+        // Esquerda sai do painel para a linha, e da linha para as seções.
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_LEFT); assertTrue("${foco()}", "Tamanho da letra" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT); assertTrue("${foco()}", "Principais" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN, 2); assertTrue("${foco()}", "Aparência" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); assertTrue("${foco()}", "Tema" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_DOWN, 4); foto("painel-tema"); voltar()
+        ate("Cor de destaque"); foto("painel-cor"); ate("Bordas da tela"); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_DOWN, 3); foto("painel-bordas"); voltar()
+        // Uma janela aberta de dentro da seção devolve o foco à linha.
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT); tecla(KeyEvent.KEYCODE_DPAD_DOWN, 5); assertTrue("${foco()}", "Avançado" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); foto("painel-player")
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT); tecla(KeyEvent.KEYCODE_DPAD_UP, 7); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        ate("Falta canal ou filme?"); foto("painel-falta")
+        ate("Proteger as crianças"); foto("painel-criancas"); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(800)
+        assertTrue("vai para a família : ${foco()}", "Perfis e família" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("${foco()}", "Aparelho e backup" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); ate("Memória e armazenamento"); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(2_000)
+        assertTrue("a página tem foco : ${foco()}", foco().isNotEmpty() && "Memória e armazenamento" !in foco())
+        foto("ajustes-memoria-aberta")
+        voltar()
+        assertTrue("volta à mesma linha : ${foco()}", "Memória e armazenamento" in foco())
+        // Quem vem de um erro da lista cai em Lista e canais.
+        vai(Routes.HOME); StartupNav.openLists.value = true; vai(Routes.SETTINGS)
+        assertTrue("cai na lista : ${foco()}", "Lista e canais" in foco())
+        cena.close()
     }
 
     /** Abrir uma série de uma fileira de baixo e voltar : mesma capa em foco, à vista, com a fileira no lugar. */

@@ -423,15 +423,13 @@ fun TrackingServiceSection(vm: TrackingServiceViewModel = hiltViewModel()) {
     val s = st ?: return
     if (s.available.isEmpty()) return
     val D = LocalDs.current
-    var pick by remember { mutableStateOf(false) }
     val options = s.available.map { it to com.ultratv.tv.nativeapp.data.trakt.TrackingService.displayName(it) } +
         (com.ultratv.tv.nativeapp.data.trakt.TrackingService.NONE to D.trackingNone)
     val current = options.firstOrNull { it.first == s.choice }?.second ?: D.trackingNone
     Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
         GroupLabel(D.trackingTitle)
         com.ultratv.tv.nativeapp.ui.design.SettingsCard {
-            com.ultratv.tv.nativeapp.ui.design.PrefRow(D.trackingTitle, current, hint = D.trackingHint) { pick = true }
+            com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow(D.trackingTitle, current, options, s.choice, hint = D.trackingHint) { vm.choose(it, D) }
         }
     }
-    if (pick) ChoiceDialog(D.trackingTitle, options, s.choice, { vm.choose(it, D); pick = false }, { pick = false })
 }

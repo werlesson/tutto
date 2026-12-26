@@ -14,7 +14,7 @@ Valem para todas as telas da TV. Os valores ficam em `ui/design/Tokens.kt`, `Des
 | `HEADLINE` | 42 | O que está em destaque: programa, jogo |
 | `DISPLAY` | 56 | Ficha de filme e boas-vindas |
 
-Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Exibição › Tamanho do texto:
+Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Aparência › Tamanho do texto:
 Pequeno, Normal, Grande ou Extragrande.
 
 Sora nos títulos, Manrope no resto. Seções em frase normal, sem letras maiúsculas.
@@ -122,6 +122,16 @@ e o nome aparece sobre o pé dela: nada fica reservado embaixo.
 ## Cartão de canal e favoritos
 - Canal no Início: nome, programa, barra e, embaixo, « Próx. 22:30 · programa ». Sem programa seguinte no guia, o cartão fica como era.
 - Capa em Favoritos: barra no pé e uma linha sob o nome (« Faltam 32 min », « T2 E4 » ou « Próximo: T2 E5 »). Título não começado não ganha nada.
+
+## Configurações
+- Oito seções, sem rolar: Principais, Lista e canais, Aparência, Assistir, Esportes, Perfis e família, Aparelho e backup, Avançado.
+- Principais fala a língua de quem usa: a pergunta ou a tarefa no nome, o que acontece embaixo. No máximo 8 linhas.
+- Opção técnica mora só em Avançado. Cada opção aparece em uma seção; Principais é a única que repete.
+- Memória, Mensagens e Atualizações são páginas próprias, abertas de Aparelho e backup.
+- Terceira coluna (`SettingsSide`): explica a linha em foco e traz as escolhas. Na linha ficam só o nome e o valor. Direita ou OK entram, OK escolhe, Esquerda ou Voltar saem sem mudar nada.
+- Opção com escolhas usa `ChoicePrefRow`; no celular e no tablet ela abre a janela. Em janela, só o que precisa de espaço ou teclado: listas, PIN, time, fileiras, QR code.
+- Toda opção que não se explica sozinha leva uma frase (`hint`), em até duas linhas.
+- Quem chega para acertar a lista cai em Lista e canais (`StartupNav.openLists`).
 
 ## Backup
 Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha errada não muda nada.

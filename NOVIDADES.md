@@ -1,12 +1,17 @@
 ## 1.5.1
 ### Novidades
+- Configurações mais simples: 8 seções que cabem na tela, no lugar de 11. A primeira, Principais, reúne o que mais se usa: Está travando?, Falta canal ou filme?, Tamanho da letra, Meu time, Trocar de TV
+- Terceira coluna em Configurações, na TV: explica a opção em foco e traz as escolhas dela, sem abrir janela. Tema, cor, tamanhos e bordas mostram como ficam antes do OK
+- Tudo o que é técnico foi para a seção Avançado, e a escolha entre Básico e Avançado saiu. Nenhuma opção foi removida
 - Banner novo no alto do Início: Continuar, jogo do dia, um filme que está passando e a série ou o filme da semana. O próximo fica à vista, à direita; OK nele troca o banner, e Voltar retorna ao primeiro. Avançar e Retroceder do controle também trocam
 - Com jogo ao vivo, OK no cartão abre direto o canal
 - Esportes ao vivo virou uma fileira própria do Início: segure OK para mover ou ocultar sem mexer nos canais
 - Favoritos no menu lateral, com canais, filmes e séries juntos. Agora o nome é sempre Favoritos; "Minha lista" saiu
 - Início com o mesmo espaço entre todas as fileiras: cabe mais na tela, e o nome da capa em foco aparece sobre ela
 ### Correções
+- Cor de destaque: o padrão aparece como Verde esmeralda, e não mais Vermelho
 - A fileira Filmes por gênero saiu do Início
+- Avisos do app agora apontam para as seções novas de Configurações
 - Canais do Início: nome e programa compridos não encostam mais na barra
 - Esportes ao vivo não mostra mais o que é só preenchimento do guia, como "Premiere 4" ou "Canal PPV aberto só em dias de jogos"
 - Sem canais favoritos, Ao vivo agora deixa de sugerir os canais de 24 horas

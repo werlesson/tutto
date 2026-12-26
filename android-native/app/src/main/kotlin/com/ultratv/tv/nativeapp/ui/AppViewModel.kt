@@ -71,7 +71,6 @@ class AppViewModel @Inject constructor(
     fun setLocalLogosFolderUri(uri: String) = viewModelScope.launch { store.setLocalLogosFolderUri(uri) }
     fun setAccent(key: String) = viewModelScope.launch { store.setAccent(key) }
     fun setTextSize(key: String) = viewModelScope.launch { store.setTextSize(key) }
-    fun setSettingsLevel(level: com.ultratv.tv.nativeapp.ui.settings.SettingsLevel) = viewModelScope.launch { store.setSettingsLevel(level) }
     fun setUiSize(key: String) = viewModelScope.launch { store.setUiSize(key) }
     fun setScreenEdges(key: String) = viewModelScope.launch { store.setScreenEdges(key) }
     fun setTvHomeChannels(c: com.ultratv.tv.nativeapp.data.tv.TvChannelsChoice) = viewModelScope.launch { store.setTvHomeChannels(c.encode()) }
