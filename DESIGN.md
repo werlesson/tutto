@@ -58,6 +58,7 @@ diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendad
 | --- | --- | --- |
 | Canal em tela cheia | OK | Lista de canais |
 | Canal em tela cheia | Segurar OK | Volta ao canal anterior |
+| Vídeo com o aviso do Meu time na tela | OK | Vai ao jogo (o primeiro 1,5 s não conta) |
 | Linhas do Início | Segurar OK | Opções da linha, a primeira tira o título dali |
 | Jogo em Esportes | Segurar OK | Lances e outros canais |
 

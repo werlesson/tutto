@@ -45,7 +45,10 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
 
       - name: Gerar APK
+        env:
+          TMDB_FUNCAO: ${{ secrets.TMDB_FUNCAO }}
         run: |
+          case "$TMDB_FUNCAO" in https://*) ;; *) echo "::error::Falta o segredo TMDB_FUNCAO: o app sairia sem sinopses, notas e legendas."; exit 1;; esac
           chmod +x gradlew
           ./gradlew assembleRelease --console=plain --stacktrace
 

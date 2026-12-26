@@ -110,7 +110,7 @@ function enderecoDoLogo(titulo, idioma) {
 }
 
 /** Aceita os dois formatos do painel do TMDB: o token longo vai no cabeçalho, a API Key curta vai no endereço. */
-function autoriza(url, chave) {
+export function autoriza(url, chave) {
   const headers = { accept: 'application/json' }
   if (chave.startsWith('eyJ')) headers.authorization = `Bearer ${chave}`
   else url.searchParams.set('api_key', chave)

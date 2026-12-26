@@ -120,7 +120,7 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         override fun onVideoSizeChanged(videoSize: VideoSize) { applyFrameRate() }   // sans effet avant la première image rendue
         // Les pistes ne sont connues qu'une fois le conteneur analysé (et peuvent arriver plus tard) : le choix
         // automatique se refait à chaque changement, tant que l'utilisateur n'a rien choisi à la main.
-        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { autoSelectTracks(); forceHighestVideo(); detectHdr(tracks) }
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { autoSelectTracks(); selectExternal(tracks); forceHighestVideo(); detectHdr(tracks) }
     }
 
     /** Hauteur choisie appliquée à toute la zone des sous-titres (marge basse de la vue, voir CaptionSpec.areaLiftFraction). */
@@ -343,14 +343,24 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         if (v.paddingBottom != pad) v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, pad)
     }
 
+    private var externalPending = false
+
+    /** A legenda baixada ganha das que vêm no vídeo, mesmo que uma delas seja a padrão. */
+    private fun selectExternal(tracks: androidx.media3.common.Tracks) {
+        if (!externalPending) return
+        val g = tracks.groups.firstOrNull { g -> g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { g.getTrackFormat(it).id?.endsWith(EXTERNAL_SUB) == true } } ?: return
+        externalPending = false
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, 0)).build()
+    }
+
     override fun addExternalSubtitle(path: String): Boolean {
         val cur = player.currentMediaItem ?: return false
         val sub = MediaItem.SubtitleConfiguration.Builder(android.net.Uri.fromFile(java.io.File(path)))
-            .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_SUBRIP).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build()
+            .setMimeType(androidx.media3.common.MimeTypes.APPLICATION_SUBRIP).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).setId(EXTERNAL_SUB).setLabel("OpenSubtitles").build()
         val pos = player.currentPosition
-        textManual = true
+        textManual = true; externalPending = true
         player.setMediaItem(cur.buildUpon().setSubtitleConfigurations(listOf(sub)).build(), pos)
-        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
         player.prepare()
         return true
     }
@@ -371,6 +381,7 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         if (released) return
         streamHeaders = props?.let { DrmMedia.streamHeaders(it) } ?: emptyMap()
         // Flux précédent arrêté et libéré AVANT d'ouvrir le suivant (connexion unique du fournisseur).
+        externalPending = false
         audioManual = false; textManual = false; lastAutoAudio = null; lastAutoText = null; hdrSignalled = false; videoForced = false
         firstFrameRendered = false; fpsMeasured = false; afrFps = null; fpsEstimator.reset()
         ccProbe.clear()   // chaîne suivante : les CC vus sur la précédente ne comptent plus
@@ -637,3 +648,5 @@ private class AudioOnlyFfmpegRenderersFactory(ctx: android.content.Context) : De
         )
     }
 }
+
+private const val EXTERNAL_SUB = "tutto-legenda"

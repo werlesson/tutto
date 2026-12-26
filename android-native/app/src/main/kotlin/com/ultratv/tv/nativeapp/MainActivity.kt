@@ -350,6 +350,10 @@ class MainActivity : ComponentActivity() {
             com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyCode = event.keyCode
             com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = android.os.SystemClock.uptimeMillis()
         }
+        // Aviso do Meu time por cima do vídeo: OK leva ao jogo.
+        if (event.action != android.view.KeyEvent.ACTION_MULTIPLE && com.ultratv.tv.nativeapp.ui.common.AlertKeys.shared.handle(
+                event.keyCode, event.action == android.view.KeyEvent.ACTION_DOWN, event.repeatCount, android.os.SystemClock.uptimeMillis(),
+            )) return true
         if (event.keyCode == android.view.KeyEvent.KEYCODE_SEARCH || event.keyCode == android.view.KeyEvent.KEYCODE_VOICE_ASSIST) {
             if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) StartupNav.searchRequest.value += 1
             return true
@@ -713,6 +717,7 @@ private fun UltraTvAppRoot(sidebarPosition: SidebarPosition, simpleHome: Boolean
             LaunchedEffect(revoked) { if (revoked) com.ultratv.tv.nativeapp.ui.common.Toaster.err(Dr.cloudRevoked) }
         }
         com.ultratv.tv.nativeapp.ui.common.ReminderBannerHost()
+        com.ultratv.tv.nativeapp.ui.common.TeamAlertHost(onPlayer = onPlayer, closePlayer = { if (nav.currentBackStackEntry?.destination?.route?.startsWith("player") == true) nav.popBackStack() })
         // Demande « Reprendre sur cet appareil ? » venue d'un autre appareil du compte (jamais de lecture sans réponse).
         com.ultratv.tv.nativeapp.ui.common.HandoffHost()
         // Alertes de l’administrateur (tableau de bord) : pendant la lecture plein écran, seules les urgentes (en bandeau).
@@ -887,6 +892,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
         }
         screen("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
         screen("account") { com.ultratv.tv.nativeapp.ui.account.AccountScreen() }
+        screen("connection-test") { com.ultratv.tv.nativeapp.ui.settings.ConnectionTestScreen() }
         screen("diagnostic") { com.ultratv.tv.nativeapp.ui.settings.DiagnosticScreen() }
         screen("locked-channels") { com.ultratv.tv.nativeapp.ui.parental.LockedChannelsScreen(onBack = { nav.popBackStack() }) }
         screen("recordings") {

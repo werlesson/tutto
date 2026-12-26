@@ -45,10 +45,22 @@ import com.ultratv.tv.nativeapp.data.subtitles.SubColor
 import com.ultratv.tv.nativeapp.data.subtitles.SubOutline
 import com.ultratv.tv.nativeapp.data.subtitles.SubPosition
 import com.ultratv.tv.nativeapp.data.subtitles.SubSize
+import com.ultratv.tv.nativeapp.data.repo.PlaybackContext
+import com.ultratv.tv.nativeapp.data.subtitles.SubtitleDownload
 import com.ultratv.tv.nativeapp.data.subtitles.SubtitleHit
 import com.ultratv.tv.nativeapp.data.subtitles.SubtitleStyle
 import com.ultratv.tv.nativeapp.data.prefs.LanguagePrefs
+import com.ultratv.tv.nativeapp.i18n.DesignStrings
+import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeNeeded
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeType
+import com.ultratv.tv.nativeapp.i18n.tuttoSubsDownloads
+import com.ultratv.tv.nativeapp.i18n.tuttoSubsFailed
+import com.ultratv.tv.nativeapp.i18n.tuttoSubsHint
+import com.ultratv.tv.nativeapp.i18n.tuttoSubsOff
+import com.ultratv.tv.nativeapp.i18n.tuttoSubsQuota
 import com.ultratv.tv.nativeapp.ui.common.ModalFocusScope
+import com.ultratv.tv.nativeapp.ui.common.Toaster
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.FocusSurface
 import com.ultratv.tv.nativeapp.ui.design.Manrope
@@ -57,6 +69,7 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
+import com.ultratv.tv.nativeapp.ui.settings.HomeCodeDialog
 import com.ultratv.tv.nativeapp.ui.player.engine.TrackInfo
 import kotlinx.coroutines.launch
 import com.ultratv.tv.nativeapp.ui.design.Txt
@@ -70,13 +83,25 @@ private enum class Page { MAIN, AUDIO_LANGS, TEXT_LANGS, SEARCH }
  */
 @Composable
 fun SubtitlePanel(
-    X: PlayerExtraStrings, vm: SubtitleViewModel, tracks: List<TrackInfo>, delaySupported: Boolean, isMovie: Boolean, movieTitle: String, isLive: Boolean = false,
-    onSelectTrack: (String?) -> Unit, onStyle: (SubtitleStyle) -> Unit, onDownloaded: (String) -> Unit, onClose: () -> Unit,
+    X: PlayerExtraStrings, vm: SubtitleViewModel, tracks: List<TrackInfo>, delaySupported: Boolean, item: PlaybackContext.Item?, isLive: Boolean = false,
+    onSelectTrack: (String?) -> Unit, onStyle: (SubtitleStyle) -> Unit, onDownloaded: (path: String, again: Boolean) -> Unit, onClose: () -> Unit,
 ) {
     val settings by vm.settings.collectAsState()
     val style = settings.style
     val online by vm.onlineAvailable.collectAsState()
+    val D = LocalDs.current
+    val external = vm.external.collectAsState().value?.takeIf { it.remoteId == item?.remoteId }
+    // ExoPlayer não atrasa legenda: a baixada é regravada com o tempo novo, só depois que a pessoa para de mexer.
+    var shifted by remember { mutableStateOf(external?.delayMs ?: 0) }
+    LaunchedEffect(external?.delayMs) {
+        val e = external ?: return@LaunchedEffect
+        if (delaySupported || e.delayMs == shifted) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_200)
+        vm.shiftedFile(e)?.let { onDownloaded(it, true) }
+        shifted = e.delayMs
+    }
     var page by remember { mutableStateOf(Page.MAIN) }
+    var typingCode by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.refreshOnline() }
     fun set(s: SubtitleStyle) { vm.setStyle(s); onStyle(s) }
     ModalFocusScope(onBack = { if (page == Page.MAIN) onClose() else page = Page.MAIN }, modifier = Modifier.background(Color.Transparent), contentAlignment = Alignment.CenterEnd) {
@@ -102,13 +127,14 @@ fun SubtitlePanel(
                         ValueRow(X.background, X.backgroundName(style.background)) { st -> set(style.copy(background = SubtitleLogic.cycle(SubBackground.entries, style.background, st))) }
                         ValueRow(X.outline, X.outlineName(style.outline)) { st -> set(style.copy(outline = SubtitleLogic.cycle(SubOutline.entries, style.outline, st))) }
                         ValueRow(X.position, X.positionName(style.position)) { st -> set(style.copy(position = SubtitleLogic.cycle(SubPosition.entries, style.position, st))) }
-                        ValueRow(X.delay, if (delaySupported) SubtitleLogic.delayLabel(style.delayMs) else X.delayVlcOnly, enabled = delaySupported) { st -> set(style.withDelay(SubtitleLogic.stepDelay(style.delayMs, st))) }
+                        if (!delaySupported && external != null) ValueRow(X.delay, SubtitleLogic.delayLabel(external.delayMs)) { st -> vm.shiftExternal(st) }
+                        else ValueRow(X.delay, if (delaySupported) SubtitleLogic.delayLabel(style.delayMs) else X.delayVlcOnly, enabled = delaySupported) { st -> set(style.withDelay(SubtitleLogic.stepDelay(style.delayMs, st))) }
                         ValueRow(X.audioLangs, settings.languages.audio.joinToString(" ").uppercase().ifBlank { "—" }) { page = Page.AUDIO_LANGS }
                         ValueRow(X.textLangs, settings.languages.text.joinToString(" ").uppercase().ifBlank { "—" }) { page = Page.TEXT_LANGS }
                     }
                     Page.AUDIO_LANGS -> LangPicker(X, settings.languages.audio) { vm.setLanguages(LanguagePrefs(it, settings.languages.text)) }
                     Page.TEXT_LANGS -> LangPicker(X, settings.languages.text) { vm.setLanguages(LanguagePrefs(settings.languages.audio, it)) }
-                    Page.SEARCH -> SearchPage(X, vm, onDownloaded = onDownloaded)
+                    Page.SEARCH -> item?.let { SearchPage(X, D, vm, it, onCode = { typingCode = true }) { path -> shifted = 0; onDownloaded(path, false) } }
                 }
             }
             // Direct : pas de recherche en ligne (un fichier de sous-titres ne se cale pas sur un flux continu) ; on indique
@@ -116,13 +142,14 @@ fun SubtitlePanel(
             if (page == Page.MAIN && isLive) {
                 if (tracks.isEmpty()) Text(X.liveNoSubtitles, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 4)
             } else if (page == Page.MAIN) {
-                val canSearch = online && isMovie
-                PillButton(X.searchOnline, { if (canSearch) { vm.search(movieTitle); page = Page.SEARCH } }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().alpha(if (canSearch) 1f else 0.45f))
-                if (!canSearch) Text(if (!isMovie) X.searchMoviesOnly else if (vm.serviceMissing) X.subtitlesNotConfigured else X.searchNeedsProxy, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2)
+                val canSearch = online && item != null
+                PillButton(X.searchOnline, { if (canSearch) { vm.search(item!!, D.lang.code.take(2).lowercase()); page = Page.SEARCH } }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().alpha(if (canSearch) 1f else 0.45f))
+                if (!canSearch) Text(D.tuttoSubsOff, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2)
             }
             PillButton(if (page == Page.MAIN) X.close else X.back, { if (page == Page.MAIN) onClose() else page = Page.MAIN }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, modifier = Modifier.fillMaxWidth())
         }
     }
+    if (typingCode && item != null) HomeCodeDialog(D, onDismiss = { typingCode = false }) { typingCode = false; vm.saveCode(it, item, D.lang.code.take(2).lowercase()) }
 }
 
 /** Texte d'aperçu : rendu avec les réglages courants (contour = ombre). */
@@ -166,18 +193,47 @@ private fun LangPicker(X: PlayerExtraStrings, selected: List<String>, onChange: 
 }
 
 @Composable
-private fun SearchPage(X: PlayerExtraStrings, vm: SubtitleViewModel, onDownloaded: (String) -> Unit) {
-    val hits by vm.hits.collectAsState()
+private fun SearchPage(X: PlayerExtraStrings, D: DesignStrings, vm: SubtitleViewModel, item: PlaybackContext.Item, onCode: () -> Unit, onDownloaded: (String) -> Unit) {
+    val state by vm.online.collectAsState()
     val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    val found = hits
+    var busy by remember { mutableStateOf<String?>(null) }
+    SubtitleHits(X, D, state, busy, onCode) { h ->
+        if (busy != null) return@SubtitleHits
+        busy = h.id
+        scope.launch {
+            when (val r = vm.download(h, item)) {
+                is SubtitleDownload.Ok -> onDownloaded(r.file.absolutePath)
+                SubtitleDownload.Quota -> Toaster.err(D.tuttoSubsQuota)
+                SubtitleDownload.Code -> vm.askCode()
+                SubtitleDownload.Failed -> Toaster.err(D.tuttoSubsFailed)
+            }
+            busy = null
+        }
+    }
+}
+
+/** Legendas achadas: a versão do vídeo em até duas linhas (é ela que diz se vai encaixar), idioma e quantas vezes foi baixada. */
+@Composable
+internal fun SubtitleHits(X: PlayerExtraStrings, D: DesignStrings, state: OnlineSubs, busy: String?, onCode: () -> Unit = {}, onPick: (SubtitleHit) -> Unit) {
+    val found = state.hits
+    @Composable fun note(t: String) = Text(t, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 4)
     when {
-        found == null -> Text(X.searching, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
-        found.isEmpty() -> Text(if (vm.serviceMissing) X.subtitlesNotConfigured else X.noSubtitleFound, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
-        else -> found.take(15).forEach { h: SubtitleHit ->
-            ValueRow(h.release.ifBlank { h.id }, h.language.uppercase(), enabled = !busy) {
-                busy = true
-                scope.launch { vm.download(h)?.let(onDownloaded); busy = false }
+        found == null -> note(X.searching)
+        state.needsCode -> {
+            note(D.tuttoCodeNeeded)
+            PillButton(D.tuttoCodeType, onCode, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        }
+        state.failed -> note(D.tuttoSubsFailed)
+        found.isEmpty() -> note(X.noSubtitleFound)
+        else -> {
+            note(D.tuttoSubsHint)
+            found.take(15).forEach { h ->
+                FocusSurface(onClick = { onPick(h) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 4.design, focusedScale = 1f, modifier = Modifier.fillMaxWidth().height(116.design)) { f ->
+                    Column(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalArrangement = Arrangement.spacedBy(4.design, Alignment.CenterVertically)) {
+                        Text(h.release.ifBlank { h.id }, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(if (busy == h.id) D.loading else "${h.language.uppercase()} · ${D.tuttoSubsDownloads(h.downloads)}", color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                    }
+                }
             }
         }
     }

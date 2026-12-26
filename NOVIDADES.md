@@ -1,3 +1,10 @@
+## 1.3.0
+### Novidades
+- Aviso de gol do Meu time por cima do que estiver passando; com um vídeo aberto, OK leva ao jogo
+- Aviso 10 minutos antes do jogo do Meu time, com o canal, enquanto o app estiver aberto
+- Teste de conexão em Configurações › Listas: diz se o travamento vem da sua internet ou da lista
+- Busca de legendas do OpenSubtitles para filmes e séries, no painel Legendas do player, com acerto do atraso. Pede o código da casa uma vez em cada TV; o backup pelo celular leva o código junto
+
 ## 1.2.0
 ### Novidades
 - Botão Listas em Filmes e Séries: da semana, em alta na Netflix, no Prime Video, no Globoplay e na HBO Max, saíram do cinema, com episódio novo, mais bem avaliados e brasileiros, só com o que existe na sua lista

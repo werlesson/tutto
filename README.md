@@ -13,7 +13,7 @@ Edite o fim de `android-native/gradle.properties`:
 | `APP_PACOTE` | Identificador do app. Não mude depois de instalar, ou vira outro app |
 | `SERVIDOR_PADRAO` | Endereço já preenchido no login. Fica vazio: cada pessoa digita o seu |
 | `REPO_ATUALIZACOES` | Vazio = sem atualização automática |
-| `TMDB_FUNCAO` | Endereço da função do TMDB. Vazio = sem informações extras |
+| `TMDB_FUNCAO` | Deixe vazio aqui. O endereço da sua função (pasta `servidor/`) vai no segredo `TMDB_FUNCAO` do GitHub ou no `local.properties` |
 
 Nunca coloque endereço, usuário ou senha da lista neste repositório.
 
@@ -34,9 +34,10 @@ Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha del
 
 ## O que mudou em relação ao Ultra TV
 
-- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização, Trakt e OpenSubtitles.
+- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização e Trakt.
 - Lista e backup pelo celular, direto pela rede de casa, com QR code.
 - Séries e filmes do momento, sugestões e títulos semelhantes, só com o que existe na lista.
+- Legendas do OpenSubtitles para filmes e séries, também por uma função própria.
 - Resumo, elenco, nota e trailer do TMDB por uma função própria (pasta `servidor/`). A chave fica só nela.
 - Atualização pelas versões publicadas neste repositório, por dentro do app.
 - Brasileirão A e B, Copa do Brasil, Libertadores, Sul-Americana, estaduais (SP, RJ, MG, RS) e Copa do Nordeste, lidos direto da ESPN (API sem documentação oficial).
