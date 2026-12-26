@@ -11,6 +11,7 @@ O Tutto+ pergunta a esta função, e ela pergunta ao TMDB. A chave fica só na V
 não entra no app, no APK nem neste repositório.
 
 - Só leitura, e só as consultas que o app faz (`api/tmdb.js`). O resto responde 404.
+- `logo/movie/…` e `logo/tv/…` devolvem só o logo oficial do título, já escolhido no idioma certo.
 - Respostas ficam um dia no cache da Vercel. Há um limite simples por endereço.
 - Recebe título, ano e identificador do TMDB. Nunca a lista, o servidor, o usuário ou a senha.
 - Sem a chave, responde 503 e o app funciona sem as informações extras.
