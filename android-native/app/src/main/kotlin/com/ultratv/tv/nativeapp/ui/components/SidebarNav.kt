@@ -67,6 +67,7 @@ import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.i18n.railSwitchSource
 import com.ultratv.tv.nativeapp.i18n.tuttoSpace
+import com.ultratv.tv.nativeapp.i18n.tuttoSpaceFavorites
 import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -85,13 +86,14 @@ internal data class RailItem(
     val label: (com.ultratv.tv.nativeapp.i18n.Strings) -> String,
 )
 
-// Tutto+: sete destinos em vez de dez. O Guia é uma aba de « Ao vivo »; favoritos, gravações, downloads, histórico e conta ficam em
+// Tutto+: oito destinos em vez de dez. O Guia é uma aba de « Ao vivo »; gravações, downloads, histórico e conta ficam em
 // « Meu espaço ». A busca NÃO é um destino: é o botão do alto (sob o logo), aberto também pelas teclas de busca e microfone.
 internal val railItems = listOf(
     RailItem("home", Icons.Home) { it.navHome },
     RailItem("live", Icons.Live) { it.navLive },
     RailItem("movies", Icons.Movies) { it.navMovies },
     RailItem("series", Icons.Series) { it.navSeries },
+    RailItem(com.ultratv.tv.nativeapp.nav.Routes.FAVORITES, Icons.Heart, labelD = { it.tuttoSpaceFavorites }) { "" },
     RailItem(com.ultratv.tv.nativeapp.nav.Routes.MY_SPACE, Icons.Account, labelD = { it.tuttoSpace }) { "" },
     RailItem("settings", Icons.Settings, group = RailGroup.FOOT) { it.navSettings },
 )
@@ -401,7 +403,7 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
 private fun Float.dp1() = androidx.compose.ui.unit.Dp(this)
 
 /** Telas abertas a partir de « Meu espaço »: a entrada do menu continua marcada. */
-private val SPACE_ROUTES = setOf("favorites", "recordings", "downloads", "account", com.ultratv.tv.nativeapp.nav.Routes.HISTORY)
+private val SPACE_ROUTES = setOf("recordings", "downloads", "account", com.ultratv.tv.nativeapp.nav.Routes.HISTORY)
 
 internal fun isSelected(route: String, candidate: String): Boolean = when {
     route == candidate -> true

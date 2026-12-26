@@ -3,6 +3,8 @@
 - Banner novo no alto do Início: Continuar, jogo do dia, um filme que está passando e a série ou o filme da semana. O próximo fica à vista, à direita; OK nele troca o banner, e Voltar retorna ao primeiro. Avançar e Retroceder do controle também trocam
 - Com jogo ao vivo, OK no cartão abre direto o canal
 - Esportes ao vivo virou uma fileira própria do Início: segure OK para mover ou ocultar sem mexer nos canais
+- Favoritos no menu lateral, com canais, filmes e séries juntos. Agora o nome é sempre Favoritos; "Minha lista" saiu
+- Início com o mesmo espaço entre todas as fileiras: cabe mais na tela, e o nome da capa em foco aparece sobre ela
 ### Correções
 - A fileira Filmes por gênero saiu do Início
 - Canais do Início: nome e programa compridos não encostam mais na barra

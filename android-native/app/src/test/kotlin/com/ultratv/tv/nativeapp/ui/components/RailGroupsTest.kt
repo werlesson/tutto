@@ -8,10 +8,10 @@ class RailGroupsTest {
     private fun routes(sport: Boolean, g: RailGroup) = railItemsFor(sport).filter { it.group == g }.map { it.route }
 
     @Test fun semEsportes() {
-        assertEquals(listOf("home", "live", "movies", "series", "my-space"), routes(false, RailGroup.MAIN))
+        assertEquals(listOf("home", "live", "movies", "series", "favorites", "my-space"), routes(false, RailGroup.MAIN))
         assertEquals(listOf("settings"), routes(false, RailGroup.FOOT))
     }
 
     @Test fun esportes_depoisDeAoVivo() =
-        assertEquals(listOf("home", "live", "sport", "movies", "series", "my-space"), routes(true, RailGroup.MAIN))
+        assertEquals(listOf("home", "live", "sport", "movies", "series", "favorites", "my-space"), routes(true, RailGroup.MAIN))
 }

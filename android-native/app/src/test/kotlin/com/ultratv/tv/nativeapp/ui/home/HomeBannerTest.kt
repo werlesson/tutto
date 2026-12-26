@@ -113,6 +113,27 @@ class HomeBannerTest {
         assertEquals(emptyList<Int>(), weekPick(emptyList<Int>(), 3))
     }
 
+    /** Canais, capas e Top 10 com o mesmo espaço; a capa em foco diz o nome sobre ela. */
+    @Test fun fileiras_com_o_mesmo_espaco() {
+        fun capa(id: Long, nome: String) = PosterCardUi("m-$id", com.ultratv.tv.nativeapp.ui.catalog.PosterItem(id, nome, null, 2024, 8.1), false, com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE)
+        val capas = listOf("Vale Escuro", "A Travessia do Mar de Areia", "Linha 9", "Órbita", "Cidade de Vidro", "O Farol").mapIndexed { i, n -> capa(i + 1L, n) }
+        show {
+            val clock = remember { mutableLongStateOf(0L) }
+            val extras = remember { mutableStateOf(emptyMap<String, HeroExtras>()) }
+            HomeTvContent(
+                slot = HomeTopSlot.NONE, hero = null, heroExtras = extras,
+                rows = HomeRows(channels = listOf(last, ChannelCardUi(canal(2, "Canal Arena"), "Azul x Verde", null, 0.5f, "Mesa redonda", "21:50")), tmdbMovies = capas, top10 = capas.map { it.copy(key = "t" + it.key) }),
+                clock = clock, sportOn = false, sportLive = null, heroFocusDone = true, onHeroFocused = {},
+                playHistory = {}, openPoster = {}, playChannel = {}, onShortcut = {}, onGoSport = {}, onWatchHero = {}, onInfoHero = {}, emptyTop = {}, sportRow = { _, _ -> },
+            )
+        }
+        save("fileiras-tv-pt.png")
+        press(Key.DirectionDown); press(Key.DirectionDown); press(Key.DirectionRight)
+        rule.onAllNodes(androidx.compose.ui.test.hasText("2024 · ★ 8.1")).let { assertEquals("só a capa em foco", 1, it.fetchSemanticsNodes().size) }
+        save("fileiras-foco-tv-pt.png")
+        press(Key.DirectionDown); save("fileiras-top10-tv-pt.png")
+    }
+
     private var jogoAberto = 0
     private var voltar: androidx.activity.OnBackPressedDispatcher? = null
     private var canalAberto: String? = null

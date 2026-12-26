@@ -49,7 +49,7 @@ internal enum class RailBackAction {
 
 /**
  * Écrans principaux : une entrée du menu, plus le Guia, que divide a entrada « Ao vivo » (les sous-niveaux « movies/12 », le lecteur,
- * la recherche n'en sont pas). Favoritos, gravações, downloads, histórico e conta são subníveis de « Meu espaço »: Voltar retorna a ele.
+ * la recherche n'en sont pas). Gravações, downloads, histórico e conta são subníveis de « Meu espaço »: Voltar retorna a ele.
  */
 private val mainRoutes: Set<String> by lazy { railItems.map { it.route }.toSet() + Routes.GUIDE + Routes.SPORT + Routes.REPLAY + Routes.LIBRARIES }
 

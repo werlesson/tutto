@@ -36,7 +36,7 @@ Selo 8, logo 12, linha 18, cartão 28, janela 32. Botão e filtro sempre redondo
 
 ## Palavras
 
-Lista (não "fonte"), Buscar (não "pesquisar"), Configurações (não "ajustes"), Assistir, Gravar, Lembrar. Hora em 24 h.
+Favoritos, com o coração (não "Minha lista" nem "salvos"; "salvar" é para arquivos e configurações), Lista (não "fonte"), Buscar (não "pesquisar"), Configurações (não "ajustes"), Assistir, Gravar, Lembrar. Hora em 24 h.
 
 ## Ao vivo e Guia
 
@@ -108,6 +108,10 @@ android-native/app/src/main/res/drawable/abertura.xml`).
 ## Continuar assistindo
 Uma entrada por série: o episódio parado no meio ou, se o último visto terminou (faltam menos de 5% ou de 1 minuto), o seguinte. O
 seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série inteira, até ela ser vista de novo.
+
+## Fileiras do Início
+44 px entre fileiras, 24 do título aos cartões e 24 entre cartões, em todas (`ROW_GAP`, `TITLE_GAP`, `CARD_GAP`). A capa em foco cresce 6%,
+e o nome aparece sobre o pé dela: nada fica reservado embaixo.
 
 ## Banner do Início
 - Até quatro, nesta ordem: Continuar, jogo do dia, filme no ar, série ou filme da semana (um dia cada). Um grande e, à direita, o próximo.

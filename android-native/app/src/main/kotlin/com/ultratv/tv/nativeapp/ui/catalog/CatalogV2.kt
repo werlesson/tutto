@@ -370,6 +370,20 @@ private fun CatalogHeroTvBody(hero: CatalogHero, showPoster: Boolean, featured: 
     }
 }
 
+/** Aumento da capa em foco no Início: cabe no espaço entre o título da fileira e as capas. */
+private const val COMPACT_GROW = 1.06f
+private val FootScrim = androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 0.45f to Ux.Veil, 1f to Ux.VeilStrong)
+
+/** Nome, ano e nota sobre o pé da capa em foco. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.PosterFoot(item: PosterItem, foot: Dp) {
+    val meta = remember(item.year, item.rating) { listOfNotNull(item.year?.toString(), item.rating?.let { "★ %.1f".format(java.util.Locale.ROOT, it) }).joinToString(" · ") }
+    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(FootScrim).padding(start = 12.design, end = 12.design, top = 44.design, bottom = 12.design + foot)) {
+        Text(item.title, color = Color.White, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (meta.isNotEmpty()) Text(meta, color = Ux.OnImage2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1)
+    }
+}
+
 /**
  * Affiche TV : 200 × 300 au repos ; focalisée, ×1,15 avec un contour de 4 px décalé de 4 px et son titre dessous
  * (titre · année · note). Un seul calque graphique ; l'état de focus n'est lu que dans la couche et le dessin.
@@ -383,8 +397,11 @@ internal fun PosterCellTv(
     imageWidth: Dp?,
     /** Nome e nota embaixo da capa em foco ; false onde o painel do alto já os mostra. */
     caption: Boolean = true,
+    /** Início: a capa cresce menos e o nome em foco aparece sobre o pé dela, a [foot] da borda; nada fica reservado embaixo. */
+    compact: Boolean = false, foot: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
+    val growTo = if (compact) COMPACT_GROW else 1.15f
     val anim = LocalAnimations.current
     var f by remember { mutableStateOf(false) }
     val outline = Ux.Accent
@@ -392,7 +409,7 @@ internal fun PosterCellTv(
     val glide = if (f) com.ultratv.tv.nativeapp.ui.design.glideHere() else null
     val key = remember { Any() }
     if (glide != null) com.ultratv.tv.nativeapp.ui.design.GlideTo(
-        glide, key, com.ultratv.tv.nativeapp.ui.design.RingSpec(RoundedCornerShape(Radius.ROW.design), 4.design, outset = 6.design, scale = anim.focusScale(1.15f), sheen = true),
+        glide, key, com.ultratv.tv.nativeapp.ui.design.RingSpec(RoundedCornerShape(Radius.ROW.design), 4.design, outset = 6.design, scale = anim.focusScale(growTo), sheen = true),
     )
     // Capa que vira a tela da ficha.
     val zoom = com.ultratv.tv.nativeapp.ui.design.LocalPosterZoom.current
@@ -404,7 +421,7 @@ internal fun PosterCellTv(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
                 .then(if (glide != null) Modifier.glideTarget(glide, key) { at[0] = it } else Modifier)
                 .graphicsLayer {
-                    val full = if (f) anim.focusScale(1.15f) else 1f
+                    val full = if (f) anim.focusScale(growTo) else 1f
                     val s = if (glide != null) 1f + (full - 1f) * glide.grow else full
                     scaleX = s; scaleY = s
                 }
@@ -429,7 +446,8 @@ internal fun PosterCellTv(
                         showName = true,
                     )
                     PosterTagsLayer(item)
-                    if (item.watched) WatchedBadge(Modifier.align(Alignment.BottomEnd).padding(8.design))
+                    if (compact && f) PosterFoot(item, foot)
+                    if (item.watched && !(compact && f)) WatchedBadge(Modifier.align(Alignment.BottomEnd).padding(8.design))
                     if (item.progress > 0f) Box(
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 14.design, vertical = 12.design).height(5.design)
                             .clip(RoundedCornerShape(3.design)).background(Ux.VeilSoft),
@@ -437,6 +455,7 @@ internal fun PosterCellTv(
                 }
             }
         }
+        if (!compact)
         // Zone du titre réservée (rangées alignées) ; le titre n'apparaît qu'au focus, sous l'affiche agrandie.
         Box(Modifier.fillMaxWidth().height(if (caption) 90.design else 24.design)) {
             if (f && caption) {

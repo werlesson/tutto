@@ -390,9 +390,9 @@ internal fun SportHomeRow(live: List<SportEntry>, clock: State<Long>, rowModifie
     // Deux matchs sur la même chaîne (programmes qui se chevauchent) : clés départagées, jamais de plantage.
     val shown = androidx.compose.runtime.remember(live) { live.take(HOME_MAX) }
     val keys = com.ultratv.tv.nativeapp.ui.common.rememberUniqueKeys(shown) { "h${it.channel.id}" }
-    Column(verticalArrangement = Arrangement.spacedBy(18.design)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.ultratv.tv.nativeapp.ui.home.TITLE_GAP)) {
         Text(D.sportHomeRow, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        LazyRow(rowModifier, horizontalArrangement = Arrangement.spacedBy(18.design), contentPadding = contentPadding) {
+        LazyRow(rowModifier, horizontalArrangement = Arrangement.spacedBy(com.ultratv.tv.nativeapp.ui.home.CARD_GAP), contentPadding = contentPadding) {
             items(shown.size, key = { keys[it] }, contentType = { "sport" }) { i -> val e = shown[i]; SportLiveCard(e, clock, 408.design) { onPlayChannel(e.channel) } }
             item(key = "see-all", contentType = "see-all") {
                 FocusSurface(onClick = onSeeAll, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(220.design).height(250.designT)) { f ->

@@ -82,7 +82,7 @@ class RailBackTest {
     @Test fun decision_sousNiveauxEtEcransHorsMenu_restentAuxRetoursLocaux() {
         for (r in listOf("movies/12", "series/3", "player?url=x&title=y", Routes.SEARCH, Routes.SETTINGS_ALL, "person/Bob", Routes.SIMPLE_CHANNELS, null,
             // Subníveis de « Meu espaço »: Voltar retorna a ele em vez de abrir o menu.
-            Routes.FAVORITES, Routes.RECORDINGS, Routes.DOWNLOADS, Routes.HISTORY, "account"))
+            Routes.RECORDINGS, Routes.DOWNLOADS, Routes.HISTORY, "account"))
             assertEquals("$r", RailBackAction.PASS, railBackAction(r, menuOpen = false, railShown = true, simpleHome = false, modalOpen = false))
     }
 

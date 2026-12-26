@@ -751,7 +751,7 @@
     <string name="simple_tile_resume_nothing">Nada para continuar ainda: escolha um filme</string>
     <string name="simple_tile_movies_hint">Escolha um filme</string>
     <string name="simple_tile_series_hint">Escolha uma série</string>
-    <string name="simple_tile_favorites_hint">Seus canais e títulos salvos</string>
+    <string name="simple_tile_favorites_hint">Seus canais, filmes e séries favoritos</string>
     <string name="simple_tile_search_hint">Encontre um canal, filme ou série</string>
     <string name="simple_settings">Configurações</string>
     <string name="simple_switch_profile">Trocar perfil</string>
@@ -1330,7 +1330,7 @@
     <string name="str_pref_interval6">A cada 6 h</string>
     <string name="str_pref_interval12">A cada 12 h</string>
     <string name="str_pref_interval24">A cada 24 h</string>
-    <string name="str_favorites_empty">Nenhum favorito ainda — abra um filme ou série e toque em ☆.</string>
+    <string name="str_favorites_empty">Nenhum favorito ainda — abra um filme ou série e toque no coração.</string>
     <string name="str_favorites_movies_section">Filmes — %1$d</string>
     <string name="str_favorites_series_section">Séries — %1$d</string>
     <string name="str_detail_loading">Carregando…</string>
@@ -1517,8 +1517,8 @@
     <string name="mob_previous_channel">Canal anterior</string>
     <string name="mob_aspect_changed">Proporção de tela</string>
     <string name="mob_tap_to_watch_full">Toque para tela cheia</string>
-    <string name="mob_my_list">Minha lista</string>
-    <string name="mob_in_my_list">Na minha lista</string>
+    <string name="mob_my_list">Favoritos</string>
+    <string name="mob_in_my_list">Nos favoritos</string>
     <string name="mob_episodes">Episódios</string>
     <string name="mob_season">Temporada</string>
     <string name="mob_more_info">Mais</string>
@@ -1668,7 +1668,7 @@
     <string name="ds_search_range">%1$s–%2$s de %3$s</string>
     <!-- Menu latéral : têtes de groupe -->
     <string name="ds_rail_group_watch">Assistir</string>
-    <string name="ds_rail_group_mine">Minha lista</string>
+    <string name="ds_rail_group_mine">Favoritos</string>
     <string name="ds_rail_recording_running">%1$d gravando</string>
     <string name="ds_bottom_tabs">Barra inferior</string>
     <string name="ds_bottom_tab_slot">Aba %1$d</string>
@@ -2055,7 +2055,7 @@
     <string name="tvch_new_series">Séries novas</string>
     <string name="tvch_top10">Top 10 de hoje</string>
     <string name="tvch_top_movies">Filmes mais bem avaliados</string>
-    <string name="tvch_my_list">Minha lista (filmes e séries favoritos)</string>
+    <string name="tvch_my_list">Filmes e séries favoritos</string>
     <string name="tvch_sport">Esporte ao vivo</string>
     <string name="tvch_sport_needs">Ligue a seção Esporte para publicar este canal.</string>
     <string name="tvch_categories">Categorias de canais</string>
