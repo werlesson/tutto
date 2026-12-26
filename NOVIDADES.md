@@ -1,5 +1,6 @@
-## 1.3.0
+## 1.4.0
 ### Novidades
+- Logo oficial do título na ficha e no destaque do Início, quando existe com o mesmo nome da sua lista
 - Aviso de gol do Meu time por cima do que estiver passando; com um vídeo aberto, OK leva ao jogo
 - Aviso 10 minutos antes do jogo do Meu time, com o canal, enquanto o app estiver aberto
 - Teste de conexão em Configurações › Listas: diz se o travamento vem da sua internet ou da lista
