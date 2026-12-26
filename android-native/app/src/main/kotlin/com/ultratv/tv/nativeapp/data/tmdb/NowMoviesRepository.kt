@@ -85,7 +85,8 @@ class NowMoviesRepository @Inject constructor(
         LinkedHashMap<String, Known>().apply {
             o.keys().forEach { k ->
                 val v = o.getJSONObject(k)
-                put(k, Known(v.getLong("at"), if (!v.has("t")) null else TmdbFilm(v.getString("t"), v.optInt("y").takeIf { it > 0 }, v.optString("p").ifEmpty { null }, v.getDouble("r"), v.getInt("n"))))
+                if (v.has("t") && !v.has("b")) return@forEach   // guardado antes de existir a arte deitada: pergunta de novo
+                put(k, Known(v.getLong("at"), if (!v.has("t")) null else TmdbFilm(v.getString("t"), v.optInt("y").takeIf { it > 0 }, v.optString("p").ifEmpty { null }, v.getDouble("r"), v.getInt("n"), v.optString("b").ifEmpty { null })))
             }
         }
     }.getOrElse { LinkedHashMap() }
@@ -94,7 +95,7 @@ class NowMoviesRepository @Inject constructor(
         while (m.size > MAX_KNOWN) m.remove(m.keys.first())
         runCatching {
             file.writeText(JSONObject().apply {
-                m.forEach { (k, v) -> put(k, JSONObject().put("at", v.at).apply { v.film?.let { f -> put("t", f.title).put("y", f.year ?: 0).put("p", f.posterPath.orEmpty()).put("r", f.rating).put("n", f.votes) } }) }
+                m.forEach { (k, v) -> put(k, JSONObject().put("at", v.at).apply { v.film?.let { f -> put("t", f.title).put("y", f.year ?: 0).put("p", f.posterPath.orEmpty()).put("r", f.rating).put("n", f.votes).put("b", f.backdropPath.orEmpty()) } }) }
             }.toString())
         }
     }

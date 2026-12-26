@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +36,6 @@ import com.ultratv.tv.nativeapp.data.sport.SportHubLogic
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.tuttoContinue
-import com.ultratv.tv.nativeapp.i18n.tuttoDetails
 import com.ultratv.tv.nativeapp.i18n.tuttoGameOn
 import com.ultratv.tv.nativeapp.i18n.tuttoGameSee
 import com.ultratv.tv.nativeapp.i18n.tuttoLastChannel
@@ -48,8 +46,7 @@ import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.ui.common.EpgClock
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design
-import com.ultratv.tv.nativeapp.ui.design.BackdropImage
-import com.ultratv.tv.nativeapp.ui.design.FocusSurface
+import com.ultratv.tv.nativeapp.ui.design.DIcon
 import com.ultratv.tv.nativeapp.ui.design.Icons
 import com.ultratv.tv.nativeapp.ui.design.LiveBadge
 import com.ultratv.tv.nativeapp.ui.design.LogoBox
@@ -58,7 +55,6 @@ import com.ultratv.tv.nativeapp.ui.design.NoTextWrap
 import com.ultratv.tv.nativeapp.ui.design.PillButton
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Text
-import com.ultratv.tv.nativeapp.ui.design.ThumbImage
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.Wordmark
 import com.ultratv.tv.nativeapp.ui.design.spx
@@ -86,10 +82,9 @@ internal fun HomeTopPlaceholder(modifier: Modifier) = Box(modifier.clip(HomeTopS
 
 /** « Você estava vendo este canal »: abrir o app e voltar ao canal com um só OK. */
 @Composable
-internal fun LastChannelHero(card: ChannelCardUi, takeFocus: Boolean, onFocused: () -> Unit, onFocusTop: () -> Unit, modifier: Modifier, onPlay: (ChannelEntity) -> Unit) = NoTextWrap {
+internal fun LastChannelHero(card: ChannelCardUi, takeFocus: Boolean, onFocused: () -> Unit, onFocusTop: () -> Unit, modifier: Modifier, requester: FocusRequester, onPlay: (ChannelEntity) -> Unit) = NoTextWrap {
     val D = LocalDs.current
     val c = card.channel
-    val requester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     if (takeFocus) RequestInitialFocus(requester, hasFocus = { focused })
     Box(modifier.clip(HomeTopShape).background(startToEndBrush(0f to Ux.Card, 0.55f to Ux.Card, 1f to Ux.NowTint))) {
@@ -117,36 +112,44 @@ internal fun LastChannelHero(card: ChannelCardUi, takeFocus: Boolean, onFocused:
 
 /** Logo grande do canal; sem logo, as iniciais. */
 @Composable
-private fun ChannelMark(c: ChannelEntity, modifier: Modifier) {
+internal fun ChannelMark(c: ChannelEntity, modifier: Modifier) {
     if (!c.logo.isNullOrBlank()) LogoBox(c.logo, c.title, modifier, radius = Radius.CARD, pad = 28, bg = Ux.Tile, decodeSize = DpSize(300.design, 220.design))
     else Box(modifier.clip(HomeTopShape).background(Ux.Tile), contentAlignment = Alignment.Center) {
         Text(OsdText.initials(c.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, maxLines = 1)
     }
 }
 
-/** Jogo do dia: com canal, OK abre a transmissão; sem canal, abre Esportes. */
+/**
+ * Jogo do dia no cartão da direita. [direct]: ao vivo e com canal, OK abre a transmissão, e o cartão diz « Assistir »; nos outros casos
+ * uma seta avisa que OK traz o jogo para o banner.
+ */
 @Composable
-internal fun GameCard(g: GameOfDay, hideScore: Boolean, clock: State<Long>, modifier: Modifier, onClick: () -> Unit) = NoTextWrap {
+internal fun GameCardBody(g: GameOfDay, hideScore: Boolean, clock: State<Long>, f: Boolean, direct: Boolean) = NoTextWrap {
     val D = LocalDs.current
     val m = g.match
-    FocusSurface(onClick = onClick, shape = HomeTopShape, bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.02f, ringWidth = 5.design, modifier = modifier) { f ->
-        val ink = if (f) Ux.TextOnLight else Ux.Text
-        val soft = if (f) Ux.OnFocus2 else Ux.Text2
-        Column(Modifier.fillMaxSize().padding(horizontal = 30.design, vertical = 32.design), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-                if (g.mine) com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 26.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
-                Text(g.league, color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (g.live) {
-                    Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Live))
-                    Text(SportHubLogic.minuteOf(m) ?: D.live, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
-                }
+    val ink = if (f) Ux.TextOnLight else Ux.Text
+    val soft = if (f) Ux.OnFocus2 else Ux.Text2
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.design, vertical = 32.design), verticalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
+            if (g.mine) DIcon(Icons.Heart, 26.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
+            Text(g.league, color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (g.live) {
+                Box(Modifier.size(14.design).clip(CircleShape).background(Ux.Live))
+                Text(SportHubLogic.minuteOf(m) ?: D.live, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(24.design)) {
-                val scores = g.live && !hideScore && m.hasScore
-                TeamLine(m.home.orEmpty(), m.homeBadge, m.homeScore.takeIf { scores }, ink)
-                TeamLine(m.away.orEmpty(), m.awayBadge, m.awayScore.takeIf { scores }, ink)
+            if (!direct) DIcon(Icons.Arrow, 26.design, ink, strokeWidth = 2.4f)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(20.design)) {
+            val scores = g.live && !hideScore && m.hasScore
+            TeamLine(m.home.orEmpty(), m.homeBadge, m.homeScore.takeIf { scores }, ink)
+            TeamLine(m.away.orEmpty(), m.awayBadge, m.awayScore.takeIf { scores }, ink)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.design)) {
+            Text(gameFooter(D, g, clock.value), color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = if (direct) 1 else 2, overflow = TextOverflow.Ellipsis)
+            if (direct) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
+                DIcon(Icons.Play, 22.design, ink, fill = true)
+                Text(D.watch, color = ink, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
             }
-            Text(gameFooter(D, g, clock.value), color = soft, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -181,22 +184,4 @@ private fun weekday(D: DesignStrings, ms: Long): String =
 private fun sameDay(a: Long, b: Long): Boolean {
     fun day(ms: Long) = java.util.Calendar.getInstance(EpgClock.timeZone()).apply { timeInMillis = ms }.let { it.get(java.util.Calendar.YEAR) to it.get(java.util.Calendar.DAY_OF_YEAR) }
     return day(a) == day(b)
-}
-
-private val FeaturedScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Ux.Veil)
-
-/** Sem jogo hoje: um filme ou série em destaque ocupa o lugar ao lado do último canal. */
-@Composable
-internal fun FeaturedCard(h: HeroItem, modifier: Modifier, onClick: () -> Unit) = NoTextWrap {
-    val D = LocalDs.current
-    FocusSurface(onClick = onClick, shape = HomeTopShape, bg = Ux.Card, focusedBg = Ux.Card, focusedScale = 1.02f, ringWidth = 5.design, modifier = modifier) {
-        val size = DpSize(420.design, 420.design)
-        if (h.backdrop != null) BackdropImage(h.backdrop, Modifier.fillMaxSize(), decodeSize = size) else if (h.poster != null) ThumbImage(h.poster, h.title, Modifier.fillMaxSize(), radius = Radius.CARD, decodeSize = size)
-        Box(Modifier.fillMaxSize().background(FeaturedScrim))
-        // Texto claro fixo: fica sobre a imagem escurecida, em qualquer tema.
-        Column(Modifier.align(Alignment.BottomStart).padding(30.design), verticalArrangement = Arrangement.spacedBy(8.design)) {
-            Text(h.title, color = Color.White, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, lineHeight = Txt.line(Txt.SUBTITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(D.tuttoDetails, color = Ux.OnImage2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
-        }
-    }
 }

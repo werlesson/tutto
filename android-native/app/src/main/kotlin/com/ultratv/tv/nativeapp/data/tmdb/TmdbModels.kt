@@ -86,4 +86,4 @@ object TmdbImages {
 }
 
 /** Filme achado pelo nome (programação dos canais). */
-data class TmdbFilm(val title: String, val year: Int?, val posterPath: String?, val rating: Double, val votes: Int)
+data class TmdbFilm(val title: String, val year: Int?, val posterPath: String?, val rating: Double, val votes: Int, val backdropPath: String? = null)

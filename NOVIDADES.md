@@ -3,6 +3,8 @@
 - Configurações mais simples: 8 seções que cabem na tela, no lugar de 11. A primeira, Principais, reúne o que mais se usa: Está travando?, Falta canal ou filme?, Tamanho da letra, Meu time, Trocar de TV
 - Terceira coluna em Configurações, na TV: explica a opção em foco e traz as escolhas dela, sem abrir janela. Tema, cor, tamanhos e bordas mostram como ficam antes do OK
 - Tudo o que é técnico foi para a seção Avançado, e a escolha entre Básico e Avançado saiu. Nenhuma opção foi removida
+- Banner novo no alto do Início: Continuar, jogo do dia, um filme que está passando e a série ou o filme da semana. O próximo fica à vista, à direita; OK nele troca o banner, e Voltar retorna ao primeiro. Avançar e Retroceder do controle também trocam
+- Com jogo ao vivo, OK no cartão abre direto o canal
 ### Correções
 - Cor de destaque: o padrão aparece como Verde esmeralda, e não mais Vermelho
 - A fileira Filmes por gênero saiu do Início

@@ -126,7 +126,7 @@ class HomeRowMenuTvTest {
                 val extras = remember { mutableStateOf(emptyMap<String, HeroExtras>()) }
                 Box(Modifier.fillMaxSize()) {
                     HomeTvContent(
-                        slot = HomeTopSlot.NONE, hero = null, heroIndex = 0, heroCount = 0, heroExtras = extras,
+                        slot = HomeTopSlot.NONE, hero = null, heroExtras = extras,
                         rows = rows.copy(layout = layout),
                         clock = clock, sportOn = false, sportLive = null,
                         heroFocusDone = true, onHeroFocused = {},

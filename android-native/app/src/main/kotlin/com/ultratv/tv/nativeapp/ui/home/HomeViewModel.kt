@@ -481,11 +481,36 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
+     * Série ou filme da semana do banner, um dia cada. Só vale título com arte deitada; sem nenhum da semana na lista, o banner usa o
+     * destaque da própria lista.
+     */
+    val week: StateFlow<WeekUi> = combine(tmdbSeries, tmdbMovies) { s, m -> s to m }.mapLatest { (s, m) ->
+        val day = java.time.LocalDate.now().toEpochDay()
+        val showFirst = weekIsSeries(day)
+        // As duas listas chegam uma depois da outra: a do dia tem um tempo para aparecer.
+        if ((if (showFirst) s else m).isEmpty()) delay(WEEK_WAIT_MS)
+        val series = weekPick(s, day).map { it to true }; val movies = weekPick(m, day).map { it to false }
+        WeekUi(true, (if (showFirst) series + movies else movies + series).firstNotNullOfOrNull { (p, isShow) ->
+            try { weekItem(p.id, isShow) } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e } catch (e: Exception) { null }
+        })
+    }.flowOn(kotlinx.coroutines.Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeekUi())
+
+    private suspend fun weekItem(id: Long, isShow: Boolean): HeroItem? {
+        val art = catalog.featuredArt(!isShow, id)
+        val backdrop = art.landscape?.takeIf { it.isNotBlank() } ?: return null
+        return if (isShow) catalog.seriesById(id)?.let { s ->
+            HeroItem(HeroItem.Kind.SERIES, s.id, s.title, s.year, s.genre?.substringBefore(','), s.rating, backdrop, s.poster, plot = art.synopsis?.trim(), providerId = s.providerId, remoteId = s.remoteId)
+        } else catalog.movieById(id)?.let { m ->
+            HeroItem(HeroItem.Kind.MOVIE, m.id, m.title, m.year, m.genre?.substringBefore(','), m.rating, backdrop, m.poster, plot = art.synopsis?.trim(), runtimeMin = durationMinutes(m.duration), providerId = m.providerId, remoteId = m.remoteId, streamUrl = m.streamUrl)
+        }
+    }
+
+    /**
      * Notes IMDb / Rotten Tomatoes (OMDb via le Worker) et synopsis TMDB de repli des titres « à la une », résolus UN PAR UN
      * en arrière-plan (IO), après 1,5 s pour ne pas concurrencer le premier affichage. Caches Room / mémoire déjà en place ;
      * appareil non appairé ou réseau absent : rien n'est émis et le hero garde la note habituelle.
      */
-    val heroExtras: StateFlow<Map<String, HeroExtras>> = heroes.flatMapLatest { list ->
+    val heroExtras: StateFlow<Map<String, HeroExtras>> = combine(heroes, week) { l, w -> (listOfNotNull(w.item) + l).distinctBy { it.key } }.distinctUntilChanged().flatMapLatest { list ->
         flow {
             if (list.isEmpty()) return@flow
             delay(1_500)
@@ -718,4 +743,5 @@ private const val RECENT_CHANNELS_SHOWN = 12
 private const val LAST_CHANNEL_READ = 12
 private const val WATCHED_READ = 80
 private const val TRENDING_SHOWN = 20
+private const val WEEK_WAIT_MS = 8_000L
 private const val TOP_CHANNELS_READ = 24

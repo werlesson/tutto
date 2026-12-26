@@ -546,10 +546,11 @@ fun becauseSeeds(movie: WatchHistoryEntity?, episode: WatchHistoryEntity?): List
 
 /** Um filme no ar : a capa abre o canal. [until] : hora em que acaba, já escrita. */
 @Immutable
-data class NowMovieUi(val channel: ChannelEntity, val poster: PosterItem, val until: String)
+data class NowMovieUi(val channel: ChannelEntity, val poster: PosterItem, val until: String, val backdrop: String? = null)
 
 fun nowMovieOf(m: com.ultratv.tv.nativeapp.data.tmdb.NowMovie): NowMovieUi = NowMovieUi(
     m.channel,
     PosterItem(m.channel.id, m.film.title, m.film.posterPath?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbImages::poster342), m.film.year, m.film.rating.takeIf { it > 0 }),
     com.ultratv.tv.nativeapp.ui.common.EpgClock.hm(m.endsAt),
+    m.film.backdropPath?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbImages::backdrop),
 )

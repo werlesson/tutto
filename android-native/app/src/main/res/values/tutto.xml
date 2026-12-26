@@ -284,4 +284,10 @@
     <string name="tutto_hint_resume">Movies and series continue where you stopped.</string>
     <string name="tutto_hint_boot">Tutto+ opens by itself when the device turns on.</string>
     <string name="tutto_hint_fps">Makes motion smoother. The screen may blink when a video opens.</string>
+    <string name="tutto_banner_next">Up next</string>
+    <string name="tutto_banner_now">On now</string>
+    <string name="tutto_banner_series">Series of the week</string>
+    <string name="tutto_banner_movie">Movie of the week</string>
+    <string name="tutto_banner_game">Watch the game</string>
+    <string name="tutto_banner_channel">Watch on the channel</string>
 </resources>

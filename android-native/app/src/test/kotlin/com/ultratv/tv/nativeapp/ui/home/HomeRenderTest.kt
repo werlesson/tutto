@@ -121,7 +121,7 @@ class HomeRenderTest {
                     Box(Modifier.fillMaxHeight().width(RAIL_COLLAPSED_PX.design).background(Ux.Rail))
                     Box(Modifier.padding(start = RAIL_COLLAPSED_PX.design)) {
                         HomeTvContent(
-                            slot = HomeTopSlot.HERO, hero = hero, heroIndex = 0, heroCount = 1, heroExtras = extras,
+                            slot = HomeTopSlot.HERO, hero = hero, heroExtras = extras,
                             rows = data, clock = clock, sportOn = sport, sportLive = if (sport) 4 else null,
                             heroFocusDone = false, onHeroFocused = {},
                             playHistory = {}, openPoster = {}, playChannel = {}, onShortcut = {}, onGoSport = {},
@@ -154,6 +154,7 @@ class HomeRenderTest {
         render(light = false, file = "home-tv-pt.png", sport = true, last = lastPt, game = GameOfDay(m, "Brasileirão Série A", channel(2, 2, "Canal Arena"), live = true))
         rule.onNodeWithText("Continuar").assertIsFocused()
         rule.onNodeWithText("Passa em Canal Arena").assertExists()
+        rule.onNodeWithText("Assistir").assertExists()
     }
     /** Time seguido: o próximo jogo aparece com o coração, o dia e o canal. */
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_meuTime() {
@@ -166,7 +167,7 @@ class HomeRenderTest {
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_ultimoCanal_semJogo() {
         lang = AppLang.PortugueseBr
         render(light = false, file = "home-tv-pt-destaque.png", sport = false, last = lastPt)
-        rule.onNodeWithText("Ver detalhes").assertExists()
+        rule.onNodeWithText("A seguir").assertExists()
     }
 
     /** Histórico ainda sendo lido: nem o destaque nem o último canal aparecem antes da hora. */
