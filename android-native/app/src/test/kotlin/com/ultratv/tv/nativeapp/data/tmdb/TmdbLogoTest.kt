@@ -7,6 +7,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [34])   // outra versão na mesma rodada impede as telas de carregar
 class TmdbLogoTest {
     @Test fun soCaminhoSimplesDePng() {
         assertEquals("/aB_9-x.png", TmdbImages.logoPath("""{"logo":"/aB_9-x.png"}"""))
