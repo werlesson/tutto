@@ -1,5 +1,11 @@
 package com.ultratv.tv.nativeapp.ui.settings
 
+import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalHint
+import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalSetting
+import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonHint
+import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonSetting
+import com.ultratv.tv.nativeapp.i18n.tuttoConnRowHint
+import com.ultratv.tv.nativeapp.i18n.tuttoConnTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRow
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRowHint
 import androidx.compose.ui.focus.focusRequester
@@ -470,6 +476,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
 
     PaneTitle(D.rubSources, D.sourcesSubtitle)
+    if (providers.isNotEmpty()) SettingsCard { PrefRow(D.tuttoConnTitle, "", hint = D.tuttoConnRowHint) { onNavigate("connection-test") } }
     val disabledIds by vm.disabledSources.collectAsState()
     // Plusieurs sources : la recherche peut les interroger toutes (sources visibles du profil), avec une pastille par résultat.
     if (providers.size > 1) {
@@ -902,6 +909,10 @@ private fun DisplayPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, ap
         PrefRow(D.channelSortLabel, D.channelSortName(com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort))) { choice = "chsort" }
         SwitchPrefRow(D.channelLogos, p.showChannelLogos) { app.setShowChannelLogos(it) }
         SwitchPrefRow(D.sportSectionLabel, p.sportSection, hint = D.sportSectionHint) { app.setSportSection(it) }
+        if (p.sportSection) {
+            SwitchPrefRow(D.tuttoAlertGoalSetting, p.alertTeamGoal, hint = D.tuttoAlertGoalHint) { app.setAlertTeamGoal(it) }
+            SwitchPrefRow(D.tuttoAlertSoonSetting, p.alertTeamSoon, hint = D.tuttoAlertSoonHint) { app.setAlertTeamSoon(it) }
+        }
         // TV seulement : chaînes publiées sur l'écran d'accueil Android TV / Google TV.
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
             val tvch = remember(p.tvHomeChannels) { com.ultratv.tv.nativeapp.data.tv.TvChannelsChoice.parse(p.tvHomeChannels) }

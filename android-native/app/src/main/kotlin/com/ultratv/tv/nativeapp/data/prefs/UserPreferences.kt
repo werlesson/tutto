@@ -117,6 +117,9 @@ data class UserPrefs(
     val zapVertical: Boolean = false,
     /** « Ainda está assistindo? » entre episódios, quando ninguém mexe no controle. */
     val askStillWatching: Boolean = true,
+    /** Avisos do Meu time por cima do que estiver na tela: gol dele, e 10 minutos antes do jogo. */
+    val alertTeamGoal: Boolean = true,
+    val alertTeamSoon: Boolean = true,
     /** Rendu vidéo : "auto" (TextureView sur NVIDIA Shield, SurfaceView ailleurs), "surface" ou "texture". */
     val videoSurface: String = "auto",
     /** Prefer the software (FFmpeg / libavcodec via system) decoder over the
@@ -258,6 +261,8 @@ class UserPreferencesStore @Inject constructor(
         val tunneledPlayback = booleanPreferencesKey("tunneled_playback")
         val zapVertical = booleanPreferencesKey("zap_vertical")
         val askStillWatching = booleanPreferencesKey("ask_still_watching")
+        val alertTeamGoal = booleanPreferencesKey("alert_team_goal")
+        val alertTeamSoon = booleanPreferencesKey("alert_team_soon")
         val videoSurface = stringPreferencesKey("video_surface")
         val preferSwDec = booleanPreferencesKey("prefer_software_decoder")
         val epgOffsetMin = intPreferencesKey("epg_offset_min")
@@ -341,6 +346,8 @@ class UserPreferencesStore @Inject constructor(
             tunneledPlayback = p[Keys.tunneledPlayback] ?: false,
             zapVertical = p[Keys.zapVertical] ?: false,
             askStillWatching = p[Keys.askStillWatching] ?: true,
+            alertTeamGoal = p[Keys.alertTeamGoal] ?: true,
+            alertTeamSoon = p[Keys.alertTeamSoon] ?: true,
             videoSurface = p[Keys.videoSurface] ?: "auto",
             preferSoftwareDecoder = p[Keys.preferSwDec] ?: false,
             epgTimeOffsetMin = p[Keys.epgOffsetMin] ?: 0,
@@ -406,6 +413,8 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setAutoFrameRate(v: Boolean) = update { it[Keys.autoFrameRate] = v }
     suspend fun setZapVertical(v: Boolean) = update { it[Keys.zapVertical] = v }
     suspend fun setAskStillWatching(v: Boolean) = update { it[Keys.askStillWatching] = v }
+    suspend fun setAlertTeamGoal(v: Boolean) = update { it[Keys.alertTeamGoal] = v }
+    suspend fun setAlertTeamSoon(v: Boolean) = update { it[Keys.alertTeamSoon] = v }
     suspend fun setTunneledPlayback(v: Boolean) = update { it[Keys.tunneledPlayback] = v }
     suspend fun setVideoQuality(v: String) = update { it[Keys.videoQuality] = v }
     suspend fun setMaxHeight(v: String) = update { it[Keys.maxHeight] = v }
