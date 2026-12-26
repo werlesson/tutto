@@ -180,4 +180,11 @@
         <item quantity="one">%d download</item>
         <item quantity="other">%d downloads</item>
     </plurals>
+    <string name="tutto_code">Home code</string>
+    <string name="tutto_code_sub">The same one saved on Vercel. You type it once on each TV.</string>
+    <string name="tutto_code_save">Save</string>
+    <string name="tutto_code_saved">Saved</string>
+    <string name="tutto_code_hint">Unlocks subtitle search.</string>
+    <string name="tutto_code_needed">Subtitle search needs the home code. If you have already typed it, check it and try again.</string>
+    <string name="tutto_code_type">Type the code</string>
 </resources>

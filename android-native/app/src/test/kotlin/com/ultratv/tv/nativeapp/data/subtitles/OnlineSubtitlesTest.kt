@@ -22,7 +22,8 @@ import org.robolectric.annotation.Config
 class OnlineSubtitlesTest {
     @get:Rule val tmp = TemporaryFolder()
     private val server = MockWebServer()
-    private val client by lazy { OpenSubtitlesClient(OkHttpClient(), server.url("/").toString().trimEnd('/')) }
+    private var code = "Casa-1234"
+    private val client by lazy { OpenSubtitlesClient(OkHttpClient(), server.url("/").toString().trimEnd('/')) { code } }
     private val hit = SubtitleHit("9", "pt-BR", "R", 1)
 
     @Before fun up() { server.start() }
@@ -42,7 +43,18 @@ class OnlineSubtitlesTest {
         assertTrue(client.isAvailable())
         assertThrows(java.io.IOException::class.java) { runBlocking { client.search(SubtitleQuery("X"), listOf("pt")) } }
         assertFalse(client.isAvailable())
-        assertFalse(OpenSubtitlesClient(OkHttpClient(), null).isAvailable())
+        assertFalse(OpenSubtitlesClient(OkHttpClient(), null) { "" }.isAvailable())
+    }
+
+    @Test fun codigoDaCasa() {
+        answer(200, """{"results":[]}"""); answer(401); answer(401)
+        runBlocking { client.search(SubtitleQuery("X"), listOf("pt")) }
+        assertEquals("Casa-1234", server.takeRequest().getHeader("X-Tutto-Codigo"))
+        assertThrows(HomeCodeException::class.java) { runBlocking { client.search(SubtitleQuery("X"), listOf("pt")) } }
+        assertEquals(SubtitleDownload.Code, runBlocking { client.download(hit, tmp.root) })
+        code = " "
+        assertThrows(HomeCodeException::class.java) { runBlocking { client.search(SubtitleQuery("X"), listOf("pt")) } }
+        assertEquals("sem código, nada sai do aparelho", 3, server.requestCount)
     }
 
     @Test fun baixar_eCotaDoDia() = runBlocking {

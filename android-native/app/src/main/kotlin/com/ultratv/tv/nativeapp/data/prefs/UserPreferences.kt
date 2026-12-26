@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -238,6 +239,7 @@ class UserPreferencesStore @Inject constructor(
         val syncInterval = intPreferencesKey("sync_interval_hours")
         val lastSyncAt = longPreferencesKey("last_sync_at_ms")
         val workerBase = stringPreferencesKey("worker_base_url")
+        val homeCode = stringPreferencesKey("home_code")
         val seenOnboarding = booleanPreferencesKey("has_seen_onboarding")
         /** Ancien interrupteur S1 (1.3.73) : lu seulement pour fixer le niveau la première fois, jamais effacé. */
         val showAdvanced = booleanPreferencesKey("show_advanced")
@@ -386,6 +388,9 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setAutoPlayLast(v: Boolean) = profiles.putPref(com.ultratv.tv.nativeapp.data.profile.ProfilePrefs.AUTOPLAY_LAST, v.toString())
     suspend fun setSyncInterval(hours: Int) = update { it[Keys.syncInterval] = hours }
     suspend fun setLastSyncAt(ms: Long) = update { it[Keys.lastSyncAt] = ms }
+    /** Código da casa, que libera as legendas na função do Tutto+. Fora de [UserPrefs] para não ir parar em registro; vai no backup. */
+    val homeCode: Flow<String> = ctx.userPrefsDs.data.map { it[Keys.homeCode] ?: "" }.distinctUntilChanged()
+    suspend fun setHomeCode(v: String) = update { it[Keys.homeCode] = v.trim() }
     suspend fun setWorkerBase(url: String) = update { it[Keys.workerBase] = url.trim() }
     suspend fun markOnboardingSeen() = update { it[Keys.seenOnboarding] = true }
     suspend fun setSettingsLevel(level: com.ultratv.tv.nativeapp.ui.settings.SettingsLevel) = update {

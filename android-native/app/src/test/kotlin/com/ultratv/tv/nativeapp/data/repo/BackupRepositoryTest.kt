@@ -148,4 +148,14 @@ class BackupRepositoryTest {
         assertEquals("b:true", out["zap_vertical"]); assertEquals("i:40", out["buffer_seconds"])
         assertTrue(listOf("worker_base_url", "config_password", "estranha").none { it in out })
     }
+
+    @Test fun codigoDaCasa_vaiNoBackup() = runBlocking {
+        val store = Device().prefs
+        store.setHomeCode(" Casa-1234 ")
+        val out = store.exportForBackup()
+        store.setHomeCode("")
+        store.importFromBackup(out)
+        org.junit.Assert.assertEquals("Casa-1234", store.homeCode.first())
+        store.setHomeCode("")
+    }
 }

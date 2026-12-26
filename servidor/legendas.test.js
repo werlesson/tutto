@@ -1,10 +1,10 @@
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, busca, confiavel, enxuga, escolhe, esquecer, passou } from './api/legendas.js'
+import { GET, busca, confiavel, daCasa, enxuga, escolhe, esquecer, passou } from './api/legendas.js'
 
 const p = (s) => new URLSearchParams(s)
 let n = 0
-const pedir = (q) => GET(new Request(`https://x.test/api/legendas?${q}`, { headers: { 'x-real-ip': `1.1.1.${n++}` } }))
+const pedir = (q, codigo = 'Casa-1234') => GET(new Request(`https://x.test/api/legendas?${q}`, { headers: { 'x-real-ip': `1.1.1.${n++}`, ...(codigo ? { 'x-tutto-codigo': codigo } : {}) } }))
 const original = globalThis.fetch
 const SRT = '1\n00:00:01,000 --> 00:00:02,000\nOi\n'
 const achado = (id, extra = {}) => ({ attributes: { language: 'pt-BR', release: `R${id}`, download_count: id, files: [{ file_id: id }], ...extra } })
@@ -12,6 +12,7 @@ let chamadas, respostas
 beforeEach(() => {
   chamadas = []; esquecer()
   process.env.OPENSUBTITLES_API_KEY = 'segredo123'
+  process.env.TUTTO_CODIGO = 'casa1234'
   respostas = {}
   globalThis.fetch = async (u, o) => {
     chamadas.push([String(u), o])
@@ -19,7 +20,7 @@ beforeEach(() => {
     return typeof r === 'function' ? r(String(u), o) : r ?? new Response('{}', { status: 500 })
   }
 })
-afterEach(() => { globalThis.fetch = original; for (const k of ['API_KEY', 'USUARIO', 'SENHA']) delete process.env[`OPENSUBTITLES_${k}`] })
+afterEach(() => { globalThis.fetch = original; for (const k of ['API_KEY', 'USUARIO', 'SENHA']) delete process.env[`OPENSUBTITLES_${k}`]; delete process.env.TUTTO_CODIGO })
 
 test('monta a busca de filme e de episódio', () => {
   assert.equal(busca(p('query=Matrix&year=1999&languages=pt,en')).search, '?ai_translated=exclude&languages=en%2Cpt-br%2Cpt-pt&machine_translated=exclude&order_by=download_count&order_direction=desc&query=matrix&type=movie&year=1999')
@@ -88,4 +89,15 @@ test('identifica pelo TMDB e só mistura títulos se não achar', async () => {
   assert.equal(escolhe(f, 'Waiting', '2010'), null)
   assert.equal(escolhe(f, 'Outro'), null)
   assert.equal(escolhe(null, 'x'), null)
+})
+
+test('só atende quem tem o código da casa', async () => {
+  for (const c of [null, '', 'casa1235', 'casa']) assert.equal((await pedir('acao=buscar&query=a', c)).status, 401, String(c))
+  assert.equal(chamadas.length, 0)
+  respostas['/subtitles'] = () => Response.json({ data: [achado(1)] })
+  const r = await pedir('acao=buscar&query=a', 'CASA 1234')
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('vary'), 'x-tutto-codigo')
+  for (const c of ['curto', '']) { process.env.TUTTO_CODIGO = c; assert.equal((await pedir('acao=buscar&query=a', c)).status, 503) }
+  assert.equal(daCasa(null, 'casa1234'), false)
 })

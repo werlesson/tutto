@@ -182,4 +182,11 @@
         <item quantity="many">%d de downloads</item>
         <item quantity="other">%d downloads</item>
     </plurals>
+    <string name="tutto_code">Código da casa</string>
+    <string name="tutto_code_sub">O mesmo que está salvo na Vercel. Você digita uma vez em cada TV.</string>
+    <string name="tutto_code_save">Salvar</string>
+    <string name="tutto_code_saved">Salvo</string>
+    <string name="tutto_code_hint">Libera a busca de legendas.</string>
+    <string name="tutto_code_needed">A busca de legendas pede o código da casa. Se você já digitou, confira e tente de novo.</string>
+    <string name="tutto_code_type">Digitar o código</string>
 </resources>

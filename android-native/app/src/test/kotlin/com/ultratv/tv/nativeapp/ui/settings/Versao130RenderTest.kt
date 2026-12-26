@@ -88,4 +88,9 @@ class Versao130RenderTest {
         }
         rule.onNodeWithText("PT-BR · 1 download").assertIsDisplayed()
     }
+
+    @Test fun codigoDaCasa_noPlayer() {
+        show("codigo") { Column(Modifier.width(320.dp).padding(28.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { SubtitleHits(PlayerExtraStrings(AppLang.PortugueseBr), LocalDs.current, OnlineSubs(emptyList(), needsCode = true), null) {} } }
+        rule.onNodeWithText("Digitar o código").assertIsDisplayed()
+    }
 }

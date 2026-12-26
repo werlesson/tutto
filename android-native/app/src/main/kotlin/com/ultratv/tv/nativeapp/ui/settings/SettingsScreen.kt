@@ -4,6 +4,9 @@ import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalHint
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalSetting
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonHint
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonSetting
+import com.ultratv.tv.nativeapp.i18n.tuttoCode
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeHint
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeSaved
 import com.ultratv.tv.nativeapp.i18n.tuttoConnRowHint
 import com.ultratv.tv.nativeapp.i18n.tuttoConnTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRow
@@ -1012,6 +1015,10 @@ private fun PlaybackPane(panes: SettingsPanesViewModel, app: AppViewModel) {
     val p by panes.state.collectAsState()
     val ad by panes.adaptive.state.collectAsState()
     var choice by remember { mutableStateOf("") }
+    val homeCode by panes.prefs.homeCode.collectAsState("")
+    var typingCode by remember { mutableStateOf(false) }
+    val codeScope = rememberCoroutineScope()
+    if (typingCode) HomeCodeDialog(D, onDismiss = { typingCode = false }) { c -> typingCode = false; codeScope.launch { panes.prefs.setHomeCode(c) } }
     val engineLabel = when (p.playerEngine) { "exo" -> D.engineExo; "vlc" -> D.engineVlc; else -> "${D.auto} · ${D.engineExo}" }
     val decLabel = when (p.decoderMode) { "hw" -> D.hardware; "sw" -> D.software; else -> "${D.auto} · ${D.hardware}" }
     val bufLabel = when (p.bufferPreset) { "low_latency" -> D.bufLow; "balanced" -> D.bufBalanced; "stable" -> D.bufStable; "custom" -> D.bufCustom; else -> "${D.auto} · ${ad.auto.bufferPreset.name.lowercase().replace('_', ' ')}" }
@@ -1028,6 +1035,7 @@ private fun PlaybackPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         if (adv(AdvancedRow.MAX_HEIGHT)) PrefRow(D.maxQuality, maxHeightLabel(D, p.maxHeight, ad.auto.maxVideoHeight)) { choice = "mh" }
         if (adv(AdvancedRow.VIDEO_QUALITY)) PrefRow(D.playbackQuality, if (p.videoQuality == "max") D.qualityMax else D.auto, hint = D.playbackQualityHint) { choice = "vq" }
         if (adv(AdvancedRow.PREFERRED_QUALITY)) PrefRow(D.preferredQuality, qualityLabel(D, p.preferredQuality), hint = D.preferredQualityHint) { choice = "pq" }
+        if (com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway.site != null) PrefRow(D.tuttoCode, if (homeCode.isBlank()) D.none else D.tuttoCodeSaved, hint = D.tuttoCodeHint) { typingCode = true }
         PrefRow(D.externalPlayer, if (p.defaultPlayer == DefaultPlayer.EXTERNAL) D.on else D.none) { choice = "ext" }
         SwitchPrefRow(D.autoNext, p.autoPlayNextEpisode) { app.setAutoPlayNext(it) }
         if (p.autoPlayNextEpisode && !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.tuttoStillSetting, p.askStillWatching, hint = D.tuttoStillSettingHint) { app.setAskStillWatching(it) }

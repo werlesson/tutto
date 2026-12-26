@@ -52,6 +52,8 @@ import com.ultratv.tv.nativeapp.data.subtitles.SubtitleStyle
 import com.ultratv.tv.nativeapp.data.prefs.LanguagePrefs
 import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeNeeded
+import com.ultratv.tv.nativeapp.i18n.tuttoCodeType
 import com.ultratv.tv.nativeapp.i18n.tuttoSubsDownloads
 import com.ultratv.tv.nativeapp.i18n.tuttoSubsFailed
 import com.ultratv.tv.nativeapp.i18n.tuttoSubsHint
@@ -67,6 +69,7 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
 import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
+import com.ultratv.tv.nativeapp.ui.settings.HomeCodeDialog
 import com.ultratv.tv.nativeapp.ui.player.engine.TrackInfo
 import kotlinx.coroutines.launch
 import com.ultratv.tv.nativeapp.ui.design.Txt
@@ -98,6 +101,7 @@ fun SubtitlePanel(
         shifted = e.delayMs
     }
     var page by remember { mutableStateOf(Page.MAIN) }
+    var typingCode by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.refreshOnline() }
     fun set(s: SubtitleStyle) { vm.setStyle(s); onStyle(s) }
     ModalFocusScope(onBack = { if (page == Page.MAIN) onClose() else page = Page.MAIN }, modifier = Modifier.background(Color.Transparent), contentAlignment = Alignment.CenterEnd) {
@@ -130,7 +134,7 @@ fun SubtitlePanel(
                     }
                     Page.AUDIO_LANGS -> LangPicker(X, settings.languages.audio) { vm.setLanguages(LanguagePrefs(it, settings.languages.text)) }
                     Page.TEXT_LANGS -> LangPicker(X, settings.languages.text) { vm.setLanguages(LanguagePrefs(settings.languages.audio, it)) }
-                    Page.SEARCH -> item?.let { SearchPage(X, D, vm, it) { path -> shifted = 0; onDownloaded(path, false) } }
+                    Page.SEARCH -> item?.let { SearchPage(X, D, vm, it, onCode = { typingCode = true }) { path -> shifted = 0; onDownloaded(path, false) } }
                 }
             }
             // Direct : pas de recherche en ligne (un fichier de sous-titres ne se cale pas sur un flux continu) ; on indique
@@ -145,6 +149,7 @@ fun SubtitlePanel(
             PillButton(if (page == Page.MAIN) X.close else X.back, { if (page == Page.MAIN) onClose() else page = Page.MAIN }, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, modifier = Modifier.fillMaxWidth())
         }
     }
+    if (typingCode && item != null) HomeCodeDialog(D, onDismiss = { typingCode = false }) { typingCode = false; vm.saveCode(it, item, D.lang.code.take(2).lowercase()) }
 }
 
 /** Texte d'aperçu : rendu avec les réglages courants (contour = ombre). */
@@ -188,17 +193,18 @@ private fun LangPicker(X: PlayerExtraStrings, selected: List<String>, onChange: 
 }
 
 @Composable
-private fun SearchPage(X: PlayerExtraStrings, D: DesignStrings, vm: SubtitleViewModel, item: PlaybackContext.Item, onDownloaded: (String) -> Unit) {
+private fun SearchPage(X: PlayerExtraStrings, D: DesignStrings, vm: SubtitleViewModel, item: PlaybackContext.Item, onCode: () -> Unit, onDownloaded: (String) -> Unit) {
     val state by vm.online.collectAsState()
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<String?>(null) }
-    SubtitleHits(X, D, state, busy) { h ->
+    SubtitleHits(X, D, state, busy, onCode) { h ->
         if (busy != null) return@SubtitleHits
         busy = h.id
         scope.launch {
             when (val r = vm.download(h, item)) {
                 is SubtitleDownload.Ok -> onDownloaded(r.file.absolutePath)
                 SubtitleDownload.Quota -> Toaster.err(D.tuttoSubsQuota)
+                SubtitleDownload.Code -> vm.askCode()
                 SubtitleDownload.Failed -> Toaster.err(D.tuttoSubsFailed)
             }
             busy = null
@@ -208,11 +214,15 @@ private fun SearchPage(X: PlayerExtraStrings, D: DesignStrings, vm: SubtitleView
 
 /** Legendas achadas: a versão do vídeo em até duas linhas (é ela que diz se vai encaixar), idioma e quantas vezes foi baixada. */
 @Composable
-internal fun SubtitleHits(X: PlayerExtraStrings, D: DesignStrings, state: OnlineSubs, busy: String?, onPick: (SubtitleHit) -> Unit) {
+internal fun SubtitleHits(X: PlayerExtraStrings, D: DesignStrings, state: OnlineSubs, busy: String?, onCode: () -> Unit = {}, onPick: (SubtitleHit) -> Unit) {
     val found = state.hits
     @Composable fun note(t: String) = Text(t, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 4)
     when {
         found == null -> note(X.searching)
+        state.needsCode -> {
+            note(D.tuttoCodeNeeded)
+            PillButton(D.tuttoCodeType, onCode, heightPx = 64, hPadPx = 36, fontPx = Txt.CAPTION, weight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        }
         state.failed -> note(D.tuttoSubsFailed)
         found.isEmpty() -> note(X.noSubtitleFound)
         else -> {

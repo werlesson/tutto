@@ -13,7 +13,7 @@ Edite o fim de `android-native/gradle.properties`:
 | `APP_PACOTE` | Identificador do app. Não mude depois de instalar, ou vira outro app |
 | `SERVIDOR_PADRAO` | Endereço já preenchido no login. Fica vazio: cada pessoa digita o seu |
 | `REPO_ATUALIZACOES` | Vazio = sem atualização automática |
-| `TMDB_FUNCAO` | Endereço da função do TMDB. Vazio = sem informações extras |
+| `TMDB_FUNCAO` | Deixe vazio aqui. O endereço da sua função (pasta `servidor/`) vai no segredo `TMDB_FUNCAO` do GitHub ou no `local.properties` |
 
 Nunca coloque endereço, usuário ou senha da lista neste repositório.
 

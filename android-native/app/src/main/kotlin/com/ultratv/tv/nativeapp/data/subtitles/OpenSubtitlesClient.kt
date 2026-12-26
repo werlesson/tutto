@@ -1,7 +1,9 @@
 package com.ultratv.tv.nativeapp.data.subtitles
 
+import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -24,15 +26,20 @@ sealed interface SubtitleDownload {
     /** Acabaram as legendas de hoje na conta do OpenSubtitles. */
     data object Quota : SubtitleDownload
     data object Failed : SubtitleDownload
+    /** O código da casa falta ou foi trocado. */
+    data object Code : SubtitleDownload
 }
+
+/** A função não aceitou o código da casa, ou ele ainda não foi digitado. */
+class HomeCodeException : IOException("código da casa")
 
 /**
  * Legendas do OpenSubtitles pela função do Tutto+ (servidor/api/legendas.js), que guarda a chave. Saem daqui só o título, o ano e o
  * número do episódio; nunca a lista, o servidor, o usuário ou a senha.
  */
 @Singleton
-class OpenSubtitlesClient internal constructor(okHttp: OkHttpClient, private val site: String?) {
-    @Inject constructor(okHttp: OkHttpClient) : this(okHttp, TmdbGateway.site)
+class OpenSubtitlesClient internal constructor(okHttp: OkHttpClient, private val site: String?, private val code: suspend () -> String) {
+    @Inject constructor(okHttp: OkHttpClient, prefs: UserPreferencesStore) : this(okHttp, TmdbGateway.site, { prefs.homeCode.first() })
 
     private val http = okHttp.newBuilder().followRedirects(false).followSslRedirects(false).readTimeout(40, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS).build()
 
@@ -48,8 +55,9 @@ class OpenSubtitlesClient internal constructor(okHttp: OkHttpClient, private val
             q.year?.let { addQueryParameter("year", "$it") }
             if (q.season != null && q.episode != null) { addQueryParameter("season", "${q.season}"); addQueryParameter("episode", "${q.episode}") }
         }?.build() ?: throw IOException("sem função")
-        http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+        http.newCall(request(url)).execute().use { r ->
             if (r.code == 503) serviceMissing = true
+            if (r.code == 401) throw HomeCodeException()
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             ordered(parseResults(r.body?.string().orEmpty()), languages)
         }
@@ -58,14 +66,22 @@ class OpenSubtitlesClient internal constructor(okHttp: OkHttpClient, private val
     suspend fun download(hit: SubtitleHit, dir: File): SubtitleDownload = withContext(Dispatchers.IO) {
         try {
             val url = url("baixar")?.addQueryParameter("id", hit.id)?.build() ?: return@withContext SubtitleDownload.Failed
-            http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            http.newCall(request(url)).execute().use { r ->
                 if (r.code == 429) return@withContext SubtitleDownload.Quota
+                if (r.code == 401) return@withContext SubtitleDownload.Code
                 val body = r.body
                 if (!r.isSuccessful || body == null || body.contentLength() > MAX_BYTES) return@withContext SubtitleDownload.Failed
                 dir.mkdirs()
                 SubtitleDownload.Ok(File(dir, "sub-${hit.id.filter { it.isLetterOrDigit() }.take(24)}.srt").also { it.writeText(body.string()) })
             }
-        } catch (e: IOException) { SubtitleDownload.Failed }
+        } catch (e: HomeCodeException) { SubtitleDownload.Code } catch (e: IOException) { SubtitleDownload.Failed }
+    }
+
+    /** Só ASCII visível: outro caractere não cabe em cabeçalho e derrubaria o pedido. Sem código, nem sai do aparelho. */
+    private suspend fun request(url: HttpUrl): Request {
+        val c = code().filter { it in '!'..'~' }
+        if (c.isEmpty()) throw HomeCodeException()
+        return Request.Builder().url(url).header("X-Tutto-Codigo", c).build()
     }
 
     private fun url(action: String): HttpUrl.Builder? = site?.let { "$it/api/legendas/$action".toHttpUrlOrNull() }?.newBuilder()

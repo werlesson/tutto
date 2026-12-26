@@ -11,6 +11,8 @@ import com.ultratv.tv.nativeapp.data.db.MovieDao
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
 import com.ultratv.tv.nativeapp.data.repo.PlaybackContext
 import com.ultratv.tv.nativeapp.data.repo.TitleCleaner
+import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
+import com.ultratv.tv.nativeapp.data.subtitles.HomeCodeException
 import com.ultratv.tv.nativeapp.data.subtitles.OpenSubtitlesClient
 import com.ultratv.tv.nativeapp.data.subtitles.SrtShift
 import com.ultratv.tv.nativeapp.data.subtitles.SubtitleDownload
@@ -38,6 +40,7 @@ class SubtitleViewModel @Inject constructor(
     private val movies: MovieDao,
     private val series: SeriesDao,
     private val episodes: EpisodeDao,
+    private val prefs: UserPreferencesStore,
 ) : ViewModel() {
     private val _settings = MutableStateFlow(SubtitleSettings())
     val settings: StateFlow<SubtitleSettings> = _settings
@@ -66,10 +69,14 @@ class SubtitleViewModel @Inject constructor(
         _online.value = OnlineSubs()
         viewModelScope.launch {
             val langs = _settings.value.languages.text.filter { it.length == 2 }.take(6).ifEmpty { listOf(appLang) }
-            _online.value = try { OnlineSubs(client.search(queryOf(item), langs)) } catch (e: IOException) { OnlineSubs(emptyList(), failed = true) }
+            _online.value = try { OnlineSubs(client.search(queryOf(item), langs)) } catch (e: HomeCodeException) { OnlineSubs(emptyList(), needsCode = true) } catch (e: IOException) { OnlineSubs(emptyList(), failed = true) }
             refreshOnline()
         }
     }
+
+    /** Guarda o código da casa e refaz a busca. */
+    fun saveCode(code: String, item: PlaybackContext.Item, appLang: String) { viewModelScope.launch { prefs.setHomeCode(code); search(item, appLang) } }
+    fun askCode() { _online.value = OnlineSubs(emptyList(), needsCode = true) }
 
     private suspend fun queryOf(item: PlaybackContext.Item): SubtitleQuery {
         if (item.kind == "EPISODE") {
@@ -100,7 +107,7 @@ class SubtitleViewModel @Inject constructor(
 }
 
 /** Resultado da busca: [hits] null = procurando; [failed] = o serviço não respondeu. */
-data class OnlineSubs(val hits: List<SubtitleHit>? = null, val failed: Boolean = false)
+data class OnlineSubs(val hits: List<SubtitleHit>? = null, val failed: Boolean = false, val needsCode: Boolean = false)
 
 /** [remoteId]: de qual filme ou episódio é a legenda. */
 data class ExternalSub(val file: File, val remoteId: String, val delayMs: Int = 0)

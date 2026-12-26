@@ -1,6 +1,8 @@
 // Ponte entre o Tutto+ e o OpenSubtitles.com. A chave (OPENSUBTITLES_API_KEY) e a conta opcional (OPENSUBTITLES_USUARIO e
 // OPENSUBTITLES_SENHA, que aumenta o limite diário) ficam só na Vercel: nunca no app nem no repositório. Nada é registrado.
+// Só atende quem manda o código da casa (TUTTO_CODIGO): a cota do dia é pequena, e o endereço desta função não é segredo.
 
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { autoriza } from './tmdb.js'
 
 const API = 'https://api.opensubtitles.com/api/v1'
@@ -65,6 +67,11 @@ export function confiavel(link) {
   try { const u = new URL(link); return u.protocol === 'https:' && (u.hostname === 'opensubtitles.com' || u.hostname.endsWith('.opensubtitles.com')) } catch { return false }
 }
 
+/** Maiúscula, espaço e traço não contam: o código é digitado no controle da TV. */
+const limpo = (c) => String(c ?? '').toLowerCase().replace(/[\s-]/g, '')
+const resumo = (c) => createHash('sha256').update(limpo(c)).digest()
+export const daCasa = (enviado, codigo) => timingSafeEqual(resumo(enviado), resumo(codigo))
+
 // Limite por endereço e por instância: segura abuso simples. O download é mais curto porque gasta a cota da conta.
 const JANELA_MS = 60 * 60_000
 const LIMITE = { buscar: 60, baixar: 15 }
@@ -106,7 +113,10 @@ export async function GET(req) {
   if (!(url || (acao === 'baixar' && /^[1-9][0-9]{0,11}$/.test(id ?? '')))) return responder(404, { error: 'not_found' })
 
   const chave = process.env.OPENSUBTITLES_API_KEY?.trim()
-  if (!chave) return responder(503, { error: 'not_configured' })
+  const codigo = process.env.TUTTO_CODIGO
+  // Sem código, ou com um curto demais, fica fechada: melhor sem legenda do que aberta para qualquer um.
+  if (!chave || limpo(codigo).length < 8) return responder(503, { error: 'not_configured' })
+  if (!daCasa(req.headers.get('x-tutto-codigo'), codigo)) return responder(401, { error: 'code' })
   if (passou(req.headers.get('x-real-ip') ?? 'desconhecido', acao)) return responder(429, { error: 'rate_limited' })
 
   const cab = { 'api-key': chave, 'user-agent': AGENTE, accept: 'application/json', 'content-type': 'application/json' }
@@ -128,7 +138,7 @@ async function buscar(url, params, cab) {
   // O ano da lista às vezes erra por um: sem nada, tenta só pelo título.
   if (results?.length === 0 && url.searchParams.has('year')) results = await pedir(busca(params, false))
   if (!results) return responder(502, { error: 'upstream' })
-  return responder(200, { results }, { 'cache-control': `public, max-age=600, s-maxage=${results.length ? 86400 : 3600}` })
+  return responder(200, { results }, { vary: 'x-tutto-codigo', 'cache-control': `public, max-age=600, s-maxage=${results.length ? 86400 : 3600}` })
 }
 
 async function baixar(file_id, cab) {
@@ -146,5 +156,5 @@ async function baixar(file_id, cab) {
   const texto = await f.text()
   if (texto.length > MAIOR || !texto.includes('-->')) return responder(502, { error: 'upstream' })
   // Guardada um mês na Vercel: ver de novo não gasta a cota do dia.
-  return new Response(texto, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400, s-maxage=2592000' } })
+  return new Response(texto, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff', vary: 'x-tutto-codigo', 'cache-control': 'public, max-age=86400, s-maxage=2592000' } })
 }
