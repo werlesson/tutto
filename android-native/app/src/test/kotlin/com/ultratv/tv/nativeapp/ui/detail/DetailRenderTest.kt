@@ -75,7 +75,7 @@ class DetailRenderTest {
         return bmp.width
     }
 
-    private fun movieModel() = MovieDetailTvModel(
+    private fun movieModel(logo: String? = null) = MovieDetailTvModel(
         title = "Orbite basse", backdrop = null, poster = null,
         chips = listOf("2024", "Science-fiction", "Thriller", "4K", "VF"),
         ratings = listOf(RatingCell("7,6", "IMDb"), RatingCell("88 %", "Rotten Tomatoes"), RatingCell("2 h 06", tr("Durée", "Runtime", "Duração"))),
@@ -86,13 +86,13 @@ class DetailRenderTest {
             CastUi("Nora Valin", "Elsa", null), CastUi("Tom Reyes", "Malik", null), CastUi("Ana Kiel", null, null),
             CastUi("Jo Bram", null, null), CastUi("Lou Marez", null, null), CastUi("Sam Doré", tr("Réalisation", "Director", "Direção"), null),
         ),
-        castTitle = tr("Distribution", "Cast", "Elenco"), backDescription = tr("Retour", "Back", "Voltar"),
+        castTitle = tr("Distribution", "Cast", "Elenco"), backDescription = tr("Retour", "Back", "Voltar"), logo = logo,
     )
 
     private fun renderMovie(file: String, light: Boolean, logo: String? = null): Int = capture(file, light) {
         val req = remember { FocusRequester() }
         MovieDetailTv(
-            m = movieModel().copy(logo = logo), onPrimary = {}, onFromStart = {}, onTrailer = {}, onBack = {}, onOpenPerson = {},
+            m = movieModel(logo), onPrimary = {}, onFromStart = {}, onTrailer = {}, onBack = {}, onOpenPerson = {},
             playRequester = req, onPlayFocusChanged = {}, favorite = { V2IconButton("M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z", "Favori", {}) },
         )
     }
