@@ -2,6 +2,8 @@
 ### Correções
 - A fileira Filmes por gênero saiu do Início
 - Canais do Início: nome e programa compridos não encostam mais na barra
+- Esportes ao vivo não mostra mais o que é só preenchimento do guia, como "Premiere 4" ou "Canal PPV aberto só em dias de jogos"
+- Sem canais favoritos, Ao vivo agora deixa de sugerir os canais de 24 horas
 
 ## 1.5.0
 ### Novidades

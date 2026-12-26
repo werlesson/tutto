@@ -27,7 +27,7 @@ object SportLogic {
      */
     fun liveNow(entries: List<SportEntry>, nowMs: Long, limit: Int = MAX_LIVE): List<SportEntry> =
         entries.asSequence()
-            .filter { it.prog.startMs <= nowMs && it.prog.endMs > nowMs }
+            .filter { it.prog.startMs <= nowMs && it.prog.endMs > nowMs && !isFiller(it) }
             .groupBy { it.channel.id }
             .values
             .map { g -> g.maxBy { it.prog.startMs } }
@@ -45,7 +45,7 @@ object SportLogic {
     fun upcoming(entries: List<SportEntry>, nowMs: Long, zone: TimeZone = TimeZone.getDefault(), limit: Int = MAX_UPCOMING): List<SportDay> {
         val to = nowMs + UPCOMING_MS
         val picked = entries.asSequence()
-            .filter { it.strict && it.prog.startMs > nowMs && it.prog.startMs <= to }
+            .filter { it.strict && !isFiller(it) && it.prog.startMs > nowMs && it.prog.startMs <= to }
             .distinctBy { it.channel.id to it.prog.startMs }
             .sortedWith(compareBy<SportEntry> { it.prog.startMs }.thenByDescending { it.sportChannel }.thenBy { it.channel.title }.thenBy { it.channel.id })
             .toList()
@@ -79,6 +79,22 @@ object SportLogic {
      */
     private val placeholder = Regex("""\bno\s+(live\s+)?events?\b|\bevents?\s+(offline|not\s+(live|started))\b|\bno\s+stream(ing)?\b""", RegexOption.IGNORE_CASE)
     fun isPlaceholderChannel(name: String): Boolean = placeholder.containsMatchIn(name)
+
+    private val fillerText = Regex("""\bs[oó] em dias? de jogos?\b|\bcanal ppv\b|\bsem (programa[cç][aã]o|transmiss[aã]o|eventos?|jogos?)\b""", RegexOption.IGNORE_CASE)
+    private val quality = Regex("""\b(sd|hd|fhd|uhd|4k|h265|hevc)\b""")
+    private fun bare(s: String): String =
+        java.text.Normalizer.normalize(s.lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").replace(quality, "").filter { it.isLetterOrDigit() }
+
+    /**
+     * Linha do guia que só ocupa espaço, sem transmissão de verdade: repete o nome do canal (« Premiere 4 » no Premiere 4), avisa que o
+     * canal só abre em dia de jogo, ou dura quase o dia inteiro.
+     */
+    fun isFiller(e: SportEntry): Boolean {
+        val title = bare(e.prog.title)
+        return title.isEmpty() || title == bare(e.channel.title) || title == bare(e.channel.name) || fillerText.containsMatchIn(e.prog.title) ||
+            e.prog.endMs - e.prog.startMs >= FILLER_MS
+    }
+    private const val FILLER_MS = 20L * 3_600_000L
 
     fun sportChannels(channels: List<ChannelEntity>, limit: Int = 200): List<ChannelEntity> =
         channels.distinctBy { it.id }.filterNot { isPlaceholderChannel(it.name) }.sortedWith(compareBy<ChannelEntity> { it.num == 0 }.thenBy { it.num }.thenBy { it.title }.thenBy { it.id }).take(limit)

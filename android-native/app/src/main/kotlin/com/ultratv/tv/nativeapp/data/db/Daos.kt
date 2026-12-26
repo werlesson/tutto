@@ -262,7 +262,12 @@ interface ChannelDao {
     @Query("SELECT * FROM channel WHERE providerId = :pid AND junk = 0 AND isSeparator = 0 AND ${Hid.T} ORDER BY catRank, num, id LIMIT :limit")
     fun observeFirstClean(pid: Long, limit: Int): Flow<List<ChannelEntity>>
 
-    @Query("SELECT * FROM channel WHERE providerId = :pid AND junk = 0 AND isSeparator = 0 AND logo IS NOT NULL AND logo != '' AND sortKey >= 'a' AND ${Hid.T} ORDER BY num, id LIMIT :limit")
+    @Query("SELECT * FROM channel WHERE providerId = :pid AND junk = 0 AND isSeparator = 0 AND logo IS NOT NULL AND logo != '' AND sortKey >= 'a' AND ${Hid.T} " +
+        // Canal de 24 horas (a mesma série em repetição): pela categoria, pelo nome ou pelo que o guia diz. Não serve de sugestão.
+        "AND name NOT LIKE '%24 h%' AND name NOT LIKE '%24h%' " +
+        "AND NOT EXISTS (SELECT 1 FROM category k WHERE k.providerId = channel.providerId AND k.kind = 'LIVE' AND k.remoteId = channel.categoryId AND (k.name LIKE '%24 h%' OR k.name LIKE '%24h%' OR k.name LIKE '%24/7%')) " +
+        "AND NOT EXISTS (SELECT 1 FROM epg e WHERE e.channelId = channel.id AND (e.title LIKE '%24 h%' OR e.title LIKE '%24h%')) " +
+        "ORDER BY num, id LIMIT :limit")
     fun observeTopWithLogo(pid: Long, limit: Int): Flow<List<ChannelEntity>>
 
     @Query("""

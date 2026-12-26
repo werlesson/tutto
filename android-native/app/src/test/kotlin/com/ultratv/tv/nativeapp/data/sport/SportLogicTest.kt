@@ -39,6 +39,17 @@ class SportLogicTest {
         assertEquals(listOf("Match B", "Studio C", "Match A"), out.map { it.prog.title })
     }
 
+    @Test fun linha_do_guia_sem_transmissao_nao_e_ao_vivo() {
+        val l = listOf(
+            e(ch(1, "PREMIERE 4 FHD"), "Premiere 4", now - 4 * H, now + H, sportChannel = true),
+            e(ch(2, "DAZN 1"), "Canal PPV aberto só em dias de jogos", now - 2 * H, now + 2 * H, sportChannel = true),
+            e(ch(3, "Arena 1"), "Programação esportiva", now - 12 * H, now + 12 * H, sportChannel = true),
+            e(ch(4, "PREMIERE 2"), "Azul x Verde", now - H, now + H, sportChannel = true),
+            e(ch(5, "Arena 2"), "Dia de Jogo", now - H, now + H, sportChannel = true),
+        )
+        assertEquals(setOf("Azul x Verde", "Dia de Jogo"), SportLogic.liveNow(l, now).map { it.prog.title }.toSet())
+    }
+
     @Test fun liveNow_borne_finExclue_debutInclus() {
         val a = ch(1)
         val out = SportLogic.liveNow(listOf(e(a, "Fini", now - H, now), e(ch(2), "Commence", now, now + H)), now)
