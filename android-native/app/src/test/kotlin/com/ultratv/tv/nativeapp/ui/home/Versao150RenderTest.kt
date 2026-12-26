@@ -86,7 +86,6 @@ class Versao150RenderTest {
     }
 
     @Test fun favoritos_com_andamento() {
-        val D = designStringsFor(lang)
         val itens = listOf(
             "Vale Escuro" to com.ultratv.tv.nativeapp.ui.favorites.FavProgress(0.75f, 32),
             "Costa Norte" to com.ultratv.tv.nativeapp.ui.favorites.FavProgress(0.4f, season = 2, episode = 4),
@@ -94,6 +93,7 @@ class Versao150RenderTest {
             "Maré Alta" to null,
         )
         show {
+            val D = LocalDs.current
             androidx.compose.foundation.layout.Row(Modifier.padding(80.design), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(20.design)) {
                 for ((t, p) in itens) com.ultratv.tv.nativeapp.ui.design.VodCard(t, null, Modifier.width(258.design), progress = p?.fraction, note = p?.let { com.ultratv.tv.nativeapp.ui.favorites.FavoriteProgress.label(it, D) }) {}
             }

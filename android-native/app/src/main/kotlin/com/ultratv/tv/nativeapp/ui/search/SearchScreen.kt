@@ -1217,6 +1217,6 @@ internal class SearchFav(val keys: Set<String>, val toggle: (pid: Long, kind: St
 }
 internal val LocalSearchFav = androidx.compose.runtime.compositionLocalOf<SearchFav?> { null }
 /** Pastilles « source » des résultats (identifiant de source → nom court) ; null = une seule source, aucune pastille. */
+internal val LocalSearchSources = androidx.compose.runtime.compositionLocalOf<Map<Long, String>?> { null }
 /** Programa no ar de cada canal achado (id do canal → título). */
 internal val LocalSearchNow = androidx.compose.runtime.compositionLocalOf<Map<Long, String>> { emptyMap() }
-internal val LocalSearchSources = androidx.compose.runtime.compositionLocalOf<Map<Long, String>?> { null }
