@@ -398,10 +398,10 @@
     <string name="ds_compat_video_hint">Ative se você ouvir o som, mas não vir a imagem. Ativada por padrão em celulares, tablets e NVIDIA Shield.</string>
     <string name="ds_auto_fps">Ajustar à taxa de atualização da tela</string>
     <string name="ds_playback_quality">Qualidade de reprodução</string>
-    <string name="ds_playback_quality_hint">Auto se adapta à rede e ao aparelho. Máxima sempre escolhe a maior resolução e taxa de bits (mais dados, pode travar em conexão lenta).</string>
+    <string name="ds_playback_quality_hint">Auto se adapta à rede. Máxima gasta mais dados e pode travar</string>
     <string name="ds_quality_max">Máxima</string>
     <string name="ds_tunneled_playback">Reprodução em túnel</string>
-    <string name="ds_tunneled_playback_hint">Deixa o decodificador de hardware sincronizar áudio e vídeo sozinho (somente player Media3). Ative se o áudio ficar dessincronizado ou o vídeo travar no Google TV / Fire TV; desative se a imagem ficar preta.</string>
+    <string name="ds_tunneled_playback_hint">Ative se o áudio sair do tempo. Desative se a imagem ficar preta</string>
     <string name="ds_on">Ativado</string>
     <string name="ds_off_state">Desativado</string>
     <string name="ds_app_language">Idioma do app</string>
@@ -413,7 +413,7 @@
     <string name="ds_all_languages">Todos os idiomas</string>
     <string name="ds_include_multi">Incluir conteúdo multilíngue</string>
     <string name="ds_include_unknown">Incluir conteúdo de idioma desconhecido</string>
-    <string name="ds_lang_hidden_not_loaded">Os idiomas ocultos não são carregados: suas categorias (ao vivo, filmes, séries) ficam desativadas. Sincronização mais rápida, menos memória. Os números mostram as categorias detectadas em cada idioma.</string>
+    <string name="ds_lang_hidden_not_loaded">Só os idiomas escolhidos são baixados</string>
     <string name="ds_cat_hidden_not_loaded">As categorias ocultas não são carregadas: mais rápido, menos memória.</string>
     <string name="ds_lang_notice_resync">Idioma ativado novamente: recarregando sua lista para trazer o conteúdo de volta…</string>
     <string name="ds_lang_notice_purged">Idioma oculto: o conteúdo dele foi removido deste dispositivo.</string>
@@ -1606,7 +1606,7 @@
     <string name="set2_desc_parental">Código PIN e canais bloqueados.</string>
     <string name="set2_desc_languages">Idioma do app e do conteúdo.</string>
     <string name="set2_desc_messages">Avisos recebidos da equipe.</string>
-    <string name="set2_desc_about">Versão, atualizações e diagnóstico.</string>
+    <string name="set2_desc_about">Versão, atualizações e créditos.</string>
     <string name="set2_sub_playback">Player, qualidade, ao vivo</string>
     <string name="set2_sub_parental">PIN e canais bloqueados</string>
     <string name="set2_sources_none">Nenhuma lista</string>
@@ -1704,7 +1704,7 @@
     <string name="stream_info_bitrate">Taxa de bits</string>
     <string name="stream_info_reload">Recarregar</string>
     <string name="stream_info_title">Transmissão</string>
-    <string name="perso_start_screen_hint">Escolha onde o app abre: Início, uma seção ou a última tela usada (fichas, player, busca e ajustes nunca são restaurados).</string>
+    <string name="perso_start_screen_hint">Início, uma seção, o último canal ou a última tela usada</string>
     <string name="fav_export_button">Exportar canais (M3U)</string>
     <string name="fav_export_title">Exportar canais favoritos</string>
     <string name="fav_export_warning">O arquivo M3U contém os links dos seus canais, com o usuário e a senha da sua assinatura. Guarde-o em um local privado e compartilhe apenas com pessoas de confiança.</string>
@@ -1969,7 +1969,7 @@
     <string name="mlib_filter_empty_series_source">Nenhuma série nesta biblioteca</string>
     <string name="mlib_filter_empty_source">Ainda não há nada nesta biblioteca</string>
     <string name="rec_location">Local das gravações</string>
-    <string name="rec_location_hint">Onde as novas gravações são salvas. Uma pasta NAS recebe o arquivo quando a gravação termina.</string>
+    <string name="rec_location_hint">Onde as novas gravações são salvas</string>
     <string name="rec_loc_internal">Memória interna</string>
     <string name="rec_loc_device">Armazenamento do aparelho</string>
     <string name="rec_loc_usb">Pen drive: %1$s</string>
@@ -2013,7 +2013,7 @@
     <string name="mem_confirm_all_title">Limpar tudo?</string>
     <string name="mem_confirm_all_body">Apaga o cache de imagens, os arquivos temporários e a memória da pausa ao vivo. Suas listas, favoritos, histórico, ajustes, gravações e downloads são mantidos.</string>
     <string name="perso_screen_edges_label">Bordas da tela</string>
-    <string name="perso_screen_edges_hint">Margem para TVs que cortam as bordas da imagem (overscan). O vídeo em tela cheia continua ocupando tudo.</string>
+    <string name="perso_screen_edges_hint">Aumente se a TV corta as bordas da imagem</string>
     <string name="perso_screen_edges_none">Nenhuma</string>
     <string name="perso_screen_edges_small">Pequena (2,5%)</string>
     <string name="perso_screen_edges_medium">Média (5%)</string>

@@ -233,7 +233,17 @@ fun SettingsScreen(onNavigate: (String) -> Unit = {}, vm: SettingsViewModel = hi
     val rubFocus = remember { List(Rub.entries.size) { androidx.compose.ui.focus.FocusRequester() } }
     val overlays = com.ultratv.tv.nativeapp.ui.common.LocalOverlayHost.current
     // Vai a uma seção e leva o foco para ela (no celular, abre a seção).
-    val go: (Rub) -> Unit = { r -> rub = r.ordinal; showPane = true; runCatching { rubFocus[r.ordinal].requestFocus() } }
+    // O foco só é pedido depois que a coluna já conhece a seção nova: antes disso, a entrada na coluna o devolveria à antiga.
+    var jump by remember { mutableStateOf<Rub?>(null) }
+    val go: (Rub) -> Unit = { r -> rub = r.ordinal; showPane = true; jump = r }
+    androidx.compose.runtime.LaunchedEffect(jump) {
+        val r = jump ?: return@LaunchedEffect
+        repeat(10) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (runCatching { rubFocus[r.ordinal].requestFocus() }.isSuccess) { jump = null; return@LaunchedEffect }
+        }
+        jump = null
+    }
     androidx.compose.runtime.LaunchedEffect(toLists) {
         if (toLists) { com.ultratv.tv.nativeapp.StartupNav.openLists.value = false; if (rub != Rub.LISTS.ordinal || !showPane) go(Rub.LISTS) }
     }
@@ -1286,8 +1296,6 @@ private fun AboutPane() {
     var msg by remember { mutableStateOf<String?>(null) }
     PaneTitle(D.rubAbout, D.setDescAbout)
     SettingsCard {
-        // Crédito ao projeto de origem (licença MIT) no lugar do pedido de doação ao autor.
-        PrefRow("Código de origem", "", hint = "Baseado no Ultra TV, projeto de código aberto (licença MIT)") {}
         PrefRow(D.version, com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME) { }
         PrefRow(D.checkUpdates, msg.orEmpty()) {
             scope.launch {
@@ -1295,6 +1303,8 @@ private fun AboutPane() {
                 msg = if (info != null) S.settingsUpdateAvailableTemplate.format(info.versionName) else S.settingsUpToDateTemplate.format(com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME)
             }
         }
+        // Crédito ao projeto de origem (licença MIT) no lugar do pedido de doação ao autor.
+        PrefRow("Código de origem", "", hint = "Baseado no Ultra TV, projeto de código aberto (licença MIT)") {}
     }
     // Attribution exigée par les conditions d'utilisation de l'API TMDB.
     androidx.tv.material3.Text(D.tmdbAttribution, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 3)
