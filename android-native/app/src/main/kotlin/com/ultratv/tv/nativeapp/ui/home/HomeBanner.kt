@@ -214,7 +214,7 @@ private fun NextBody(b: HomeBanner) = NoTextWrap {
     val size = DpSize(420.design, 384.design)
     Box(Modifier.fillMaxSize()) {
         when (b) {
-            is HomeBanner.Last -> ChannelMark(b.card.channel, Modifier.align(Alignment.Center).size(width = 220.design, height = 160.design))
+            is HomeBanner.Last -> ChannelMark(b.card.channel, Modifier.align(Alignment.TopCenter).padding(top = 76.design).size(width = 190.design, height = 130.design))
             is HomeBanner.OnNow -> NextArt(b.m.backdrop, b.m.poster.poster, b.m.poster.title, size)
             is HomeBanner.Title -> NextArt(b.h.backdrop, b.h.poster, b.h.title, size)
             is HomeBanner.Game -> Unit
