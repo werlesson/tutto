@@ -71,9 +71,9 @@ class HomeRenderTest {
 
     private fun rows(): HomeRows {
         val live = listOf(
-            ChannelCardUi(channel(1, 1, "Nova 1"), "Esprits criminels", "20:00 – 21:00", 0.60f),
-            ChannelCardUi(channel(4, 4, "Écran+"), "Le Grand Journal", "20:15 – 21:00", 0.45f),
-            ChannelCardUi(channel(12, 12, "Stade 1"), "Ligue 1 · PSG – OM", "20:45 – 22:45", 0.20f),
+            ChannelCardUi(channel(1, 1, "Nova 1"), "Esprits criminels", "20:00 – 21:00", 0.60f, "Meurtres au phare", "21:00"),
+            ChannelCardUi(channel(4, 4, "Écran+"), "Le Grand Journal", "20:15 – 21:00", 0.45f, "Météo", "21:00"),
+            ChannelCardUi(channel(12, 12, "Stade 1"), "Ligue 1 · PSG – OM", "20:45 – 22:45", 0.20f, "Le débrief de la soirée en direct", "22:45"),
             ChannelCardUi(channel(7, 7, "Horizon"), "Court-circuit", "20:30 – 21:30", 0.10f),
             ChannelCardUi(channel(101, 101, "Le Fil Info"), "Journal de 20h", "20:00 – 21:30", 0.40f),
         )

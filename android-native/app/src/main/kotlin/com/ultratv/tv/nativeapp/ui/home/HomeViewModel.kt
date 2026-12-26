@@ -108,6 +108,8 @@ class HomeViewModel @Inject constructor(
     private val trendingRepo: com.ultratv.tv.nativeapp.data.tmdb.TrendingRepository,
     private val nowMoviesRepo: com.ultratv.tv.nativeapp.data.tmdb.NowMoviesRepository,
     private val channelUsage: com.ultratv.tv.nativeapp.data.prefs.ChannelUsageStore,
+    private val genreDao: com.ultratv.tv.nativeapp.data.db.GenreDao,
+    private val genreDetector: com.ultratv.tv.nativeapp.data.repo.GenreDetector,
 ) : ViewModel() {
 
     /**
@@ -328,7 +330,7 @@ class HomeViewModel @Inject constructor(
                 val chans = rids.mapNotNull(byId::get).filter(g::allowsChannel).take(12)
                 while (true) {
                     val now = System.currentTimeMillis()
-                    val on = epgDao.rangeForChannels(chans.map { it.id }, now, now + 60_000).filter { it.startMs <= now && it.endMs > now }.associateBy { it.channelId }
+                    val on = onAirOf(epgDao.rangeForChannels(chans.map { it.id }, now, now + NEXT_WINDOW_MS), now)
                     emit(chans.map { channelCardOf(it, on[it.id], now) })
                     delay(60_000)
                 }
@@ -401,7 +403,7 @@ class HomeViewModel @Inject constructor(
                 while (true) {
                     val now = System.currentTimeMillis()
                     val p = epgDao.rangeForChannels(listOf(c.id), now, now + 60_000).firstOrNull { it.startMs <= now && it.endMs > now }
-                    emit(LastChannelUi(loaded = true, card = channelCardOf(c, p, now)))
+                    emit(LastChannelUi(loaded = true, card = channelCardOf(c, OnAir(p), now)))
                     delay(60_000)
                 }
             }
@@ -421,10 +423,14 @@ class HomeViewModel @Inject constructor(
         .flowOn(kotlinx.coroutines.Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun channelCardOf(c: ChannelEntity, p: EpgEntity?, now: Long) = ChannelCardUi(
-        c, p?.title, p?.let { com.ultratv.tv.nativeapp.ui.common.EpgClock.range(it.startMs, it.endMs) },
-        p?.let { com.ultratv.tv.nativeapp.ui.common.EpgProgress.fraction(it.startMs, it.endMs, now) },
-    )
+    private fun channelCardOf(c: ChannelEntity, air: OnAir?, now: Long): ChannelCardUi {
+        val p = air?.now
+        return ChannelCardUi(
+            c, p?.title, p?.let { com.ultratv.tv.nativeapp.ui.common.EpgClock.range(it.startMs, it.endMs) },
+            p?.let { com.ultratv.tv.nativeapp.ui.common.EpgProgress.fraction(it.startMs, it.endMs, now) },
+            nextTitle = air?.next?.title, nextAt = air?.next?.let { com.ultratv.tv.nativeapp.ui.common.EpgClock.hm(it.startMs) },
+        )
+    }
 
     /**
      * Le bandeau « À la une » défile-t-il (niveau d'animation complet) ? Posé par l'écran dès sa première composition ; nul
@@ -585,13 +591,13 @@ class HomeViewModel @Inject constructor(
     val showingFavorites: StateFlow<Boolean> = favoriteChannels.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** Programme en cours par chaîne affichée, rafraîchi toutes les minutes. */
-    val nowPlaying: StateFlow<Map<Long, EpgEntity>> = channels.flatMapLatest { chans ->
+    /** Programa no ar e o seguinte, por canal mostrado; refeito a cada minuto. */
+    val onAir: StateFlow<Map<Long, OnAir>> = channels.flatMapLatest { chans ->
         flow {
             while (true) {
                 val now = System.currentTimeMillis()
-                val rows = if (chans.isEmpty()) emptyList() else epgDao.rangeForChannels(chans.map { it.id }, now, now + 60_000)
-                emit(rows.filter { it.startMs <= now && it.endMs > now }.associateBy { it.channelId })
+                val rows = if (chans.isEmpty()) emptyList() else epgDao.rangeForChannels(chans.map { it.id }, now, now + NEXT_WINDOW_MS)
+                emit(onAirOf(rows, now))
                 delay(60_000)
             }
         }
@@ -624,8 +630,31 @@ class HomeViewModel @Inject constructor(
             }) { composeLibraryShelves(it.toList()) }
         }.flowOn(kotlinx.coroutines.Dispatchers.IO)
 
+    /**
+     * « Filmes por gênero ». Os gêneros são calculados aqui no aparelho, uma vez, com a tela parada; depois de cada sincronização, só os
+     * títulos novos. Enquanto o cálculo corre, os números ficam parados. Fora do perfil infantil e só com a fileira visível.
+     */
+    val genres: StateFlow<List<GenreTileUi>> = combine(pid, settled, homeLayout, profileRepo.current) { id, n, layout, prof ->
+        Pair(id?.takeIf { layout.isVisible(HomeBlock.GENRES) && !com.ultratv.tv.nativeapp.data.profile.KidsRules.forcesParentalControl(prof) }, n)
+    }.distinctUntilChanged()
+        .flatMapLatest { (id, _) ->
+            if (id == null) flowOf(emptyList()) else kotlinx.coroutines.flow.channelFlow {
+                launch {
+                    delay(GENRES_DELAY_MS)
+                    syncing.first { !it }
+                    com.ultratv.tv.nativeapp.ui.common.InputClock.awaitQuiet(BACKGROUND_QUIET_MS, BACKGROUND_QUIET_MAX_MS)
+                    genreDetector.ensure(id, "MOVIE")
+                }
+                val busy = combine(syncing, genreDetector.progress) { s, p -> s || "MOVIE" in p }
+                genreDao.observeCounts(id, "MOVIE").atMostEvery(2_000).snapshotWhile(busy).collect { send(genreTiles(it)) }
+            }
+        }
+        .distinctUntilChanged()
+        .flowOn(kotlinx.coroutines.Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val rows: StateFlow<HomeRows> = combine(
-        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, nowPlaying, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies, topChannels, nowMovies),
+        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, onAir, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies, topChannels, nowMovies, genres),
     ) { a ->
         @Suppress("UNCHECKED_CAST") val resume = a[0] as List<WatchHistoryEntity>
         val t = a[1] as com.ultratv.tv.nativeapp.data.trakt.TraktRows
@@ -634,7 +663,7 @@ class HomeViewModel @Inject constructor(
         @Suppress("UNCHECKED_CAST") val series = a[4] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>
         @Suppress("UNCHECKED_CAST") val chans = a[5] as List<ChannelEntity>
         val fav = a[6] as Boolean
-        @Suppress("UNCHECKED_CAST") val now = a[7] as Map<Long, EpgEntity>
+        @Suppress("UNCHECKED_CAST") val now = a[7] as Map<Long, OnAir>
         val homeCounts = a[12] as HomeCounts
         @Suppress("UNCHECKED_CAST") val fresh = a[13] as List<NewEpisodeCardUi>
         val clean: (String) -> String = { com.ultratv.tv.nativeapp.data.repo.TitleCleaner.historyTitle(it) }
@@ -653,7 +682,7 @@ class HomeViewModel @Inject constructor(
             recentChannels = recent.map { resumeCardOf(it, "rc-", clean) }.distinctKeys { it.key },
             latestMovies = movies.map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
             latestSeries = series.map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
-            channels = chans.distinctBy { it.id }.map { c -> val p = now[c.id]; ChannelCardUi(c, p?.title, p?.let { com.ultratv.tv.nativeapp.ui.common.EpgClock.range(it.startMs, it.endMs) }, p?.let { com.ultratv.tv.nativeapp.ui.common.EpgProgress.fraction(it.startMs, it.endMs, System.currentTimeMillis()) }) },
+            channels = System.currentTimeMillis().let { at -> chans.distinctBy { it.id }.map { c -> channelCardOf(c, now[c.id], at) } },
             shortcuts = shortcutsOf(homeCounts, chans.mapNotNull { it.logo }, movies.firstOrNull()?.poster, series.firstOrNull()?.poster),
             top10 = top10Of(
                 t.trending.map(::traktPosterOf).distinctKeys { it.key },
@@ -667,6 +696,7 @@ class HomeViewModel @Inject constructor(
             because = (a[11] as BecauseUi).let { b -> b.items.map { catalogPosterOf(it, isShow = b.isShow) } }.distinctKeys { it.key },
             topChannels = a[17] as List<ChannelCardUi>,
             nowMovies = a[18] as List<NowMovieUi>,
+            genres = a[19] as List<GenreTileUi>,
             tmdbSeries = (a[15] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }.distinctKeys { it.key },
             tmdbMovies = (a[16] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
         )
@@ -714,4 +744,6 @@ private const val RECENT_CHANNELS_SHOWN = 12
 private const val LAST_CHANNEL_READ = 12
 private const val WATCHED_READ = 80
 private const val TRENDING_SHOWN = 20
+/** Os gêneros esperam o Início abrir e as outras fileiras carregarem. */
+private const val GENRES_DELAY_MS = 8_000L
 private const val TOP_CHANNELS_READ = 24

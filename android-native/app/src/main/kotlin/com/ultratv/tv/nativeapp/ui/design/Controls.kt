@@ -236,6 +236,8 @@ fun VodCard(
     onLongClick: (() -> Unit)? = null,
     /** Pastille courte de la source (mode « Toutes les sources ») : coin haut gauche de l'affiche. */
     badge: String? = null,
+    /** Andamento no pé da capa (0 a 1) e uma linha curta sob o nome (« Faltam 32 min »). */
+    progress: Float? = null, note: String? = null,
     onClick: () -> Unit,
 ) {
     // Capa que vira a tela da ficha (filme ou série) : ver [PosterZoom].
@@ -251,9 +253,14 @@ fun VodCard(
                 if (favorite) Box(Modifier.align(Alignment.TopEnd).padding(10.design).size(40.design).clip(androidx.compose.foundation.shape.CircleShape).background(Ux.Veil), contentAlignment = Alignment.Center) {
                     DIcon(Icons.Heart, 22.design, Ux.AccentInk, fill = true)
                 }
+                if (progress != null) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 14.design, vertical = 12.design)) {
+                    ProgressLine(progress, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), track = Ux.Veil)
+                }
             }
             Text(title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 // Folga do contorno do foco, que envolve capa e nome : sem ela a primeira letra ficava cortada.
+                modifier = Modifier.padding(start = 12.design, end = 12.design, bottom = if (note != null) 0.design else 12.design))
+            if (note != null) Text(note, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 12.design, end = 12.design, bottom = 12.design))
         }
     }

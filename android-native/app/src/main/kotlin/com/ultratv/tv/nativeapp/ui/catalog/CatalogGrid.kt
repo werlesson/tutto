@@ -170,9 +170,15 @@ class CatalogGridViewModel @Inject constructor(
     private val splitCapable = MutableStateFlow(true)
     fun setSplitCapable(v: Boolean) { splitCapable.value = v }
 
+    /** Aberto por um gênero do Início: a tela usa os gêneros até a pessoa voltar, sem mudar a escolha guardada (categorias da lista ou gêneros). */
+    private val _genreVisit = MutableStateFlow(false)
+    val genreVisit: StateFlow<Boolean> = _genreVisit
+    fun openGenre(code: String) { previewJob?.cancel(); _genreVisit.value = true; _selected.value = code }
+
     /** Réglages mémorisés (source, affichage, colonnes) ; null tant que les préférences ne sont pas lues. */
-    val layoutPrefs: StateFlow<CatalogLayoutPrefs?> = prefs.flow
-        .map { CatalogLayoutPrefs(CategorySource.parse(it.catalogSource), CatalogLayout.parse(it.catalogLayout), it.catalogColumns) }
+    val layoutPrefs: StateFlow<CatalogLayoutPrefs?> = combine(prefs.flow, _genreVisit) { it, visit ->
+        CatalogLayoutPrefs(if (visit) CategorySource.GENRES else CategorySource.parse(it.catalogSource), CatalogLayout.parse(it.catalogLayout), it.catalogColumns)
+    }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val sourceFlow = layoutPrefs.filterNotNull().map { it.source }.distinctUntilChanged()
@@ -197,13 +203,13 @@ class CatalogGridViewModel @Inject constructor(
             kotlinx.coroutines.withTimeoutOrNull(ART_WAIT_MS) { catalog.featuredArt(k == CatalogKind.MOVIES, id) }
         }.getOrNull() ?: CatalogRepository.FeaturedArt(null, null)
 
-    fun setSource(s: CategorySource) { _selected.value = null; viewModelScope.launch { prefs.setCatalogSource(s.key) } }
+    fun setSource(s: CategorySource) { _selected.value = null; _genreVisit.value = false; viewModelScope.launch { prefs.setCatalogSource(s.key) } }
     fun setLayout(l: CatalogLayout) { viewModelScope.launch { prefs.setCatalogLayout(l.key) } }
     fun setColumns(c: Int) { viewModelScope.launch { prefs.setCatalogColumns(c) } }
 
     private val _selected = MutableStateFlow<String?>(null)
     val selected: StateFlow<String?> = _selected
-    fun select(remoteId: String?) { previewJob?.cancel(); _selected.value = remoteId }
+    fun select(remoteId: String?) { previewJob?.cancel(); if (remoteId == null) _genreVisit.value = false; _selected.value = remoteId }
 
     private var previewJob: Job? = null
     /** Sélection qui suit le focus de la liste (avec une courte pause, voir [PREVIEW_DELAY_MS]). */
@@ -235,7 +241,7 @@ class CatalogGridViewModel @Inject constructor(
         CatalogSourceChoice.choices(ps.map { Triple(it.id, it.name, it.kind to it.active) })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val currentSource: StateFlow<Long?> = pid.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    fun pickSource(id: Long) { _selected.value = null; CatalogSourceChoice.id.value = id }
+    fun pickSource(id: Long) { _selected.value = null; _genreVisit.value = false; CatalogSourceChoice.id.value = id }
 
     init {
         // Genres automatiques : calcul lancé (sans bloquer) quand la source de catégories l'utilise, et relancé à la fin de
@@ -412,6 +418,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     LaunchedEffect(kind) {
         vm.bind(kind)
+        CatalogSourceChoice.pendingGenre.value?.let { if (kind == CatalogKind.MOVIES) vm.openGenre(it); CatalogSourceChoice.pendingGenre.value = null }
         // « Tout voir » d'une bibliothèque : on arrive directement sur cette bibliothèque (catégorie du serveur).
         CatalogSourceChoice.pendingCategory.value?.let { vm.select(it); CatalogSourceChoice.pendingCategory.value = null }
     }
@@ -430,8 +437,9 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
     val split = !touch && lp?.layout == CatalogLayout.SPLIT
     val list = TitleList.of(selected)
     val listNames = remember(kind, D.lang) { TitleList.forKind(kind.tmdb).map { it to D.listName(it, kind == CatalogKind.MOVIES) } }
-    // Voltar, numa lista : Filmes / Séries de novo, e não a tela anterior.
-    androidx.activity.compose.BackHandler(enabled = list != null && !split) { vm.select(null) }
+    // Voltar, numa lista ou num gênero aberto pelo Início : Filmes / Séries de novo, e não a tela anterior.
+    val genreVisit by vm.genreVisit.collectAsState()
+    androidx.activity.compose.BackHandler(enabled = genreVisit || list != null && !split) { vm.select(null) }
     val emptyText = if (list != null) D.tuttoListEmpty else if (kind == CatalogKind.MOVIES) D.noMovies else D.noSeries
     val title = if (list != null) D.listName(list, kind == CatalogKind.MOVIES) else if (split) D.catalogCategoriesTitle(kind == CatalogKind.MOVIES) else if (kind == CatalogKind.MOVIES) D.moviesTitle else D.seriesTitle
     val detecting = lp?.source == CategorySource.GENRES && progress?.let { it.done < it.total } == true

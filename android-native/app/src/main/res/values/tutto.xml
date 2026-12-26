@@ -187,4 +187,7 @@
     <string name="tutto_code_hint">Unlocks subtitle search.</string>
     <string name="tutto_code_needed">Subtitle search needs the home code. If you have already typed it, check it and try again.</string>
     <string name="tutto_code_type">Type the code</string>
+    <string name="tutto_next_short">Next %1$s · %2$s</string>
+    <string name="tutto_next_tag">Next: %1$s</string>
+    <string name="tutto_genres_row">Movies by genre</string>
 </resources>

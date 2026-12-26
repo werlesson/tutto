@@ -109,6 +109,11 @@ android-native/app/src/main/res/drawable/abertura.xml`).
 Uma entrada por série: o episódio parado no meio ou, se o último visto terminou (faltam menos de 5% ou de 1 minuto), o seguinte. O
 seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série inteira, até ela ser vista de novo.
 
+## Cartão de canal e favoritos
+- Canal no Início: nome, programa, barra e, embaixo, « Próx. 22:30 · programa ». Sem programa seguinte no guia, o cartão fica como era.
+- Capa em Favoritos: barra no pé e uma linha sob o nome (« Faltam 32 min », « T2 E4 » ou « Próximo: T2 E5 »). Título não começado não ganha nada.
+- Filmes por gênero: abre Filmes nos gêneros só naquela visita; a escolha entre categorias da lista e gêneros não muda. Fora do perfil infantil.
+
 ## Backup
 Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha errada não muda nada.
 

@@ -27,6 +27,7 @@ enum class HomeBlock(val sections: List<HomeSectionId>) {
     BECAUSE_WATCHED(listOf(HomeSectionId.BECAUSE_WATCHED)),
     TMDB_SERIES(listOf(HomeSectionId.TMDB_SERIES)),
     TMDB_MOVIES(listOf(HomeSectionId.TMDB_MOVIES)),
+    GENRES(listOf(HomeSectionId.GENRES)),
     LATEST_MOVIES(listOf(HomeSectionId.LATEST_MOVIES)),
     LATEST_SERIES(listOf(HomeSectionId.LATEST_SERIES)),
     TOP_MOVIES(listOf(HomeSectionId.TOP_MOVIES)),

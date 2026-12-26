@@ -1,3 +1,10 @@
+## 1.5.0
+### Novidades
+- Canais do Início mostram também o próximo programa e a hora em que começa
+- Busca: cada canal achado diz o que está passando agora
+- Favoritos com o andamento: quanto falta do filme, em que episódio a série parou e qual é o próximo
+- Filmes por gênero no Início: um toque abre Filmes no gênero escolhido, e Voltar devolve as categorias da sua lista. Na primeira vez a fileira demora um pouco, enquanto o app separa os gêneros
+
 ## 1.4.0
 ### Novidades
 - Backup mais protegido: a senha do arquivo agora tem 10 caracteres ou mais. Backups antigos continuam abrindo

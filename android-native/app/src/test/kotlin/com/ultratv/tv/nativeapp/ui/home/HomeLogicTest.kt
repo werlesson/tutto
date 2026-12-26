@@ -36,7 +36,7 @@ class HomeLogicTest {
             // Rangées calculées en local : présentes à partir de MIN_LOCAL_ROW titres.
             shortcuts = shortcutsOf(HomeCounts(5, 6, 7, 1), emptyList(), null, null), top10 = (50L..59L).map { poster(it) },
             topChannels = (90L..92L).map { channel(it) }, nowMovies = (95L..97L).map { NowMovieUi(channel(it).channel, poster(it).item, "22:15") },
-            because = (20L..23L).map { poster(it) }, tmdbSeries = (70L..73L).map { poster(it, true) }, tmdbMovies = (80L..83L).map { poster(it) },
+            because = (20L..23L).map { poster(it) }, tmdbSeries = (70L..73L).map { poster(it, true) }, tmdbMovies = (80L..83L).map { poster(it) }, genres = listOf("ACTION", "COMEDY", "DRAMA", "HORROR").map { GenreTileUi(it, 50) },
             topMovies = (30L..33L).map { poster(it) }, topSeries = (40L..43L).map { poster(it, true) },
         )
         assertEquals(HomeSectionId.entries.toList(), r.order)
@@ -60,7 +60,7 @@ class HomeLogicTest {
                 HomeSectionId.SHORTCUTS, HomeSectionId.CHANNELS, HomeSectionId.RESUME, HomeSectionId.RECENT_CHANNELS, HomeSectionId.TOP_CHANNELS, HomeSectionId.NOW_MOVIES, HomeSectionId.TOP10,
                 HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_AVAILABLE,
                 HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6,
-                HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES, HomeSectionId.TRAKT_WATCHLIST, HomeSectionId.TRAKT_RECOMMENDED, HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR,
+                HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.GENRES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES, HomeSectionId.TRAKT_WATCHLIST, HomeSectionId.TRAKT_RECOMMENDED, HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR,
                 HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3, HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5,
                 HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES,
             ),

@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -76,6 +77,7 @@ class FavoritesViewModel @Inject constructor(
     private val categoryDao: com.ultratv.tv.nativeapp.data.db.CategoryDao,
     private val zapQueue: com.ultratv.tv.nativeapp.data.repo.LivePlaybackQueue,
     private val playback: com.ultratv.tv.nativeapp.data.repo.PlaybackContext,
+    private val history: com.ultratv.tv.nativeapp.data.repo.HistoryRepository,
 ) : ViewModel() {
 
     private val providers = providerRepo.observeProviders()
@@ -147,6 +149,25 @@ class FavoritesViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Filmes parados no meio, por [FavoriteProgress.key]. */
+    val watchedMovies: StateFlow<Map<String, FavProgress>> = pids.flatMapLatest { ids ->
+        perProvider(ids) { id -> history.recentByKind(id, "MOVIE", HISTORY_READ) }
+            .map { l -> l.mapNotNull { h -> FavoriteProgress.movie(h)?.let { FavoriteProgress.key(h.providerId, h.remoteId) to it } }.toMap() }
+    }.flowOn(kotlinx.coroutines.Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Séries favoritas já começadas: o episódio parado no meio ou o seguinte. Só lê o que já está guardado no aparelho. */
+    val watchedSeries: StateFlow<Map<String, FavProgress>> = combine(series, pids.flatMapLatest { ids -> perProvider(ids) { id -> history.recentEpisodes(id, HISTORY_READ) } }) { s, h -> s to h }
+        .mapLatest { (favs, eps) ->
+            val last = com.ultratv.tv.nativeapp.ui.home.NextUp.latestPerSeries(eps).associateBy { FavoriteProgress.key(it.providerId, it.parentRemoteId.orEmpty()) }
+            val out = HashMap<String, FavProgress>()
+            for (s in favs) {
+                val key = FavoriteProgress.key(s.providerId, s.remoteId)
+                val h = last[key] ?: continue
+                FavoriteProgress.series(h, catalog.episodesNow(s.id))?.let { out[key] = it }
+            }
+            out as Map<String, FavProgress>
+        }.flowOn(kotlinx.coroutines.Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     fun setAllSources(on: Boolean) { viewModelScope.launch { profiles.setFavAll(on) } }
 
     /**
@@ -187,6 +208,11 @@ class FavoritesViewModel @Inject constructor(
     }
 }
 
+/** Linhas do histórico lidas para achar o andamento dos favoritos. */
+private const val HISTORY_READ = 500
+
+private fun prog(providerId: Long, remoteId: String, m: Map<String, FavProgress>): FavProgress? = m[FavoriteProgress.key(providerId, remoteId)]
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FavoritesScreen(
@@ -200,6 +226,8 @@ fun FavoritesScreen(
     val movies by vm.movies.collectAsState()
     val series by vm.series.collectAsState()
     val now by vm.nowPlaying.collectAsState()
+    val watchedMovies by vm.watchedMovies.collectAsState()
+    val watchedSeries by vm.watchedSeries.collectAsState()
     val allSources by vm.allSources.collectAsState()
     val canMix by vm.canMix.collectAsState()
     val srcNames by vm.sourceNames.collectAsState()
@@ -274,12 +302,12 @@ fun FavoritesScreen(
                 if (movies.isNotEmpty()) {
                     header(S.moviesTitle, movies.size)
                     val mk = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(movies) { "m${it.id}" }
-                    items(movies.size, key = { mk[it] }, span = { androidx.compose.foundation.lazy.grid.GridItemSpan(cc) }) { mi -> val m = movies[mi]; VodCard(m.title, m.poster, Modifier, badge = srcNames?.get(m.providerId), onClick = { onOpenMovie(m.id) }) }
+                    items(movies.size, key = { mk[it] }, span = { androidx.compose.foundation.lazy.grid.GridItemSpan(cc) }) { mi -> val m = movies[mi]; VodCard(m.title, m.poster, Modifier, badge = srcNames?.get(m.providerId), progress = prog(m.providerId, m.remoteId, watchedMovies)?.fraction, note = prog(m.providerId, m.remoteId, watchedMovies)?.let { FavoriteProgress.label(it, D) }, onClick = { onOpenMovie(m.id) }) }
                 }
                 if (series.isNotEmpty()) {
                     header(S.seriesTitle, series.size)
                     val sk = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(series) { "s${it.id}" }
-                    items(series.size, key = { sk[it] }, span = { androidx.compose.foundation.lazy.grid.GridItemSpan(cc) }) { si -> val x = series[si]; VodCard(x.title, x.poster, Modifier, badge = srcNames?.get(x.providerId), onClick = { onOpenSeries(x.id) }) }
+                    items(series.size, key = { sk[it] }, span = { androidx.compose.foundation.lazy.grid.GridItemSpan(cc) }) { si -> val x = series[si]; VodCard(x.title, x.poster, Modifier, badge = srcNames?.get(x.providerId), progress = prog(x.providerId, x.remoteId, watchedSeries)?.fraction, note = prog(x.providerId, x.remoteId, watchedSeries)?.let { FavoriteProgress.label(it, D) }, onClick = { onOpenSeries(x.id) }) }
                 }
             }
         } else if (tab == 1) {
@@ -290,8 +318,8 @@ fun FavoritesScreen(
             }
         } else {
             LazyVerticalGrid(GridCells.Fixed(if (touch) com.ultratv.tv.nativeapp.ui.mobile.gridColumns(usable, 110f) else 6), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 20.design), verticalArrangement = Arrangement.spacedBy(if (touch) 14.dp else 20.design), contentPadding = PaddingValues(vertical = 8.design)) {
-                if (tab == 2) items(movies.distinctBy { it.id }, key = { it.id }) { m -> VodCard(m.title, m.poster, Modifier, badge = srcNames?.get(m.providerId), onClick = { onOpenMovie(m.id) }) }
-                else items(series.distinctBy { it.id }, key = { it.id }) { s -> VodCard(s.title, s.poster, Modifier, badge = srcNames?.get(s.providerId), onClick = { onOpenSeries(s.id) }) }
+                if (tab == 2) items(movies.distinctBy { it.id }, key = { it.id }) { m -> VodCard(m.title, m.poster, Modifier, badge = srcNames?.get(m.providerId), progress = prog(m.providerId, m.remoteId, watchedMovies)?.fraction, note = prog(m.providerId, m.remoteId, watchedMovies)?.let { FavoriteProgress.label(it, D) }, onClick = { onOpenMovie(m.id) }) }
+                else items(series.distinctBy { it.id }, key = { it.id }) { s -> VodCard(s.title, s.poster, Modifier, badge = srcNames?.get(s.providerId), progress = prog(s.providerId, s.remoteId, watchedSeries)?.fraction, note = prog(s.providerId, s.remoteId, watchedSeries)?.let { FavoriteProgress.label(it, D) }, onClick = { onOpenSeries(s.id) }) }
             }
         }
         pinFor?.let { ch ->

@@ -3,6 +3,9 @@ package com.ultratv.tv.nativeapp.ui.home
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
 import com.ultratv.tv.nativeapp.i18n.tuttoTopChannels
+import com.ultratv.tv.nativeapp.i18n.genreName
+import com.ultratv.tv.nativeapp.i18n.tuttoGenresRow
+import com.ultratv.tv.nativeapp.i18n.tuttoNextShort
 import com.ultratv.tv.nativeapp.i18n.tuttoNowMovies
 import com.ultratv.tv.nativeapp.i18n.tuttoUntil
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
@@ -509,6 +512,7 @@ private fun HomeSection(
         HomeSectionId.BECAUSE_WATCHED -> Section(D.becauseWatched(rows.becauseTitle)) { PosterRow(rows.because, openPoster) }
         HomeSectionId.TMDB_SERIES -> Section(D.tuttoTrendingSeries) { PosterRow(rows.tmdbSeries, openPoster, D.seeAll) { openWeekList(); onShortcut(ShortcutId.SERIES) } }
         HomeSectionId.TMDB_MOVIES -> Section(D.tuttoTrendingMovies) { PosterRow(rows.tmdbMovies, openPoster, D.seeAll) { openWeekList(); onShortcut(ShortcutId.MOVIES) } }
+        HomeSectionId.GENRES -> Section(D.tuttoGenresRow) { GenresRow(rows.genres) { openGenre(it); onShortcut(ShortcutId.MOVIES) } }
         HomeSectionId.TOP_CHANNELS -> Section(D.tuttoTopChannels) { ChannelRow(rows.topChannels, playChannel) }
         HomeSectionId.NOW_MOVIES -> Section(D.tuttoNowMovies) { NowMoviesRow(rows.nowMovies, playChannel) }
         HomeSectionId.TOP_MOVIES -> Section(D.topRatedMovies) { PosterRow(rows.topMovies, openPoster) }
@@ -556,6 +560,28 @@ private fun PosterRow(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Un
 
 /** A lista inteira abre em Filmes ou Séries. */
 private fun openWeekList() { com.ultratv.tv.nativeapp.ui.catalog.CatalogSourceChoice.pendingCategory.value = com.ultratv.tv.nativeapp.data.tmdb.TitleList.WEEK.id }
+
+/** Filmes abre já neste gênero, na lista ativa. */
+internal fun openGenre(code: String) {
+    com.ultratv.tv.nativeapp.ui.catalog.CatalogSourceChoice.id.value = null
+    com.ultratv.tv.nativeapp.ui.catalog.CatalogSourceChoice.pendingGenre.value = code
+}
+
+/** Um botão por gênero, com quantos filmes a lista tem. */
+@Composable
+internal fun GenresRow(genres: List<GenreTileUi>, onOpen: (String) -> Unit) {
+    val D = LocalDs.current
+    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(16.design), contentPadding = PaddingValues(start = RowBleed, end = 96.design)) {
+        items(genres, key = { it.code }, contentType = { "genre" }) { g ->
+            FocusSurface(onClick = { onOpen(g.code) }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(260.design).height(104.designT)) { f ->
+                Column(Modifier.fillMaxSize().padding(horizontal = 24.design), verticalArrangement = Arrangement.spacedBy(2.design, Alignment.CenterVertically)) {
+                    Text(D.genreName(g.code), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(formatCount(g.count, D.locale), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
+                }
+            }
+        }
+    }
+}
 
 /** Filmes no ar : a capa traz o nome do canal, e abri-la já liga nele. */
 @Composable
@@ -927,14 +953,14 @@ internal fun ResumeCard(c: ResumeCardUi, modifier: Modifier = Modifier.width(340
 
 private val CHANNEL_CARD_HEIGHT get() = 144.designT
 
-/** Cartão de canal: logo, nome, o que passa agora e o andamento. OK abre o canal (contexto ao vivo posto pelo ViewModel). */
+/** Cartão de canal: logo, nome, o que passa agora, o andamento e o programa seguinte. OK abre o canal (contexto ao vivo posto pelo ViewModel). */
 @Composable
 private fun ChannelCard(card: ChannelCardUi, onClick: () -> Unit) {
     val c = card.channel
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(360.design).height(CHANNEL_CARD_HEIGHT)) { f ->
-        Column(Modifier.fillMaxSize().padding(horizontal = 20.design, vertical = 20.design), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 20.design, vertical = if (card.nextTitle != null) 14.design else 20.design), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                LogoBox(c.logo, c.title, Modifier.size(68.design), radius = Radius.ROW, pad = 6, bg = if (f) Ux.TileOnFocus else Ux.Tile, decodeSize = DpSize(68.design, 68.design))
+                LogoBox(c.logo, c.title, Modifier.size(if (card.nextTitle != null) 60.design else 68.design), radius = Radius.ROW, pad = 6, bg = if (f) Ux.TileOnFocus else Ux.Tile, decodeSize = DpSize(68.design, 68.design))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
                     // Sem número: o da lista costuma repetir entre categorias.
                     Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -942,6 +968,10 @@ private fun ChannelCard(card: ChannelCardUi, onClick: () -> Unit) {
                 }
             }
             if (card.progress != null) ProgressLine(card.progress, Modifier.fillMaxWidth().clip(RoundedCornerShape(3.design)), heightPx = 6, track = if (f) Ux.TextOnLight.copy(alpha = 0.16f) else Ux.Tile)
+            if (card.nextTitle != null && card.nextAt != null) Text(
+                LocalDs.current.tuttoNextShort(card.nextAt, card.nextTitle), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx,
+                lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

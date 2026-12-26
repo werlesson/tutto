@@ -87,7 +87,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -142,6 +144,7 @@ class SearchViewModel @Inject constructor(
     private val indexHealth: com.ultratv.tv.nativeapp.data.repo.SearchIndexHealth,
     private val profiles: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
     private val peopleSearch: com.ultratv.tv.nativeapp.data.repo.PeopleSearch,
+    private val epgDao: com.ultratv.tv.nativeapp.data.db.EpgDao,
 ) : ViewModel() {
     /** Sources interrogées : la source active, ou (mode « Toutes les sources ») les sources visibles du profil courant. */
     private suspend fun searchedProviders(): List<com.ultratv.tv.nativeapp.data.db.ProviderEntity> {
@@ -210,6 +213,23 @@ class SearchViewModel @Inject constructor(
         _hits.value = h
         _view.value = withContext(Dispatchers.Default) { build(h, _sort.value) }
     }
+
+    /** O que passa agora em cada canal achado (id do canal → programa); refeito a cada minuto enquanto a tela está aberta. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val onNow: StateFlow<Map<Long, String>> = _view.map { v -> v.channels.map { it.id } }.distinctUntilChanged()
+        .flatMapLatest { ids ->
+            if (ids.isEmpty()) kotlinx.coroutines.flow.flowOf(emptyMap()) else kotlinx.coroutines.flow.flow {
+                while (true) {
+                    val now = System.currentTimeMillis()
+                    // Sem a sinopse, em grupos: a busca pode trazer centenas de canais.
+                    val rows = try { ids.chunked(400).flatMap { epgDao.sportRange(it, now, now) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+                    emit(com.ultratv.tv.nativeapp.ui.home.onAirOf(rows, now).mapNotNull { (id, a) -> a.now?.title?.takeIf { it.isNotBlank() }?.let { id to it } }.toMap())
+                    delay(60_000)
+                }
+            }
+        }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val recent: StateFlow<List<String>> = history.recent
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -388,7 +408,8 @@ fun SearchScreen(
     val keys by vm.favoriteKeys.collectAsState()
     val fav = remember(keys, D) { SearchFav(keys) { p, k, id, t -> vm.toggleFavorite(p, k, id, t, D.favAdded, D.favRemoved) } }
     val sourceNames by vm.sourceNames.collectAsState()
-    androidx.compose.runtime.CompositionLocalProvider(LocalSearchFav provides fav, LocalSearchSources provides sourceNames) {
+    val onNow by vm.onNow.collectAsState()
+    androidx.compose.runtime.CompositionLocalProvider(LocalSearchFav provides fav, LocalSearchSources provides sourceNames, LocalSearchNow provides onNow) {
         SearchScreenContent(onOpenChannel, onOpenMovie, onOpenSeries, onOpenPerson, vm)
     }
 }
@@ -961,14 +982,18 @@ private fun FuzzyPane(q: String, view: SearchView, vm: SearchViewModel, openMovi
 }
 
 @Composable
-private fun ChannelCard(c: ChannelEntity, modifier: Modifier, onClick: () -> Unit) {
+internal fun ChannelCard(c: ChannelEntity, modifier: Modifier, onClick: () -> Unit) {
     val fav = LocalSearchFav.current
     val isFav = fav?.has(c.providerId, "LIVE", c.remoteId) == true
     val badge = LocalSearchSources.current?.get(c.providerId)
+    val now = LocalSearchNow.current[c.id]
     FocusSurface(onClick = onClick, onLongClick = fav?.let { f -> { f.toggle(c.providerId, "LIVE", c.remoteId, c.title) } }, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.height(96.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.design)) {
             LogoBox(c.logo, c.title, Modifier.width(64.design).height(44.design), radius = Radius.TILE, pad = 4, bg = if (f) Ux.Surface else Ux.Surface2)
-            Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
+                Text(c.title, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = if (now != null) 1 else 2, overflow = TextOverflow.Ellipsis)
+                if (now != null) Text(now, color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             if (badge != null) SourcePill(badge, f)
             if (isFav) DIcon(Icons.Heart, 26.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true)
         }
@@ -1140,7 +1165,11 @@ private fun TouchChannelHit(c: ChannelEntity, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(14.dp), bg = Ux.SurfaceDeep, modifier = Modifier.fillMaxWidth().height(60.dp)) { _ ->
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LogoBox(c.logo, c.title, Modifier.width(48.dp).height(32.dp), radius = Radius.TILE, pad = 4)
-            Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            val now = LocalSearchNow.current[c.id]
+            Column(Modifier.weight(1f)) {
+                Text(c.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = if (now != null) 1 else 2, overflow = TextOverflow.Ellipsis)
+                if (now != null) Text(now, color = Ux.Text3, fontFamily = Manrope, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             LocalSearchSources.current?.get(c.providerId)?.let { SourcePill(it, false) }
         }
     }
@@ -1188,4 +1217,6 @@ internal class SearchFav(val keys: Set<String>, val toggle: (pid: Long, kind: St
 }
 internal val LocalSearchFav = androidx.compose.runtime.compositionLocalOf<SearchFav?> { null }
 /** Pastilles « source » des résultats (identifiant de source → nom court) ; null = une seule source, aucune pastille. */
+/** Programa no ar de cada canal achado (id do canal → título). */
+internal val LocalSearchNow = androidx.compose.runtime.compositionLocalOf<Map<Long, String>> { emptyMap() }
 internal val LocalSearchSources = androidx.compose.runtime.compositionLocalOf<Map<Long, String>?> { null }

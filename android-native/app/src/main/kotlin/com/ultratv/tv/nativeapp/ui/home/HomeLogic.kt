@@ -43,6 +43,8 @@ enum class HomeSectionId(val contentType: String) {
     /** Os mais vistos da semana no TMDB que existem na lista. */
     TMDB_SERIES("posters"),
     TMDB_MOVIES("posters"),
+    /** Atalhos para Filmes já no gênero escolhido. */
+    GENRES("genres"),
     TOP_MOVIES("posters"),
     TOP_SERIES("posters"),
     TRAKT_WATCHLIST("posters"),
@@ -72,7 +74,7 @@ val MOBILE_SECTIONS: Set<HomeSectionId> = setOf(
     HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR, HomeSectionId.CHANNELS,
     HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3,
     HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5,
-    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
+    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.GENRES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
     HomeSectionId.SHORTCUTS,
 )
 
@@ -150,7 +152,39 @@ fun List<PosterCardUi>.withUniqueKeys(): List<PosterCardUi> {
 
 /** Carte chaîne : programme en cours déjà résolu (titre, horaire et part écoulée, rafraîchis toutes les minutes). */
 @Immutable
-data class ChannelCardUi(val channel: ChannelEntity, val nowTitle: String?, val timeRange: String? = null, val progress: Float? = null)
+data class ChannelCardUi(val channel: ChannelEntity, val nowTitle: String?, val timeRange: String? = null, val progress: Float? = null,
+    /** Programa seguinte e a hora em que começa (« 22:30 »); os dois juntos ou nenhum. */
+    val nextTitle: String? = null, val nextAt: String? = null,
+)
+
+/** O que passa agora num canal e o que vem depois. */
+@Immutable
+data class OnAir(val now: com.ultratv.tv.nativeapp.data.db.EpgEntity? = null, val next: com.ultratv.tv.nativeapp.data.db.EpgEntity? = null)
+
+/** Até quando o guia é lido para achar o programa seguinte (cobre um filme longo ou um jogo com prorrogação). */
+const val NEXT_WINDOW_MS = 4 * 3_600_000L
+
+/**
+ * De cada canal, o programa no ar em [now] e o primeiro que começa depois dele. Guias repetem ou sobrepõem horários: um programa que
+ * começa antes de o atual acabar não é o seguinte.
+ */
+fun onAirOf(rows: List<com.ultratv.tv.nativeapp.data.db.EpgEntity>, now: Long): Map<Long, OnAir> =
+    rows.groupBy { it.channelId }.mapValues { (_, l) ->
+        val on = l.filter { it.startMs <= now && it.endMs > now }.maxByOrNull { it.startMs }
+        OnAir(on, l.filter { it.startMs > now && it.startMs >= (on?.endMs ?: now) && it.title.isNotBlank() }.minByOrNull { it.startMs })
+    }
+
+/** Gênero com atalho no Início: [code] = [com.ultratv.tv.nativeapp.data.repo.Genre]; [count] = filmes da lista. */
+@Immutable
+data class GenreTileUi(val code: String, val count: Int)
+
+private const val MIN_GENRE_TITLES = 10
+const val GENRES_SHOWN = 10
+
+/** Os gêneros com mais filmes; « Outros » e os quase vazios ficam de fora. */
+fun genreTiles(counts: List<com.ultratv.tv.nativeapp.data.db.CategoryCount>): List<GenreTileUi> =
+    counts.mapNotNull { c -> c.categoryId?.takeIf { it != com.ultratv.tv.nativeapp.data.repo.GenreGrouping.OTHER_CODE && c.n >= MIN_GENRE_TITLES }?.let { GenreTileUi(it, c.n) } }
+        .sortedWith(compareByDescending<GenreTileUi> { it.count }.thenBy { it.code }).take(GENRES_SHOWN)
 
 /** Último canal visto; [loaded] falso = ainda lendo o histórico (o Início guarda o lugar, sem mostrar outra coisa). */
 @Immutable
@@ -222,6 +256,7 @@ data class HomeRows(
     val nowMovies: List<NowMovieUi> = emptyList(),
     val tmdbSeries: List<PosterCardUi> = emptyList(),
     val tmdbMovies: List<PosterCardUi> = emptyList(),
+    val genres: List<GenreTileUi> = emptyList(),
     val topMovies: List<PosterCardUi> = emptyList(),
     val topSeries: List<PosterCardUi> = emptyList(),
     val channels: List<ChannelCardUi> = emptyList(),
@@ -262,6 +297,7 @@ private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.because.size >= MIN_LOCAL_ROW) add(HomeSectionId.BECAUSE_WATCHED)
     if (rows.tmdbSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_SERIES)
     if (rows.tmdbMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_MOVIES)
+    if (rows.genres.size >= MIN_LOCAL_ROW) add(HomeSectionId.GENRES)
     if (rows.topMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_MOVIES)
     if (rows.topSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_SERIES)
     if (rows.watchlist.isNotEmpty()) add(HomeSectionId.TRAKT_WATCHLIST)

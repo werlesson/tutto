@@ -189,4 +189,7 @@
     <string name="tutto_code_hint">Libera a busca de legendas.</string>
     <string name="tutto_code_needed">A busca de legendas pede o código da casa. Se você já digitou, confira e tente de novo.</string>
     <string name="tutto_code_type">Digitar o código</string>
+    <string name="tutto_next_short">Próx. %1$s · %2$s</string>
+    <string name="tutto_next_tag">Próximo: %1$s</string>
+    <string name="tutto_genres_row">Filmes por gênero</string>
 </resources>

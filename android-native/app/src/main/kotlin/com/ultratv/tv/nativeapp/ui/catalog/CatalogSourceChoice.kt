@@ -16,6 +16,9 @@ object CatalogSourceChoice {
     /** Bibliothèque (catégorie) à ouvrir à la prochaine arrivée sur Films / Séries (« Tout voir » d'une rangée de bibliothèque) ; consommée une fois. */
     val pendingCategory = MutableStateFlow<String?>(null)
 
+    /** Gênero a abrir na próxima chegada a Filmes (atalho do Início); usado uma vez. */
+    val pendingGenre = MutableStateFlow<String?>(null)
+
     /** Source à afficher : le choix s'il existe encore, sinon la source active, sinon la première. [providers] = (id, active). */
     fun resolve(providers: List<Pair<Long, Boolean>>, choice: Long?): Long? =
         providers.firstOrNull { it.first == choice }?.first ?: (providers.firstOrNull { it.second } ?: providers.firstOrNull())?.first

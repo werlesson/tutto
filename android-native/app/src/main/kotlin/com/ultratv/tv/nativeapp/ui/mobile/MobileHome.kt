@@ -3,6 +3,8 @@ package com.ultratv.tv.nativeapp.ui.mobile
 import com.ultratv.tv.nativeapp.i18n.tuttoNextUp
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingMovies
 import com.ultratv.tv.nativeapp.i18n.tuttoTopChannels
+import com.ultratv.tv.nativeapp.i18n.genreName
+import com.ultratv.tv.nativeapp.i18n.tuttoGenresRow
 import com.ultratv.tv.nativeapp.i18n.tuttoNowMovies
 import com.ultratv.tv.nativeapp.i18n.tuttoUntil
 import com.ultratv.tv.nativeapp.i18n.tuttoTrendingSeries
@@ -218,6 +220,18 @@ fun MobileHomeScreen(
                     HomeSectionId.BECAUSE_WATCHED -> TraktPosterRow(D.becauseWatched(rows.becauseTitle), rows.because, wide, openPoster, rowMenu(id))
                     HomeSectionId.TMDB_SERIES -> TraktPosterRow(D.tuttoTrendingSeries, rows.tmdbSeries, wide, openPoster, rowMenu(id))
                     HomeSectionId.TMDB_MOVIES -> TraktPosterRow(D.tuttoTrendingMovies, rows.tmdbMovies, wide, openPoster, rowMenu(id))
+                    HomeSectionId.GENRES -> Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                        SectionHeader(D.tuttoGenresRow, null, {}, onTitleLongPress = rowMenu(id))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                            items(rows.genres, key = { it.code }, contentType = { "genre" }) { g ->
+                                FocusSurface(onClick = { com.ultratv.tv.nativeapp.ui.home.openGenre(g.code); onShortcut(ShortcutId.MOVIES) }, shape = RoundedCornerShape(14.dp), bg = Ux.SurfaceDeep, modifier = Modifier.height(48.dp)) { _ ->
+                                    Box(Modifier.height(48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                                        Text(D.genreName(g.code), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     HomeSectionId.TOP_MOVIES -> TraktPosterRow(D.topRatedMovies, rows.topMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_MOVIES -> TraktPosterRow(D.latestMovies, rows.latestMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_SERIES -> TraktPosterRow(D.latestSeries, rows.latestSeries, wide, openPoster, rowMenu(id))
