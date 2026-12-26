@@ -277,6 +277,17 @@ fun FocusSurface(
     ) { content(focused) }
 }
 
+/** Coração antes do nome de uma categoria favorita; sem ela, só o [label]. */
+@Composable
+fun FavLabel(fav: Boolean, size: Dp, color: Color, modifier: Modifier = Modifier, label: @Composable () -> Unit) {
+    if (!fav) { androidx.compose.foundation.layout.Box(modifier) { label() }; return }
+    androidx.compose.foundation.layout.Row(modifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        DIcon(Icons.Heart, size, color, fill = true)
+        androidx.compose.foundation.layout.Spacer(Modifier.size(size / 3))
+        label()
+    }
+}
+
 /** Icône dessinée depuis un chemin SVG 24×24 (trait arrondi, comme dans la maquette). */
 @Composable
 fun DIcon(d: String, size: Dp, color: Color, strokeWidth: Float = 2f, fill: Boolean = false, modifier: Modifier = Modifier) {

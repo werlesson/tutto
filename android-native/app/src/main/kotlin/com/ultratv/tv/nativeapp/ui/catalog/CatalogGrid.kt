@@ -132,7 +132,7 @@ data class PosterItem(val id: Long, val title: String, val poster: String?, val 
     val tags: List<com.ultratv.tv.nativeapp.data.repo.PosterTag> = emptyList())
 
 /** Catégorie affichée : [count] titres ; [isGenre] = genre automatique (le nom est alors localisé à l'affichage, [remoteId] est le code du genre). */
-data class CategoryChip(val remoteId: String, val name: String, val count: Int = 0, val isGenre: Boolean = false)
+data class CategoryChip(val remoteId: String, val name: String, val count: Int = 0, val isGenre: Boolean = false, val fav: Boolean = false)
 
 /** Catégorie réellement affichée : [cat] null = « Tous » (rangées) ; [source] = d'où viennent les catégories chargées. */
 private data class Target(val cat: String?, val source: CategorySource)
@@ -271,11 +271,11 @@ class CatalogGridViewModel @Inject constructor(
                 val counts: Flow<List<CategoryCount>> = if (k == CatalogKind.MOVIES) movieDao.observeCategoryCounts(p).atMostEvery(1_000).snapshotWhile(syncing) else seriesDao.observeCategoryCounts(p).atMostEvery(1_000).snapshotWhile(syncing)
                 combine(catalog.categories(p, kindName), counts, favCats.keys) { cats: List<CategoryEntity>, cnt, fk ->
                     val byId = cnt.filter { it.n > 0 && it.categoryId != null }.associate { it.categoryId!! to it.n }
-                    // Catégories favorites (issue #249) en tête, avec une étoile ; les autres gardent l'ordre personnalisé.
+                    // Catégories favorites (issue #249) en tête, avec un cœur ; les autres gardent l'ordre personnalisé.
                     val favs = com.ultratv.tv.nativeapp.data.prefs.FavoriteCategoriesStore.idsOf(fk, p, kindName)
                     src to com.ultratv.tv.nativeapp.data.prefs.FavoriteCategoriesStore.favoritesFirst(
                         cats.filter { it.remoteId in byId && hiddenStore.keyFor(kindName, p, it.remoteId) !in hidden }
-                            .map { CategoryChip(it.remoteId, (if (it.remoteId in favs) "★ " else "") + prettyCategoryName(it.name), byId.getValue(it.remoteId)) },
+                            .map { CategoryChip(it.remoteId, prettyCategoryName(it.name), byId.getValue(it.remoteId), fav = it.remoteId in favs) },
                         favs,
                     ) { it.remoteId }
                 }
@@ -466,7 +466,7 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         LazyRow(Modifier.rowBleedStart(RowBleed), horizontalArrangement = Arrangement.spacedBy(if (touch) 8.dp else 14.design), contentPadding = PaddingValues(start = RowBleed)) {
             item(key = "all") { Chip(D.allChip, selected == null) { vm.select(null) } }
             val chipKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
-            items(chips.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = chips[i]; Chip(categoryLabel(c), selected == c.remoteId) { vm.select(c.remoteId) } }
+            items(chips.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = chips[i]; Chip(categoryLabel(c), selected == c.remoteId, fav = c.fav) { vm.select(c.remoteId) } }
         }
         // Tri et filtres : Tri · Note minimale · Période. Un filtre actif sur « Tous » affiche la grille filtrée.
         Row(horizontalArrangement = Arrangement.spacedBy(12.design), verticalAlignment = Alignment.CenterVertically) { ListPill(list, listNames) { vm.select(it?.id) }; FilterPills(filter) { vm.setFilter(it) } }
@@ -549,7 +549,7 @@ private fun CatalogHeroHost(
     val hero = remember(base, art) { base?.copy(art = art, synopsis = art?.synopsis) }
     val tabs = buildList {
         add(CatalogTabUi(null, D.allChip))
-        chips.forEach { add(CatalogTabUi(it.remoteId, if (it.isGenre) D.genreName(it.remoteId) else it.name)) }
+        chips.forEach { add(CatalogTabUi(it.remoteId, if (it.isGenre) D.genreName(it.remoteId) else it.name, it.fav)) }
     }
     val listNames = remember(kind, D.lang) { TitleList.forKind(kind.tmdb).map { it to D.listName(it, kind == CatalogKind.MOVIES) } }
     val openSearch = rememberScopedSearch(kind)
@@ -604,7 +604,7 @@ private fun TouchFilterRow(vm: CatalogGridViewModel, chips: List<CategoryChip>, 
         item(key = "period") { Chip("${D.periodName(filter.period)} ▾", filter.period != CatalogFilter.Period.entries.first()) { open = "period" } }
         item(key = "all") { Chip(D.allChip, selected == null) { vm.select(null) } }
         val chipKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
-        items(chips.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = chips[i]; Chip(categoryLabel(c), selected == c.remoteId) { vm.select(c.remoteId) } }
+        items(chips.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = chips[i]; Chip(categoryLabel(c), selected == c.remoteId, fav = c.fav) { vm.select(c.remoteId) } }
     }
     when (open) {
         "sort" -> com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.catalogSortName(filter.sort), CatalogFilter.Sort.entries.map { it to D.catalogSortName(it) }, filter.sort,
@@ -797,7 +797,7 @@ internal fun CategoryStrip(
             val c = chips[ci]
             val isSel = c.remoteId == selected
             CategoryPill(
-                label = categoryLabel(c), count = c.count, selected = isSel,
+                label = categoryLabel(c), count = c.count, selected = isSel, fav = c.fav,
                 modifier = (if (isSel) Modifier.focusRequester(selReq) else Modifier)
                     .onPreviewKeyEvent { e ->
                         if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.DirectionDown) onDown(c) else false
@@ -811,7 +811,7 @@ internal fun CategoryStrip(
 
 /** Puce de la bande : nom puis nombre de titres ; la catégorie choisie est surlignée (le focus ajoute la couleur de focus). */
 @Composable
-private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun CategoryPill(label: String, count: Int, selected: Boolean, fav: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
         onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.pickBg(selected),
         focusedScale = 1f, ringWidth = 4.design,
@@ -819,6 +819,7 @@ private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier:
         modifier = modifier.height(56.design).widthIn(max = 560.design),
     ) { f ->
         Row(Modifier.height(56.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
+            if (fav) com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 22.design, Ux.pickInk(f, selected, Ux.Text), fill = true)
             Text(label, color = Ux.pickInk(f, selected, Ux.Text), fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
@@ -922,12 +923,12 @@ internal fun SearchChip(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, fav: Boolean = false, onClick: () -> Unit) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     // TV (maquette v2) : onglet 48 px, rond ; sélectionné = couleur de focus de la palette, les autres sur la carte.
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(if (touch) 20.dp else Radius.CARD.design), bg = Ux.pickBg(selected), focusedScale = if (touch) 1.06f else 1f, ringWidth = if (touch) 6.design else 4.design, modifier = modifier.height(if (touch) 40.dp else 48.design)) { f ->
         androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = if (touch) 16.dp else 22.design).height(if (touch) 40.dp else 48.design), contentAlignment = Alignment.Center) {
-            Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            com.ultratv.tv.nativeapp.ui.design.FavLabel(fav, if (touch) 14.dp else 22.design, Ux.pickInk(f, selected)) { Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = if (touch) 13.sp else Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

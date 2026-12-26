@@ -1265,15 +1265,21 @@ private fun AdvancedPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, a
     }
 }
 
+/** Fusos do Brasil, com o nome pelo qual são conhecidos; São Paulo é a hora de Brasília. */
+private val BRAZIL_ZONES = linkedMapOf(
+    "America/Sao_Paulo" to "Brasília", "America/Fortaleza" to "Fortaleza", "America/Manaus" to "Manaus", "America/Cuiaba" to "Cuiabá",
+    "America/Rio_Branco" to "Rio Branco", "America/Noronha" to "Fernando de Noronha",
+)
+
 /** Fuseaux proposés : « appareil » par défaut ; GMT pour une box mal réglée (ex. GMT+1 au lieu de GMT). */
-private val TIME_ZONES = listOf("", "GMT", "Africa/Casablanca", "Europe/London", "Europe/Paris", "Africa/Algiers", "Africa/Tunis", "Africa/Dakar", "Asia/Riyadh", "America/New_York")
+private val TIME_ZONES = listOf("") + BRAZIL_ZONES.keys + listOf("GMT", "Africa/Casablanca", "Europe/London", "Europe/Paris", "Africa/Algiers", "Africa/Tunis", "Africa/Dakar", "Asia/Riyadh", "America/New_York")
 
 /** Libellé avec le décalage ACTUEL (heure d'été comprise) : « Europe/Paris (GMT+2) ». */
 internal fun timeZoneLabel(D: DesignStrings, id: String): String {
     val tz = com.ultratv.tv.nativeapp.ui.common.EpgClock.effectiveZone(if (id.isBlank()) java.util.TimeZone.getDefault() else java.util.TimeZone.getTimeZone(id))
     val off = tz.getOffset(System.currentTimeMillis()) / 60_000
     val gmt = if (off == 0) "GMT" else "GMT" + (if (off > 0) "+" else "−") + (kotlin.math.abs(off) / 60) + (if (off % 60 != 0) ":%02d".format(java.util.Locale.ROOT, kotlin.math.abs(off) % 60) else "")
-    val name = when (id) { "" -> D.tzSystem; "GMT" -> return "GMT"; else -> id.substringAfter('/').replace('_', ' ') }
+    val name = when (id) { "" -> D.tzSystem; "GMT" -> return "GMT"; else -> BRAZIL_ZONES[id] ?: id.substringAfter('/').replace('_', ' ') }
     return "$name ($gmt)"
 }
 

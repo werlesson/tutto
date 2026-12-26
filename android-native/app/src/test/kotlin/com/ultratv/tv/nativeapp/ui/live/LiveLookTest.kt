@@ -93,7 +93,7 @@ class LiveLookTest {
                     Row(Modifier.fillMaxWidth().weight(1f)) {
                         Column(Modifier.width(340.design).padding(start = 48.design, end = 24.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
                             listOf("Favoritos" to 12, "Esportes" to 48, "Abertos" to 120, "Notícias" to 31, "Filmes" to 64, "Infantil" to 22).forEach { (n, c) ->
-                                CategoryRow(n, c, selected = n == "Esportes", locked = false, onFocus = {}, onClick = {})
+                                CategoryRow(n, c, selected = n == "Esportes", locked = false, onFocus = {}, onClick = {}, fav = n == "Esportes" || n == "Filmes")
                             }
                         }
                         Column(Modifier.width(700.design).padding(horizontal = 32.design).endGoesTo(switchFocus), verticalArrangement = Arrangement.spacedBy(12.design)) {

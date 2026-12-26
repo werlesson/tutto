@@ -265,7 +265,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                 items(cats.size, key = { catKeys[it] }, contentType = { "cat" }) { ci ->
                     val c = cats[ci]
                     CategoryRow(
-                        label = (if (c.fav) "★ " else "") + when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) },
+                        fav = c.fav, label = when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) },
                         count = c.count, selected = c.id == selected, locked = c.locked,
                         modifier = if (c.id == selected) Modifier.focusRequester(selectedCatFocus) else Modifier,
                         onFocus = { if (userMoved) vm.selectCategory(c.id) },
@@ -399,7 +399,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
 private fun Float.dp1() = androidx.compose.ui.unit.Dp(this)
 
 @Composable
-internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: Boolean, onFocus: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: Boolean, onFocus: () -> Unit, onClick: () -> Unit, modifier: Modifier = Modifier, fav: Boolean = false) {
     FocusSurface(
         onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design),
         // Escolhida: verde-escuro, como em todo o app; o fundo claro é só do foco.
@@ -410,6 +410,7 @@ internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: B
     ) { f ->
         Row(Modifier.fillMaxWidth().heightIn(min = 64.designT).height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).padding(horizontal = 16.design, vertical = 8.design), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                if (fav) { com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 24.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true); Spacer(Modifier.width(10.design)) }
                 Text(
                     (if (locked) "🔒 " else "") + label,
                     color = if (f) Ux.TextOnLight else if (selected) Ux.AccentInk else Ux.Text2,
@@ -871,13 +872,13 @@ private fun MobileLiveLayout(
                     com.ultratv.tv.nativeapp.ui.mobile.SearchAction()
                 }
             }
-            val chipLabel = { c: DirectCategory -> (if (c.fav) "★ " else "") + (if (c.locked) "🔒 " else "") + when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) } }
+            val chipLabel = { c: DirectCategory -> (if (c.locked) "🔒 " else "") + when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) } }
             if (twoPane) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.heightIn(max = 120.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                cats.forEach { c -> CatChip(chipLabel(c), c.id == selected) { onSelect(c.id) } }
+                cats.forEach { c -> CatChip(chipLabel(c), c.id == selected, c.fav) { onSelect(c.id) } }
             } else androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Même règle commune que sur TV : une catégorie répétée par le fournisseur ne fait jamais planter.
                 val chipKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(cats) { it.id }
-                items(cats.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = cats[i]; CatChip(chipLabel(c), c.id == selected) { onSelect(c.id) } }
+                items(cats.size, key = { chipKeys[it] }, contentType = { "chip" }) { i -> val c = cats[i]; CatChip(chipLabel(c), c.id == selected, c.fav) { onSelect(c.id) } }
             }
             com.ultratv.tv.nativeapp.ui.mobile.TouchRefresh(Modifier.weight(1f).fillMaxWidth()) {
                 ChannelList(channels, locked, favs, nowNext, selected, vm, clock, onFocusChannel = {}, onPlay = onTapChannel, onActions = onActions,
@@ -892,10 +893,10 @@ private fun MobileLiveLayout(
 }
 
 @Composable
-private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun CatChip(label: String, selected: Boolean, fav: Boolean, onClick: () -> Unit) {
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.dp), bg = Ux.pickBg(selected), modifier = Modifier.height(40.dp).semantics { this.selected = selected; role = androidx.compose.ui.semantics.Role.Tab }) { f ->
         Box(Modifier.padding(horizontal = 14.dp).height(40.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            com.ultratv.tv.nativeapp.ui.design.FavLabel(fav, 14.dp, Ux.pickInk(f, selected)) { Text(label, color = Ux.pickInk(f, selected), fontFamily = Manrope, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

@@ -343,7 +343,7 @@ fun CategoriesScreen(onBack: () -> Unit = {}, vm: CategoriesViewModel = hiltView
                 Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catChannels, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
             }
             Spacer(Modifier.width(12.design))
-            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text("★", color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
+            Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 24.design, Ux.Text3) }
             Spacer(Modifier.width(12.design))
             Box(Modifier.width(110.design), contentAlignment = Alignment.Center) { Text(D.catLockCol, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1) }
         }
@@ -477,13 +477,13 @@ private fun CategoryLine(
                 DIcon("M4 6h16M4 12h16M4 18h10", 28.design, if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.4f)
             }
         }
-        // Étoile : catégorie favorite (remonte en tête de la liste, sur tous les appareils).
+        // Coração: categoria favorita (remonte en tête de la liste, sur tous les appareils).
         if (onFav != null) FocusSurface(
             onClick = onFav, shape = RoundedCornerShape(Radius.ROW.design), bg = if (r.fav) Ux.Accent.copy(alpha = 0.22f) else Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1.0f,
             modifier = Modifier.width(110.design).fillMaxHeight().testTag("cat-fav-${r.remoteId}").semantics { contentDescription = if (r.fav) D.catUnfav else D.catFav },
         ) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(if (r.fav) "★" else "☆", color = if (f) Ux.TextOnLight else if (r.fav) Ux.AccentInk else Ux.Text3, fontSize = Txt.BODY.spx, maxLines = 1)
+                DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 28.design, if (f) Ux.TextOnLight else if (r.fav) Ux.AccentInk else Ux.Text3, fill = r.fav)
             }
         }
         // Cadenas : catégorie entière verrouillée par le code parental (fermé et sur fond d'accent quand elle l'est).
@@ -653,7 +653,7 @@ private fun TouchCategories(
                             DIcon("M4 6h16M4 12h16M4 18h10", 20.dpT, Ux.Text3, strokeWidth = 2.2f)
                         }
                         Box(Modifier.size44().clip(RoundedCornerShape(22.dpT)).clickableT { if (moving == null) vm.setFavorite(r, !r.fav) }.testTag("cat-fav-${r.remoteId}").semantics { contentDescription = if (r.fav) D.catUnfav else D.catFav }, contentAlignment = Alignment.Center) {
-                            Text(if (r.fav) "★" else "☆", color = if (r.fav) Ux.AccentInk else Ux.Text3, fontSize = 20.sp, maxLines = 1)
+                            DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 20.dpT, if (r.fav) Ux.AccentInk else Ux.Text3, fill = r.fav)
                         }
                         Box(Modifier.size44().clip(RoundedCornerShape(22.dpT)).clickableT { if (moving == null) onLock(r) }.testTag("cat-lock-${r.remoteId}").semantics { contentDescription = if (r.locked) D.catUnlock else D.catLock }, contentAlignment = Alignment.Center) {
                             DIcon(if (r.locked) LOCK_CLOSED else LOCK_OPEN, 20.dpT, if (r.locked) Ux.AccentInk else Ux.Text3, strokeWidth = 2.2f)

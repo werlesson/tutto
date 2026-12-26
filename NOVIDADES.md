@@ -1,3 +1,8 @@
+## 1.5.2
+### Correções
+- Categoria favorita agora leva o coração, como o resto dos Favoritos, no lugar da estrela
+- Fuso horário: as horas do Brasil entraram na lista (Brasília, Fortaleza, Manaus, Cuiabá, Rio Branco e Fernando de Noronha)
+
 ## 1.5.1
 ### Novidades
 - Configurações mais simples: 8 seções que cabem na tela, no lugar de 11. A primeira, Principais, reúne o que mais se usa: Está travando?, Falta canal ou filme?, Tamanho da letra, Meu time, Trocar de TV

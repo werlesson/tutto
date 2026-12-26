@@ -92,7 +92,7 @@ fun heroOf(p: PosterItem): CatalogHero = CatalogHero(
 
 /** Onglet : [key] null = « Tous ». */
 @Immutable
-data class CatalogTabUi(val key: String?, val label: String)
+data class CatalogTabUi(val key: String?, val label: String, val fav: Boolean = false)
 
 @Composable
 internal fun CatalogRowsTv(
@@ -146,7 +146,7 @@ internal fun CatalogRowsTv(
         item(key = "tabs", contentType = "tabs") {
             KeepRowScroll(rowSpec) { LazyRow(leaveRows, horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = 72.design, end = 96.design)) {
                 if (onSearch != null) item(key = "__search", contentType = "search") { SearchChip(onSearch) }
-                uniqueItems(tabs, key = { it.key ?: "__all" }, contentType = { "tab" }) { t -> Chip(t.label, selectedKey == t.key) { onTab(t.key) } }
+                uniqueItems(tabs, key = { it.key ?: "__all" }, contentType = { "tab" }) { t -> Chip(t.label, selectedKey == t.key, fav = t.fav) { onTab(t.key) } }
             } }
         }
         item(key = "filters", contentType = "filters") { KeepRowScroll(rowSpec) { Box(leaveRows.padding(start = 72.design, end = 96.design)) { filters() } } }
