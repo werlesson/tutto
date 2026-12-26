@@ -187,4 +187,9 @@
     <string name="tutto_code_hint">Unlocks subtitle search.</string>
     <string name="tutto_code_needed">Subtitle search needs the home code. If you have already typed it, check it and try again.</string>
     <string name="tutto_code_type">Type the code</string>
+    <string name="tutto_backup_pass">File password</string>
+    <string name="tutto_backup_new">The file holds your playlist password. Create a password with 10 characters or more: it cannot be restored without it.</string>
+    <string name="tutto_backup_open">Type the password created when this file was saved.</string>
+    <string name="tutto_backup_short">Use at least 10 characters.</string>
+    <string name="tutto_backup_wrong">Wrong password. Nothing was changed.</string>
 </resources>

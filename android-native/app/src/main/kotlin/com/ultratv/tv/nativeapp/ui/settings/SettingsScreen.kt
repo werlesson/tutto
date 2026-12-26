@@ -11,6 +11,7 @@ import com.ultratv.tv.nativeapp.i18n.tuttoConnRowHint
 import com.ultratv.tv.nativeapp.i18n.tuttoConnTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRow
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRowHint
+import com.ultratv.tv.nativeapp.i18n.tuttoBackupWrong
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
@@ -451,11 +452,14 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     var connWarn by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(cloud, providers) { connWarn = vm.connectionWarning() }
     var backupPwd by remember { mutableStateOf("") }
+    var namingBackup by remember { mutableStateOf(false) }
+    var lockedBackup by remember { mutableStateOf<String?>(null) }
 
-    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        val text = vm.consumeBackup()
-        if (uri != null && text != null) scope.launch(Dispatchers.IO) {
-            runCatching { ctx.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } }
+    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val pwd = backupPwd; backupPwd = ""
+        // Sem senha (o app foi recriado enquanto a pessoa escolhia a pasta), nada é gravado: nunca um arquivo aberto.
+        if (uri != null) scope.launch(Dispatchers.IO) {
+            runCatching { val text = vm.exportBackup(pwd); ctx.contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray(Charsets.UTF_8)) } }
                 .onSuccess { com.ultratv.tv.nativeapp.ui.common.Toaster.ok(S.toastBackupSaved) }.onFailure { com.ultratv.tv.nativeapp.ui.common.Toaster.err(S.toastSaveFailed) }
         }
     }
@@ -463,7 +467,8 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
         if (uri != null) scope.launch(Dispatchers.IO) {
             val txt = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.toString(Charsets.UTF_8).orEmpty() }.getOrNull()
             if (txt.isNullOrBlank()) com.ultratv.tv.nativeapp.ui.common.Toaster.err(S.toastEmptyFile)
-            else vm.restoreBackup(txt, S.toastRestoredTemplate, S.toastRestoreFailed, backupPwd.takeIf { it.isNotEmpty() })
+            else if (com.ultratv.tv.nativeapp.data.repo.BackupCrypto.isEncrypted(txt)) lockedBackup = txt
+            else vm.restoreBackup(txt, S.toastRestoredTemplate, S.toastRestoreFailed)   // de antes da 1.4.0, sem senha
         }
     }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -590,11 +595,21 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
         // Na TV, pelo celular: o Fire OS costuma não ter o seletor de arquivos do Android.
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) PrefRow(D.tuttoBackupRow, "", hint = D.tuttoBackupRowHint) { dialog = OpenDialog.BACKUP }
         else {
-            PrefRow(D.exportBackup, "") { vm.prepareBackup(S.toastBackupReady, password = backupPwd.takeIf { it.isNotEmpty() }); saveBackup.launchOrToast("tutto-backup-${System.currentTimeMillis()}.json", D.filePickerUnavailable) }
+            PrefRow(D.exportBackup, "") { namingBackup = true }
             PrefRow(D.importBackup, "") { loadBackup.launchOrToast(arrayOf("application/json", "*/*"), D.filePickerUnavailable) }
         }
     }
 
+    if (namingBackup) BackupPasswordDialog(D, creating = true, onDismiss = { namingBackup = false }) { pwd ->
+        namingBackup = false; backupPwd = pwd
+        saveBackup.launchOrToast("tutto-backup-${System.currentTimeMillis()}.tutto", D.filePickerUnavailable)
+    }
+    lockedBackup?.let { txt ->
+        BackupPasswordDialog(D, creating = false, onDismiss = { lockedBackup = null }) { pwd ->
+            lockedBackup = null
+            vm.restoreBackup(txt, S.toastRestoredTemplate, S.toastRestoreFailed, pwd, D.tuttoBackupWrong)
+        }
+    }
     when (dialog) {
         OpenDialog.ADD_CHOOSER -> ChoiceDialog(D.addSource, (listOf(OpenDialog.XTREAM to S.wiz.cardXtream, OpenDialog.STALKER to D.kindStalker, OpenDialog.MEDIA_FIND to D.mlibMy, OpenDialog.M3U_URL to S.wiz.cardM3uUrl, OpenDialog.NONE to S.wiz.cardM3uFile, OpenDialog.CLOUD to (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current.fromCloud else D.cardCloud))
             // « Depuis le téléphone » : pour TV et box seulement (sur un téléphone, on est déjà sur l'appareil qui saisirait).

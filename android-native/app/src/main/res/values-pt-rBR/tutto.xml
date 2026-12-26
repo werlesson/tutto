@@ -189,4 +189,9 @@
     <string name="tutto_code_hint">Libera a busca de legendas.</string>
     <string name="tutto_code_needed">A busca de legendas pede o código da casa. Se você já digitou, confira e tente de novo.</string>
     <string name="tutto_code_type">Digitar o código</string>
+    <string name="tutto_backup_pass">Senha do arquivo</string>
+    <string name="tutto_backup_new">O arquivo leva a senha da sua lista. Crie uma senha com 10 caracteres ou mais: sem ela, não dá para restaurar.</string>
+    <string name="tutto_backup_open">Digite a senha criada quando este arquivo foi salvo.</string>
+    <string name="tutto_backup_short">Use pelo menos 10 caracteres.</string>
+    <string name="tutto_backup_wrong">Senha errada. Nada foi mudado.</string>
 </resources>

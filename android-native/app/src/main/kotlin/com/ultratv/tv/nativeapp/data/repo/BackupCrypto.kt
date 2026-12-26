@@ -62,6 +62,8 @@ object BackupCrypto {
         }.toString()
     }
 
+    fun isEncrypted(text: String): Boolean = runCatching { JSONObject(text).optBoolean("encrypted") }.getOrDefault(false)
+
     /**
      * Decrypt an envelope if it is one, else return [text] unchanged. Throws
      * IllegalArgumentException when the envelope is malformed or the password
