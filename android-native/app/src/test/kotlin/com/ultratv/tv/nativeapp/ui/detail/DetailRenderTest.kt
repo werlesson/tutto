@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -88,10 +89,10 @@ class DetailRenderTest {
         castTitle = tr("Distribution", "Cast", "Elenco"), backDescription = tr("Retour", "Back", "Voltar"),
     )
 
-    private fun renderMovie(file: String, light: Boolean): Int = capture(file, light) {
+    private fun renderMovie(file: String, light: Boolean, logo: String? = null): Int = capture(file, light) {
         val req = remember { FocusRequester() }
         MovieDetailTv(
-            m = movieModel(), onPrimary = {}, onFromStart = {}, onTrailer = {}, onBack = {}, onOpenPerson = {},
+            m = movieModel().copy(logo = logo), onPrimary = {}, onFromStart = {}, onTrailer = {}, onBack = {}, onOpenPerson = {},
             playRequester = req, onPlayFocusChanged = {}, favorite = { V2IconButton("M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z", "Favori", {}) },
         )
     }
@@ -128,7 +129,7 @@ class DetailRenderTest {
         return SeriesDetailData(
             series = series, episodes = eps, seasons = listOf(1, 2, 3), activeSeason = 2, target = eps.first { it.remoteId == "e4" }, resuming = true,
             progress = progress, traktSeen = emptySet(), ratings = null, trailerUrl = "dQw4w9WgXcQ", downloads = emptyMap(), loading = false,
-            // Ligne TVmaze (fictive) ; logo Fanart absent : le titre texte reste affiché.
+            // Ligne TVmaze (fictive) ; logo absent : le titre texte reste affiché.
             episodeLine = tr("Prochain épisode : S2 É7 · La relève · Demain", "Next episode: S2 E7 · The relief · Tomorrow", "Próximo episódio: T2 E7 · A troca · Amanhã"),
         )
     }
@@ -156,7 +157,7 @@ class DetailRenderTest {
     }
 
     @Test fun logoIntrouvable_titreTexteConserve() {
-        // Logo Fanart illisible (fichier absent) : le titre texte reste affiché, sans plantage.
+        // Logo illisible (fichier absent) : le titre texte reste affiché, sans plantage.
         capture("movie-detail-tv-logo-fallback.png", light = false) {
             val req = remember { FocusRequester() }
             MovieDetailTv(
@@ -180,6 +181,30 @@ class DetailRenderTest {
         rule.waitUntil(15_000) { val b = rule.onRoot().captureToImage().asAndroidBitmap(); android.graphics.Color.red(b.getPixel(1320, 315)) > 220 }
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         File(outDir, "serie-arte-tv-pt.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Logo de teste : o nome desenhado em [color], fundo transparente. */
+    private fun titleLogo(color: Int): String {
+        val b = Bitmap.createBitmap(500, 180, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = color; p.textSize = 110f; p.isFakeBoldText = true; p.textSkewX = -0.2f
+        c.drawText("ORBITA", 20f, 110f, p); c.drawRect(20f, 135f, 470f, 150f, p)
+        return File.createTempFile("logo", ".png").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }.absolutePath
+    }
+
+    private fun waitLogo(file: String) {
+        rule.waitUntil(15_000) { rule.onAllNodesWithContentDescription(movieModel().title).fetchSemanticsNodes().isNotEmpty() }
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+        assertTrue("o texto deu lugar ao logo", rule.onAllNodesWithText(movieModel().title).fetchSemanticsNodes().isEmpty())
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(outDir, file).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filme_com_logo() {
+        lang = AppLang.PortugueseBr; renderMovie("filme-logo-tv-pt.png", light = false, logo = titleLogo(android.graphics.Color.rgb(240, 190, 60))); waitLogo("filme-logo-tv-pt.png")
+    }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_filme_com_logo_preto() {
+        lang = AppLang.PortugueseBr; renderMovie("filme-logo-preto-tv-pt.png", light = false, logo = titleLogo(android.graphics.Color.BLACK)); waitLogo("filme-logo-preto-tv-pt.png")
     }
 
     /** Depois de descer : temporadas e episódios em cima, arte escurecida. */

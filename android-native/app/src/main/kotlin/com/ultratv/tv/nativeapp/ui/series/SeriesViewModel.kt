@@ -45,7 +45,6 @@ class SeriesDetailViewModel @Inject constructor(
     private val tmdb: com.ultratv.tv.nativeapp.data.tmdb.TmdbRepository,
     private val trakt: com.ultratv.tv.nativeapp.data.trakt.TraktLibraryRepository,
     private val ratingsClient: com.ultratv.tv.nativeapp.data.tmdb.RatingsClient,
-    private val fanart: com.ultratv.tv.nativeapp.data.extmeta.FanartRepository,
     private val tvMaze: com.ultratv.tv.nativeapp.data.extmeta.TvMazeRepository,
     private val tmdbSeasons: com.ultratv.tv.nativeapp.data.tmdb.TmdbSeasonRepository,
     private val profiles: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
@@ -104,7 +103,7 @@ class SeriesDetailViewModel @Inject constructor(
         return chosen
     }
 
-    /** Logo officiel (Fanart.tv, par identifiant TheTVDB) ; null tant qu'inconnu ou absent. */
+    /** Logo officiel (TMDB) ; null tant qu'inconnu ou absent. */
     private val _logo = MutableStateFlow<String?>(null)
     val logo: StateFlow<String?> = _logo
 
@@ -236,7 +235,7 @@ class SeriesDetailViewModel @Inject constructor(
     /** Sources complémentaires déjà signalées pendant cette visite (une ligne de journal par source, jamais une par appel). */
     private val noted = java.util.Collections.synchronizedSet(HashSet<String>())
 
-    /** Compléments de la fiche (TMDB, notes, Fanart, TVmaze) : sans eux la fiche reste telle quelle ; l'échec laisse une ligne par source. */
+    /** Compléments de la fiche (TMDB, logo, notes, TVmaze) : sans eux la fiche reste telle quelle ; l'échec laisse une ligne par source. */
     private suspend inline fun <T> enrich(source: String, block: () -> T): T? =
         try {
             block()
@@ -334,6 +333,7 @@ class SeriesDetailViewModel @Inject constructor(
         // Fiche enrichie TMDB (désactivée si l'appareil n'est pas appairé) : comble ce que la source ne fournit pas.
         enrich("tmdb") { tmdb.forSeries(s) }?.let {
             _series.value = com.ultratv.tv.nativeapp.data.tmdb.mergeSeries(s, it)
+            it.tmdbId?.let { tid -> launch { _logo.value = enrich("logo") { tmdb.logo(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV, tid) } } }
             it.trailerKey?.let { k -> _trailer.value = com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer.webUrl(k) }
             it.tmdbId?.let { tid -> _ratings.value = enrich("notes") { ratingsClient.forTmdb(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV, tid) } }
             it.tmdbId?.let { tid -> loadExtras(tid) }
@@ -357,14 +357,13 @@ class SeriesDetailViewModel @Inject constructor(
 
     /**
      * Compléments de la fiche (appareil appairé) : identifiants IMDb / TheTVDB (TMDB external_ids), puis épisode
-     * précédent / prochain (TVmaze, IMDb d'abord) et logo (Fanart.tv, TheTVDB). Tout échec laisse la fiche telle quelle
+     * précédent / prochain (TVmaze, IMDb d'abord). Tout échec laisse la fiche telle quelle
      * (une ligne de journal par source).
      */
     private fun loadExtras(tmdbId: Int) {
         viewModelScope.launch {
             val ids = enrich("tmdb") { tmdb.externalIds(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV, tmdbId) } ?: return@launch
             launch { _episodeLine.value = com.ultratv.tv.nativeapp.data.extmeta.TvMazeLogic.lineOf(enrich("tvmaze") { tvMaze.show(ids) }) }
-            ids.tvdbId?.let { tvdb -> _logo.value = enrich("logo") { fanart.tv(tvdb, tmdb.langCode()) }?.logo }
         }
     }
 }

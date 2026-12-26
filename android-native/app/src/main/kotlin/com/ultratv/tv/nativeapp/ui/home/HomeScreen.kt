@@ -844,7 +844,7 @@ private fun HeroInfoRow(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
     }
 }
 
-/** Titre du bandeau : logo officiel (Fanart.tv) s'il existe et une fois chargé, sinon le titre texte (State lu ICI seulement). */
+/** Titre du bandeau : logo officiel (TMDB) s'il existe et une fois chargé, sinon le titre texte (State lu ICI seulement). */
 @Composable
 private fun HeroTitle(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
     com.ultratv.tv.nativeapp.ui.detail.TitleLogo(extras.value[h.key]?.logo, h.title, maxWidth = 540.design, maxHeight = 100.design) {

@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, destino, enxuga, passou, receita } from './api/tmdb.js'
+import { GET, destino, enxuga, escolheLogo, passou, receita } from './api/tmdb.js'
 
 const p = (s = '') => new URLSearchParams(s)
 const pedir = (c, ip = '1.1.1.1') => GET(new Request(`https://x.test/api/tmdb?caminho=${c}`, { headers: { 'x-real-ip': ip } }))
@@ -85,4 +85,30 @@ test('lista junta as páginas, sem repetir e sem mandar o resto', async () => {
   assert.match(r.headers.get('cache-control'), /s-maxage=300$/)
   assert.equal((await pedir('lista/tv/xyz', '3.3.3.3')).status, 404)
   assert.deepEqual(enxuga('movie', [null]), [])
+})
+
+const L = (file_path, iso_639_1, iso_3166_1 = null, vote_average = 0, aspect_ratio = 3) => ({ file_path, iso_639_1, iso_3166_1, vote_average, aspect_ratio })
+const ficha = (title, original_title, logos, en) => ({ title, original_title, images: { logos }, translations: { translations: en ? [{ iso_639_1: 'en', iso_3166_1: 'US', data: { title: en } }] : [] } })
+
+test('logo: o brasileiro ganha, e o de outro idioma só com o mesmo nome', () => {
+  const todos = [L('/en.png', 'en', 'US', 9), L('/pt.png', 'pt', 'PT', 9), L('/br.png', 'pt', 'BR', 1), L('/br2.png', 'pt', 'BR', 5)]
+  assert.equal(escolheLogo(ficha('Um Sonho de Liberdade', 'The Shawshank Redemption', todos), 'pt-BR'), '/br2.png')
+  assert.equal(escolheLogo(ficha('Um Sonho de Liberdade', 'The Shawshank Redemption', todos.slice(0, 2)), 'pt-BR'), null)
+  assert.equal(escolheLogo(ficha('Matrix', 'MATRIX', todos.slice(0, 1)), 'pt-BR'), '/en.png')
+  assert.equal(escolheLogo(ficha('Demon Slayer', '鬼滅の刃', todos.slice(0, 1), 'Demon Slayer'), 'pt-BR'), '/en.png')
+  assert.equal(escolheLogo({ name: 'Dark', original_name: 'Dark', images: { logos: [L('/n.png', null)] } }, 'pt-BR'), '/n.png')
+})
+
+test('logo: só PNG deitado, e ficha vazia não quebra', () => {
+  assert.equal(escolheLogo(ficha('A', 'A', [L('/a.svg', 'pt', 'BR'), L('/alto.png', 'pt', 'BR', 9, 0.5), L('https://x/y.png', 'pt', 'BR')]), 'pt-BR'), null)
+  assert.equal(escolheLogo({}, 'pt-BR'), null)
+})
+
+test('logo: uma consulta, só o caminho na resposta', async () => {
+  globalThis.fetch = async (u) => { chamadas.push(String(u)); return Response.json({ ...ficha('A', 'A', [L('/a.png', 'pt', 'BR')]), overview: 'x' }) }
+  const r = await pedir('logo/movie/603&language=pt-BR', '4.4.4.4')
+  assert.deepEqual(await r.json(), { logo: '/a.png' })
+  assert.equal(chamadas.length, 1)
+  assert.match(chamadas[0], /movie\/603\?language=pt-BR&append_to_response=images%2Ctranslations&include_image_language=pt%2Cen%2Cnull&api_key=/)
+  for (const c of ['logo/movie/0', 'logo/person/1', 'logo/movie/603&language=<x>']) assert.equal((await pedir(c, '4.4.4.4')).status, 404, c)
 })

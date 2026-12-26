@@ -20,7 +20,7 @@ import javax.inject.Singleton
 data class ExtResponse(val code: Int, val body: String?)
 
 /**
- * Proxys de métadonnées complémentaires du Worker (Fanart.tv, TVmaze, TheSportsDB) : même jeton d'appareil, même adresse
+ * Proxys de métadonnées complémentaires du Worker (TVmaze, TheSportsDB) : même jeton d'appareil, même adresse
  * (et même repli d'hôte) que le proxy TMDB. Interface : les dépôts se testent sans réseau.
  */
 interface ExtMetaApi {

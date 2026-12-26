@@ -2,11 +2,6 @@ package com.ultratv.tv.nativeapp.data.extmeta
 
 import org.json.JSONObject
 
-/** Images Fanart.tv d'un titre : logo officiel (« clearlogo »), fond HD et vignette paysage. Champ nul = absent. */
-data class FanartArt(val logo: String?, val background: String?, val thumb: String?) {
-    val isEmpty get() = logo == null && background == null && thumb == null
-}
-
 /** Épisode TVmaze réduit par le Worker ; [airAt] en ms epoch (null si la date n'est pas connue). */
 data class TvEpisode(val season: Int?, val number: Int?, val name: String?, val airAt: Long?, val image: String? = null, val summary: String? = null)
 
@@ -29,11 +24,6 @@ object ExtMetaParser {
     private fun https(u: String?): String? = u?.takeIf { it.startsWith("https://") }
 
     private fun obj(json: String?): JSONObject? = json?.let { runCatching { JSONObject(it) }.getOrNull() }
-
-    fun fanart(json: String?): FanartArt? {
-        val o = obj(json) ?: return null
-        return FanartArt(https(o.str("logo")), https(o.str("background")), https(o.str("thumb")))
-    }
 
     fun episode(o: JSONObject?): TvEpisode? {
         if (o == null) return null

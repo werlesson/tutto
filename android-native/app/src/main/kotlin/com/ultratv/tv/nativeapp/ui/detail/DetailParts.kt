@@ -41,7 +41,21 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ultratv.tv.nativeapp.ui.design.Text
 import coil3.compose.AsyncImage
+import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import coil3.request.crossfade
 import androidx.compose.ui.unit.sp
 import com.ultratv.tv.nativeapp.i18n.LocalDs
@@ -92,31 +106,45 @@ fun DetailBackdrop(backdrop: String?, poster: String?, title: String, posterAlig
 }
 
 /**
- * Logo officiel d'un titre (Fanart.tv) à la place du grand titre texte. Tant que l'image n'est pas chargée (ou si elle
- * manque, échoue ou n'existe pas), [fallback] (le titre texte) reste affiché ; le titre sert de description d'accessibilité.
- * Décodage borné à 800 × 310 px (taille d'un « clearlogo »), sans animation.
+ * Logo oficial do título (TMDB) no lugar do nome em texto. Enquanto a imagem não chega (ou se falta, falha ou não tem contraste,
+ * ver [LogoInkLogic]), fica o [fallback]. A troca é um esmaecer curto ; com Animações desligadas, é direta.
  */
 @Composable
 fun TitleLogo(logo: String?, title: String, maxWidth: androidx.compose.ui.unit.Dp, maxHeight: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, fallback: @Composable () -> Unit) {
-    if (logo.isNullOrBlank()) { fallback(); return }
+    if (logo.isNullOrBlank()) { Box(modifier, contentAlignment = Alignment.BottomStart) { fallback() }; return }
     val ctx = LocalContext.current
-    var loaded by remember(logo) { mutableStateOf(false) }
-    val request = remember(logo) { ImageRequest.Builder(ctx).data(logo).size(800, 310).crossfade(false).build() }
-    Box(modifier) {
-        if (!loaded) fallback()
-        AsyncImage(
-            model = request, contentDescription = if (loaded) title else null, contentScale = ContentScale.Fit, alignment = Alignment.CenterStart,
-            modifier = if (loaded) Modifier.widthIn(max = maxWidth).heightIn(max = maxHeight) else Modifier.size(1.dp),
-            onSuccess = { loaded = true }, onError = { loaded = false },
+    val background = Ux.Bg.toArgb()
+    var picture by remember(logo) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var ink by remember(logo) { mutableStateOf(LogoInk.TEXT) }
+    // Sem bitmap de hardware : os pontos da imagem precisam ser lidos para medir o contraste.
+    LaunchedEffect(logo, background) {
+        val result = ctx.imageLoader.execute(ImageRequest.Builder(ctx).data(logo).size(800, 310).allowHardware(false).crossfade(false).build())
+        val bmp = (result as? SuccessResult)?.image?.toBitmap() ?: return@LaunchedEffect
+        ink = withContext(Dispatchers.Default) { LogoInkLogic.decide(logoSample(bmp), background) }
+        picture = bmp
+    }
+    val ready = picture?.takeIf { ink != LogoInk.TEXT }
+    val moving = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current.motion
+    val shown = remember(logo) { Animatable(0f) }
+    LaunchedEffect(ready != null) { if (ready != null) { if (moving) shown.animateTo(1f, tween(LOGO_FADE_MS)) else shown.snapTo(1f) } }
+    val done by remember(logo) { derivedStateOf { shown.value >= 1f } }
+    Box(modifier, contentAlignment = Alignment.BottomStart) {
+        if (ready == null || !done) Box(Modifier.graphicsLayer { alpha = 1f - shown.value }) { fallback() }
+        if (ready != null) Image(
+            bitmap = remember(ready) { ready.asImageBitmap() }, contentDescription = title, contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+            colorFilter = if (ink == LogoInk.TINT) ColorFilter.tint(Ux.Text) else null,
+            modifier = Modifier.widthIn(max = maxWidth).heightIn(max = maxHeight).graphicsLayer { alpha = shown.value },
         )
     }
 }
 
+private const val LOGO_FADE_MS = 220
 
-
-
-
-
+/** Uma grade de até 64 × 64 pontos : basta para decidir e não pesa. */
+private fun logoSample(b: android.graphics.Bitmap): IntArray {
+    val w = b.width.coerceIn(1, 64); val h = b.height.coerceIn(1, 64)
+    return IntArray(w * h) { i -> b.getPixel((i % w) * b.width / w, (i / w) * b.height / h) }
+}
 
 /** Pastille cliquable (réalisateur, acteur) vers la page de la personne. */
 @Composable

@@ -75,7 +75,7 @@ data class HeroItem(
 data class HeroExtras(
     val ratings: com.ultratv.tv.nativeapp.data.tmdb.ExternalRatings? = null,
     val overview: String? = null,
-    /** Logo officiel du titre (Fanart.tv) : remplace le titre texte du bandeau une fois chargé. */
+    /** Logo officiel du titre (TMDB) : remplace le titre texte du bandeau une fois chargé. */
     val logo: String? = null,
 )
 
@@ -96,7 +96,6 @@ class HomeViewModel @Inject constructor(
     private val tmdb: com.ultratv.tv.nativeapp.data.tmdb.TmdbRepository,
     private val ratingsClient: com.ultratv.tv.nativeapp.data.tmdb.RatingsClient,
     private val liveZap: com.ultratv.tv.nativeapp.data.repo.LiveZapContext,
-    private val fanart: com.ultratv.tv.nativeapp.data.extmeta.FanartRepository,
     private val tvMaze: com.ultratv.tv.nativeapp.data.extmeta.TvMazeRepository,
     private val profileRepo: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
     private val categoryDao: com.ultratv.tv.nativeapp.data.db.CategoryDao,
@@ -488,7 +487,7 @@ class HomeViewModel @Inject constructor(
             delay(1_500)
             val acc = HashMap<String, HeroExtras>()
             for (h in list) {
-                // Pas pendant que l'utilisateur parcourt l'accueil : quatre requêtes (TMDB, notes, identifiants, Fanart.tv) par titre.
+                // Pas pendant que l'utilisateur parcourt l'accueil : jusqu'à trois requêtes (TMDB, notes, logo) par titre.
                 com.ultratv.tv.nativeapp.ui.common.InputClock.awaitQuiet(BACKGROUND_QUIET_MS, BACKGROUND_QUIET_MAX_MS)
                 val e = runCatching { resolveExtras(h) }.getOrNull() ?: continue
                 acc[h.key] = e
@@ -502,12 +501,8 @@ class HomeViewModel @Inject constructor(
         val info = if (isShow) catalog.seriesById(h.id)?.let { tmdb.forSeries(it) } else catalog.movieById(h.id)?.let { tmdb.forMovie(it) }
         val id = info?.tmdbId ?: return null
         val r = ratingsClient.forTmdb(if (isShow) com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV else com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, id)
-        // Logo Fanart.tv : films par identifiant TMDB, séries par identifiant TheTVDB (external_ids). Échec : pas de logo.
-        val logo = runCatching {
-            val lang = tmdb.langCode()
-            if (isShow) tmdb.externalIds(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV, id)?.tvdbId?.let { fanart.tv(it, lang) }?.logo
-            else fanart.movie(id, lang)?.logo
-        }.getOrNull()
+        // Falha: sem logo, fica o nome em texto.
+        val logo = runCatching { tmdb.logo(if (isShow) com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV else com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, id) }.getOrNull()
         return HeroExtras(r, info.overview?.trim()?.takeIf { it.isNotEmpty() }, logo).takeIf { it.ratings != null || it.overview != null || it.logo != null }
     }
 

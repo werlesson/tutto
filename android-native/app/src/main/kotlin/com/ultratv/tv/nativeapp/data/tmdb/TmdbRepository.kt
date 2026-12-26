@@ -29,6 +29,8 @@ interface TmdbApi {
     suspend fun list(kind: TmdbKind, list: TitleList, lang: String): List<PersonCredit> = emptyList()
     /** Filme com este nome (e ano, se conhecido) ; null se não houver ; IOException si le réseau échoue. */
     suspend fun film(query: TmdbQuery, lang: String): TmdbFilm? = null
+    /** Caminho do logo oficial (nome desenhado), já no idioma certo ; null se não houver ; IOException si le réseau échoue. */
+    suspend fun logo(kind: TmdbKind, id: Int, lang: String): String? = null
     /** Épisodes d'une saison de série (`tv/{id}/season/{n}`) ; null si inconnue (404) ; IOException si le réseau échoue. */
     suspend fun season(tvId: Int, season: Int, lang: String): List<TmdbEpisode>? = null
 }
@@ -85,6 +87,9 @@ class TmdbHttpApi @Inject constructor(
 
     override suspend fun film(query: TmdbQuery, lang: String): TmdbFilm? =
         get("search/movie?query=${enc(query.title)}${query.year?.let { "&year=$it" } ?: ""}&language=$lang")?.let { TmdbParser.film(it, query) }
+
+    override suspend fun logo(kind: TmdbKind, id: Int, lang: String): String? =
+        get("logo/${kind.path}/$id?language=$lang")?.let(TmdbImages::logoPath)
 
     override suspend fun season(tvId: Int, season: Int, lang: String): List<TmdbEpisode>? =
         get("tv/$tvId/season/$season?language=$lang")?.let(TmdbSeasonCodec::parse)
@@ -165,6 +170,16 @@ class TmdbRepository @Inject constructor(
         photoCache[key]?.let { return it }
         val d = runCatching { api.details(kind, tmdbId, currentLang()) }.getOrNull() ?: return emptyMap()
         return d.photos.mapValues { TmdbImages.profile(it.value) }.also { photoCache[key] = it }
+    }
+
+    /** Logos já procurados (sem logo incluído), por um dia. Falha de rede não fica guardada. */
+    private val logoCache = com.ultratv.tv.nativeapp.data.extmeta.MemoCache<String>(max = 200, ttlMs = 24L * 3_600_000)
+
+    /** Endereço do logo oficial do título ; null = fica o nome em texto. */
+    suspend fun logo(kind: TmdbKind, tmdbId: Int, now: Long = System.currentTimeMillis()): String? {
+        if (!api.isEnabled()) return null
+        val lang = currentLang()
+        return logoCache.getOrLoad("${kind.path}:$tmdbId:$lang", now) { api.logo(kind, tmdbId, lang)?.let(TmdbImages::logo) }
     }
 
     private class RelatedEntry(val at: Long, val titles: List<PersonCredit>)

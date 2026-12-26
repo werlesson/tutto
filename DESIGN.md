@@ -79,6 +79,11 @@ A arte deitada aparece inteira (16:9), no canto direito, do topo da tela até a 
 lista não tem essa arte, entra a capa inteira. Capa vertical nunca é recortada em faixa. Onde ela precisa caber num quadro deitado
 pequeno (Continuar assistindo), fica a parte de cima, onde estão os rostos.
 
+## Logo do título
+Na ficha e no destaque do Início, o nome em texto dá lugar ao logo oficial, quando existe em português ou quando o nome é o mesmo no
+original (quem escolhe é a função da Vercel). Logo preto ganha a cor do texto; sem contraste, fica o nome (`LogoInkLogic`). Os botões não
+saem do lugar quando ele chega.
+
 ## Abertura
 
 Menos de 2 segundos, por cima do app já carregando; qualquer botão dispensa. O símbolo apagado da tela do sistema acende, as barras

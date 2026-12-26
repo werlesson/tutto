@@ -26,13 +26,6 @@ private class FakeExtApi(var enabled: Boolean = true, var fail: Boolean = false,
 }
 
 class ExtMetaParserTest {
-    @Test fun fanart_httpsSeulement_champsNulsAbsents() {
-        val a = ExtMetaParser.fanart("""{"logo":"https://img.example/l.png","background":"http://img.example/b.jpg","thumb":null}""")!!
-        assertEquals("https://img.example/l.png", a.logo); assertNull(a.background); assertNull(a.thumb)
-        assertTrue(ExtMetaParser.fanart("""{"logo":null,"background":null,"thumb":null}""")!!.isEmpty)
-        assertNull(ExtMetaParser.fanart("pas du json"))
-    }
-
     @Test fun tvShow_episodesPrecedentEtProchain() {
         val s = ExtMetaParser.tvShow(
             """{"id":82,"status":"Running","network":"Canal Fictif","previous":{"season":2,"number":4,"name":"Brouillard","airAt":1700000000000,"image":null,"summary":"Résumé"},"next":{"season":2,"number":5,"name":null,"airAt":null}}""",
@@ -127,42 +120,6 @@ class MemoCacheTest {
         val r = (1..5).map { async { c.getOrLoad("k", 0) { n++; delay(20); "v" } } }.awaitAll()
         assertEquals(List(5) { "v" }, r)
         assertEquals(1, n)
-    }
-}
-
-class FanartRepositoryTest {
-    @Test fun film_logoEtFond_puisCache() = runBlocking {
-        val api = FakeExtApi { ExtResponse(200, """{"logo":"https://img.example/l.png","background":"https://img.example/b.jpg","thumb":null}""") }
-        val r = FanartRepository(api)
-        assertEquals("https://img.example/l.png", r.movie(27205, "fr", now = 0)!!.logo)
-        r.movie(27205, "fr", now = 1)
-        assertEquals(listOf("fanart/movie/27205?lang=fr"), api.calls)
-    }
-
-    @Test fun nonConfigure503_rienPuisPlusDAppelPendant30Min() = runBlocking {
-        val api = FakeExtApi { ExtResponse(503, null) }
-        val r = FanartRepository(api)
-        assertNull(r.tv(121361, "fr", now = 0))
-        assertNull(r.tv(999, "fr", now = 60_000))
-        assertEquals(1, api.calls.size)
-        r.tv(999, "fr", now = 31 * 60_000L)
-        assertEquals(2, api.calls.size)
-    }
-
-    @Test fun nonAppaire_ouPanne_rien_sansMemoriser() = runBlocking {
-        val api = FakeExtApi(enabled = false) { ExtResponse(200, """{"logo":"https://img.example/l.png"}""") }
-        val r = FanartRepository(api)
-        assertNull(r.movie(1, "fr", now = 0)); assertTrue(api.calls.isEmpty())
-        api.enabled = true; api.fail = true
-        assertNull(r.movie(1, "fr", now = 0))
-        api.fail = false
-        assertEquals("https://img.example/l.png", r.movie(1, "fr", now = 0)!!.logo)
-    }
-
-    @Test fun langueInvalide_anglais() = runBlocking {
-        val api = FakeExtApi { ExtResponse(404, null) }
-        FanartRepository(api).movie(5, "x", now = 0)
-        assertEquals(listOf("fanart/movie/5?lang=en"), api.calls)
     }
 }
 

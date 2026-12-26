@@ -115,7 +115,7 @@ class SeriesDetailData(
     val loading: Boolean,
     /** Cause de l'échec du chargement des épisodes ; affichée (avec « Réessayer ») seulement quand aucun épisode n'est connu. */
     val episodesError: com.ultratv.tv.nativeapp.data.net.SyncErrorKind? = null,
-    /** Logo officiel de la série (Fanart.tv) : remplace le titre texte une fois chargé ; null = titre texte. */
+    /** Logo officiel de la série (TMDB) : remplace le titre texte une fois chargé ; null = titre texte. */
     val logo: String? = null,
     /** « Prochain épisode : S2 É5 · titre · date » / « Dernier épisode diffusé… » / « Série terminée » (TVmaze) ; null = rien. */
     val episodeLine: String? = null,

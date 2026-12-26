@@ -108,7 +108,7 @@ class MovieDetailTvModel(
     val cast: List<CastUi>,
     val castTitle: String,
     val backDescription: String,
-    /** Logo officiel du film (Fanart.tv) : remplace le grand titre texte une fois chargé ; null = titre texte. */
+    /** Logo officiel du film (TMDB) : remplace le grand titre texte une fois chargé ; null = titre texte. */
     val logo: String? = null,
     /** Versions (copies) du film : null = une seule copie, aucune rangée. */
     val versions: VersionsUi? = null,
@@ -277,10 +277,10 @@ fun MovieDetailTv(
             ) {
                 Column(Modifier.width(880.design).riseIn(), verticalArrangement = Arrangement.spacedBy(18.design)) {
                     V2BackButton(m.backDescription, onBack, Modifier.testTag("dt-back"))
-                    Spacer(Modifier.height(26.design))
                     if (m.skeleton) Skeleton(Modifier.width(420.design).height(34.design))
                     else if (m.chips.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(10.design)) { m.chips.forEach { V2Chip(it) } }
-                    TitleLogo(m.logo, m.title, maxWidth = 760.design, maxHeight = 200.design) {
+                    // Altura fixa: os botões não descem quando o logo chega.
+                    TitleLogo(m.logo, m.title, maxWidth = 760.design, maxHeight = 140.design, modifier = Modifier.heightIn(min = 140.design)) {
                         Text(m.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, letterSpacing = (-1.25).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     if (!m.skeleton && m.ratings.isNotEmpty()) V2RatingsRow(m.ratings)

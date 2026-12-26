@@ -80,6 +80,35 @@ async function lista(tipo, nome, idioma, chave) {
   return responder(200, { results: enxuga(tipo, paginas) }, { 'cache-control': `public, max-age=3600, s-maxage=${inteira ? 21600 : 300}` })
 }
 
+// Logo oficial do título, já escolhido: o app recebe só o caminho da imagem.
+const igual = (s) => (s ?? '').normalize('NFD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+/**
+ * O logo é uma imagem com o nome escrito. Vem primeiro o do idioma e país do app, depois o do idioma sem país. O de outro idioma só serve
+ * se o nome for o mesmo: "Shawshank Redemption" não pode aparecer em cima de "Um Sonho de Liberdade". Sem logo bom, null: fica o texto.
+ */
+export function escolheLogo(ficha, idioma) {
+  const [lingua, pais] = idioma.split('-')
+  const nome = igual(ficha.title ?? ficha.name)
+  const ingles = ficha.translations?.translations?.find((t) => t.iso_639_1 === 'en' && t.iso_3166_1 === 'US')?.data
+  const mesmoNome = nome !== '' && [ficha.original_title ?? ficha.original_name, ingles?.title ?? ingles?.name].some((n) => igual(n) === nome)
+  const peso = (l) => {
+    if (l.iso_639_1 === lingua && (!pais || l.iso_3166_1 === pais)) return 3
+    if (l.iso_639_1 === lingua && !l.iso_3166_1) return 2
+    return mesmoNome && (l.iso_639_1 === lingua || l.iso_639_1 === 'en' || !l.iso_639_1) ? 1 : 0
+  }
+  const bons = (ficha.images?.logos ?? []).filter((l) => /^\/[\w-]+\.png$/.test(l.file_path ?? '') && l.aspect_ratio >= 1 && peso(l) > 0)
+  bons.sort((a, b) => peso(b) - peso(a) || (b.vote_average ?? 0) - (a.vote_average ?? 0) || (b.vote_count ?? 0) - (a.vote_count ?? 0))
+  return bons[0]?.file_path ?? null
+}
+
+function enderecoDoLogo(titulo, idioma) {
+  if (!PARAMETROS.language(idioma)) return null
+  const url = new URL(`https://api.themoviedb.org/3/${titulo}`)
+  url.search = new URLSearchParams({ language: idioma, append_to_response: 'images,translations', include_image_language: `${idioma.slice(0, 2)},en,null` })
+  return url
+}
+
 /** Aceita os dois formatos do painel do TMDB: o token longo vai no cabeçalho, a API Key curta vai no endereço. */
 function autoriza(url, chave) {
   const headers = { accept: 'application/json' }
@@ -109,7 +138,9 @@ const responder = (status, corpo, extra = {}) =>
 export async function GET(req) {
   const pedido = new URL(req.url)
   const caminho = pedido.searchParams.get('caminho') ?? pedido.pathname.replace(/^\/api\/tmdb\/?/, '')
-  const url = destino(caminho, pedido.searchParams)
+  const logo = new RegExp(`^logo/((?:movie|tv)/${ID})$`).exec(caminho)
+  const idioma = pedido.searchParams.get('language') ?? 'pt-BR'
+  const url = logo ? enderecoDoLogo(logo[1], idioma) : destino(caminho, pedido.searchParams)
   const pronta = /^lista\/(movie|tv)\/([a-z]{1,20})$/.exec(caminho)
   if (!url && !pronta) return responder(404, { error: 'not_found' })
 
@@ -120,7 +151,6 @@ export async function GET(req) {
   if (passou(ip)) return responder(429, { error: 'rate_limited' }, { 'retry-after': '60' })
 
   if (pronta) {
-    const idioma = pedido.searchParams.get('language') ?? 'pt-BR'
     return PARAMETROS.language(idioma) ? lista(pronta[1], pronta[2], idioma, chave) : responder(404, { error: 'not_found' })
   }
   const headers = autoriza(url, chave)
@@ -135,8 +165,10 @@ export async function GET(req) {
   if (r.status === 429) return responder(429, { error: 'rate_limited' }, { 'retry-after': r.headers.get('retry-after') ?? '10' })
   // Chave recusada pelo TMDB: não repassa a resposta dele.
   if (!r.ok) return responder(502, { error: 'tmdb_error', status: r.status })
-  return new Response(await r.text(), {
-    status: 200,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
-  })
+  const guarda = { 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' }
+  if (logo) {
+    const ficha = await r.json().catch(() => null)
+    return ficha ? responder(200, { logo: escolheLogo(ficha, idioma) }, guarda) : responder(502, { error: 'tmdb_error' })
+  }
+  return new Response(await r.text(), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', ...guarda } })
 }

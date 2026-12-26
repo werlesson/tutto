@@ -105,7 +105,6 @@ class MovieDetailViewModel @Inject constructor(
     private val tmdb: com.ultratv.tv.nativeapp.data.tmdb.TmdbRepository,
     private val trakt: com.ultratv.tv.nativeapp.data.trakt.TraktLibraryRepository,
     private val ratingsClient: com.ultratv.tv.nativeapp.data.tmdb.RatingsClient,
-    private val fanart: com.ultratv.tv.nativeapp.data.extmeta.FanartRepository,
     private val profiles: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
     private val titleVersions: com.ultratv.tv.nativeapp.data.versions.TitleVersions,
 ) : ViewModel() {
@@ -153,9 +152,9 @@ class MovieDetailViewModel @Inject constructor(
         return chosen
     }
 
-    /** Logo et fond Fanart.tv (par identifiant TMDB) ; null tant qu'inconnus, hors appairage ou sans clé côté Worker. */
-    private val _fanart = MutableStateFlow<com.ultratv.tv.nativeapp.data.extmeta.FanartArt?>(null)
-    val fanartArt: StateFlow<com.ultratv.tv.nativeapp.data.extmeta.FanartArt?> = _fanart.asStateFlow()
+    /** Logo officiel (TMDB) ; null tant qu'inconnu ou absent : le titre texte reste. */
+    private val _logo = MutableStateFlow<String?>(null)
+    val logo: StateFlow<String?> = _logo.asStateFlow()
 
     /** Notes IMDb / Rotten Tomatoes (Worker → OMDb) ; null tant qu'inconnues. */
     private val _ratings = MutableStateFlow<com.ultratv.tv.nativeapp.data.tmdb.ExternalRatings?>(null)
@@ -222,7 +221,7 @@ class MovieDetailViewModel @Inject constructor(
     /** Sources complémentaires déjà signalées pendant cette visite (une ligne de journal par source, jamais une par appel). */
     private val noted = java.util.Collections.synchronizedSet(HashSet<String>())
 
-    /** Compléments de la fiche (TMDB, notes, Fanart) : sans eux la fiche reste telle quelle ; l'échec laisse une ligne par source. */
+    /** Compléments de la fiche (TMDB, logo, notes) : sans eux la fiche reste telle quelle ; l'échec laisse une ligne par source. */
     private suspend inline fun <T> enrich(source: String, block: () -> T): T? =
         try {
             block()
@@ -283,7 +282,7 @@ class MovieDetailViewModel @Inject constructor(
         }
     }
 
-    /** Résumé, titres proches, détails de la source, puis compléments TMDB / notes / Fanart : seulement fiche non protégée. */
+    /** Résumé, titres proches, détails de la source, puis compléments TMDB / logo / notes : seulement fiche non protégée. */
     private suspend fun loadRest(movie: MovieEntity): Unit = kotlinx.coroutines.coroutineScope {
         launch {
             _resume.value = uiAttempt("movie", "reprise") { history.resumePositionMs(movie.providerId, "MOVIE", movie.remoteId) }.getOrDefault(0L)
@@ -301,9 +300,9 @@ class MovieDetailViewModel @Inject constructor(
         if (t?.tmdbId != null) {
             _info.value = com.ultratv.tv.nativeapp.data.tmdb.mergeVodInfo(source, movie, t)
             _m.value = com.ultratv.tv.nativeapp.data.tmdb.mergeMovie(movie, t)
+            launch { _logo.value = enrich("logo") { tmdb.logo(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, t.tmdbId) } }
             _photos.value = enrich("tmdb") { tmdb.castPhotos(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, t.tmdbId) } ?: emptyMap()
             _ratings.value = enrich("notes") { ratingsClient.forTmdb(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, t.tmdbId) }
-            _fanart.value = enrich("logo") { fanart.movie(t.tmdbId, tmdb.langCode()) }
         }
     }
 
@@ -379,9 +378,8 @@ private fun MovieDetailBody(
     val genre = T.presentable(info?.genre) ?: T.presentable(movie.genre)
     val plot = T.presentable(info?.plot) ?: T.presentable(movie.plot)
     val rating = (info?.rating ?: movie.rating)?.takeIf { it > 0.0 && it <= 10.0 }
-    val art by vm.fanartArt.collectAsState()
-    // Fond Fanart.tv seulement si la fiche n'en a aucun (source ou TMDB).
-    val backdrop = T.presentable(info?.backdrop) ?: T.presentable(movie.backdrop) ?: art?.background
+    val logo by vm.logo.collectAsState()
+    val backdrop = T.presentable(info?.backdrop) ?: T.presentable(movie.backdrop)
     val quality = remember(movie.id) { T.clean(movie.name).quality }
     val langBadge = movie.lang.takeIf { it.isNotBlank() }?.uppercase()
     val seenBadge = if (traktSeen) "✓ " + D.traktWatched else null
@@ -481,7 +479,7 @@ private fun MovieDetailBody(
         fromStartLabel = if (resume > 0) MS.fromStart else null,
         trailerLabel = D.trailerLabel, progress = progress, progressLine = progressLine,
         cast = people.map { n -> com.ultratv.tv.nativeapp.ui.detail.CastUi(n, if (n in directors) D.directorLabel else null, photos[n.lowercase()]) },
-        castTitle = D.castTitle, backDescription = MS.a11yBack, logo = art?.logo,
+        castTitle = D.castTitle, backDescription = MS.a11yBack, logo = logo,
         versions = versionsUi,
     )
     val similarSlot: @Composable () -> Unit = {
