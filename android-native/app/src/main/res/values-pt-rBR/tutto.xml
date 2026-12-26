@@ -173,4 +173,13 @@
     <string name="tutto_conn_good_sub">Sua internet e a lista dão conta de Full HD. Se só um canal trava, o problema é daquele canal.</string>
     <string name="tutto_conn_partial">Nenhum problema encontrado</string>
     <string name="tutto_conn_partial_sub">Uma parte do teste não pôde ser medida. Se travar de novo, repita o teste na hora.</string>
+    <string name="tutto_subs_off">A busca de legendas está desligada no momento.</string>
+    <string name="tutto_subs_failed">O serviço de legendas não respondeu. Tente de novo daqui a pouco.</string>
+    <string name="tutto_subs_quota">Acabaram as legendas de hoje. Amanhã tem mais.</string>
+    <string name="tutto_subs_hint">Se ficar fora de sincronia, acerte o atraso ou tente outra.</string>
+    <plurals name="tutto_subs_downloads">
+        <item quantity="one">%d download</item>
+        <item quantity="many">%d de downloads</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
 </resources>

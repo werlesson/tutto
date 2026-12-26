@@ -15,4 +15,16 @@ não entra no app, no APK nem neste repositório.
 - Recebe título, ano e identificador do TMDB. Nunca a lista, o servidor, o usuário ou a senha.
 - Sem a chave, responde 503 e o app funciona sem as informações extras.
 
+## Função das legendas
+
+`api/legendas.js` procura e baixa legendas do OpenSubtitles.com. As variáveis ficam só na Vercel, em Production:
+
+| Variável | O que é |
+|---|---|
+| `OPENSUBTITLES_API_KEY` | Chave criada em opensubtitles.com/consumers. Sem ela, responde 503 e o app deixa a busca apagada |
+| `OPENSUBTITLES_USUARIO` e `OPENSUBTITLES_SENHA` | Opcionais. Com a conta, o limite de legendas por dia é maior |
+
+Recebe título, ano, temporada e episódio. Nunca a lista, o servidor, o usuário ou a senha dela. Legenda já baixada fica um mês no
+cache da Vercel e não gasta a cota de novo.
+
 Testes: `npm test` nesta pasta. O endereço usado pelo app fica em `TMDB_FUNCAO`, no `android-native/gradle.properties`.

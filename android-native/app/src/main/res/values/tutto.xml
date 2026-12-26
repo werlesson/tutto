@@ -172,4 +172,12 @@
     <string name="tutto_conn_good_sub">Your internet and the list handle Full HD. If only one channel stutters, the problem is that channel.</string>
     <string name="tutto_conn_partial">Nothing wrong found</string>
     <string name="tutto_conn_partial_sub">Part of the test could not be measured. If it stutters again, repeat the test at that moment.</string>
+    <string name="tutto_subs_off">Subtitle search is off right now.</string>
+    <string name="tutto_subs_failed">Could not reach the subtitle service. Try again shortly.</string>
+    <string name="tutto_subs_quota">You have used today’s subtitles. More tomorrow.</string>
+    <string name="tutto_subs_hint">If it is out of sync, adjust the delay or try another one.</string>
+    <plurals name="tutto_subs_downloads">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
 </resources>

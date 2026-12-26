@@ -34,9 +34,10 @@ Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha del
 
 ## O que mudou em relação ao Ultra TV
 
-- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização, Trakt e OpenSubtitles.
+- Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização e Trakt.
 - Lista e backup pelo celular, direto pela rede de casa, com QR code.
 - Séries e filmes do momento, sugestões e títulos semelhantes, só com o que existe na lista.
+- Legendas do OpenSubtitles para filmes e séries, também por uma função própria.
 - Resumo, elenco, nota e trailer do TMDB por uma função própria (pasta `servidor/`). A chave fica só nela.
 - Atualização pelas versões publicadas neste repositório, por dentro do app.
 - Brasileirão A e B, Copa do Brasil, Libertadores, Sul-Americana, estaduais (SP, RJ, MG, RS) e Copa do Nordeste, lidos direto da ESPN (API sem documentação oficial).

@@ -56,7 +56,8 @@ macOS : pas de ffmpeg embarqué ; celui du système est utilisé s'il est instal
 - **YouTube** (`youtube-nocookie.com`) : lecture des bandes-annonces.
 - **Guides XMLTV complémentaires** (xmltvfr.fr, epgshare01) : programmes des chaînes sans guide, selon les conditions de
   chaque fournisseur.
-- **Trakt**, **OpenSubtitles** : via le Worker, comptes de l'utilisateur.
+- **OpenSubtitles.com** : legendas de filmes e séries, por uma função própria na Vercel (`servidor/api/legendas.js`).
+- **Trakt** : via le Worker, compte de l'utilisateur.
 
 Fanart.tv, TVmaze, TheSportsDB, OMDb, TMDB, Trakt et OpenSubtitles sont interrogés par le Worker pour les appareils
 appairés : seuls des identifiants de titres ou des noms d'équipes leur sont transmis, jamais une donnée personnelle ni

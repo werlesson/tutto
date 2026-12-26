@@ -1178,6 +1178,7 @@ private fun AboutPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app:
         PrefRow("TheSportsDB", "thesportsdb.com") { }
         PrefRow("OMDb", "omdbapi.com") { }
         PrefRow("TheIntroDB", "theintrodb.org") { }
+        PrefRow("OpenSubtitles", "opensubtitles.com") { }
     }
     com.ultratv.tv.nativeapp.update.UpdateDialog()
 }

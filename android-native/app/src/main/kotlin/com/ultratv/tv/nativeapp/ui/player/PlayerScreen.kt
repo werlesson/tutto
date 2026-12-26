@@ -1866,10 +1866,13 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             var needsRestart by remember { mutableStateOf(false) }
             val closeSubs = { panel = Panel.None; if (needsRestart) session.retry() }     // VLC : le style se fixe à la création du moteur
             com.ultratv.tv.nativeapp.ui.player.subtitles.SubtitlePanel(
-                X, subVm, subTracks, delaySupported = eng?.kind == EngineKind.VLC, isMovie = item?.kind == "MOVIE", movieTitle = item?.title ?: title, isLive = isLive,
+                X, subVm, subTracks, delaySupported = eng?.kind == EngineKind.VLC, item = item, isLive = isLive,
                 onSelectTrack = { id -> eng?.selectSubtitle(id); subVm.setAutoOn(id != null); subTracks = subTracks.map { it.copy(selected = it.id == id) } },
                 onStyle = { st -> if (eng?.applySubtitleStyle(st) == false) needsRestart = true; eng?.setSubtitleDelay(st.delayMs) },
-                onDownloaded = { path -> if (eng?.addExternalSubtitle(path) == true) Toaster.ok(X.subtitleAdded) },
+                onDownloaded = { path, again ->
+                    // Acerto de tempo: o painel fica aberto para continuar ajustando.
+                    if (eng?.addExternalSubtitle(path) == true && !again) { Toaster.ok(X.subtitleAdded); panel = Panel.None }
+                },
                 onClose = closeSubs,
             )
         }

@@ -4,6 +4,11 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -20,6 +25,10 @@ import com.ultratv.tv.nativeapp.data.net.ListServer
 import com.ultratv.tv.nativeapp.data.sport.LeagueMatch
 import com.ultratv.tv.nativeapp.data.sport.MatchState
 import com.ultratv.tv.nativeapp.data.sport.TeamAlert
+import com.ultratv.tv.nativeapp.data.subtitles.SubtitleHit
+import com.ultratv.tv.nativeapp.ui.player.PlayerExtraStrings
+import com.ultratv.tv.nativeapp.ui.player.subtitles.OnlineSubs
+import com.ultratv.tv.nativeapp.ui.player.subtitles.SubtitleHits
 import com.ultratv.tv.nativeapp.i18n.AppLang
 import com.ultratv.tv.nativeapp.i18n.I18n
 import com.ultratv.tv.nativeapp.i18n.LocalDs
@@ -70,5 +79,13 @@ class Versao130RenderTest {
         show("aviso-gol") { TeamAlertCard(LocalDs.current, TeamAlert(TeamAlert.Kind.GOAL, "Atlético da Serra", m, channel = c), canGo = true) }
         rule.onNodeWithText("Gol! Atlético da Serra marcou").assertIsDisplayed()
         rule.onNodeWithText("Aperte OK para ver em Canal do Jogo").assertIsDisplayed()
+    }
+
+    @Test fun legendasAchadas() {
+        val hits = listOf(SubtitleHit("1", "pt-BR", "O.Filme.Inventado.2024.1080p.WEB-DL.DUAL.x264-GRUPO", 1250), SubtitleHit("2", "pt-BR", "O.Filme.Inventado.2024.BluRay", 1), SubtitleHit("3", "en", "O.Filme.Inventado.2024.720p", 90))
+        show("legendas") {
+            Column(Modifier.width(320.dp).padding(28.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { SubtitleHits(PlayerExtraStrings(AppLang.PortugueseBr), LocalDs.current, OnlineSubs(hits), null) {} }
+        }
+        rule.onNodeWithText("PT-BR · 1 download").assertIsDisplayed()
     }
 }
