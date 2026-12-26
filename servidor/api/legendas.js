@@ -1,6 +1,8 @@
 // Ponte entre o Tutto+ e o OpenSubtitles.com. A chave (OPENSUBTITLES_API_KEY) e a conta opcional (OPENSUBTITLES_USUARIO e
 // OPENSUBTITLES_SENHA, que aumenta o limite diário) ficam só na Vercel: nunca no app nem no repositório. Nada é registrado.
 
+import { autoriza } from './tmdb.js'
+
 const API = 'https://api.opensubtitles.com/api/v1'
 const AGENTE = 'TuttoPlus v1.3'
 const MAIOR = 2 * 1024 * 1024
@@ -8,7 +10,7 @@ const MAIOR = 2 * 1024 * 1024
 const IDIOMAS = { pt: ['pt-br', 'pt-pt'] }   // o app fala « pt »; lá o português é separado
 
 /** Consulta de busca no OpenSubtitles, ou null se faltar o título ou vier algo estranho. */
-export function busca(params, comAno = true) {
+export function busca(params, comAno = true, tmdb = null) {
   const titulo = params.get('query')?.trim().toLowerCase()
   if (!titulo || titulo.length > 200) return null
   const linguas = (params.get('languages') || 'pt').split(',')
@@ -25,9 +27,33 @@ export function busca(params, comAno = true) {
     order_by: 'download_count', order_direction: 'desc', query: titulo, type: temporada === undefined ? 'movie' : 'episode',
   }
   if (temporada !== undefined) { q.season_number = temporada; q.episode_number = episodio } else if (ano && comAno) q.year = ano
+  if (tmdb) { delete q.query; delete q.year; q[temporada === undefined ? 'tmdb_id' : 'parent_tmdb_id'] = String(tmdb) }
   const url = new URL(`${API}/subtitles`)
   for (const k of Object.keys(q).sort()) url.searchParams.set(k, q[k])   // em ordem, como a API pede, para não redirecionar
   return url
+}
+
+const liso = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** O título certo entre os achados no TMDB: mesmo nome (em português ou original) e, no filme, ano igual ou vizinho. Na dúvida, null. */
+export function escolhe(achados, titulo, ano) {
+  const alvo = liso(titulo)
+  const perto = (x) => !ano || Math.abs(Number(String(x.release_date ?? '').slice(0, 4)) - Number(ano)) <= 1
+  return (achados ?? []).find((x) => alvo && perto(x) && [x.title, x.original_title, x.name, x.original_name].some((n) => n && liso(n) === alvo))?.id ?? null
+}
+
+/** Identificador do TMDB, para « Lost » não trazer « Lost Girl » e o nome em português valer. null = segue só pelo título. */
+async function identifica(params) {
+  const chave = process.env.TMDB_API_KEY?.trim()
+  if (!chave) return null
+  const titulo = params.get('query').trim()
+  const url = new URL(`https://api.themoviedb.org/3/search/${params.has('season') ? 'tv' : 'movie'}`)
+  url.searchParams.set('query', titulo); url.searchParams.set('language', 'pt-BR')
+  try {
+    const headers = autoriza(url, chave)
+    const r = await fetch(url, { headers, signal: AbortSignal.timeout(6_000) })
+    return r.ok ? escolhe((await r.json()).results, titulo, params.get('year')) : null
+  } catch { return null }
 }
 
 /** Só o que o app mostra. Legenda partida em vários arquivos (CD1, CD2) não serve para um vídeo só. */
@@ -96,7 +122,9 @@ async function buscar(url, params, cab) {
     const r = await fetch(u, { headers: cab, signal: AbortSignal.timeout(10_000) })
     return r.ok ? enxuga(await r.json()) : null
   }
-  let results = await pedir(url)
+  const tmdb = await identifica(params)
+  let results = tmdb ? await pedir(busca(params, false, tmdb)) : null
+  if (!results?.length) results = await pedir(url)
   // O ano da lista às vezes erra por um: sem nada, tenta só pelo título.
   if (results?.length === 0 && url.searchParams.has('year')) results = await pedir(busca(params, false))
   if (!results) return responder(502, { error: 'upstream' })

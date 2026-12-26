@@ -24,7 +24,7 @@ não entra no app, no APK nem neste repositório.
 | `OPENSUBTITLES_API_KEY` | Chave criada em opensubtitles.com/consumers. Sem ela, responde 503 e o app deixa a busca apagada |
 | `OPENSUBTITLES_USUARIO` e `OPENSUBTITLES_SENHA` | Opcionais. Com a conta, o limite de legendas por dia é maior |
 
-Recebe título, ano, temporada e episódio. Nunca a lista, o servidor, o usuário ou a senha dela. Legenda já baixada fica um mês no
+Com a `TMDB_API_KEY`, acha antes o título exato no TMDB. Recebe título, ano, temporada e episódio. Nunca a lista, o servidor, o usuário ou a senha dela. Legenda já baixada fica um mês no
 cache da Vercel e não gasta a cota de novo.
 
 Testes: `npm test` nesta pasta. O endereço usado pelo app fica em `TMDB_FUNCAO`, no `android-native/gradle.properties`.

@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, busca, confiavel, enxuga, esquecer, passou } from './api/legendas.js'
+import { GET, busca, confiavel, enxuga, escolhe, esquecer, passou } from './api/legendas.js'
 
 const p = (s) => new URLSearchParams(s)
 let n = 0
@@ -72,4 +72,20 @@ test('sem chave, pedido inválido e limite', async () => {
   for (const q of ['', 'acao=baixar&id=0', 'acao=baixar&id=../1', 'acao=apagar']) assert.equal((await pedir(q)).status, 404, q)
   for (let i = 0; i < 15; i++) assert.equal(passou('9', 'baixar', 1000), false)
   assert.equal(passou('9', 'baixar', 1000), true)
+})
+
+test('identifica pelo TMDB e só mistura títulos se não achar', async () => {
+  process.env.TMDB_API_KEY = 'tm'
+  respostas['search/tv'] = () => Response.json({ results: [{ id: 5, name: 'Lost Girl' }, { id: 4607, name: 'Lost' }] })
+  respostas['/subtitles'] = () => Response.json({ data: [achado(1)] })
+  await pedir('acao=buscar&query=Lost&season=1&episode=2')
+  delete process.env.TMDB_API_KEY
+  assert.equal(chamadas.length, 2)
+  const q = new URL(chamadas[1][0]).searchParams
+  assert.deepEqual([q.get('parent_tmdb_id'), q.get('query'), q.get('season_number')], ['4607', null, '1'])
+  const f = [{ id: 1, title: 'À Espera', original_title: 'Waiting', release_date: '1999-05-01' }]
+  assert.equal(escolhe(f, 'a espera', '2000'), 1)
+  assert.equal(escolhe(f, 'Waiting', '2010'), null)
+  assert.equal(escolhe(f, 'Outro'), null)
+  assert.equal(escolhe(null, 'x'), null)
 })
