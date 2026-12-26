@@ -144,7 +144,7 @@
     <string name="tutto_alert_soon_hint">10 minutos antes, com o canal, enquanto o app estiver aberto.</string>
     <string name="tutto_conn_title">Teste de conexão</string>
     <string name="tutto_conn_row_hint">Travando? Descubra se é a sua internet ou a lista.</string>
-    <string name="tutto_conn_hint">Gasta poucos dados e leva cerca de 20 segundos.</string>
+    <string name="tutto_conn_hint">Gasta até 50 MB e leva cerca de 20 segundos.</string>
     <string name="tutto_conn_measuring">Medindo…</string>
     <string name="tutto_conn_none">Não medido</string>
     <string name="tutto_conn_again">Testar de novo</string>
