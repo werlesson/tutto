@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: conferir
+  group: conferir-${{ github.ref }}   # uma vaga por branch
   cancel-in-progress: true
 
 jobs:
