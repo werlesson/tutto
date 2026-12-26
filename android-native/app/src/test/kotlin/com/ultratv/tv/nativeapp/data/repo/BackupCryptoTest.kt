@@ -85,4 +85,10 @@ class BackupCryptoTest {
             assertTrue(e.message.orEmpty().contains("range"))
         }
     }
+
+    @Test
+    fun `reconhece arquivo com senha`() {
+        assertTrue(BackupCrypto.isEncrypted(BackupCrypto.wrap(sample, "senha12345")))
+        for (t in listOf(sample, "", "não é json")) assertEquals(t, false, BackupCrypto.isEncrypted(t))
+    }
 }

@@ -190,4 +190,9 @@
     <string name="tutto_next_short">Next %1$s · %2$s</string>
     <string name="tutto_next_tag">Next: %1$s</string>
     <string name="tutto_genres_row">Movies by genre</string>
+    <string name="tutto_backup_pass">File password</string>
+    <string name="tutto_backup_new">The file holds your playlist password. Create a password with 10 characters or more: it cannot be restored without it.</string>
+    <string name="tutto_backup_open">Type the password created when this file was saved.</string>
+    <string name="tutto_backup_short">Use at least 10 characters.</string>
+    <string name="tutto_backup_wrong">Wrong password. Nothing was changed.</string>
 </resources>

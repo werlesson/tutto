@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import javax.inject.Inject
 
 /** État de l'écran d'appairage affiché sur la TV. */
@@ -130,23 +132,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setLocalLogosFolderUri(uri: String) = viewModelScope.launch { prefs.setLocalLogosFolderUri(uri) }
 
-    private val _backupText = MutableStateFlow<String?>(null)
-    val backupText: StateFlow<String?> = _backupText.asStateFlow()
-
-    fun prepareBackup(
-        readyMsg: String = "Backup ready — pick a file to save it.",
-        password: String? = null,
-    ) {
-        viewModelScope.launch {
-            _backupText.value = backupRepo.export(password)
-            com.ultratv.tv.nativeapp.ui.common.Toaster.ok(readyMsg)
-        }
-    }
-
-    fun consumeBackup(): String? {
-        val t = _backupText.value
-        _backupText.value = null
-        return t
+    /** Arquivo de backup, sempre cifrado: ele leva o usuário e a senha da lista. */
+    suspend fun exportBackup(password: String): String {
+        require(password.length >= com.ultratv.tv.nativeapp.data.remote.PhoneBackupRouter.MIN_PASSWORD) { "senha curta" }
+        return withContext(Dispatchers.IO) { backupRepo.export(password) }
     }
 
     fun restoreBackup(
@@ -154,6 +143,7 @@ class SettingsViewModel @Inject constructor(
         restoredTemplate: String = "Restored %1\$d provider(s), %2\$d fav, %3\$d watch entries",
         failedPrefix: String = "Restore failed: ",
         password: String? = null,
+        wrongPassword: String = failedPrefix,
     ) {
         viewModelScope.launch {
             try {
@@ -162,6 +152,8 @@ class SettingsViewModel @Inject constructor(
                 com.ultratv.tv.nativeapp.ui.common.Toaster.ok(
                     restoredTemplate.format(com.ultratv.tv.nativeapp.i18n.DisplayLocale.current(), r.providers, r.favorites, r.historyEntries)
                 )
+            } catch (e: javax.crypto.AEADBadTagException) {
+                com.ultratv.tv.nativeapp.ui.common.Toaster.err(wrongPassword)
             } catch (t: Throwable) {
                 com.ultratv.tv.nativeapp.ui.common.Toaster.err(failedPrefix + (t.message ?: ""))
             }
