@@ -1,6 +1,7 @@
 ## 1.5.1
 ### Correções
 - A fileira Filmes por gênero saiu do Início
+- Canais do Início: nome e programa compridos não encostam mais na barra
 
 ## 1.5.0
 ### Novidades

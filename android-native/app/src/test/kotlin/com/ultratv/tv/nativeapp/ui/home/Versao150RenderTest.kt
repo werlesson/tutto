@@ -95,6 +95,21 @@ class Versao150RenderTest {
         save("favoritos-andamento-tv-pt.png")
     }
 
+    /** Nome e programa compridos ficam em uma linha cada: nada encosta na barra. */
+    @Test fun canal_com_textos_compridos() {
+        show {
+            androidx.compose.foundation.layout.Row(Modifier.padding(80.design), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.design)) {
+                ChannelCard(ChannelCardUi(canal(1, "Canal Filmes"), "Vale dos Dinossauros - Reino Ameaçado", null, 0.8f, "Objetos Estranhos - A Volta", "13:50")) {}
+                ChannelCard(ChannelCardUi(canal(2, "A Casa Encantada da Montanha Azul"), "Canais 24 horas", null, 0.6f)) {}
+            }
+        }
+        val prog = rule.onNodeWithText("Vale dos Dinossauros - Reino Ameaçado").fetchSemanticsNode().boundsInRoot
+        val curto = rule.onNodeWithText("Canais 24 horas").fetchSemanticsNode().boundsInRoot
+        assertEquals("uma linha só", curto.height, prog.height, 1f)
+        rule.onNodeWithText("Próx. 13:50 · Objetos Estranhos - A Volta").assertIsDisplayed()
+        save("canal-comprido-tv-pt.png")
+    }
+
     @Test fun busca_com_o_programa_de_agora() {
         show {
             CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.search.LocalSearchNow provides mapOf(1L to "Jornal da noite")) {

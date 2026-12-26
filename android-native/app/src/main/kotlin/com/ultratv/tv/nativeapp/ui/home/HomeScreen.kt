@@ -929,8 +929,9 @@ internal fun ResumeCard(c: ResumeCardUi, modifier: Modifier = Modifier.width(340
 private val CHANNEL_CARD_HEIGHT get() = 144.designT
 
 /** Cartão de canal: logo, nome, o que passa agora, o andamento e o programa seguinte. OK abre o canal (contexto ao vivo posto pelo ViewModel). */
+// Uma linha por texto: em duas, o nome comprido encosta na barra e no programa seguinte.
 @Composable
-private fun ChannelCard(card: ChannelCardUi, onClick: () -> Unit) {
+internal fun ChannelCard(card: ChannelCardUi, onClick: () -> Unit) = com.ultratv.tv.nativeapp.ui.design.NoTextWrap {
     val c = card.channel
     FocusSurface(onClick = onClick, shape = RoundedCornerShape(Radius.ROW.design), bg = Ux.Card, focusedBg = Ux.Cta, focusedScale = 1.03f, ringWidth = 5.design, modifier = Modifier.width(360.design).height(CHANNEL_CARD_HEIGHT)) { f ->
         Column(Modifier.fillMaxSize().padding(horizontal = 20.design, vertical = if (card.nextTitle != null) 14.design else 20.design), verticalArrangement = Arrangement.SpaceBetween) {
