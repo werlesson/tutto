@@ -118,6 +118,9 @@ seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série 
 - Principais fala a língua de quem usa: a pergunta ou a tarefa no nome, o que acontece embaixo. No máximo 8 linhas.
 - Opção técnica mora só em Avançado. Cada opção aparece em uma seção; Principais é a única que repete.
 - Memória, Mensagens e Atualizações são páginas próprias, abertas de Aparelho e backup.
+- Terceira coluna (`SettingsSide`): explica a linha em foco e traz as escolhas. Na linha ficam só o nome e o valor. Direita ou OK entram, OK escolhe, Esquerda ou Voltar saem sem mudar nada.
+- Opção com escolhas usa `ChoicePrefRow`; no celular e no tablet ela abre a janela. Em janela, só o que precisa de espaço ou teclado: listas, PIN, time, fileiras, QR code.
+- Toda opção que não se explica sozinha leva uma frase (`hint`), em até duas linhas.
 - Quem chega para acertar a lista cai em Lista e canais (`StartupNav.openLists`).
 
 ## Backup

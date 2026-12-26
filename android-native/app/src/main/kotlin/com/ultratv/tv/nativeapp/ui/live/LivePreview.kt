@@ -315,20 +315,10 @@ fun LivePreviewSettingsRows() {
     val v by vm.previewPrefs.state.collectAsState()
     val L = livePreviewStrings()
     val D = LocalDs.current
-    var choice by remember { mutableStateOf(false) }
-    var delayChoice by remember { mutableStateOf(false) }
     val label = when (v.mode) { "on" -> L.on; "off" -> L.off; else -> D.auto + " · " + (if (vm.lowRam) L.off else L.on) }
-    com.ultratv.tv.nativeapp.ui.design.PrefRow(L.row, label, hint = L.hint) { choice = true }
+    com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow(L.row, label, listOf("auto" to L.autoLowRam, "on" to L.on, "off" to L.off), v.mode, hint = L.hint) { vm.previewPrefs.setMode(it) }
     if (v.mode != "off") {
         com.ultratv.tv.nativeapp.ui.design.SwitchPrefRow(L.sound, v.sound) { vm.previewPrefs.setSound(it) }
-        com.ultratv.tv.nativeapp.ui.design.PrefRow(L.delay, L.seconds(LivePreviewPolicy.shownDelayMs(v.delayMs, v.delayChosen, vm.lowRam)), hint = L.delayHint) { delayChoice = true }
+        com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow(L.delay, L.seconds(LivePreviewPolicy.shownDelayMs(v.delayMs, v.delayChosen, vm.lowRam)), LivePreviewPolicy.DELAY_CHOICES.map { it to L.seconds(it) }, v.delayMs, hint = L.delayHint) { vm.previewPrefs.setDelayMs(it) }
     }
-    if (delayChoice) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
-        L.delay, LivePreviewPolicy.DELAY_CHOICES.map { it to L.seconds(it) }, v.delayMs,
-        { vm.previewPrefs.setDelayMs(it); delayChoice = false }, { delayChoice = false },
-    )
-    if (choice) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
-        L.row, listOf("auto" to L.autoLowRam, "on" to L.on, "off" to L.off), v.mode,
-        { vm.previewPrefs.setMode(it); choice = false }, { choice = false },
-    )
 }

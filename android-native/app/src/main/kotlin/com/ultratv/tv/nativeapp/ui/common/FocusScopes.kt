@@ -444,8 +444,14 @@ class ScreenEntry(private val opener: androidx.compose.runtime.MutableState<Int?
     /** OK no item [mark]. */
     internal fun opened(mark: Int) { if (!ownReturn) opener.value = mark }
 
+    /** Último item em foco na tela. */
+    private var here: Int? = null
+
+    /** Uma ação feita em nome do item em foco (painel de Configurações) : a volta é para ele. */
+    internal fun openedHere() { here?.let { opened(it) } }
+
     /** Foco noutro item depois do OK : ele não abriu uma tela, então não há para onde voltar. */
-    internal fun focusedOn(mark: Int) { if (returning == null && opener.value != null && opener.value != mark) opener.value = null }
+    internal fun focusedOn(mark: Int) { here = mark; if (returning == null && opener.value != null && opener.value != mark) opener.value = null }
 
     /** Devolve o foco ao item [mark], já de volta à tela ; tenta até ele aceitar. */
     internal suspend fun takeBack(mark: Int, requester: FocusRequester, focused: () -> Boolean) {

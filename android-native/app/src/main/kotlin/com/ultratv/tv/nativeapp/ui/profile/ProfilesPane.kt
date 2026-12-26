@@ -58,7 +58,6 @@ fun ProfilesPane(title: String? = null, vm: ProfileViewModel = hiltViewModel()) 
     var menuFor by remember { mutableStateOf<ProfileEntity?>(null) }
     var action by remember { mutableStateOf<Pair<ProfileEntity, ProfileAction>?>(null) }
     var creating by remember { mutableStateOf(false) }
-    var startupDialog by remember { mutableStateOf(false) }
     // Code d'un profil protégé : le code ACTUEL de ce profil est exigé pour le retirer ou le changer (mauvais code ou
     // annulation : rien ne change), comme pour le code parental.
     var pinStep by remember { mutableStateOf(PinStep.CURRENT) }
@@ -79,9 +78,8 @@ fun ProfilesPane(title: String? = null, vm: ProfileViewModel = hiltViewModel()) 
         if (ProfileRules.canAdd(profiles.size)) PillButton(S.newProfile, { creating = true }, heightPx = 64, hPadPx = 32, fontPx = Txt.CAPTION, bg = Ux.Surface2, iconPath = "M12 5v14M5 12h14")
     }
     com.ultratv.tv.nativeapp.ui.design.Text(ST.sub, color = Ux.Text3, fontFamily = com.ultratv.tv.nativeapp.ui.design.Manrope, fontSize = Txt.CAPTION.spx)
-    com.ultratv.tv.nativeapp.ui.design.SettingsCard { PrefRow(S.startup, if (startup == StartupMode.ALWAYS_ASK) S.alwaysAsk else S.lastProfile) { startupDialog = true } }
+    com.ultratv.tv.nativeapp.ui.design.SettingsCard { com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow(S.startup, if (startup == StartupMode.ALWAYS_ASK) S.alwaysAsk else S.lastProfile, listOf(StartupMode.ALWAYS_ASK to S.alwaysAsk, StartupMode.LAST_PROFILE to S.lastProfile), startup) { vm.setStartupMode(it) } }
 
-    if (startupDialog) ChoiceDialog(S.startup, listOf(StartupMode.ALWAYS_ASK to S.alwaysAsk, StartupMode.LAST_PROFILE to S.lastProfile), startup, { vm.setStartupMode(it); startupDialog = false }, { startupDialog = false })
     if (creating) ProfileEditDialog(null, vm, onDismiss = { creating = false })
 
     menuFor?.let { p ->

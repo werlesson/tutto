@@ -100,6 +100,57 @@ import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.dataSources
 import com.ultratv.tv.nativeapp.i18n.tmdbAttribution
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
+import com.ultratv.tv.nativeapp.i18n.tuttoHintEngine
+import com.ultratv.tv.nativeapp.i18n.tuttoHintDec
+import com.ultratv.tv.nativeapp.i18n.tuttoHintBuf
+import com.ultratv.tv.nativeapp.i18n.tuttoHintMh
+import com.ultratv.tv.nativeapp.i18n.tuttoHintExt
+import com.ultratv.tv.nativeapp.i18n.tuttoHintTz
+import com.ultratv.tv.nativeapp.i18n.tuttoHintRows
+import com.ultratv.tv.nativeapp.i18n.tuttoHintAnim
+import com.ultratv.tv.nativeapp.i18n.tuttoHintUi
+import com.ultratv.tv.nativeapp.i18n.tuttoHintText
+import com.ultratv.tv.nativeapp.i18n.tuttoHintTheme
+import com.ultratv.tv.nativeapp.i18n.tuttoHintAccent
+import com.ultratv.tv.nativeapp.i18n.tuttoHintNum
+import com.ultratv.tv.nativeapp.i18n.tuttoHintSort
+import com.ultratv.tv.nativeapp.i18n.tuttoHintCats
+import com.ultratv.tv.nativeapp.i18n.tuttoHintWhen
+import com.ultratv.tv.nativeapp.i18n.tuttoHintNext
+import com.ultratv.tv.nativeapp.i18n.tuttoHintResume
+import com.ultratv.tv.nativeapp.i18n.tuttoHintBoot
+import com.ultratv.tv.nativeapp.i18n.tuttoHintFps
+import androidx.compose.runtime.key
+import com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow
+import com.ultratv.tv.nativeapp.ui.design.LocalSettingsSide
+import com.ultratv.tv.nativeapp.ui.design.SettingsSide
+import com.ultratv.tv.nativeapp.ui.design.SettingsSidePanel
+import com.ultratv.tv.nativeapp.ui.design.SideItem
+import com.ultratv.tv.nativeapp.ui.design.SideOption
+import com.ultratv.tv.nativeapp.ui.design.rememberSideLink
+import com.ultratv.tv.nativeapp.ui.design.sideItem
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutAdvanced
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutDevice
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutFamily
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutLists
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutLook
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutMain
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutSport
+import com.ultratv.tv.nativeapp.i18n.tuttoAboutWatch
+import com.ultratv.tv.nativeapp.i18n.tuttoNoSourceHint
+import com.ultratv.tv.nativeapp.i18n.tuttoPickBackup
+import com.ultratv.tv.nativeapp.i18n.tuttoPickCode
+import com.ultratv.tv.nativeapp.i18n.tuttoPickCodeAgain
+import com.ultratv.tv.nativeapp.i18n.tuttoPickHidden
+import com.ultratv.tv.nativeapp.i18n.tuttoPickKids
+import com.ultratv.tv.nativeapp.i18n.tuttoPickLists
+import com.ultratv.tv.nativeapp.i18n.tuttoPickMissingText
+import com.ultratv.tv.nativeapp.i18n.tuttoPickRows
+import com.ultratv.tv.nativeapp.i18n.tuttoPickSportOn
+import com.ultratv.tv.nativeapp.i18n.tuttoPickTeam
+import com.ultratv.tv.nativeapp.i18n.tuttoPickTest
+import com.ultratv.tv.nativeapp.i18n.tuttoPickTestText
+import com.ultratv.tv.nativeapp.i18n.tuttoSideOpen
 import com.ultratv.tv.nativeapp.i18n.sportNav
 import com.ultratv.tv.nativeapp.i18n.tuttoMyTeam
 import com.ultratv.tv.nativeapp.i18n.tuttoMyTeamSub
@@ -313,7 +364,7 @@ fun SettingsScreen(onNavigate: (String) -> Unit = {}, vm: SettingsViewModel = hi
         return
     }
     SettingsTvLayout(
-        title = D.settingsTitle, rubs = Rub.entries.map { SettingsRubUi(it.icon, labels[it.ordinal]) },
+        title = D.settingsTitle, rubs = Rub.entries.map { SettingsRubUi(it.icon, labels[it.ordinal], rubAbout(D, it)) },
         selected = rub, onSelect = { rub = it }, rubFocus = rubFocus, modalOpen = overlays?.hasModal == true, pane = pane,
     )
 }
@@ -323,10 +374,15 @@ private fun rubLabel(D: DesignStrings, r: Rub): String = when (r) {
     Rub.SPORT -> D.sportNav; Rub.FAMILY -> D.tuttoSetFamily; Rub.DEVICE -> D.tuttoSetDevice; Rub.ADVANCED -> D.tuttoSetAdvanced
 }
 
+private fun rubAbout(D: DesignStrings, r: Rub): String = when (r) {
+    Rub.MAIN -> D.tuttoAboutMain; Rub.LISTS -> D.tuttoAboutLists; Rub.LOOK -> D.tuttoAboutLook; Rub.WATCH -> D.tuttoAboutWatch
+    Rub.SPORT -> D.tuttoAboutSport; Rub.FAMILY -> D.tuttoAboutFamily; Rub.DEVICE -> D.tuttoAboutDevice; Rub.ADVANCED -> D.tuttoAboutAdvanced
+}
+
 internal const val SETTINGS_TITLE_TAG = "settings-title"
 
 /** Uma seção da lista da esquerda: ícone (traçado SVG) e nome. O estado de cada coisa fica no painel, não aqui. */
-internal class SettingsRubUi(val icon: String, val label: String)
+internal class SettingsRubUi(val icon: String, val label: String, val about: String = "")
 
 /**
  * Disposition TV / tablette des Réglages (maquette Reglages) : colonne de gauche (fond « rail », grand titre, rubriques avec
@@ -382,18 +438,22 @@ internal fun SettingsTvLayout(
         val firstSlot = remember(selected) { com.ultratv.tv.nativeapp.ui.common.FirstFocusSlot() }
         val paneScroll = rememberScrollState()
         androidx.compose.runtime.LaunchedEffect(selected) { paneScroll.scrollTo(0) }
+        // Terceira coluna : só com controle. No tablet, as escolhas continuam em janela.
+        val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+        val side = remember(touch) { if (touch) null else SettingsSide() }
         val paneScope = rememberCoroutineScope()
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         Column(
-            Modifier.weight(1f).fillMaxHeight()
+            Modifier.weight(1.4f).fillMaxHeight()
                 // Seulement à l'arrivée par la flèche horizontale depuis les rubriques : un focus RENDU au volet (fenêtre de choix
                 // fermée après une validation) revenait sur la première ligne, volet remonté en haut (retour Reddit).
                 .focusProperties { enter = { if (SettingsFocus.enteringFromRubrics(rtl = rtl)) { paneScope.launch { paneScroll.scrollTo(0) }; firstSlot.target() } else androidx.compose.ui.focus.FocusRequester.Default } }.focusGroup()
-                .verticalScroll(paneScroll).padding(start = 72.design, end = 88.design, top = 54.design, bottom = 54.design),
+                .verticalScroll(paneScroll).padding(start = if (side != null) 44.design else 72.design, end = if (side != null) 44.design else 88.design, top = 54.design, bottom = 54.design),
             verticalArrangement = Arrangement.spacedBy(24.design),
         ) {
-            androidx.compose.runtime.CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.common.LocalFirstFocusSlot provides firstSlot) { pane() }
+            androidx.compose.runtime.CompositionLocalProvider(com.ultratv.tv.nativeapp.ui.common.LocalFirstFocusSlot provides firstSlot, LocalSettingsSide provides side) { pane() }
         }
+        if (side != null) SettingsSidePanel(side, rubs[selected].label, rubs[selected].about, Modifier.weight(1f))
     }
 }
 
@@ -504,7 +564,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.design)) {
         providers.forEach { p ->
-            FocusSurface(onClick = { selected = p; dialog = OpenDialog.SOURCE_ACTIONS }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(112.design)) { f ->
+            FocusSurface(onClick = { selected = p; dialog = OpenDialog.SOURCE_ACTIONS }, shape = RoundedCornerShape(Radius.CARD.design), bg = Ux.SurfaceDeep, ringWidth = 0.design, focusedScale = 1.0f, modifier = Modifier.sideItem(p.name, if (p.id in disabledIds) D.sourceDisabledHint else kindName(S.wiz, p.kind), if (p.active && counts.live > 0) D.channels(counts.live) else null).fillMaxWidth().height(112.design)) { f ->
                 Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(60.design).clip(RoundedCornerShape(Radius.ROW.design)).background(if (p.active) Ux.Accent else Ux.Surface2), contentAlignment = Alignment.Center) {
                         DIcon(when (p.kind) { "XTREAM", "STALKER", "JELLYFIN", "EMBY", "PLEX", "NAS" -> Icons.Monitor; "M3U_LOCAL" -> Icons.File; else -> Icons.List }, 30.design, if (p.active) Ux.OnAccent else Ux.White)
@@ -530,7 +590,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
             }
         }
         // « Ajouter une source » : carte en pointillés de la maquette.
-        FocusSurface(onClick = { dialog = OpenDialog.ADD_CHOOSER }, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(96.design).border(2.design, Ux.Line, RoundedCornerShape(Radius.ROW.design))) { f ->
+        FocusSurface(onClick = { dialog = OpenDialog.ADD_CHOOSER }, shape = RoundedCornerShape(Radius.ROW.design), bg = Color.Transparent, ringWidth = 5.design, focusedScale = 1.0f, modifier = Modifier.sideItem(D.addSource, D.tuttoNoSourceHint).fillMaxWidth().height(96.design).border(2.design, Ux.Line, RoundedCornerShape(Radius.ROW.design))) { f ->
             Row(Modifier.fillMaxSize().padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically) {
                 DIcon("M12 5v14M5 12h14", 28.design, if (f) Ux.TextOnLight else Ux.Text2, strokeWidth = 2.5f)
                 Spacer(Modifier.width(20.design))
@@ -783,7 +843,6 @@ private fun ContentSyncRows(vm: SettingsViewModel, panes: SettingsPanesViewModel
     val p by panes.state.collectAsState()
     val counts by panes.counts.collectAsState()
     var purgeFor by remember { mutableStateOf<String?>(null) }
-    var extraOpen by remember { mutableStateOf(false) }
     var customOpen by remember { mutableStateOf(false) }
     val webSendUi by vm.webSendUi.collectAsState()
     val phoneReceived = D.phoneReceived
@@ -798,18 +857,14 @@ private fun ContentSyncRows(vm: SettingsViewModel, panes: SettingsPanesViewModel
         val live = "${D.channels(counts.live)} · ${D.everyHours((ttl.liveMs / 3_600_000L).toInt())}"
         ContentRow(Icons.Live, D.liveTv, live, p.syncLive) { if (!it) purgeFor = "live" else panes.setPart("live", true, false) }
         ContentRow(Icons.Guide, D.stepGuide, D.guideWindow(2, 24) + " · " + D.everyNight, p.syncEpg) { panes.setPart("epg", it, false) }
-        if (p.syncEpg) PrefRow(D.extraGuide, extraLabel, hint = D.extraGuideHint) { extraOpen = true }
+        if (p.syncEpg) ChoicePrefRow(
+            D.extraGuide, extraLabel, listOf("" to D.extraGuideOff) + com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.OPTIONS + (CUSTOM_GUIDE_KEY to D.guideCustomOption),
+            if (isCustom) CUSTOM_GUIDE_KEY else p.extraEpg, hint = D.extraGuideHint,
+        ) { if (it == CUSTOM_GUIDE_KEY) customOpen = true else panes.setExtraEpg(it) }
         ContentRow(Icons.Movies, D.stepMovies, D.moviesOf(counts.movies) + " · " + D.everyDay, p.syncVod) { if (!it) purgeFor = "vod" else panes.setPart("vod", true, false) }
         ContentRow(Icons.Series, D.stepSeries, D.seriesOf(counts.series) + " · " + D.everyDay, p.syncSeries) { if (!it) purgeFor = "series" else panes.setPart("series", true, false) }
         SwitchPrefRow(D.wifiOnly, p.syncUnmeteredOnly) { panes.setUnmetered(it) }
     }
-    if (extraOpen) ChoiceDialog(
-        D.extraGuide,
-        listOf("" to D.extraGuideOff) + com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.OPTIONS + (CUSTOM_GUIDE_KEY to D.guideCustomOption),
-        if (isCustom) CUSTOM_GUIDE_KEY else p.extraEpg,
-        onPick = { if (it == CUSTOM_GUIDE_KEY) customOpen = true else panes.setExtraEpg(it); extraOpen = false },
-        onDismiss = { extraOpen = false },
-    )
     // Adresse personnalisée : saisie à la télécommande ou envoyée depuis le téléphone, vérifiée avant l'enregistrement.
     if (customOpen) GuideAddressDialog(
         initialUrl = if (isCustom) p.extraEpg else "", perSource = false,
@@ -826,7 +881,7 @@ private fun ContentSyncRows(vm: SettingsViewModel, panes: SettingsPanesViewModel
 
 @Composable
 private fun ContentRow(icon: String, label: String, meta: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = Modifier.fillMaxWidth().height(84.designT)) { f ->
+    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = Modifier.sideItem(label, meta, if (on) LocalDs.current.on else LocalDs.current.offState, switch = true).fillMaxWidth().height(84.designT)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 28.design), verticalAlignment = Alignment.CenterVertically) {
             DIcon(icon, 28.design, if (f) Ux.TextOnLight else Ux.Text)
             Spacer(Modifier.width(20.design))
@@ -856,8 +911,14 @@ private fun nextText(mode: String, hour: Int, intervalH: Int, last: Long): Strin
 
 // ───────────────────────── Principais ─────────────────────────
 
-/** Uma tarefa de Principais, dita como a pessoa diria: o que ela quer e o que acontece. */
-internal class MainTask(val icon: String, val label: String, val hint: String, val value: String, val onClick: () -> Unit)
+/**
+ * Uma tarefa de Principais, dita como a pessoa diria. [text] e [options] vão para o painel da direita ; sem painel (celular), OK faz
+ * [onClick]. Com uma ação só, OK já a faz, sem passar pelo painel.
+ */
+internal class MainTask(
+    val icon: String, val label: String, val hint: String, val value: String, val text: String = hint,
+    val options: List<SideOption> = emptyList(), val preview: (@Composable (Int) -> Unit)? = null, val onClick: () -> Unit,
+)
 
 /** As tarefas mais comuns da casa, sem precisar saber em que seção cada opção mora. */
 @Composable
@@ -876,26 +937,39 @@ private fun MainPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app: 
     val scope = rememberCoroutineScope()
     val layout = remember(p.homeOrder, p.homeHidden) { com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden) }
     val last = lastSync(provider)
+    val update = { panes.syncNow(); com.ultratv.tv.nativeapp.ui.common.Toaster.show(D.tuttoUpdating) }
+    val hidden = { panes.newMaskedSeen(); onNavigate("categories") }
+    fun one(label: String, icon: String, act: () -> Unit) = listOf(SideOption(label, icon = icon, onPick = act))
     val tasks = buildList {
-        if (providers.isEmpty()) add(MainTask(Icons.Monitor, D.addSource, D.tuttoTaskAddHint, "") { go(Rub.LISTS) })
+        fun add(icon: String, label: String, hint: String, value: String, action: String, text: String = hint, act: () -> Unit) =
+            add(MainTask(icon, label, hint, value, text, one(action, icon, act), onClick = act))
+        if (providers.isEmpty()) add(Icons.Monitor, D.addSource, D.tuttoTaskAddHint, "", D.tuttoPickLists) { go(Rub.LISTS) }
         else {
-            add(MainTask(TaskIcons.WIFI, D.tuttoTaskSlow, D.tuttoTaskSlowHint, D.tuttoTaskSlowDo) { onNavigate("connection-test") })
-            add(MainTask(TaskIcons.SYNC, D.tuttoTaskMissing, D.tuttoTaskMissingHint, if (last <= 0L) D.neverSynced else D.setAgo(agoText(D, System.currentTimeMillis() - last))) { choice = "missing" })
+            add(TaskIcons.WIFI, D.tuttoTaskSlow, D.tuttoTaskSlowHint, D.tuttoTaskSlowDo, D.tuttoPickTest, D.tuttoPickTestText) { onNavigate("connection-test") }
+            add(MainTask(
+                TaskIcons.SYNC, D.tuttoTaskMissing, D.tuttoTaskMissingHint, if (last <= 0L) D.neverSynced else D.setAgo(agoText(D, System.currentTimeMillis() - last)), D.tuttoPickMissingText,
+                listOf(SideOption(D.tuttoUpdateNow, icon = TaskIcons.SYNC, onPick = update), SideOption(D.tuttoPickHidden, icon = Icons.List, end = "${totals.disabled}", onPick = hidden)),
+            ) { choice = "missing" })
         }
-        add(MainTask(TaskIcons.LETTER, D.tuttoTaskLetter, D.tuttoTaskLetterHint, D.textSizeName(TextSize.parse(p.textSize))) { choice = "text" })
-        add(MainTask(Icons.Home, D.tuttoTaskHome, D.tuttoTaskHomeHint, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size)) { choice = "home" })
-        add(MainTask(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, if (!p.sportSection) D.offState else team?.name ?: D.tuttoTaskPick) { if (p.sportSection) choice = "team" else go(Rub.SPORT) })
+        add(MainTask(
+            TaskIcons.LETTER, D.tuttoTaskLetter, D.tuttoTaskLetterHint, D.textSizeName(TextSize.parse(p.textSize)),
+            options = TextSize.entries.map { s -> SideOption(D.textSizeName(s), s == TextSize.parse(p.textSize)) { app.setTextSize(s.key) } },
+            preview = { i -> TextSize.entries.getOrNull(i)?.let { TextSizePreview(it.scale) } },
+        ) { choice = "text" })
+        add(Icons.Home, D.tuttoTaskHome, D.tuttoTaskHomeHint, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size), D.tuttoPickRows) { choice = "home" }
+        if (p.sportSection) add(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, team?.name ?: D.tuttoTaskPick, D.tuttoPickTeam) { choice = "team" }
+        else add(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, D.offState, D.tuttoPickSportOn) { go(Rub.SPORT) }
         if (com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway.site != null)
-            add(MainTask(TaskIcons.SUBS, D.tuttoTaskSubs, D.tuttoTaskSubsHint, if (homeCode.isBlank()) D.tuttoTaskSubsOff else D.tuttoTaskSubsOn) { choice = "code" })
-        add(MainTask(TaskIcons.LOCK, D.tuttoTaskKids, D.tuttoTaskKidsHint, if (pinSet) D.tuttoTaskPinOn else D.tuttoTaskPinOff) { go(Rub.FAMILY) })
-        add(MainTask(Rub.DEVICE.icon, D.tuttoTaskMove, D.tuttoTaskMoveHint, "") { if (touch) go(Rub.DEVICE) else choice = "backup" })
+            add(TaskIcons.SUBS, D.tuttoTaskSubs, D.tuttoTaskSubsHint, if (homeCode.isBlank()) D.tuttoTaskSubsOff else D.tuttoTaskSubsOn, if (homeCode.isBlank()) D.tuttoPickCode else D.tuttoPickCodeAgain) { choice = "code" }
+        add(TaskIcons.LOCK, D.tuttoTaskKids, D.tuttoTaskKidsHint, if (pinSet) D.tuttoTaskPinOn else D.tuttoTaskPinOff, D.tuttoPickKids) { go(Rub.FAMILY) }
+        add(Rub.DEVICE.icon, D.tuttoTaskMove, D.tuttoTaskMoveHint, "", D.tuttoPickBackup) { if (touch) go(Rub.DEVICE) else choice = "backup" }
     }
     PaneTitle(D.tuttoSetMain)
     MainTaskCard(tasks)
     when (choice) {
         "missing" -> ChoiceDialog(
             D.tuttoTaskMissing, listOf("sync" to D.tuttoUpdateNow, "cats" to D.tuttoTaskHidden(totals.disabled)), null,
-            { choice = ""; if (it == "sync") { panes.syncNow(); com.ultratv.tv.nativeapp.ui.common.Toaster.show(D.tuttoUpdating) } else { panes.newMaskedSeen(); onNavigate("categories") } }, { choice = "" },
+            { choice = ""; if (it == "sync") update() else hidden() }, { choice = "" },
         )
         "text" -> ChoiceDialog(D.textSizeLabel, TextSize.entries.map { it to D.textSizeName(it) }, TextSize.parse(p.textSize), { app.setTextSize(it.key); choice = "" }, { choice = "" })
         "home" -> HomeRowsDialog(com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden), onSave = { app.setHomeLayout(it) }, onDismiss = { choice = "" })
@@ -921,25 +995,28 @@ private object TaskIcons {
 @Composable
 internal fun MainTaskCard(tasks: List<MainTask>) = SettingsCard {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-    tasks.forEach { task ->
+    val side = LocalSettingsSide.current != null
+    val D = LocalDs.current
+    tasks.forEach { task -> key(task.label) {
+        val link = rememberSideLink { SideItem(task.label, task.text, null, task.options.singleOrNull()?.label ?: D.tuttoSideOpen, task.options, task.preview) }
         FocusSurface(
-            onClick = task.onClick, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f,
-            modifier = Modifier.fillMaxWidth().then(if (touch) Modifier.heightIn(min = 96.designT) else Modifier.height(96.designT)),
+            onClick = { if (task.options.size < 2 || !link.enter()) task.onClick() }, shape = settingsRowShape(), bg = Ux.pickBg(link.open, Ux.SurfaceDeep), ringWidth = settingsRowRing(), focusedScale = 1.0f,
+            modifier = link.modifier.fillMaxWidth().then(if (touch) Modifier.heightIn(min = 96.designT) else Modifier.height(96.designT)),
         ) { f ->
             Row((if (touch) Modifier.fillMaxWidth().padding(vertical = 14.design) else Modifier.fillMaxSize()).padding(horizontal = 32.design), verticalAlignment = Alignment.CenterVertically) {
-                DIcon(task.icon, 32.design, if (f) Ux.TextOnLight else Ux.AccentInk)
+                DIcon(task.icon, 32.design, Ux.pickInk(f, link.open, Ux.AccentInk))
                 Spacer(Modifier.width(24.design))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                    Text(task.label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-                    Text(task.hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                    Text(task.label, color = Ux.pickInk(f, link.open, Ux.Text), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    if (!side) Text(task.hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(16.design))
-                Text(task.value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(task.value, color = Ux.pickInk(f, link.open, Ux.Text2), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(12.design))
                 DIcon("M9 6l6 6-6 6", 20.design, if (f) Ux.OnFocus2 else Ux.Text3, strokeWidth = 2.5f)
             }
         }
-    }
+    } }
 }
 
 // ───────────────────────── Lista e canais ─────────────────────────
@@ -951,17 +1028,15 @@ private fun UpdateRows(panes: SettingsPanesViewModel) {
     val D = LocalDs.current
     val p by panes.state.collectAsState()
     val provider by panes.provider.collectAsState()
-    var open by remember { mutableStateOf(false) }
     val last = lastSync(provider)
     val status = if (last <= 0L) D.neverSynced else D.lastUpdate.format(agoText(D, System.currentTimeMillis() - last), nextText(p.syncMode, p.syncHour, p.syncIntervalHours, last))
     val modes = listOf("auto" to D.modeAuto, "launch" to D.modeLaunch, "scheduled" to D.modeScheduled, "manual" to D.modeManual)
     GroupLabel(D.tuttoUpdateGroup)
     SettingsCard {
         PrefRow(D.tuttoUpdateNow, "", hint = status) { panes.syncNow(); com.ultratv.tv.nativeapp.ui.common.Toaster.show(D.tuttoUpdating) }
-        PrefRow(D.whenToUpdate, modes.firstOrNull { it.first == p.syncMode }?.second ?: D.modeAuto) { open = true }
-        if (p.syncMode == "scheduled") PrefRow(D.tuttoUpdateHour, com.ultratv.tv.nativeapp.ui.common.EpgClock.hourLabel(p.syncHour)) { panes.setHour((p.syncHour + 1) % 24) }
+        ChoicePrefRow(D.whenToUpdate, modes.firstOrNull { it.first == p.syncMode }?.second ?: D.modeAuto, modes, p.syncMode, hint = D.tuttoHintWhen) { panes.setMode(it) }
+        if (p.syncMode == "scheduled") ChoicePrefRow(D.tuttoUpdateHour, com.ultratv.tv.nativeapp.ui.common.EpgClock.hourLabel(p.syncHour), List(24) { it to com.ultratv.tv.nativeapp.ui.common.EpgClock.hourLabel(it) }, p.syncHour) { panes.setHour(it) }
     }
-    if (open) ChoiceDialog(D.whenToUpdate, modes, p.syncMode, { panes.setMode(it); open = false }, { open = false })
 }
 
 @Composable
@@ -977,16 +1052,14 @@ private fun ChannelRows(panes: SettingsPanesViewModel, app: AppViewModel, onNavi
     SettingsCard {
         // Categorias que chegaram desligadas na última atualização: a linha some depois de aberta.
         if (newMasked > 0) PrefRow(D.newMaskedCategories(newMasked), "", hint = D.newMaskedCategoriesHint) { panes.newMaskedSeen(); onNavigate("categories") }
-        PrefRow(D.manageCategories, activeDisabledText(D, totals.enabled, totals.disabled)) { panes.newMaskedSeen(); onNavigate("categories") }
+        PrefRow(D.manageCategories, activeDisabledText(D, totals.enabled, totals.disabled), hint = D.tuttoHintCats) { panes.newMaskedSeen(); onNavigate("categories") }
         PrefRow(D.contentLanguages, if (selected.isEmpty()) D.allLanguages else selected.joinToString(" · ") { it.uppercase() }, hint = D.langHiddenNotLoaded) { choice = "langs" }
         SwitchPrefRow(D.channelNumbers, p.showChannelNumbers) { app.setShowChannelNumbers(it) }
-        PrefRow(D.channelNumberingLabel, D.channelNumberingName(com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering))) { choice = "chnum" }
-        PrefRow(D.channelSortLabel, D.channelSortName(com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort))) { choice = "chsort" }
+        ChoicePrefRow(D.channelNumberingLabel, D.channelNumberingName(com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering)), com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.entries.map { it to D.channelNumberingName(it) }, com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering), hint = D.tuttoHintNum) { app.setChannelNumbering(it.key) }
+        ChoicePrefRow(D.channelSortLabel, D.channelSortName(com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort)), com.ultratv.tv.nativeapp.data.repo.ChannelSort.entries.map { it to D.channelSortName(it) }, com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort), hint = D.tuttoHintSort) { app.setChannelSort(it.key) }
         SwitchPrefRow(D.channelLogos, p.showChannelLogos) { app.setShowChannelLogos(it) }
     }
     when (choice) {
-        "chnum" -> ChoiceDialog(D.channelNumberingLabel, com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.entries.map { it to D.channelNumberingName(it) }, com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering), { app.setChannelNumbering(it.key); choice = "" }, { choice = "" })
-        "chsort" -> ChoiceDialog(D.channelSortLabel, com.ultratv.tv.nativeapp.data.repo.ChannelSort.entries.map { it to D.channelSortName(it) }, com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort), { app.setChannelSort(it.key); choice = "" }, { choice = "" })
         "langs" -> LanguagePickerDialog(counts.filter { it.lang.isNotEmpty() && it.lang != "MULTI" }.sortedByDescending { it.n }.map { it.lang to it.n }, selected.toSet(), { panes.setLanguages(it.sorted().joinToString(",")) }, { choice = "" })
     }
 }
@@ -1000,28 +1073,22 @@ private fun LookPane(panes: SettingsPanesViewModel, app: AppViewModel) {
     var choice by remember { mutableStateOf("") }
     PaneTitle(D.tuttoSetLook)
     SettingsCard {
-        PrefRow(D.theme, themeLabel(D, p.theme)) { choice = "theme" }
-        PrefRow(D.accentColor, D.accentName(AccentChoice.parse(p.accent))) { choice = "accent" }
-        PrefRow(D.textSizeLabel, D.textSizeName(TextSize.parse(p.textSize))) { choice = "text" }
-        PrefRow(D.uiSizeLabel, D.uiSizeName(com.ultratv.tv.nativeapp.ui.design.UiSize.parse(p.uiSize))) { choice = "uisize" }
+        ChoicePrefRow(D.theme, themeLabel(D, p.theme), AppTheme.entries.map { it to themeLabel(D, it) }, p.theme, preview = { ThemePreview(it) }, hint = D.tuttoHintTheme) { app.setTheme(it) }
+        ChoicePrefRow(D.accentColor, D.accentName(AccentChoice.parse(p.accent)), AccentChoice.entries.map { it to D.accentName(it) }, AccentChoice.parse(p.accent), color = { if (it == AccentChoice.DEFAULT) Ux.palette.accent else Color(it.argb) }, dialog = { pick, close -> AccentDialog(AccentChoice.parse(p.accent), pick, close) }, preview = { AccentPreview(it) }, hint = D.tuttoHintAccent) { app.setAccent(it.key) }
+        ChoicePrefRow(D.textSizeLabel, D.textSizeName(TextSize.parse(p.textSize)), TextSize.entries.map { it to D.textSizeName(it) }, TextSize.parse(p.textSize), preview = { TextSizePreview(it.scale) }, hint = D.tuttoHintText) { app.setTextSize(it.key) }
+        ChoicePrefRow(D.uiSizeLabel, D.uiSizeName(com.ultratv.tv.nativeapp.ui.design.UiSize.parse(p.uiSize)), com.ultratv.tv.nativeapp.ui.design.UiSize.entries.map { it to D.uiSizeName(it) }, com.ultratv.tv.nativeapp.ui.design.UiSize.parse(p.uiSize), preview = { UiSizePreview(it.scale(true) / Ux.uiSize.scale(true)) }, hint = D.tuttoHintUi) { app.setUiSize(it.key) }
         val layout = remember(p.homeOrder, p.homeHidden) { com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden) }
-        PrefRow(D.homeRows, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size)) { choice = "home" }
-        PrefRow(D.animations, D.animationName(com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations))) { choice = "anim" }
+        PrefRow(D.homeRows, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size), hint = D.tuttoHintRows) { choice = "home" }
+        ChoicePrefRow(D.animations, D.animationName(com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations)), com.ultratv.tv.nativeapp.ui.design.AnimationLevel.entries.map { it to D.animationName(it) }, com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations), hint = D.tuttoHintAnim) { app.setAnimations(it.key) }
         if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
             val tabs = com.ultratv.tv.nativeapp.ui.mobile.bottomTabRoutes(p.bottomTabs, p.sportSection)
             PrefRow(D.shortcutsTitle, tabs.map { com.ultratv.tv.nativeapp.ui.mobile.bottomTabLabel(it) }.joinToString(" · ")) { choice = "shortcuts" }
         }
         if (com.ultratv.tv.nativeapp.ui.simple.simpleModeAvailable(com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current)) com.ultratv.tv.nativeapp.ui.simple.SimpleModeRow(p.simpleMode, onChange = { app.setSimpleMode(it) })
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current)
-            PrefRow(D.screenEdgesLabel, D.screenEdgesName(com.ultratv.tv.nativeapp.ui.design.ScreenEdges.parse(p.screenEdges)), hint = D.screenEdgesHint) { choice = "edges" }
+            ChoicePrefRow(D.screenEdgesLabel, D.screenEdgesName(com.ultratv.tv.nativeapp.ui.design.ScreenEdges.parse(p.screenEdges)), com.ultratv.tv.nativeapp.ui.design.ScreenEdges.entries.map { it to D.screenEdgesName(it) }, com.ultratv.tv.nativeapp.ui.design.ScreenEdges.parse(p.screenEdges), hint = D.screenEdgesHint, preview = { EdgesPreview(it) }) { app.setScreenEdges(it.key) }
     }
     when (choice) {
-        "theme" -> ChoiceDialog(D.theme, AppTheme.entries.map { it to themeLabel(D, it) }, p.theme, { app.setTheme(it); choice = "" }, { choice = "" })
-        "accent" -> AccentDialog(AccentChoice.parse(p.accent), { app.setAccent(it.key); choice = "" }, { choice = "" })
-        "anim" -> ChoiceDialog(D.animations, com.ultratv.tv.nativeapp.ui.design.AnimationLevel.entries.map { it to D.animationName(it) }, com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations), { app.setAnimations(it.key); choice = "" }, { choice = "" })
-        "edges" -> ChoiceDialog(D.screenEdgesLabel, com.ultratv.tv.nativeapp.ui.design.ScreenEdges.entries.map { it to D.screenEdgesName(it) }, com.ultratv.tv.nativeapp.ui.design.ScreenEdges.parse(p.screenEdges), { app.setScreenEdges(it.key); choice = "" }, { choice = "" })
-        "uisize" -> ChoiceDialog(D.uiSizeLabel, com.ultratv.tv.nativeapp.ui.design.UiSize.entries.map { it to D.uiSizeName(it) }, com.ultratv.tv.nativeapp.ui.design.UiSize.parse(p.uiSize), { app.setUiSize(it.key); choice = "" }, { choice = "" })
-        "text" -> ChoiceDialog(D.textSizeLabel, TextSize.entries.map { it to D.textSizeName(it) }, TextSize.parse(p.textSize), { app.setTextSize(it.key); choice = "" }, { choice = "" })
         "home" -> HomeRowsDialog(com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden), onSave = { app.setHomeLayout(it) }, onDismiss = { choice = "" })
         "shortcuts" -> ShortcutsDialog(
             com.ultratv.tv.nativeapp.ui.mobile.bottomTabRoutes(p.bottomTabs, p.sportSection), p.sportSection,
@@ -1041,9 +1108,9 @@ private fun WatchPane(panes: SettingsPanesViewModel, app: AppViewModel) {
     val scope = rememberCoroutineScope()
     PaneTitle(D.tuttoSetWatch)
     SettingsCard {
-        SwitchPrefRow(D.autoNext, p.autoPlayNextEpisode) { app.setAutoPlayNext(it) }
+        SwitchPrefRow(D.autoNext, p.autoPlayNextEpisode, hint = D.tuttoHintNext) { app.setAutoPlayNext(it) }
         if (p.autoPlayNextEpisode && !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.tuttoStillSetting, p.askStillWatching, hint = D.tuttoStillSettingHint) { app.setAskStillWatching(it) }
-        SwitchPrefRow(D.resumePlayback, p.resumePlayback) { app.setResumePlayback(it) }
+        SwitchPrefRow(D.resumePlayback, p.resumePlayback, hint = D.tuttoHintResume) { app.setResumePlayback(it) }
         if (com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway.site != null) PrefRow(D.tuttoCode, if (homeCode.isBlank()) D.none else D.tuttoCodeSaved, hint = D.tuttoCodeHint) { choice = "code" }
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.zapVertical, p.zapVertical, hint = D.zapVerticalHint) { app.setZapVertical(it) }
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.live.LivePreviewSettingsRows()
@@ -1090,9 +1157,9 @@ private fun DevicePane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app
     PaneTitle(D.tuttoSetDevice)
     SettingsCard {
         val start = com.ultratv.tv.nativeapp.nav.StartScreen.parse(p.startScreen, p.autoPlayLastOnLaunch)
-        PrefRow(D.openOn, D.startScreenName(start), hint = D.startScreenHint) { choice = "open" }
-        SwitchPrefRow(D.launchAtBoot, p.launchAtBoot) { app.setLaunchAtBoot(it) }
-        PrefRow(D.appLanguage, D.langName(AppLang.fromCode(p.language))) { choice = "lang" }
+        ChoicePrefRow(D.openOn, D.startScreenName(start), com.ultratv.tv.nativeapp.nav.StartScreen.entries.map { it to D.startScreenName(it) }, com.ultratv.tv.nativeapp.nav.StartScreen.parse(p.startScreen, p.autoPlayLastOnLaunch), hint = D.startScreenHint) { app.setStartScreen(it.key) }
+        SwitchPrefRow(D.launchAtBoot, p.launchAtBoot, hint = D.tuttoHintBoot) { app.setLaunchAtBoot(it) }
+        ChoicePrefRow(D.appLanguage, D.langName(AppLang.fromCode(p.language)), AppLang.entries.map { it.code to D.langName(it) }, p.language) { app.setLanguage(it) }
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
             val tvch = remember(p.tvHomeChannels) { com.ultratv.tv.nativeapp.data.tv.TvChannelsChoice.parse(p.tvHomeChannels) }
             PrefRow(D.tvChannelsLabel, D.tvChannelsCount(tvch.count(p.sportSection)), hint = D.tvChannelsHint) { choice = "tvch" }
@@ -1107,8 +1174,6 @@ private fun DevicePane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app
         PrefRow(D.tuttoSetUpdates, "Tutto+ " + com.ultratv.tv.nativeapp.BuildConfig.VERSION_NAME) { onNavigate(SettingsPage.ABOUT.route) }
     }
     when (choice) {
-        "open" -> ChoiceDialog(D.openOn, com.ultratv.tv.nativeapp.nav.StartScreen.entries.map { it to D.startScreenName(it) }, com.ultratv.tv.nativeapp.nav.StartScreen.parse(p.startScreen, p.autoPlayLastOnLaunch), { app.setStartScreen(it.key); choice = "" }, { choice = "" })
-        "lang" -> ChoiceDialog(D.appLanguage, AppLang.entries.map { it.code to D.langName(it) }, p.language, { app.setLanguage(it); choice = "" }, { choice = "" })
         "tvch" -> {
             var cats by remember { mutableStateOf<Pair<Long, List<Pair<String, String>>>?>(null) }
             androidx.compose.runtime.LaunchedEffect(Unit) { cats = panes.tvChannelCategories() ?: (-1L to emptyList()) }
@@ -1153,7 +1218,6 @@ fun SettingsPageScreen(page: SettingsPage) {
 private fun AdvancedPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app: AppViewModel, onNavigate: (String) -> Unit) {
     val D = LocalDs.current
     val p by panes.state.collectAsState()
-    var choice by remember { mutableStateOf("") }
     val ad by panes.adaptive.state.collectAsState()
     val ctx = LocalContext.current
     val pickLogos = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -1169,14 +1233,14 @@ private fun AdvancedPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, a
     }
     GroupLabel(D.rubPlayback)
     SettingsCard {
-        PrefRow(D.playerRow, engineLabel) { choice = "engine" }
-        PrefRow(D.decodingRow, decLabel) { choice = "dec" }
-        PrefRow(D.bufferRow, bufLabel) { choice = "buf" }
-        PrefRow(D.maxQuality, maxHeightLabel(D, p.maxHeight, ad.auto.maxVideoHeight)) { choice = "mh" }
-        PrefRow(D.playbackQuality, if (p.videoQuality == "max") D.qualityMax else D.auto, hint = D.playbackQualityHint) { choice = "vq" }
-        PrefRow(D.preferredQuality, qualityLabel(D, p.preferredQuality), hint = D.preferredQualityHint) { choice = "pq" }
-        PrefRow(D.externalPlayer, if (p.defaultPlayer == DefaultPlayer.EXTERNAL) D.on else D.none) { choice = "ext" }
-        SwitchPrefRow(D.autoFps, p.autoFrameRate) { app.setAutoFrameRate(it) }
+        ChoicePrefRow(D.playerRow, engineLabel, listOf("auto" to D.auto, "exo" to D.engineExo, "vlc" to D.engineVlc), p.playerEngine, hint = D.tuttoHintEngine) { panes.setPlayerEngine(it) }
+        ChoicePrefRow(D.decodingRow, decLabel, listOf("auto" to D.auto, "hw" to D.hardware, "sw" to D.software), p.decoderMode, hint = D.tuttoHintDec) { panes.setDecoder(it) }
+        ChoicePrefRow(D.bufferRow, bufLabel, listOf("auto" to D.auto, "low_latency" to D.bufLow, "balanced" to D.bufBalanced, "stable" to D.bufStable), p.bufferPreset, hint = D.tuttoHintBuf) { panes.setBufferPreset(it) }
+        ChoicePrefRow(D.maxQuality, maxHeightLabel(D, p.maxHeight, ad.auto.maxVideoHeight), listOf("auto" to maxHeightLabel(D, "auto", ad.auto.maxVideoHeight)) + com.ultratv.tv.nativeapp.ui.player.engine.TrackPolicy.MAX_HEIGHTS.map { "$it" to maxHeightLabel(D, "$it", ad.auto.maxVideoHeight) }, p.maxHeight, hint = D.tuttoHintMh) { app.setMaxHeight(it) }
+        ChoicePrefRow(D.playbackQuality, if (p.videoQuality == "max") D.qualityMax else D.auto, listOf("auto" to D.auto, "max" to D.qualityMax), p.videoQuality, hint = D.playbackQualityHint) { app.setVideoQuality(it) }
+        ChoicePrefRow(D.preferredQuality, qualityLabel(D, p.preferredQuality), listOf("auto" to D.auto, "4k" to "4K", "fhd" to "FHD", "hd" to "HD", "sd" to "SD"), p.preferredQuality, hint = D.preferredQualityHint) { panes.setPreferredQuality(it) }
+        ChoicePrefRow(D.externalPlayer, if (p.defaultPlayer == DefaultPlayer.EXTERNAL) D.on else D.none, listOf(DefaultPlayer.INTERNAL to D.none, DefaultPlayer.EXTERNAL to D.on), p.defaultPlayer, hint = D.tuttoHintExt) { app.setDefaultPlayer(it) }
+        SwitchPrefRow(D.autoFps, p.autoFrameRate, hint = D.tuttoHintFps) { app.setAutoFrameRate(it) }
         SwitchPrefRow(D.tunneledPlayback, p.tunneledPlayback, hint = D.tunneledPlaybackHint) { app.setTunneledPlayback(it) }
         SwitchPrefRow(D.compatVideo, com.ultratv.tv.nativeapp.ui.player.engine.useTextureView(p.videoSurface, com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current), hint = D.compatVideoHint) {
             app.setVideoSurface(if (it) "texture" else "surface")
@@ -1189,34 +1253,15 @@ private fun AdvancedPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, a
     SettingsCard {
         SwitchPrefRow(D.includeMulti, p.includeMulti) { panes.setIncludeMulti(it) }
         SwitchPrefRow(D.includeUnknown, p.includeUnknownLang) { panes.setIncludeUnknown(it) }
-        PrefRow(D.timeZone, timeZoneLabel(D, p.timeZone)) { choice = "tz" }
-        PrefRow(D.timeFormat, timeFormatLabel(D, com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(p.timeFormat))) { choice = "tf" }
+        ChoicePrefRow(D.timeZone, timeZoneLabel(D, p.timeZone), TIME_ZONES.map { it to timeZoneLabel(D, it) }, p.timeZone, hint = D.tuttoHintTz) { app.setTimeZone(it) }
+        ChoicePrefRow(D.timeFormat, timeFormatLabel(D, com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(p.timeFormat)), com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.entries.map { it to timeFormatLabel(D, it) }, com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(p.timeFormat)) { app.setTimeFormat(it.key) }
         PrefRow(D.logosFolder, if (logosUri.isBlank()) D.none else "…" + logosUri.takeLast(24), hint = null) {
             pickLogos.launchOrToast(null, D.chooseFolderUnavailable)
         }
         val pre by com.ultratv.tv.nativeapp.update.UpdateChannel.preRelease.collectAsState()
         val stays = com.ultratv.tv.nativeapp.update.UpdateVersions.staysOnPreRelease(com.ultratv.tv.nativeapp.update.UpdateChannel.installed(), pre)
-        PrefRow(D.updateChannel, if (pre) D.updateChannelPre else D.updateChannelStable, hint = if (stays) D.updateChannelStay else D.updateChannelHint) { choice = "channel" }
+        ChoicePrefRow(D.updateChannel, if (pre) D.updateChannelPre else D.updateChannelStable, listOf(false to D.updateChannelStable, true to D.updateChannelPre), com.ultratv.tv.nativeapp.update.UpdateChannel.preRelease.value, hint = if (stays) D.updateChannelStay else D.updateChannelHint) { com.ultratv.tv.nativeapp.update.UpdateChannel.set(ctx, it) }
         PrefRow(D.diagnostic, "", hint = D.diagnosticHint) { onNavigate("diagnostic") }
-    }
-    when (choice) {
-        "engine" -> ChoiceDialog(D.playerRow, listOf("auto" to D.auto, "exo" to D.engineExo, "vlc" to D.engineVlc), p.playerEngine, { panes.setPlayerEngine(it); choice = "" }, { choice = "" })
-        "dec" -> ChoiceDialog(D.decodingRow, listOf("auto" to D.auto, "hw" to D.hardware, "sw" to D.software), p.decoderMode, { panes.setDecoder(it); choice = "" }, { choice = "" })
-        "buf" -> ChoiceDialog(D.bufferRow, listOf("auto" to D.auto, "low_latency" to D.bufLow, "balanced" to D.bufBalanced, "stable" to D.bufStable), p.bufferPreset, { panes.setBufferPreset(it); choice = "" }, { choice = "" })
-        "mh" -> ChoiceDialog(
-            D.maxQuality,
-            listOf("auto" to maxHeightLabel(D, "auto", ad.auto.maxVideoHeight)) + com.ultratv.tv.nativeapp.ui.player.engine.TrackPolicy.MAX_HEIGHTS.map { "$it" to maxHeightLabel(D, "$it", ad.auto.maxVideoHeight) },
-            p.maxHeight, { app.setMaxHeight(it); choice = "" }, { choice = "" },
-        )
-        "vq" -> ChoiceDialog(D.playbackQuality, listOf("auto" to D.auto, "max" to D.qualityMax), p.videoQuality, { app.setVideoQuality(it); choice = "" }, { choice = "" })
-        "pq" -> ChoiceDialog(D.preferredQuality, listOf("auto" to D.auto, "4k" to "4K", "fhd" to "FHD", "hd" to "HD", "sd" to "SD"), p.preferredQuality, { panes.setPreferredQuality(it); choice = "" }, { choice = "" })
-        "ext" -> ChoiceDialog(D.externalPlayer, listOf(DefaultPlayer.INTERNAL to D.none, DefaultPlayer.EXTERNAL to D.on), p.defaultPlayer, { app.setDefaultPlayer(it); choice = "" }, { choice = "" })
-        "tf" -> ChoiceDialog(D.timeFormat, com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.entries.map { it to timeFormatLabel(D, it) }, com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(p.timeFormat), { app.setTimeFormat(it.key); choice = "" }, { choice = "" })
-        "tz" -> ChoiceDialog(D.timeZone, TIME_ZONES.map { it to timeZoneLabel(D, it) }, p.timeZone, { app.setTimeZone(it); choice = "" }, { choice = "" })
-        "channel" -> ChoiceDialog(
-            D.updateChannel, listOf(false to D.updateChannelStable, true to D.updateChannelPre), com.ultratv.tv.nativeapp.update.UpdateChannel.preRelease.value,
-            { com.ultratv.tv.nativeapp.update.UpdateChannel.set(ctx, it); choice = "" }, { choice = "" },
-        )
     }
 }
 

@@ -1,5 +1,10 @@
 package com.ultratv.tv.nativeapp.ui.design
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.ultratv.tv.nativeapp.i18n.tuttoSideEnter
+import com.ultratv.tv.nativeapp.i18n.tuttoSideOpen
+import com.ultratv.tv.nativeapp.i18n.tuttoSideSwitch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,22 +86,56 @@ fun settingsRowRing(): androidx.compose.ui.unit.Dp =
 /** Ligne de réglage « valeur + chevron » (maquette Réglages) : libellé + aide à gauche, valeur et chevron à droite ; focus = couleurs de focus. */
 @Composable
 fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: String? = null, onClick: () -> Unit) {
+    val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
+    val link = rememberSideLink { SideItem(label, hint, value, D.tuttoSideOpen) }
+    ValueRow(label, value, modifier, hint, link, onClick)
+}
+
+/**
+ * Linha com escolhas. Na TV elas ficam no painel da direita ([SettingsSide]), com [preview] da que está em foco ; no celular e no
+ * tablet, OK abre a janela de sempre ([dialog], se a janela for especial).
+ */
+@Composable
+fun <T> ChoicePrefRow(
+    label: String, value: String, options: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, hint: String? = null,
+    color: ((T) -> Color)? = null, preview: (@Composable (T) -> Unit)? = null,
+    dialog: (@Composable (onPick: (T) -> Unit, onDismiss: () -> Unit) -> Unit)? = null, onPick: (T) -> Unit,
+) {
+    val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val link = rememberSideLink {
+        SideItem(
+            label, hint, null, D.tuttoSideEnter, options.map { (k, l) -> SideOption(l, k == selected, color = color?.invoke(k)) { onPick(k) } },
+            preview?.let { p -> { i -> options.getOrNull(i)?.let { p(it.first) } } },
+        )
+    }
+    ValueRow(label, value, modifier, hint, link) { if (!link.enter()) open = true }
+    if (open) {
+        val pick: (T) -> Unit = { open = false; onPick(it) }
+        if (dialog != null) dialog(pick) { open = false } else ChoiceDialog(label, options, selected, pick) { open = false }
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: String, modifier: Modifier, hint: String?, link: SideLink, onClick: () -> Unit) {
     // La fenêtre de choix qu'ouvre la ligne lui rend le focus en se fermant (FocusSurface se signale comme ouvreur).
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+    // Com o painel da direita, a explicação fica nele e a linha só diz o nome e o valor.
+    val side = LocalSettingsSide.current != null
     FocusSurface(
         onClick = onClick,
-        shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f,
-        modifier = modifier.fillMaxWidth().settingsRowHeight(touch, if (hint != null) 96 else 80),
+        shape = settingsRowShape(), bg = Ux.pickBg(link.open, Ux.SurfaceDeep), ringWidth = settingsRowRing(), focusedScale = 1.0f,
+        modifier = modifier.then(link.modifier).fillMaxWidth().settingsRowHeight(touch, if (side) 84 else if (hint != null) 96 else 80),
     ) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (touch) Txt.CAPTION else Txt.BODY).spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = Ux.pickInk(f, link.open, Ux.Text), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (touch) Txt.CAPTION else Txt.BODY).spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                if (hint != null && !side) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(16.design))
-            Text(value, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = if (touch) androidx.compose.ui.text.style.TextAlign.End else null, modifier = Modifier.widthIn(max = if (touch) 300.design else 420.design))
+            Text(value, color = Ux.pickInk(f, link.open, Ux.Text2), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = if (touch) androidx.compose.ui.text.style.TextAlign.End else null, modifier = if (touch) Modifier.widthIn(max = 320.design) else if (side) Modifier.widthIn(max = 330.design) else Modifier)
             Spacer(Modifier.width(12.design))
-            DIcon(CHEVRON, 20.design, if (f) Ux.OnFocus2 else Ux.Text3, strokeWidth = 2.5f)
+            DIcon(CHEVRON, 20.design, Ux.pickInk(f, link.open, Ux.Text3), strokeWidth = 2.5f)
         }
     }
 }
@@ -105,11 +144,14 @@ fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: S
 @Composable
 fun SwitchPrefRow(label: String, on: Boolean, modifier: Modifier = Modifier, hint: String? = null, onChange: (Boolean) -> Unit) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, if (hint != null) 96 else 80)) { f ->
+    val side = LocalSettingsSide.current != null
+    val D = com.ultratv.tv.nativeapp.i18n.LocalDs.current
+    val link = rememberSideLink { SideItem(label, hint, if (on) D.on else D.offState, D.tuttoSideSwitch) }
+    FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.then(link.modifier).fillMaxWidth().settingsRowHeight(touch, if (side) 84 else if (hint != null) 96 else 80)) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
                 Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (touch) Txt.CAPTION else Txt.BODY).spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
-                if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
+                if (hint != null && !side) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             if (touch) Spacer(Modifier.width(12.design))
             Switch(on, inverted = f)

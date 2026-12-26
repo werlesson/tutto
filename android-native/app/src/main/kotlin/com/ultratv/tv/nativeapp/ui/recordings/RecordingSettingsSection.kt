@@ -23,7 +23,7 @@ import com.ultratv.tv.nativeapp.i18n.recLocUsb
 import com.ultratv.tv.nativeapp.i18n.recLocation
 import com.ultratv.tv.nativeapp.i18n.recLocationHint
 import com.ultratv.tv.nativeapp.ui.common.design
-import com.ultratv.tv.nativeapp.ui.design.ChoiceDialog
+import com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow
 import com.ultratv.tv.nativeapp.ui.design.PrefRow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -48,20 +48,12 @@ fun RecordingSettingsSection(vm: RecordingSettingsViewModel = hiltViewModel()) {
     val D = LocalDs.current
     val loc by vm.location.collectAsState()
     var options by remember { mutableStateOf<List<RecordingStorage.Option>>(emptyList()) }
-    var choosing by remember { mutableStateOf(false) }
-    LaunchedEffect(choosing) { options = vm.options() }
+    LaunchedEffect(Unit) { options = vm.options() }
     // Emplacement absent (clé débranchée, NAS retiré) : l'enregistrement se fait sur l'appareil, et c'est ce qui s'affiche.
     val current = options.firstOrNull { it.key == loc } ?: options.firstOrNull { it.kind == RecordingStorage.Kind.DEVICE } ?: options.firstOrNull()
     Column(Modifier.padding(top = 10.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
         com.ultratv.tv.nativeapp.ui.design.SettingsCard {
-            PrefRow(D.recLocation, current?.let { recOptionLabel(D, it) } ?: D.recLocDevice, hint = D.recLocationHint) { choosing = true }
+            ChoicePrefRow(D.recLocation, current?.let { recOptionLabel(D, it) } ?: D.recLocDevice, options.map { it.key to recOptionLabel(D, it) }, current?.key ?: loc, hint = D.recLocationHint) { vm.setLocation(it) }
         }
     }
-    if (choosing && options.isNotEmpty()) ChoiceDialog(
-        D.recLocation,
-        options.map { it.key to recOptionLabel(D, it) },
-        current?.key ?: loc,
-        { vm.setLocation(it); choosing = false },
-        { choosing = false },
-    )
 }

@@ -15,7 +15,7 @@ import androidx.lifecycle.ViewModel
 import com.ultratv.tv.nativeapp.data.downloads.DownloadPrefs
 import com.ultratv.tv.nativeapp.data.downloads.DownloadRepository
 import com.ultratv.tv.nativeapp.ui.common.design
-import com.ultratv.tv.nativeapp.ui.design.ChoiceDialog
+import com.ultratv.tv.nativeapp.ui.design.ChoicePrefRow
 import com.ultratv.tv.nativeapp.ui.design.GroupLabel
 import com.ultratv.tv.nativeapp.ui.design.PrefRow
 import com.ultratv.tv.nativeapp.ui.design.SwitchPrefRow
@@ -38,21 +38,16 @@ class DownloadSettingsViewModel @Inject constructor(
 fun DownloadSettingsSection(vm: DownloadSettingsViewModel = hiltViewModel()) {
     val s = rememberDownloadStrings()
     val p by vm.state.collectAsState()
-    var choosing by remember { mutableStateOf(false) }
     val external = vm.externalAvailable
     val locationLabel = if (p.location == DownloadPrefs.LOCATION_INTERNAL || !external) s.locationInternal else s.locationExternal
     Column(Modifier.padding(top = 18.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
         GroupLabel(s.navTitle)
         com.ultratv.tv.nativeapp.ui.design.SettingsCard {
             SwitchPrefRow(s.wifiOnly, p.wifiOnly, hint = s.wifiOnlyHint) { vm.setWifiOnly(it) }
-            PrefRow(s.location, locationLabel, hint = s.locationHint) { if (external) choosing = true }
+            ChoicePrefRow(
+                s.location, locationLabel, (if (external) listOf(DownloadPrefs.LOCATION_EXTERNAL to s.locationExternal) else emptyList()) + (DownloadPrefs.LOCATION_INTERNAL to s.locationInternal),
+                if (external) p.location else DownloadPrefs.LOCATION_INTERNAL, hint = s.locationHint,
+            ) { if (external) vm.setLocation(it) }
         }
     }
-    if (choosing) ChoiceDialog(
-        s.location,
-        listOf(DownloadPrefs.LOCATION_EXTERNAL to s.locationExternal, DownloadPrefs.LOCATION_INTERNAL to s.locationInternal),
-        p.location,
-        { vm.setLocation(it); choosing = false },
-        { choosing = false },
-    )
 }

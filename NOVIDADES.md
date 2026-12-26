@@ -1,6 +1,7 @@
 ## 1.5.1
 ### Novidades
 - Configurações mais simples: 8 seções que cabem na tela, no lugar de 11. A primeira, Principais, reúne o que mais se usa: Está travando?, Falta canal ou filme?, Tamanho da letra, Meu time, Trocar de TV
+- Terceira coluna em Configurações, na TV: explica a opção em foco e traz as escolhas dela, sem abrir janela. Tema, cor, tamanhos e bordas mostram como ficam antes do OK
 - Tudo o que é técnico foi para a seção Avançado, e a escolha entre Básico e Avançado saiu. Nenhuma opção foi removida
 ### Correções
 - Cor de destaque: o padrão aparece como Verde esmeralda, e não mais Vermelho
