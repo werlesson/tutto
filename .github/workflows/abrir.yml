@@ -27,7 +27,9 @@ jobs:
       matrix:
         api: [28, 30]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
       - name: Preparar
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -36,7 +38,7 @@ jobs:
           curl -sSfL -o tutto.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/TuttoPlus-Firestick-armeabi-v7a.apk"
           # Como na TV do dono: o Ultra TV original já instalado.
           curl -sSfL -o ultra.apk "https://github.com/vantaflow/ultra-tv/releases/latest/download/UltraTV-android7.apk"
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -52,12 +54,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
       - name: Gerar para x86
         working-directory: android-native
         run: |
@@ -70,7 +74,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install --quiet --break-system-packages pillow
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 25
           target: google_apis
@@ -96,7 +100,9 @@ jobs:
           - { api: 28, livre: "350" }
           - { api: 28, livre: "200" }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
       - name: Preparar
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,7 +112,7 @@ jobs:
           pip install --quiet --break-system-packages pillow
           DE=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=5" --jq '[.[]|select(.draft|not)][1].tag_name'); echo "de $DE"
           curl -sSfL -o antigo.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$DE/TuttoPlus-Firestick-armeabi-v7a.apk"
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -123,12 +129,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
       - name: Gerar para x86
         working-directory: android-native
         run: |
@@ -143,7 +151,7 @@ jobs:
           pip install --quiet --break-system-packages pillow
           command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
           i=0; for a in vento feira mares; do ffmpeg -y -loglevel error -loop 1 -i .github/demo/art/$a.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -t 90 -vf "zoompan=z='1+0.08*sin(on/60)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=25" -c:v libx264 -profile:v main -preset veryfast -g 25 -pix_fmt yuv420p -b:v 1500k -minrate 1500k -maxrate 1500k -bufsize 1500k -c:a aac -b:a 64k -muxrate 1900k -f mpegts .github/demo/canal-$i.ts; i=$((i+1)); done; ls -l .github/demo
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 30
           target: android-tv
@@ -163,25 +171,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
-      - name: Preparar a chave de assinatura
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
+      - name: Gerar com número antigo
+        working-directory: android-native
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: bash .github/chave.sh
-      - name: Gerar com número antigo
-        working-directory: android-native
         run: |
+          source ../.github/chave.sh   # a chave só existe neste passo
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
           echo 0.9.0 > ../VERSION
-          chmod +x gradlew; ./gradlew assembleRelease --console=plain
+          chmod +x gradlew; ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain
           cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk ../antigo.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: antigo
           path: antigo.apk
@@ -199,8 +208,10 @@ jobs:
           - { api: 30, livre: "" }
           - { api: 28, livre: "350", recusa: "1" }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
           name: antigo
       - name: Preparar
@@ -208,7 +219,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install --quiet --break-system-packages pillow
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -225,12 +236,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
       - name: Gerar as duas versões para x86
         working-directory: android-native
         run: |
@@ -242,7 +255,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 25
           target: google_apis
@@ -251,7 +264,7 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/espaco.sh v1.0.3.apk v1.0.4.apk android-7
-      - uses: ReactiveCircus/android-emulator-runner@v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 30
           target: google_apis

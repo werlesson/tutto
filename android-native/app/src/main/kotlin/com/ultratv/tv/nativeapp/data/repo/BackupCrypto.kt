@@ -18,7 +18,7 @@ import java.security.SecureRandom
  *     "ultraTvBackup": 1,
  *     "encrypted": true,
  *     "kdf": "PBKDF2WithHmacSHA256",
- *     "iter": 120000,
+ *     "iter": 300000,
  *     "salt": "<base64>",
  *     "iv":   "<base64>",
  *     "ct":   "<base64 ciphertext+tag>"
@@ -31,7 +31,11 @@ import java.security.SecureRandom
 object BackupCrypto {
 
     private const val KDF = "PBKDF2WithHmacSHA256"
-    private const val KDF_ITER = 120_000
+    /** Repetições para derivar a chave: quanto mais, mais caro testar senhas em massa. O arquivo diz as suas, então backup antigo ainda abre. */
+    private const val KDF_ITER = 300_000
+    private const val KDF_ITER_OLD = 120_000
+    /** Um arquivo adulterado não pode prender a TV em contas sem fim. */
+    private const val KDF_ITER_MAX = 2_000_000
     private const val KEY_BITS = 256
     private const val SALT_BYTES = 16
     private const val IV_BYTES = 12
@@ -72,7 +76,8 @@ object BackupCrypto {
         val salt = unb64(obj.getString("salt"))
         val iv = unb64(obj.getString("iv"))
         val ct = unb64(obj.getString("ct"))
-        val iter = obj.optInt("iter", KDF_ITER)
+        val iter = obj.optInt("iter", KDF_ITER_OLD)
+        require(iter in 1..KDF_ITER_MAX) { "Backup key iterations out of range." }
         val key = deriveKey(password, salt, iter)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
             init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv))

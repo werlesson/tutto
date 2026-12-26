@@ -15,12 +15,14 @@ jobs:
       run:
         working-directory: android-native
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
 
       # Cada geração precisa de um número novo: é por ele que o app sabe que há atualização.
       - name: Conferir o número da versão
@@ -34,7 +36,7 @@ jobs:
           echo "VERSAO=$v" >> "$GITHUB_ENV"
 
       # Sem a chave certa, para aqui: um APK com outra chave não instala por cima do anterior.
-      - name: Preparar a chave de assinatura
+      - name: Conferir a chave de assinatura
         working-directory: .
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -47,10 +49,13 @@ jobs:
       - name: Gerar APK
         env:
           TMDB_FUNCAO: ${{ secrets.TMDB_FUNCAO }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           case "$TMDB_FUNCAO" in https://*) ;; *) echo "::error::Falta o segredo TMDB_FUNCAO: o app sairia sem sinopses, notas e legendas."; exit 1;; esac
+          source ../.github/chave.sh   # a chave só existe neste passo
           chmod +x gradlew
-          ./gradlew assembleRelease --console=plain --stacktrace
+          ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain --stacktrace
 
       # O APK do Firestick precisa sair com a chave do Tutto+ e ser aceito desde o Android 7.1 (Fire OS 6).
       - name: Conferir a assinatura do APK

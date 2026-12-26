@@ -1,5 +1,6 @@
 ## 1.4.0
 ### Novidades
+- Backup mais protegido: a senha do arquivo agora tem 10 caracteres ou mais. Backups antigos continuam abrindo
 - Logo oficial do título na ficha e no destaque do Início, quando existe com o mesmo nome da sua lista
 - Aviso de gol do Meu time por cima do que estiver passando; com um vídeo aberto, OK leva ao jogo
 - Aviso 10 minutos antes do jogo do Meu time, com o canal, enquanto o app estiver aberto

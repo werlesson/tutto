@@ -1,0 +1,10 @@
+# Avisa quando sai versão nova das ações, que ficam presas a um código exato. Só abre pedidos: nada entra sozinho.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acoes:
+        patterns: ["*"]

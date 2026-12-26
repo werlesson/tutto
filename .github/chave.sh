@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Prepara a chave de assinatura a partir dos segredos do repositório e confere se é a chave do Tutto+.
 # Para (sem gerar nada) se faltar algo: um APK com outra chave não instala por cima do anterior.
+#
+#   bash .github/chave.sh      só confere
+#   source .github/chave.sh    confere e deixa a chave para o Gradle, só no passo que chamou
+#
+# Nos dois casos o arquivo é apagado quando o passo acaba: os outros passos, e as ações de terceiros, nunca veem a chave.
 set -euo pipefail
 
 # Impressão digital do certificado: é pública (vai dentro de todo APK).
@@ -15,7 +20,8 @@ parar() { echo "::error::$1"; exit 1; }
 # Copiar e colar no celular pode trazer espaço ou quebra de linha.
 SENHA="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
 echo "::add-mask::$SENHA"
-ARQUIVO="$RUNNER_TEMP/tutto.keystore"
+ARQUIVO="$(mktemp "$RUNNER_TEMP/tutto.XXXXXX")"
+trap 'rm -f "$ARQUIVO"' EXIT
 printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$ARQUIVO" 2>/dev/null \
   || parar "KEYSTORE_BASE64 está incompleto ou foi colado errado."
 
@@ -25,9 +31,5 @@ LIDA="$(keytool -list -v -keystore "$ARQUIVO" -alias "$APELIDO" -storepass:env S
 [ "$LIDA" = "$ESPERADA" ] || parar "Esta não é a chave do Tutto+."
 echo "Chave do Tutto+ conferida."
 
-{
-  echo "ULTRA_KEYSTORE=$ARQUIVO"
-  echo "ULTRA_KEYSTORE_PASSWORD=$SENHA"
-  echo "ULTRA_KEY_ALIAS=$APELIDO"
-  echo "ULTRA_KEY_PASSWORD=$SENHA"
-} >> "$GITHUB_ENV"
+export ULTRA_KEYSTORE="$ARQUIVO" ULTRA_KEYSTORE_PASSWORD="$SENHA" ULTRA_KEY_ALIAS="$APELIDO" ULTRA_KEY_PASSWORD="$SENHA"
+unset KEYSTORE_BASE64 KEYSTORE_PASSWORD

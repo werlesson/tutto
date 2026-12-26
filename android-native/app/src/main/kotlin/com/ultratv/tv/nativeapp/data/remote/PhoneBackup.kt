@@ -41,7 +41,7 @@ class PhoneBackupRouter(private val token: String, private val lang: String, pri
         const val PATH = "/backup"
         const val SAVE = "/api/backup"
         const val RESTORE = "/api/restaurar"
-        const val MIN_PASSWORD = 6
+        const val MIN_PASSWORD = 10
         const val MAX_BYTES = 6 * 1024 * 1024
     }
 }
@@ -78,28 +78,28 @@ object PhoneBackupPage {
     private val TEXTS = mapOf(
         "pt" to mapOf(
             "title" to "Backup do Tutto+", "sub" to "Listas, perfis, favoritos, histórico e preferências.",
-            "save" to "Salvar no celular", "saveh" to "Crie uma senha para o arquivo. Sem ela, não dá para restaurar.", "pass" to "Senha do arquivo", "savebtn" to "Baixar backup",
+            "save" to "Salvar no celular", "saveh" to "Crie uma senha para o arquivo, com 10 letras ou números. Sem ela, não dá para restaurar.", "pass" to "Senha do arquivo", "savebtn" to "Baixar backup",
             "rest" to "Restaurar na TV", "resth" to "Nada do que já está na TV é apagado.", "file" to "Arquivo de backup", "restbtn" to "Restaurar", "wait" to "Aguarde…",
             "saved" to "Arquivo baixado. Ele leva a senha da sua lista: não envie para outras pessoas.", "done" to "Pronto! Continue na TV.",
-            "eshort" to "Use pelo menos 6 letras ou números.", "epass" to "Senha errada. Nada foi mudado na TV.", "efile" to "Este arquivo não é um backup do Tutto+. Nada foi mudado na TV.",
+            "eshort" to "Use pelo menos 10 letras ou números.", "epass" to "Senha errada. Nada foi mudado na TV.", "efile" to "Este arquivo não é um backup do Tutto+. Nada foi mudado na TV.",
             "enofile" to "Escolha o arquivo primeiro.", "ebig" to "O arquivo é grande demais para ser um backup.", "eauth" to "Este código venceu. Aponte a câmera para o que está na TV.",
             "enet" to "Sem conexão com a TV. O celular está no mesmo Wi-Fi?", "priv" to "Vai direto entre a TV e o celular, pela rede da sua casa.",
         ),
         "en" to mapOf(
             "title" to "Tutto+ backup", "sub" to "Playlists, profiles, favourites, history and preferences.",
-            "save" to "Save to the phone", "saveh" to "Create a password for the file. It cannot be restored without it.", "pass" to "File password", "savebtn" to "Download backup",
+            "save" to "Save to the phone", "saveh" to "Create a password for the file, 10 letters or numbers. It cannot be restored without it.", "pass" to "File password", "savebtn" to "Download backup",
             "rest" to "Restore on the TV", "resth" to "Nothing already on the TV is deleted.", "file" to "Backup file", "restbtn" to "Restore", "wait" to "Please wait…",
             "saved" to "File downloaded. It holds your playlist password: do not send it to other people.", "done" to "Done! Continue on the TV.",
-            "eshort" to "Use at least 6 letters or numbers.", "epass" to "Wrong password. Nothing changed on the TV.", "efile" to "This file is not a Tutto+ backup. Nothing changed on the TV.",
+            "eshort" to "Use at least 10 letters or numbers.", "epass" to "Wrong password. Nothing changed on the TV.", "efile" to "This file is not a Tutto+ backup. Nothing changed on the TV.",
             "enofile" to "Choose the file first.", "ebig" to "The file is too big to be a backup.", "eauth" to "This code expired. Scan the one on the TV.",
             "enet" to "No connection to the TV. Is the phone on the same Wi-Fi?", "priv" to "Goes straight between the TV and the phone, over your home network.",
         ),
         "es" to mapOf(
             "title" to "Copia de Tutto+", "sub" to "Listas, perfiles, favoritos, historial y preferencias.",
-            "save" to "Guardar en el móvil", "saveh" to "Crea una contraseña para el archivo. Sin ella no se puede restaurar.", "pass" to "Contraseña del archivo", "savebtn" to "Descargar copia",
+            "save" to "Guardar en el móvil", "saveh" to "Crea una contraseña para el archivo, de 10 letras o números. Sin ella no se puede restaurar.", "pass" to "Contraseña del archivo", "savebtn" to "Descargar copia",
             "rest" to "Restaurar en la TV", "resth" to "No se borra nada de lo que ya está en la TV.", "file" to "Archivo de copia", "restbtn" to "Restaurar", "wait" to "Espera…",
             "saved" to "Archivo descargado. Lleva la contraseña de tu lista: no lo envíes a otras personas.", "done" to "¡Listo! Sigue en la TV.",
-            "eshort" to "Usa al menos 6 letras o números.", "epass" to "Contraseña incorrecta. No cambió nada en la TV.", "efile" to "Este archivo no es una copia de Tutto+. No cambió nada en la TV.",
+            "eshort" to "Usa al menos 10 letras o números.", "epass" to "Contraseña incorrecta. No cambió nada en la TV.", "efile" to "Este archivo no es una copia de Tutto+. No cambió nada en la TV.",
             "enofile" to "Elige primero el archivo.", "ebig" to "El archivo es demasiado grande para ser una copia.", "eauth" to "Este código caducó. Escanea el de la TV.",
             "enet" to "Sin conexión con la TV. ¿El móvil está en el mismo Wi-Fi?", "priv" to "Va directo entre la TV y el móvil, por la red de tu casa.",
         ),

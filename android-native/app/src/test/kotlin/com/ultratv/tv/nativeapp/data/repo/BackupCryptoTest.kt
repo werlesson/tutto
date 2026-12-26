@@ -72,4 +72,17 @@ class BackupCryptoTest {
             assertTrue(e.message.orEmpty().contains("password"))
         }
     }
+
+    /** Arquivo salvo antes da 1.4.0: menos repetições e senha curta. Continua abrindo. */
+    @Test
+    fun `backup antigo ainda abre`() {
+        val old = """{"ultraTvBackup":1,"encrypted":true,"kdf":"PBKDF2WithHmacSHA256","iter":120000,"salt":"6F1OWO93wXJ1MvHOD5cTJg==","iv":"DCIgwB/FXI39db0/","ct":"V9w02WdxxktgijLyHKHpzGG8i4s3luLX+ENuFNg="}"""
+        assertEquals("""{"version":2}""", BackupCrypto.unwrap(old, "abc123"))
+        try {
+            BackupCrypto.unwrap(old.replace("120000", "2000000000"), "abc123")
+            fail("devia recusar")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message.orEmpty().contains("range"))
+        }
+    }
 }

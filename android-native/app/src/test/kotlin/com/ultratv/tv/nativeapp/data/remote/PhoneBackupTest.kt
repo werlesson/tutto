@@ -32,8 +32,8 @@ class PhoneBackupTest {
     @Test fun sem_a_chave_do_qr_nada_acontece() {
         for (k in listOf(null, "outra")) {
             assertEquals(401, call("GET", PhoneBackupRouter.PATH, k).status)
-            assertEquals(401, call("POST", PhoneBackupRouter.SAVE, k, json("pass" to "senha123")).status)
-            assertEquals(401, call("POST", PhoneBackupRouter.RESTORE, k, json("pass" to "senha123", "data" to "x")).status)
+            assertEquals(401, call("POST", PhoneBackupRouter.SAVE, k, json("pass" to "senha12345")).status)
+            assertEquals(401, call("POST", PhoneBackupRouter.RESTORE, k, json("pass" to "senha12345", "data" to "x")).status)
         }
         assertTrue(calls.isEmpty())
     }
@@ -41,13 +41,13 @@ class PhoneBackupTest {
     @Test fun salvar_exige_senha() {
         assertEquals("short", error(call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "12345"))))
         assertTrue(calls.isEmpty())
-        val r = call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "senha123"))
+        val r = call("POST", PhoneBackupRouter.SAVE, body = json("pass" to "senha12345"))
         assertEquals(200, r.status); assertEquals("ARQUIVO", String(r.body)); assertEquals(listOf("save:senha123"), calls)
         assertEquals("um link não basta para baixar", 404, call("GET", PhoneBackupRouter.SAVE).status)
     }
 
     @Test fun restaurar_diz_o_que_deu_errado() {
-        val b = json("pass" to "senha123", "data" to "abc")
+        val b = json("pass" to "senha12345", "data" to "abc")
         assertEquals(200, call("POST", PhoneBackupRouter.RESTORE, body = b).status)
         answer = PhoneBackupActions.Restore.BAD_PASSWORD; assertEquals("pass", error(call("POST", PhoneBackupRouter.RESTORE, body = b)))
         answer = PhoneBackupActions.Restore.BAD_FILE; assertEquals("file", error(call("POST", PhoneBackupRouter.RESTORE, body = b)))
@@ -61,7 +61,7 @@ class PhoneBackupTest {
     }
 
     @Test fun arquivo_grande_passa_so_no_servidor_do_backup() {
-        val body = json("pass" to "senha123", "data" to "x".repeat(1_500_000))
+        val body = json("pass" to "senha12345", "data" to "x".repeat(1_500_000))
         fun send(max: Int): String = RemoteServer(router, InetAddress.getByName("127.0.0.1"), firstPort = 18800, maxBody = max).use { srv ->
             srv.start()
             Socket(InetAddress.getByName("127.0.0.1"), srv.port).use { s ->
