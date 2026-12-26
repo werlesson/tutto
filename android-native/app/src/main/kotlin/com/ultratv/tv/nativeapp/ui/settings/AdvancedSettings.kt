@@ -5,6 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.ultratv.tv.nativeapp.data.prefs.UserPrefs
 
 /**
+ * Desde a 1.5.1 a tela não oferece mais esta escolha: o que é técnico mora na seção Avançado. O valor salvo continua sendo lido.
+ *
  * Niveau GLOBAL des réglages (en tête de la page Réglages), par APPAREIL (préférence de l'appareil, pas du profil) :
  * - [SIMPLE] masque dans toutes les rubriques les réglages techniques (moteur de lecture, tampon, DNS, fuseau horaire…) ;
  * - [EXPERT] montre tout.

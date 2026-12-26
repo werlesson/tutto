@@ -659,14 +659,14 @@
     <string name="perso_reset_default">Nulstil</string>
     <string name="perso_done_label">Færdig</string>
     <string name="perso_trakt_lists_row">Mine Trakt-lister</string>
-    <string name="perso_accent_name_red">Rød (standard)</string>
+    <string name="perso_accent_name_red">Rød</string>
     <string name="perso_accent_name_blue">Blå</string>
     <string name="perso_accent_name_violet">Lilla</string>
     <string name="perso_accent_name_green">Grøn</string>
     <string name="perso_accent_name_orange">Orange</string>
     <string name="perso_accent_name_pink">Pink</string>
     <string name="perso_accent_name_ocean">Havblå</string>
-    <string name="perso_accent_name_emerald">Smaragdgrøn</string>
+    <string name="perso_accent_name_emerald">Smaragdgrøn (standard)</string>
     <string name="perso_accent_name_amber">Rav</string>
     <string name="perso_accent_name_teal">Turkis</string>
     <string name="perso_accent_name_indigo">Indigo</string>

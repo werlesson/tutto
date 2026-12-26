@@ -659,14 +659,14 @@
     <string name="perso_reset_default">Επαναφορά</string>
     <string name="perso_done_label">Τέλος</string>
     <string name="perso_trakt_lists_row">Οι λίστες μου στο Trakt</string>
-    <string name="perso_accent_name_red">Κόκκινο (προεπιλογή)</string>
+    <string name="perso_accent_name_red">Κόκκινο</string>
     <string name="perso_accent_name_blue">Μπλε</string>
     <string name="perso_accent_name_violet">Μοβ</string>
     <string name="perso_accent_name_green">Πράσινο</string>
     <string name="perso_accent_name_orange">Πορτοκαλί</string>
     <string name="perso_accent_name_pink">Ροζ</string>
     <string name="perso_accent_name_ocean">Ωκεανί</string>
-    <string name="perso_accent_name_emerald">Σμαραγδί</string>
+    <string name="perso_accent_name_emerald">Σμαραγδί (προεπιλογή)</string>
     <string name="perso_accent_name_amber">Κεχριμπαρί</string>
     <string name="perso_accent_name_teal">Τιρκουάζ</string>
     <string name="perso_accent_name_indigo">Ινδικό</string>

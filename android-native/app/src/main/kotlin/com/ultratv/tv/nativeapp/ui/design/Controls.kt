@@ -90,7 +90,7 @@ fun PrefRow(label: String, value: String, modifier: Modifier = Modifier, hint: S
     ) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (touch) Txt.CAPTION else Txt.BODY).spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
                 if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(16.design))
@@ -108,7 +108,7 @@ fun SwitchPrefRow(label: String, on: Boolean, modifier: Modifier = Modifier, hin
     FocusSurface(onClick = { onChange(!on) }, shape = settingsRowShape(), bg = Ux.SurfaceDeep, ringWidth = settingsRowRing(), focusedScale = 1.0f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, if (hint != null) 96 else 80)) { f ->
         Row(settingsRowInner(touch), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
-                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
+                Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = (if (touch) Txt.CAPTION else Txt.BODY).spx, maxLines = if (touch) 2 else 1, overflow = TextOverflow.Ellipsis)
                 if (hint != null) Text(hint, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = if (touch) 3 else 1, overflow = TextOverflow.Ellipsis)
             }
             if (touch) Spacer(Modifier.width(12.design))

@@ -53,9 +53,9 @@ class SettingsRtlFocusTest {
     @get:Rule val rule = createComposeRule()
 
     private val rubs = listOf(
-        SettingsRubUi(Icons.List, "Sources", "3"),
-        SettingsRubUi(Icons.Settings, "Affichage", "Thème"),
-        SettingsRubUi(Icons.Play, "Lecture", "Moteur"),
+        SettingsRubUi(Icons.List, "Sources"),
+        SettingsRubUi(Icons.Settings, "Affichage"),
+        SettingsRubUi(Icons.Play, "Lecture"),
     )
     private val selected = mutableIntStateOf(1)
 

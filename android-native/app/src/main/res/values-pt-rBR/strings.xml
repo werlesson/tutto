@@ -371,7 +371,7 @@
     <string name="ds_channel_numbers">Números dos canais</string>
     <string name="ds_shown">Exibidos</string>
     <string name="ds_hidden">Ocultos</string>
-    <string name="ds_launch_at_boot">Abrir ao ligar o box</string>
+    <string name="ds_launch_at_boot">Abrir o app ao ligar o aparelho</string>
     <string name="ds_open_on">Abrir em</string>
     <string name="ds_time_zone">Fuso horário</string>
     <string name="ds_zap_vertical">Trocar de canal com Cima / Baixo</string>
@@ -673,14 +673,14 @@
     <string name="perso_reset_default">Redefinir</string>
     <string name="perso_done_label">Concluir</string>
     <string name="perso_trakt_lists_row">Minhas listas do Trakt</string>
-    <string name="perso_accent_name_red">Vermelho (padrão)</string>
+    <string name="perso_accent_name_red">Vermelho</string>
     <string name="perso_accent_name_blue">Azul</string>
     <string name="perso_accent_name_violet">Roxo</string>
     <string name="perso_accent_name_green">Verde</string>
     <string name="perso_accent_name_orange">Laranja</string>
     <string name="perso_accent_name_pink">Rosa</string>
     <string name="perso_accent_name_ocean">Azul oceano</string>
-    <string name="perso_accent_name_emerald">Verde esmeralda</string>
+    <string name="perso_accent_name_emerald">Verde esmeralda (padrão)</string>
     <string name="perso_accent_name_amber">Âmbar</string>
     <string name="perso_accent_name_teal">Turquesa</string>
     <string name="perso_accent_name_indigo">Índigo</string>

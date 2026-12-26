@@ -184,12 +184,39 @@ class AppInteiroTest {
         tela("favoritos") { vai(Routes.FAVORITES) }
         tela("downloads") { vai(Routes.DOWNLOADS) }
         tela("ajustes") { vai(Routes.SETTINGS) }
-        tela("ajustes-exibicao") { StartupNav.debugRub.value = 3; anda(2_000) }
-        tela("ajustes-player") { StartupNav.debugRub.value = 4; anda(2_000) }
-        tela("ajustes-categorias") { StartupNav.debugRub.value = 2; anda(2_000); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(1_500) }
+        tela("ajustes-aparencia") { StartupNav.debugRub.value = 2; anda(2_000) }
+        for ((i, n) in listOf(1 to "lista", 3 to "assistir", 4 to "esportes", 5 to "familia", 6 to "aparelho", 7 to "avancado")) tela("ajustes-$n") { StartupNav.debugRub.value = i; anda(2_000) }
+        tela("ajustes-memoria") { vai("settings-memory") }
+        tela("ajustes-sobre") { vai("settings-about") }
+        tela("ajustes-categorias") { vai("categories") }
         tela("menu-aberto") { vai(Routes.HOME); tecla(KeyEvent.KEYCODE_DPAD_LEFT); anda(800) }
         cena.close()
         assertTrue(erros.joinToString("\n"), erros.isEmpty())
+    }
+
+    /** Configurações: uma tarefa de Principais leva à seção certa, com o foco nela; uma página volta para a linha que a abriu. */
+    @Test fun d_configuracoes() {
+        abre(comLista = true)
+        fun textos(n: androidx.compose.ui.semantics.SemanticsNode): List<String> = n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.map { it.text } + n.children.flatMap { textos(it) }
+        fun foco() = rule.onAllNodes(androidx.compose.ui.test.isFocused()).fetchSemanticsNodes(false).flatMap { textos(it) }
+        fun ate(alvo: String) { repeat(20) { if (alvo in foco()) return; tecla(KeyEvent.KEYCODE_DPAD_DOWN) }; throw AssertionError("não chegou a $alvo, foco em ${foco()}") }
+        vai(Routes.SETTINGS)
+        assertTrue("abre em Principais : ${foco()}", "Principais" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("primeira tarefa : ${foco()}", "Está travando?" in foco())
+        ate("Proteger as crianças"); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(800)
+        assertTrue("vai para a família : ${foco()}", "Perfis e família" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("${foco()}", "Aparelho e backup" in foco())
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); ate("Memória e armazenamento"); tecla(KeyEvent.KEYCODE_DPAD_CENTER); anda(2_000)
+        assertTrue("a página tem foco : ${foco()}", foco().isNotEmpty() && "Memória e armazenamento" !in foco())
+        foto("ajustes-memoria-aberta")
+        cena.onActivity { a -> for (k in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) a.dispatchKeyEvent(KeyEvent(k, KeyEvent.KEYCODE_BACK)) }
+        anda(2_500)
+        assertTrue("volta à mesma linha : ${foco()}", "Memória e armazenamento" in foco())
+        // Quem vem de um erro da lista cai em Lista e canais.
+        vai(Routes.HOME); StartupNav.openLists.value = true; vai(Routes.SETTINGS)
+        assertTrue("cai na lista : ${foco()}", "Lista e canais" in foco())
+        cena.close()
     }
 
     /** Abrir uma série de uma fileira de baixo e voltar : mesma capa em foco, à vista, com a fileira no lugar. */

@@ -727,14 +727,14 @@
     <string name="perso_reset_default">إعادة تعيين</string>
     <string name="perso_done_label">تم</string>
     <string name="perso_trakt_lists_row">قوائمي على Trakt</string>
-    <string name="perso_accent_name_red">أحمر (افتراضي)</string>
+    <string name="perso_accent_name_red">أحمر</string>
     <string name="perso_accent_name_blue">أزرق</string>
     <string name="perso_accent_name_violet">بنفسجي</string>
     <string name="perso_accent_name_green">أخضر</string>
     <string name="perso_accent_name_orange">برتقالي</string>
     <string name="perso_accent_name_pink">وردي</string>
     <string name="perso_accent_name_ocean">أزرق المحيط</string>
-    <string name="perso_accent_name_emerald">أخضر زمردي</string>
+    <string name="perso_accent_name_emerald">أخضر زمردي (افتراضي)</string>
     <string name="perso_accent_name_amber">كهرماني</string>
     <string name="perso_accent_name_teal">فيروزي</string>
     <string name="perso_accent_name_indigo">نيلي</string>

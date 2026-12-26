@@ -651,14 +651,14 @@
     <string name="perso_reset_default">Palauta</string>
     <string name="perso_done_label">Valmis</string>
     <string name="perso_trakt_lists_row">Omat Trakt-listani</string>
-    <string name="perso_accent_name_red">Punainen (oletus)</string>
+    <string name="perso_accent_name_red">Punainen</string>
     <string name="perso_accent_name_blue">Sininen</string>
     <string name="perso_accent_name_violet">Violetti</string>
     <string name="perso_accent_name_green">Vihreä</string>
     <string name="perso_accent_name_orange">Oranssi</string>
     <string name="perso_accent_name_pink">Pinkki</string>
     <string name="perso_accent_name_ocean">Valtameren sininen</string>
-    <string name="perso_accent_name_emerald">Smaragdinvihreä</string>
+    <string name="perso_accent_name_emerald">Smaragdinvihreä (oletus)</string>
     <string name="perso_accent_name_amber">Meripihka</string>
     <string name="perso_accent_name_teal">Turkoosi</string>
     <string name="perso_accent_name_indigo">Indigo</string>

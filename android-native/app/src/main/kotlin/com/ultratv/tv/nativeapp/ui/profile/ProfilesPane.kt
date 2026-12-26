@@ -40,7 +40,7 @@ private enum class PinStep { CURRENT, NEW }
 
 /** Réglages › Profils : liste, création, renommage, couleur, profil Enfants, PIN, suppression, mode de démarrage. */
 @Composable
-fun ProfilesPane(vm: ProfileViewModel = hiltViewModel()) {
+fun ProfilesPane(title: String? = null, vm: ProfileViewModel = hiltViewModel()) {
     val S = ProfileStrings(LocalDs.current.lang)
     val profiles by vm.profiles.collectAsState()
     val startup by vm.startupMode.collectAsState()
@@ -66,7 +66,7 @@ fun ProfilesPane(vm: ProfileViewModel = hiltViewModel()) {
     var pinError by remember { mutableStateOf<String?>(null) }
     var pinAttempt by remember { mutableStateOf(0) }
 
-    PaneTitle(S.settingsTitle, S.settingsSub)
+    PaneTitle(title ?: S.settingsTitle, S.settingsSub)
     Column(verticalArrangement = Arrangement.spacedBy(10.design)) {
         com.ultratv.tv.nativeapp.ui.design.SettingsCard {
             profiles.forEach { p ->

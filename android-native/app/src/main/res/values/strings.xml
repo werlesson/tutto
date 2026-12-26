@@ -689,14 +689,14 @@
     <string name="perso_reset_default">Reset</string>
     <string name="perso_done_label">Done</string>
     <string name="perso_trakt_lists_row">My Trakt lists</string>
-    <string name="perso_accent_name_red">Red (default)</string>
+    <string name="perso_accent_name_red">Red</string>
     <string name="perso_accent_name_blue">Blue</string>
     <string name="perso_accent_name_violet">Purple</string>
     <string name="perso_accent_name_green">Green</string>
     <string name="perso_accent_name_orange">Orange</string>
     <string name="perso_accent_name_pink">Pink</string>
     <string name="perso_accent_name_ocean">Ocean blue</string>
-    <string name="perso_accent_name_emerald">Emerald green</string>
+    <string name="perso_accent_name_emerald">Emerald green (default)</string>
     <string name="perso_accent_name_amber">Amber</string>
     <string name="perso_accent_name_teal">Turquoise</string>
     <string name="perso_accent_name_indigo">Indigo</string>

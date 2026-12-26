@@ -8,3 +8,11 @@ es|DesignStrings/DirectGuideStringsKt.minutesRemaining(0)|ancien faux texte « 1
 en|DesignStrings/DesignStringsB1Kt.recScheduled(0)|ancien « n <= 1 » : « Recording scheduled » pour 0 ; désormais « 0 recordings scheduled » (la fonction n'est appelée qu'avec n >= 1)
 es|DesignStrings/DesignStringsB1Kt.recScheduled(0)|idem en espagnol : « 0 grabaciones programadas »
 ar|DesignStrings/DesignStringsB1Kt.recScheduled(0)|idem en arabe : « تمت جدولة 0 تسجيلات »
+en|DesignStrings/PersonalizationStringsKt.accentName(RED)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+en|DesignStrings/PersonalizationStringsKt.accentName(EMERALD)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+fr|DesignStrings/PersonalizationStringsKt.accentName(RED)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+fr|DesignStrings/PersonalizationStringsKt.accentName(EMERALD)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+es|DesignStrings/PersonalizationStringsKt.accentName(RED)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+es|DesignStrings/PersonalizationStringsKt.accentName(EMERALD)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+ar|DesignStrings/PersonalizationStringsKt.accentName(RED)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV
+ar|DesignStrings/PersonalizationStringsKt.accentName(EMERALD)|Tutto+ : la couleur par défaut est le vert émeraude, plus le rouge d'Ultra TV

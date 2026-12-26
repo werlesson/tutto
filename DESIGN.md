@@ -14,7 +14,7 @@ Valem para todas as telas da TV. Os valores ficam em `ui/design/Tokens.kt`, `Des
 | `HEADLINE` | 42 | O que está em destaque: programa, jogo |
 | `DISPLAY` | 56 | Ficha de filme e boas-vindas |
 
-Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Exibição › Tamanho do texto:
+Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Aparência › Tamanho do texto:
 Pequeno, Normal, Grande ou Extragrande.
 
 Sora nos títulos, Manrope no resto. Seções em frase normal, sem letras maiúsculas.
@@ -112,6 +112,13 @@ seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série 
 ## Cartão de canal e favoritos
 - Canal no Início: nome, programa, barra e, embaixo, « Próx. 22:30 · programa ». Sem programa seguinte no guia, o cartão fica como era.
 - Capa em Favoritos: barra no pé e uma linha sob o nome (« Faltam 32 min », « T2 E4 » ou « Próximo: T2 E5 »). Título não começado não ganha nada.
+
+## Configurações
+- Oito seções, sem rolar: Principais, Lista e canais, Aparência, Assistir, Esportes, Perfis e família, Aparelho e backup, Avançado.
+- Principais fala a língua de quem usa: a pergunta ou a tarefa no nome, o que acontece embaixo. No máximo 8 linhas.
+- Opção técnica mora só em Avançado. Cada opção aparece em uma seção; Principais é a única que repete.
+- Memória, Mensagens e Atualizações são páginas próprias, abertas de Aparelho e backup.
+- Quem chega para acertar a lista cai em Lista e canais (`StartupNav.openLists`).
 
 ## Backup
 Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha errada não muda nada.
