@@ -941,11 +941,12 @@ private fun MainPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app: 
     val hidden = { panes.newMaskedSeen(); onNavigate("categories") }
     fun one(label: String, icon: String, act: () -> Unit) = listOf(SideOption(label, icon = icon, onPick = act))
     val tasks = buildList {
-        fun add(icon: String, label: String, hint: String, value: String, action: String, text: String = hint, act: () -> Unit) =
+        fun task(icon: String, label: String, hint: String, value: String, action: String, text: String = hint, act: () -> Unit) {
             add(MainTask(icon, label, hint, value, text, one(action, icon, act), onClick = act))
-        if (providers.isEmpty()) add(Icons.Monitor, D.addSource, D.tuttoTaskAddHint, "", D.tuttoPickLists) { go(Rub.LISTS) }
+        }
+        if (providers.isEmpty()) task(Icons.Monitor, D.addSource, D.tuttoTaskAddHint, "", D.tuttoPickLists) { go(Rub.LISTS) }
         else {
-            add(TaskIcons.WIFI, D.tuttoTaskSlow, D.tuttoTaskSlowHint, D.tuttoTaskSlowDo, D.tuttoPickTest, D.tuttoPickTestText) { onNavigate("connection-test") }
+            task(TaskIcons.WIFI, D.tuttoTaskSlow, D.tuttoTaskSlowHint, D.tuttoTaskSlowDo, D.tuttoPickTest, D.tuttoPickTestText) { onNavigate("connection-test") }
             add(MainTask(
                 TaskIcons.SYNC, D.tuttoTaskMissing, D.tuttoTaskMissingHint, if (last <= 0L) D.neverSynced else D.setAgo(agoText(D, System.currentTimeMillis() - last)), D.tuttoPickMissingText,
                 listOf(SideOption(D.tuttoUpdateNow, icon = TaskIcons.SYNC, onPick = update), SideOption(D.tuttoPickHidden, icon = Icons.List, end = "${totals.disabled}", onPick = hidden)),
@@ -956,13 +957,13 @@ private fun MainPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app: 
             options = TextSize.entries.map { s -> SideOption(D.textSizeName(s), s == TextSize.parse(p.textSize)) { app.setTextSize(s.key) } },
             preview = { i -> TextSize.entries.getOrNull(i)?.let { TextSizePreview(it.scale) } },
         ) { choice = "text" })
-        add(Icons.Home, D.tuttoTaskHome, D.tuttoTaskHomeHint, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size), D.tuttoPickRows) { choice = "home" }
-        if (p.sportSection) add(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, team?.name ?: D.tuttoTaskPick, D.tuttoPickTeam) { choice = "team" }
-        else add(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, D.offState, D.tuttoPickSportOn) { go(Rub.SPORT) }
+        task(Icons.Home, D.tuttoTaskHome, D.tuttoTaskHomeHint, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size), D.tuttoPickRows) { choice = "home" }
+        if (p.sportSection) task(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, team?.name ?: D.tuttoTaskPick, D.tuttoPickTeam) { choice = "team" }
+        else task(Rub.SPORT.icon, D.tuttoMyTeam, D.tuttoTaskTeamHint, D.offState, D.tuttoPickSportOn) { go(Rub.SPORT) }
         if (com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway.site != null)
-            add(TaskIcons.SUBS, D.tuttoTaskSubs, D.tuttoTaskSubsHint, if (homeCode.isBlank()) D.tuttoTaskSubsOff else D.tuttoTaskSubsOn, if (homeCode.isBlank()) D.tuttoPickCode else D.tuttoPickCodeAgain) { choice = "code" }
-        add(TaskIcons.LOCK, D.tuttoTaskKids, D.tuttoTaskKidsHint, if (pinSet) D.tuttoTaskPinOn else D.tuttoTaskPinOff, D.tuttoPickKids) { go(Rub.FAMILY) }
-        add(Rub.DEVICE.icon, D.tuttoTaskMove, D.tuttoTaskMoveHint, "", D.tuttoPickBackup) { if (touch) go(Rub.DEVICE) else choice = "backup" }
+            task(TaskIcons.SUBS, D.tuttoTaskSubs, D.tuttoTaskSubsHint, if (homeCode.isBlank()) D.tuttoTaskSubsOff else D.tuttoTaskSubsOn, if (homeCode.isBlank()) D.tuttoPickCode else D.tuttoPickCodeAgain) { choice = "code" }
+        task(TaskIcons.LOCK, D.tuttoTaskKids, D.tuttoTaskKidsHint, if (pinSet) D.tuttoTaskPinOn else D.tuttoTaskPinOff, D.tuttoPickKids) { go(Rub.FAMILY) }
+        task(Rub.DEVICE.icon, D.tuttoTaskMove, D.tuttoTaskMoveHint, "", D.tuttoPickBackup) { if (touch) go(Rub.DEVICE) else choice = "backup" }
     }
     PaneTitle(D.tuttoSetMain)
     MainTaskCard(tasks)
