@@ -475,10 +475,10 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
         } else replaceFileFor = null
     }
 
+    val disabledIds by vm.disabledSources.collectAsState()
     if (!device) {
     PaneTitle(D.tuttoSetLists, D.sourcesSubtitle)
     if (providers.isNotEmpty()) SettingsCard { PrefRow(D.tuttoConnTitle, "", hint = D.tuttoConnRowHint) { onNavigate("connection-test") } }
-    val disabledIds by vm.disabledSources.collectAsState()
     // Plusieurs sources : la recherche peut les interroger toutes (sources visibles du profil), avec une pastille par résultat.
     if (providers.size > 1) {
         val PS = com.ultratv.tv.nativeapp.ui.profile.ProfileStrings(LocalDs.current.lang)
