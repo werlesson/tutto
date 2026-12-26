@@ -109,6 +109,12 @@ android-native/app/src/main/res/drawable/abertura.xml`).
 Uma entrada por série: o episódio parado no meio ou, se o último visto terminou (faltam menos de 5% ou de 1 minuto), o seguinte. O
 seguinte mostra "Próximo episódio", sem barra. Tirar daqui vale para a série inteira, até ela ser vista de novo.
 
+## Banner do Início
+- Até quatro, nesta ordem: Continuar, jogo do dia, filme no ar, série ou filme da semana (um dia cada). Um grande e, à direita, o próximo.
+- Nada troca sozinho. OK no cartão traz o próximo e põe o foco no botão principal dele; avançar e retroceder trocam; Voltar vai ao primeiro.
+- Exceção: jogo ao vivo com canal. O cartão diz « Assistir » e OK abre a transmissão. Nos outros casos, o cartão tem uma seta.
+- Com o foco no cartão, um banner que chega depois não muda o que está nele.
+
 ## Cartão de canal e favoritos
 - Canal no Início: nome, programa, barra e, embaixo, « Próx. 22:30 · programa ». Sem programa seguinte no guia, o cartão fica como era.
 - Capa em Favoritos: barra no pé e uma linha sob o nome (« Faltam 32 min », « T2 E4 » ou « Próximo: T2 E5 »). Título não começado não ganha nada.

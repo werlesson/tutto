@@ -196,4 +196,10 @@
     <string name="tutto_backup_open">Digite a senha criada quando este arquivo foi salvo.</string>
     <string name="tutto_backup_short">Use pelo menos 10 caracteres.</string>
     <string name="tutto_backup_wrong">Senha errada. Nada foi mudado.</string>
+    <string name="tutto_banner_next">A seguir</string>
+    <string name="tutto_banner_now">Passando agora</string>
+    <string name="tutto_banner_series">Série da semana</string>
+    <string name="tutto_banner_movie">Filme da semana</string>
+    <string name="tutto_banner_game">Assistir ao jogo</string>
+    <string name="tutto_banner_channel">Assistir no canal</string>
 </resources>

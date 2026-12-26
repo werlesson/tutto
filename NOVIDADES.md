@@ -1,4 +1,7 @@
 ## 1.5.1
+### Novidades
+- Banner novo no alto do Início: Continuar, jogo do dia, um filme que está passando e a série ou o filme da semana. O próximo fica à vista, à direita; OK nele troca o banner, e Voltar retorna ao primeiro. Avançar e Retroceder do controle também trocam
+- Com jogo ao vivo, OK no cartão abre direto o canal
 ### Correções
 - A fileira Filmes por gênero saiu do Início
 - Canais do Início: nome e programa compridos não encostam mais na barra

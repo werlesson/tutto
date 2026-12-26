@@ -62,8 +62,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.ultratv.tv.nativeapp.i18n.heroNextPage
-import com.ultratv.tv.nativeapp.i18n.heroPrevPage
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -113,7 +111,6 @@ import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.ThumbImage
 import com.ultratv.tv.nativeapp.ui.design.Ux
 import com.ultratv.tv.nativeapp.ui.design.spx
-import com.ultratv.tv.nativeapp.i18n.featuredBadge
 import com.ultratv.tv.nativeapp.i18n.sportLiveCount
 import com.ultratv.tv.nativeapp.i18n.sportLiveNow
 import com.ultratv.tv.nativeapp.i18n.sportNav
@@ -159,21 +156,17 @@ fun HomeScreen(
     val loaded by vm.providersLoaded.collectAsStateWithLifecycle()
     val heroAnim = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current
     // Défilement de « À la une » seulement au niveau d'animation complet : le ViewModel ne prépare alors qu'un titre sinon.
-    vm.setHeroRotating(heroAnim.rotateHero)
+    vm.setHeroRotating(heroAnim.rotateHero && com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current)
     val heroes by vm.heroes.collectAsStateWithLifecycle()
-    // « À la une » qui défile toutes les 9 s (sans focus volé : seul le contenu change, OK ouvre le titre affiché).
+    // Só o celular passa os destaques sozinho; na TV quem troca o banner é a pessoa.
     var heroIdx by rememberSaveable { mutableStateOf(0) }
-    // Défilement automatique en PAUSE tant que le focus est dans le bloc « À la une » ; un changement manuel (‹ ›,
-    // ⏪ ⏩, balayage, pastille) relance le minuteur à zéro ([heroManual] change la clé de l'effet).
-    var heroHeld by remember { mutableStateOf(false) }
     var heroManual by remember { mutableStateOf(0) }
-    LaunchedEffect(heroes.size, heroAnim.rotateHero, heroHeld, heroManual) {
-        if (heroes.size < 2 || !heroAnim.rotateHero || heroHeld) return@LaunchedEffect
+    LaunchedEffect(heroes.size, heroAnim.rotateHero, heroManual) {
+        if (heroes.size < 2 || !heroAnim.rotateHero) return@LaunchedEffect
         while (true) { kotlinx.coroutines.delay(HERO_ROTATE_MS); heroIdx = heroStep(heroIdx, heroes.size, 1) }
     }
     val heroCountNow = heroes.size
     val stepHero: (Int) -> Unit = remember(heroCountNow) { { d -> if (heroCountNow > 1) { heroIdx = heroStep(heroIdx, heroCountNow, d); heroManual++ } } }
-    val holdHero: (Boolean) -> Unit = remember { { held -> heroHeld = held } }
     val hero = if (heroes.isEmpty()) null else heroes[heroIdx % heroes.size]
     // Notes IMDb / RT et synopsis de repli : State NON déballé ici, lu seulement par les pastilles et le synopsis du hero.
     val heroExtras = vm.heroExtras.collectAsStateWithLifecycle()
@@ -241,6 +234,7 @@ fun HomeScreen(
         sportState.live.size
     } else null
     val last by vm.lastChannel.collectAsStateWithLifecycle()
+    val week by vm.week.collectAsStateWithLifecycle()
     val gameVm: GameOfDayViewModel? = if (sportOn) hiltViewModel() else null
     val game = gameVm?.game?.collectAsStateWithLifecycle()?.value
     val hideScore = gameVm?.hideScore?.collectAsStateWithLifecycle()?.value ?: true
@@ -263,11 +257,11 @@ fun HomeScreen(
 
     HomeTvContent(
         last = last, game = game, hideScore = hideScore, onGame = openGame,
-        slot = slot, hero = h, heroIndex = heroIdx % heroes.size.coerceAtLeast(1), heroCount = heroes.size, heroExtras = heroExtras,
+        slot = slot, hero = h, week = week, heroExtras = heroExtras,
         rows = rows, clock = clock, sportOn = sportOn, sportLive = sportLive,
         heroFocusDone = heroFocusDone, onHeroFocused = onHeroFocused,
         playHistory = playHistory, openPoster = openPoster, playChannel = playChannel, onShortcut = onShortcut, onGoSport = onGoSport,
-        onWatchHero = watchHero, onInfoHero = openHero, onHeroStep = stepHero, onHeroBlockFocus = holdHero,
+        onWatchHero = watchHero, onInfoHero = openHero,
         homeLayout = homeLayout, onHomeLayout = saveLayout, onRemoveResume = vm::hideFromRow,
         emptyTop = {
             when (slot) {
@@ -295,7 +289,7 @@ fun HomeScreen(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun HomeTvContent(
-    slot: HomeTopSlot, hero: HeroItem?, heroIndex: Int, heroCount: Int, heroExtras: State<Map<String, HeroExtras>>,
+    slot: HomeTopSlot, hero: HeroItem?, heroExtras: State<Map<String, HeroExtras>>,
     rows: HomeRows, clock: State<Long>, sportOn: Boolean, sportLive: Int?,
     heroFocusDone: Boolean, onHeroFocused: () -> Unit,
     playHistory: (WatchHistoryEntity) -> Unit, openPoster: (PosterCardUi) -> Unit, playChannel: (ChannelEntity) -> Unit,
@@ -303,8 +297,8 @@ internal fun HomeTvContent(
     onWatchHero: (HeroItem) -> Unit, onInfoHero: (HeroItem) -> Unit,
     emptyTop: @Composable () -> Unit,
     sportRow: @Composable (Modifier, PaddingValues) -> Unit,
-    onHeroStep: (Int) -> Unit = {},
-    onHeroBlockFocus: (Boolean) -> Unit = {},
+    /** Título da semana do banner (padrão dos testes: já lido, nenhum). */
+    week: WeekUi = WeekUi(loaded = true),
     /** Disposition des rangées ; null = pas de menu de rangée (rendus de test). */
     homeLayout: HomeLayout? = null,
     onHomeLayout: (HomeLayout) -> Unit = {},
@@ -383,21 +377,16 @@ internal fun HomeTvContent(
                 CompositionLocalProvider(LocalBringIntoViewSpec provides inheritedSpec) {
                     Column(Modifier.onFocusChanged { topFocusFlag[0] = it.hasFocus; topHasFocus = it.hasFocus }.padding(start = HomeStart, top = 44.design, end = 72.design), verticalArrangement = Arrangement.spacedBy(30.design)) {
                         HomeHeader(clock)
-                        val sideWidth = Modifier.width(420.design).fillMaxHeight()
                         if (topAllowed && !last.loaded) HomeTopPlaceholder(Modifier.fillMaxWidth().height(HOME_TOP_HEIGHT))
                         else if (lastCard != null || slot == HomeTopSlot.HERO && hero != null) {
-                            Row(Modifier.fillMaxWidth().height(HOME_TOP_HEIGHT), horizontalArrangement = Arrangement.spacedBy(28.design)) {
-                                val main = Modifier.weight(1f).fillMaxHeight()
-                                if (lastCard != null) LastChannelHero(lastCard, takeFocus = !heroFocusDone, onFocused = onHeroFocused, onFocusTop = scrollTop, modifier = main, onPlay = playChannel)
-                                else if (hero != null) Hero(
-                                    hero, heroExtras, onWatch = onWatchHero, onInfo = onInfoHero, takeFocus = !heroFocusDone, onFocused = onHeroFocused, onFocusTop = scrollTop,
-                                    index = heroIndex, count = heroCount, modifier = main,
-                                    onStep = onHeroStep, onBlockFocus = onHeroBlockFocus,
-                                )
-                                if (game != null) GameCard(game, hideScore, clock, sideWidth) { onGame(game) }
-                                else if (lastCard != null && hero != null) FeaturedCard(hero, sideWidth.onFocusChanged { onHeroBlockFocus(it.hasFocus) }) { onInfoHero(hero) }
-                                else if (lastCard == null && embedShortcuts) ShortcutGrid(rows.shortcuts, sportTile, onShortcut, sideWidth)
-                            }
+                            val banners = remember(lastCard, game, rows.nowMovies, week, hero) { homeBanners(lastCard, game, rows.nowMovies, week, hero) }
+                            HomeBanners(
+                                banners, waiting = lastCard != null && !week.loaded, extras = heroExtras, hideScore = hideScore, clock = clock,
+                                takeFocus = !heroFocusDone, onFocused = onHeroFocused, onFocusTop = scrollTop, topFocused = topHasFocus,
+                                modifier = Modifier.fillMaxWidth().height(HOME_TOP_HEIGHT),
+                                onPlay = playChannel, onGame = onGame, onWatch = onWatchHero, onInfo = onInfoHero,
+                                aside = if (lastCard == null && embedShortcuts) ({ m -> ShortcutGrid(rows.shortcuts, sportTile, onShortcut, m) }) else null,
+                            )
                         } else if (slot != HomeTopSlot.NONE) emptyTop()
                     }
                 }
@@ -713,127 +702,7 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 // ───────────────────────── Hero « À la une » ─────────────────────────
 
 @Composable
-private fun Hero(
-    h: HeroItem, extras: State<Map<String, HeroExtras>>, onWatch: (HeroItem) -> Unit, onInfo: (HeroItem) -> Unit,
-    takeFocus: Boolean, onFocused: () -> Unit, onFocusTop: () -> Unit, index: Int = 0, count: Int = 1, modifier: Modifier = Modifier,
-    onStep: (Int) -> Unit = {}, onBlockFocus: (Boolean) -> Unit = {},
-) = com.ultratv.tv.nativeapp.ui.design.NoTextWrap {
-    // Bandeau de hauteur fixe : pas de ligne de plus (les boutons « Regarder / Plus d'infos » étaient écrasés).
-    HeroBody(h, extras, onWatch, onInfo, takeFocus, onFocused, onFocusTop, index, count, modifier, onStep, onBlockFocus)
-}
-
-@Composable
-private fun HeroBody(
-    h: HeroItem, extras: State<Map<String, HeroExtras>>, onWatch: (HeroItem) -> Unit, onInfo: (HeroItem) -> Unit,
-    takeFocus: Boolean, onFocused: () -> Unit, onFocusTop: () -> Unit, index: Int, count: Int, modifier: Modifier,
-    onStep: (Int) -> Unit, onBlockFocus: (Boolean) -> Unit,
-) {
-    val D = LocalDs.current
-    val requester = remember { FocusRequester() }
-    // Ordre du focus : Regarder → Plus d'infos → ‹ → › dans le sens de lecture (miroir en arabe).
-    val infoReq = remember { FocusRequester() }
-    val prevReq = remember { FocusRequester() }
-    val nextReq = remember { FocusRequester() }
-    var focused by remember { mutableStateOf(false) }
-    if (takeFocus) RequestInitialFocus(requester, hasFocus = { focused })
-    val paged = count > 1
-    // Voisins posés en GAUCHE / DROITE absolues selon la langue (les propriétés start/end suivent la direction de la vue
-    // racine, pas celle imposée par l'appli) : en arabe « suivant » est à gauche.
-    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    fun Modifier.neighbours(before: FocusRequester?, after: FocusRequester?): Modifier = if (!paged) this else focusProperties {
-        val back = if (rtl) after else before
-        val fwd = if (rtl) before else after
-        back?.let { left = it }
-        fwd?.let { right = it }
-    }
-    // Carte arrondie : image à droite, panneau de texte de 640 px à gauche sur un voile simple (aucun flou).
-    // ⏪ / Précédent et ⏩ / Suivant changent de page tant que le focus est dans le bloc (les flèches gardent la navigation).
-    Box(
-        modifier.clip(RoundedCornerShape(Radius.DIALOG.design)).background(Ux.Tone)
-            .onFocusChanged { onBlockFocus(it.hasFocus) }
-            .onPreviewKeyEvent { e ->
-                val step = if (paged) heroKeyStep(e.nativeKeyEvent.keyCode) else null
-                if (step != null && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) onStep(step)
-                step != null
-            },
-    ) {
-        // UNE seule image de fond. Fondu léger entre deux titres (coupé net si les animations sont désactivées).
-        androidx.compose.animation.Crossfade(targetState = h, animationSpec = com.ultratv.tv.nativeapp.ui.design.LocalAnimations.current.let { if (it.rotateHero) it.tween<Float>(500) else androidx.compose.animation.core.snap<Float>() }, label = "hero") { cur ->
-            Box(Modifier.fillMaxSize()) {
-                if (cur.backdrop != null) {
-                    BackdropImage(cur.backdrop, Modifier.fillMaxSize(), decodeSize = DpSize(1232.design, 693.design), alignment = com.ultratv.tv.nativeapp.ui.design.FACES)
-                } else {
-                    // Sans image paysage : l'affiche 2:3 à droite, dans une zone fixe (jamais étirée).
-                    PosterImage(cur.poster, cur.title, Modifier.align(Alignment.CenterEnd).padding(end = 120.design).height(360.design).width(240.design), radius = Radius.ROW, kind = if (cur.kind == HeroItem.Kind.SERIES) com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.TV else com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, decodeSize = DpSize(240.design, 360.design))
-                }
-            }
-        }
-        // Véu que se desfaz para o lado da arte : antes era um painel escuro com a borda reta no meio da imagem.
-        val shade = Ux.Bg
-        Box(Modifier.fillMaxSize().background(com.ultratv.tv.nativeapp.ui.design.startToEndBrush(0f to shade.copy(alpha = 0.92f), 0.34f to shade.copy(alpha = 0.8f), 0.56f to shade.copy(alpha = 0.36f), 0.8f to Color.Transparent)))
-        Column(
-            Modifier.align(Alignment.CenterStart).fillMaxHeight().width(720.design).padding(horizontal = 44.design, vertical = 34.design),
-            verticalArrangement = Arrangement.spacedBy(12.design, Alignment.Bottom),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-                Text(
-                    D.featuredBadge.uppercase(), color = Ux.OnAccent, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Ux.Accent).padding(horizontal = 12.design, vertical = 5.design),
-                )
-                HeroInfoRow(h, extras)
-            }
-            HeroTitle(h, extras)
-            HeroPlot(h, extras)
-            Row(Modifier.padding(top = 6.design), horizontalArrangement = Arrangement.spacedBy(12.design)) {
-                PillButton(
-                    D.watch, onClick = { onWatch(h) }, heightPx = 68, hPadPx = 28, fontPx = Txt.BODY, weight = FontWeight.Bold,
-                    iconPath = Icons.Play, iconFill = true, bg = Ux.Accent,
-                    modifier = Modifier.focusRequester(requester)
-                        .neighbours(null, infoReq)
-                        .onFocusChanged { focused = it.isFocused; if (it.isFocused) { onFocused(); onFocusTop() } },
-                )
-                PillButton(
-                    D.homeMoreInfo, onClick = { onInfo(h) }, heightPx = 68, hPadPx = 26, fontPx = Txt.BODY, weight = FontWeight.Bold,
-                    modifier = Modifier.focusRequester(infoReq)
-                        .neighbours(requester, prevReq)
-                        .onFocusChanged { if (it.isFocused) onFocusTop() },
-                )
-            }
-        }
-        // Pagination : ‹ points › (titre affiché / nombre de titres « à la une ») ; OK sur ‹ ou › change de page, en boucle.
-        if (paged) Row(
-            Modifier.align(Alignment.BottomEnd).padding(end = 20.design, bottom = 14.design),
-            horizontalArrangement = Arrangement.spacedBy(10.design), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HeroPageButton(D.heroPrevPage, next = false, onClick = { onStep(-1) }, modifier = Modifier.focusRequester(prevReq).neighbours(infoReq, nextReq))
-            repeat(count) { i ->
-                Box(Modifier.height(8.design).width(if (i == index) 28.design else 8.design).clip(RoundedCornerShape(4.design)).background(if (i == index) Color.White else Color.White.copy(alpha = 0.4f)))
-            }
-            HeroPageButton(D.heroNextPage, next = true, onClick = { onStep(1) }, modifier = Modifier.focusRequester(nextReq).neighbours(prevReq, null))
-        }
-    }
-}
-
-/**
- * Bouton rond « ‹ » / « › » du carrousel « À la une » ([next] = page suivante) ; [label] est lu par l'accessibilité.
- * Le chevron suit le sens de lecture : en arabe « page précédente » est à droite et pointe vers la droite.
- */
-@Composable
-private fun HeroPageButton(label: String, next: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val flip = next != rtl
-    FocusSurface(
-        onClick = onClick, shape = CircleShape, bg = Color.Black.copy(alpha = 0.45f), focusedBg = Ux.Cta, focusedScale = 1.1f, ringWidth = 0.dp,
-        modifier = modifier.size(44.design).semantics { contentDescription = label },
-    ) { f ->
-        DIcon(Icons.Chevron, 24.design, if (f) Ux.TextOnLight else Color.White, strokeWidth = 2.6f,
-            modifier = Modifier.align(Alignment.Center).graphicsLayer { scaleX = if (flip) -1f else 1f })
-    }
-}
-
-/** « 2013 | Drame | 1 h 41 min » puis pastilles IMDb et Rotten Tomatoes ; les notes arrivent plus tard (State lu ICI seulement). */
-@Composable
-private fun HeroInfoRow(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
+internal fun HeroInfoRow(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
     val D = LocalDs.current
     val line = remember(h.key, D) { heroInfoLine(h.year, h.genre, h.runtimeMin?.let { runtimeLabel(it, D.hourShort, D.minShort, D.locale) }) }
     val badges = heroRatingBadges(extras.value[h.key]?.ratings, h.rating)
@@ -847,7 +716,7 @@ private fun HeroInfoRow(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
 
 /** Titre du bandeau : logo officiel (TMDB) s'il existe et une fois chargé, sinon le titre texte (State lu ICI seulement). */
 @Composable
-private fun HeroTitle(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
+internal fun HeroTitle(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
     com.ultratv.tv.nativeapp.ui.detail.TitleLogo(extras.value[h.key]?.logo, h.title, maxWidth = 540.design, maxHeight = 100.design) {
         Text(
             h.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.HEADLINE.spx, lineHeight = Txt.line(Txt.HEADLINE).spx,
@@ -858,7 +727,7 @@ private fun HeroTitle(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
 
 /** Synopsis sur deux lignes (source, à défaut TMDB une fois résolu) ; rien si aucun n'existe. */
 @Composable
-private fun HeroPlot(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
+internal fun HeroPlot(h: HeroItem, extras: State<Map<String, HeroExtras>>) {
     val text = h.plot?.takeIf { it.isNotBlank() } ?: extras.value[h.key]?.overview
     if (text != null) Text(text, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 920.design))
 }
