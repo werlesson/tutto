@@ -290,4 +290,23 @@
     <string name="tutto_banner_movie">Movie of the week</string>
     <string name="tutto_banner_game">Watch the game</string>
     <string name="tutto_banner_channel">Watch on the channel</string>
+    <string name="tutto_check_title">Title check</string>
+    <string name="tutto_check_hint">See how many titles from your list TMDB recognizes.</string>
+    <string name="tutto_check_running">Checking… it takes a few minutes. You can already see what is ready.</string>
+    <string name="tutto_check_private">The result stays on this device.</string>
+    <string name="tutto_check_off">No list, or TMDB is off in this version.</string>
+    <string name="tutto_check_stopped">Stopped early: a lookup failed. Try again in a few minutes.</string>
+    <string name="tutto_check_sheets">Titles with details</string>
+    <string name="tutto_check_sheets_sub">%1$d replaced, %2$d removed, %3$d never found.</string>
+    <string name="tutto_check_movie_ids">Movies with an ID</string>
+    <string name="tutto_check_series_ids">Series with an ID</string>
+    <string name="tutto_check_ids_sub">In one category, how many arrive with the TMDB ID.</string>
+    <string name="tutto_check_of">%1$d of %2$d</string>
+    <string name="tutto_check_lists_title">TMDB lists: how many titles exist in yours</string>
+    <string name="tutto_check_see_changes">See what changed</string>
+    <string name="tutto_check_more">See more</string>
+    <string name="tutto_check_see_lists">See the lists</string>
+    <string name="tutto_check_again">Check again</string>
+    <string name="tutto_check_change">Before: %1$s · Now: %2$s</string>
+    <string name="tutto_check_no_sheet">no details</string>
 </resources>

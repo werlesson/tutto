@@ -96,6 +96,12 @@ class TrendingRepository @Inject constructor(
     fun allMovies(pid: Long, list: TitleList, visible: (MovieEntity) -> Boolean): Flow<FoundTitles<MovieEntity>> =
         gradually(TmdbKind.MOVIE, list, { it.id }) { matchMovies(pid, it, it.size, it.size, visible) }
 
+    /** Quantos dos primeiros [max] títulos da lista existem no catálogo : (achados, procurados). Para a conferência da lista. */
+    suspend fun countSeries(pid: Long, list: TitleList, max: Int, visible: (SeriesEntity) -> Boolean): Pair<Int, Int> =
+        titles(TmdbKind.TV, list).take(max).let { matchSeries(pid, it, it.size, it.size, visible).size to it.size }
+    suspend fun countMovies(pid: Long, list: TitleList, max: Int, visible: (MovieEntity) -> Boolean): Pair<Int, Int> =
+        titles(TmdbKind.MOVIE, list).take(max).let { matchMovies(pid, it, it.size, it.size, visible).size to it.size }
+
     private suspend fun matchSeries(pid: Long, l: List<PersonCredit>, limit: Int, max: Int, visible: (SeriesEntity) -> Boolean) =
         RelatedMovies.match(l, NO_SEED, "", limit, { it.id }, { it.title }, { it.year }, { !it.poster.isNullOrBlank() }, max) { q -> catalog.seriesNamed(pid, q, visible) }
     private suspend fun matchMovies(pid: Long, l: List<PersonCredit>, limit: Int, max: Int, visible: (MovieEntity) -> Boolean) =

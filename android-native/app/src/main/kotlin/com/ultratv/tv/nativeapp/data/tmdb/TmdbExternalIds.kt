@@ -2,6 +2,8 @@ package com.ultratv.tv.nativeapp.data.tmdb
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,5 +47,19 @@ class TmdbExternalIdsStore @Inject constructor(@ApplicationContext ctx: Context)
         e.putString(ExternalIdsLogic.key(kind, tmdbId), ExternalIdsLogic.encode(ids, nowMs)).apply()
     }
 
-    private companion object { const val MAX = 2_000 }
+    // Arquivo à parte : [put] esvazia o outro quando enche.
+    private val rule = ctx.getSharedPreferences("tmdb_match_rule", Context.MODE_PRIVATE)
+    private val ruleLock = Mutex()
+
+    /**
+     * Fichas e capas guardadas antes de [TitleMatch] podem ser de outro título : apagadas uma vez, e refeitas quando a pessoa abre cada uma.
+     * Mudou a regra de escolha ? Aumentar [RULE].
+     */
+    suspend fun dropOldMatches(dao: TmdbDao) = ruleLock.withLock {
+        if (rule.getInt("v", 0) >= RULE) return@withLock
+        dao.deleteOlderThan(Long.MAX_VALUE)
+        rule.edit().putInt("v", RULE).apply()
+    }
+
+    private companion object { const val MAX = 2_000; const val RULE = 1 }
 }

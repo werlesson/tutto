@@ -38,9 +38,10 @@ class PosterResolver internal constructor(
     private val lang: suspend () -> String,
     private val clock: () -> Long,
     private val settleMs: Long = 0L,
+    private val dropOldMatches: suspend () -> Unit = {},
 ) {
-    @Inject constructor(api: TmdbApi, dao: TmdbDao, prefs: UserPreferencesStore) :
-        this(api, dao, { defaultLang(prefs) }, System::currentTimeMillis, POSTER_SETTLE_MS)
+    @Inject constructor(api: TmdbApi, dao: TmdbDao, prefs: UserPreferencesStore, store: TmdbExternalIdsStore) :
+        this(api, dao, { defaultLang(prefs) }, System::currentTimeMillis, POSTER_SETTLE_MS, { store.dropOldMatches(dao) })
 
     private val gate = Semaphore(POSTER_MAX_PARALLEL)
     // « » = rien trouvé. BORNÉ (LRU, 1 500 titres) : sur une box allumée des jours, il grossissait à chaque titre vu.
@@ -64,6 +65,7 @@ class PosterResolver internal constructor(
         if (key.startsWith("|")) return null
         val mk = "$rowKind/$key"
         memory[mk]?.let { return it.ifEmpty { null } }
+        dropOldMatches()
         // Erreur réseau récente pour ce titre : pas de nouvel essai avant 2 min (hors ligne, chaque cellule qui revenait à
         // l'écran relançait une requête et attendait le délai réseau).
         failedAt[mk]?.let { if (clock() - it < 120_000L) return dao.get(rowKind, 0L, key)?.posterPath?.let { p -> TmdbImages.poster342(p) } }

@@ -809,6 +809,10 @@ interface MovieDao {
     @Query("SELECT * FROM movie m WHERE m.providerId = :pid  ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latestCopies(pid: Long, limit: Int): List<MovieEntity>
 
+    /** Títulos ao acaso, para a conferência da lista. */
+    @Query("SELECT * FROM movie WHERE id IN (SELECT id FROM movie WHERE providerId = :pid ORDER BY RANDOM() LIMIT :limit)")
+    suspend fun sample(pid: Long, limit: Int): List<MovieEntity>
+
     @Query("SELECT * FROM movie m WHERE m.providerId = :pid  AND m.poster IS NOT NULL AND m.poster != '' AND m.rating > 0 AND m.rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
     fun observeTopRatedCopies(pid: Long, limit: Int): Flow<List<MovieEntity>>
 
@@ -1042,6 +1046,10 @@ interface SeriesDao {
 
     @Query("SELECT * FROM series m WHERE m.providerId = :pid  ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latestCopies(pid: Long, limit: Int): List<SeriesEntity>
+
+    /** Títulos ao acaso, para a conferência da lista. */
+    @Query("SELECT * FROM series WHERE id IN (SELECT id FROM series WHERE providerId = :pid ORDER BY RANDOM() LIMIT :limit)")
+    suspend fun sample(pid: Long, limit: Int): List<SeriesEntity>
 
     @Query("SELECT * FROM series m WHERE m.providerId = :pid  AND m.poster IS NOT NULL AND m.poster != '' AND m.rating > 0 AND m.rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
     fun observeTopRatedCopies(pid: Long, limit: Int): Flow<List<SeriesEntity>>

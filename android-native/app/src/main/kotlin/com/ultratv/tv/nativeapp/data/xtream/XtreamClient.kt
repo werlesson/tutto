@@ -161,6 +161,12 @@ class XtreamClient @Inject constructor(okBase: OkHttpClient) {
     internal fun addedKeyOf(added: String?, remoteId: String): Long =
         added?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: remoteId.toLongOrNull() ?: 0L
 
+    /** De uma categoria, só o começo : quantos títulos vêm da lista já com o ID do TMDB (com ID, olhados). */
+    suspend fun tmdbIdsIn(p: ProviderEntity, movies: Boolean, categoryId: String, max: Int = 200): Pair<Int, Int> =
+        withStream(p, if (movies) "get_vod_streams" else "get_series", { _, o ->
+            listOf("tmdb", "tmdb_id").any { (o[it]?.str()?.trim()?.toIntOrNull() ?: 0) > 0 }
+        }, categoryId) { seq -> val l = seq.take(max).toList(); l.count { it } to l.size }
+
     /** Détails d'un film (get_vod_info) : synopsis, distribution, réalisateur, genre, durée, date, note, image paysage, bande-annonce… */
     data class VodInfo(
         val plot: String?, val cast: String?, val director: String?, val genre: String?, val duration: String?, val releaseDate: String?,

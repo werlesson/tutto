@@ -118,6 +118,16 @@ class TrendingRepositoryTest {
         assertTrue(repo.titles(TmdbKind.MOVIE, TitleList.TODAY, t0 + 25 * h).isEmpty())
     }
 
+    @Test fun conferencia_conta_so_o_que_o_perfil_ve() = runBlocking {
+        val p = com.ultratv.tv.nativeapp.data.db.ProviderEntity(id = 1, name = "L", kind = "M3U", baseUrl = "", username = "", password = "")
+        val check = ListCheck(api, tmdb, repo, db.movieDao(), db.seriesDao(), XtreamClient(OkHttpClient()))
+        val r = check.run(p, { true }, { it.remoteId != "b" }, pauseMs = 0) {}
+        val week = r.counts.first { it.list == TitleList.WEEK && it.kind == TmdbKind.TV }
+        assertEquals(1 to 3, week.found to week.total)
+        assertEquals(4, r.checked); assertEquals(4, r.none); assertNull(r.seriesIds)
+        assertTrue(r.counts.none { it.list == TitleList.TODAY && it.kind == TmdbKind.TV })
+    }
+
     @Test fun series_parecidas_sem_a_propria() = runBlocking {
         val (title, found) = catalog.similarSeries(1, "a", 12)!!
         assertEquals("O Farol", title)

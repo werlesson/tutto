@@ -292,4 +292,23 @@
     <string name="tutto_banner_movie">Filme da semana</string>
     <string name="tutto_banner_game">Assistir ao jogo</string>
     <string name="tutto_banner_channel">Assistir no canal</string>
+    <string name="tutto_check_title">Conferir títulos</string>
+    <string name="tutto_check_hint">Veja quantos títulos da sua lista o TMDB reconhece.</string>
+    <string name="tutto_check_running">Conferindo… leva alguns minutos. O que já ficou pronto aparece abaixo.</string>
+    <string name="tutto_check_private">O resultado fica só neste aparelho.</string>
+    <string name="tutto_check_off">Sem lista, ou o TMDB está desligado nesta versão.</string>
+    <string name="tutto_check_stopped">Parou antes do fim: uma consulta falhou. Tente de novo em alguns minutos.</string>
+    <string name="tutto_check_sheets">Títulos com ficha</string>
+    <string name="tutto_check_sheets_sub">%1$d trocadas, %2$d retiradas e %3$d nunca achadas.</string>
+    <string name="tutto_check_movie_ids">Filmes com ID</string>
+    <string name="tutto_check_series_ids">Séries com ID</string>
+    <string name="tutto_check_ids_sub">Em uma categoria, quantos já vêm com o ID do TMDB.</string>
+    <string name="tutto_check_of">%1$d de %2$d</string>
+    <string name="tutto_check_lists_title">Listas do TMDB: quantos títulos existem na sua</string>
+    <string name="tutto_check_see_changes">Ver fichas que mudaram</string>
+    <string name="tutto_check_more">Ver mais</string>
+    <string name="tutto_check_see_lists">Ver as listas</string>
+    <string name="tutto_check_again">Conferir de novo</string>
+    <string name="tutto_check_change">Antes: %1$s · Agora: %2$s</string>
+    <string name="tutto_check_no_sheet">sem ficha</string>
 </resources>

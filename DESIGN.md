@@ -133,6 +133,9 @@ e o nome aparece sobre o pé dela: nada fica reservado embaixo.
 - Toda opção que não se explica sozinha leva uma frase (`hint`), em até duas linhas.
 - Quem chega para acertar a lista cai em Lista e canais (`StartupNav.openLists`).
 
+## Ficha do TMDB
+Só entra a ficha confirmada pelo nome (`TitleMatch`). Sem confirmação, fica o que a lista manda: vazio é melhor que errado. Avançado › Conferir títulos mostra o efeito na lista da pessoa.
+
 ## Backup
 Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha errada não muda nada.
 

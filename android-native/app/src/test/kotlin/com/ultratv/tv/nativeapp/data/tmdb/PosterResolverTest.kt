@@ -38,9 +38,9 @@ class PosterResolverTest {
     private fun resolver(api: TmdbApi, dao: TmdbDao) = PosterResolver(api, dao, { "fr-FR" }, { now })
 
     @Test fun parser_posterPath_anneeProcheSinonPremierAvecAffiche() {
-        val j = """{"results":[{"id":1,"release_date":"1999-01-01"},{"id":2,"poster_path":"/a.jpg","release_date":"1999-01-01"},{"id":3,"poster_path":"/b.jpg","release_date":"2010-01-01"}]}"""
-        assertEquals("/b.jpg", TmdbParser.searchBestPoster(j, 2010)); assertEquals("/a.jpg", TmdbParser.searchBestPoster(j, null))
-        assertNull(TmdbParser.searchBestPoster("""{"results":[{"id":1,"poster_path":null}]}""", null)); assertNull(TmdbParser.searchBestPoster("nope", null))
+        val j = """{"results":[{"id":1,"title":"X","release_date":"1999-01-01"},{"id":2,"title":"X","poster_path":"/a.jpg","release_date":"1999-01-01"},{"id":3,"title":"X","poster_path":"/b.jpg","release_date":"2010-01-01"}]}"""
+        assertEquals("/b.jpg", TmdbParser.searchBestPoster(j, TmdbQuery("X", 2010))); assertEquals("/a.jpg", TmdbParser.searchBestPoster(j, TmdbQuery("X", null)))
+        assertNull(TmdbParser.searchBestPoster("""{"results":[{"id":1,"title":"X","poster_path":null}]}""", TmdbQuery("X", null))); assertNull(TmdbParser.searchBestPoster("nope", TmdbQuery("X", null)))
     }
     @Test fun nonAppaire_aucuneRequete() = runBlocking {
         val api = PApi(enabled = false); val dao = PDao()

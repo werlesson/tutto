@@ -21,6 +21,8 @@ interface TmdbApi {
     fun isEnabled(): Boolean
     suspend fun searchId(kind: TmdbKind, query: TmdbQuery, lang: String): Int?
     suspend fun details(kind: TmdbKind, id: Int, lang: String): TmdbDetails?
+    /** Resultados crus da busca, para a conferência da lista ([ListCheck]) ; IOException si le réseau échoue. */
+    suspend fun search(kind: TmdbKind, query: TmdbQuery, lang: String): List<SearchHit> = emptyList()
     /** `poster_path` du meilleur résultat de recherche (affiche de repli) ; null si rien. */
     suspend fun searchPoster(kind: TmdbKind, query: TmdbQuery, lang: String): String? = null
     /** Titres recommandés par TMDB puis « similaires », dans l'ordre, sans doublon. Vide si rien ; IOException si le réseau échoue. */
@@ -63,17 +65,16 @@ class TmdbHttpApi @Inject constructor(
 
     private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 
-    override suspend fun searchId(kind: TmdbKind, query: TmdbQuery, lang: String): Int? {
+    private suspend fun searchBody(kind: TmdbKind, query: TmdbQuery, lang: String): String? {
         val yearParam = query.year?.let { (if (kind == TmdbKind.MOVIE) "&year=" else "&first_air_date_year=") + it } ?: ""
-        val body = get("search/${kind.path}?query=${enc(query.title)}$yearParam&language=$lang") ?: return null
-        return TmdbParser.searchBest(body, query.year)
+        return get("search/${kind.path}?query=${enc(query.title)}$yearParam&language=$lang")
     }
 
-    override suspend fun searchPoster(kind: TmdbKind, query: TmdbQuery, lang: String): String? {
-        val yearParam = query.year?.let { (if (kind == TmdbKind.MOVIE) "&year=" else "&first_air_date_year=") + it } ?: ""
-        val body = get("search/${kind.path}?query=${enc(query.title)}$yearParam&language=$lang") ?: return null
-        return TmdbParser.searchBestPoster(body, query.year)
-    }
+    override suspend fun searchId(kind: TmdbKind, query: TmdbQuery, lang: String): Int? = searchBody(kind, query, lang)?.let { TmdbParser.searchBest(it, query) }
+
+    override suspend fun search(kind: TmdbKind, query: TmdbQuery, lang: String): List<SearchHit> = searchBody(kind, query, lang)?.let(TitleMatch::parse).orEmpty()
+
+    override suspend fun searchPoster(kind: TmdbKind, query: TmdbQuery, lang: String): String? = searchBody(kind, query, lang)?.let { TmdbParser.searchBestPoster(it, query) }
 
     override suspend fun related(kind: TmdbKind, id: Int, lang: String): List<PersonCredit> {
         val tv = kind == TmdbKind.TV
@@ -252,6 +253,7 @@ class TmdbRepository @Inject constructor(
     internal suspend fun load(kind: TmdbKind, pid: Long, rid: String, q: TmdbQuery, sourceId: Int?, now: Long): TmdbInfoEntity? {
         if (!api.isEnabled()) return null
         val lang = currentLang()
+        externalIdsStore.dropOldMatches(dao)
         val cached = dao.get(kind.path, pid, rid)
         if (cached != null && isFresh(cached, lang, now)) return cached
         return try {

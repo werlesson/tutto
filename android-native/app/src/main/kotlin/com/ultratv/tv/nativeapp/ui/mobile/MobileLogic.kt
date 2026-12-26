@@ -120,7 +120,7 @@ fun railRouteFor(route: String?): String = when {
     route.startsWith("player") || route == Routes.SIMPLE_CHANNELS -> Routes.LIVE
     route.startsWith("movies/") -> Routes.MOVIES
     route.startsWith("series/") -> Routes.SERIES
-    route == "categories" || route == "diagnostic" || route == "connection-test" || route == "locked-channels" || route?.startsWith("settings-") == true -> Routes.SETTINGS
+    route == "categories" || route == "diagnostic" || route == "connection-test" || route == "list-check" || route == "locked-channels" || route?.startsWith("settings-") == true -> Routes.SETTINGS
     else -> route
 }
 

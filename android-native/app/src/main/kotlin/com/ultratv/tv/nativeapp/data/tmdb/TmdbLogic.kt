@@ -28,33 +28,11 @@ fun isFresh(row: TmdbInfoEntity, lang: String, nowMs: Long): Boolean {
 }
 
 object TmdbParser {
-    /** Meilleur résultat d'une recherche : celui de la bonne année s'il y en a un, sinon le premier. */
-    fun searchBest(json: String, year: Int?): Int? {
-        val arr = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return null
-        var first: Int? = null
-        for (i in 0 until arr.length()) {
-            val o = arr.optJSONObject(i) ?: continue
-            val id = o.optInt("id", 0).takeIf { it > 0 } ?: continue
-            if (first == null) first = id
-            val y = (o.optString("release_date").ifBlank { o.optString("first_air_date") }).take(4).toIntOrNull()
-            if (year != null && y != null && kotlin.math.abs(y - year) <= 1) return id
-        }
-        return first
-    }
+    /** Título da busca confirmado pelo nome ([TitleMatch]) ; null se nenhum servir. */
+    fun searchBest(json: String, query: TmdbQuery): Int? = TitleMatch.best(TitleMatch.parse(json), query)?.id
 
-    /** `poster_path` du meilleur résultat qui en porte un (année voisine d'abord, sinon le premier avec affiche). */
-    fun searchBestPoster(json: String, year: Int?): String? {
-        val arr = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return null
-        var first: String? = null
-        for (i in 0 until arr.length()) {
-            val o = arr.optJSONObject(i) ?: continue
-            val path = o.optString("poster_path").takeIf { it.isNotBlank() && it != "null" && it.startsWith("/") } ?: continue
-            if (first == null) first = path
-            val y = (o.optString("release_date").ifBlank { o.optString("first_air_date") }).take(4).toIntOrNull()
-            if (year != null && y != null && kotlin.math.abs(y - year) <= 1) return path
-        }
-        return first
-    }
+    /** Capa do título confirmado pelo nome, entre os que têm capa. */
+    fun searchBestPoster(json: String, query: TmdbQuery): String? = TitleMatch.best(TitleMatch.parse(json).filter { it.poster != null }, query)?.poster
 
     /**
      * Titres d'une réponse `recommendations` / `similar` : dans l'ordre de TMDB, sans doublon (titre normalisé + année).

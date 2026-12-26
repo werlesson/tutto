@@ -7,6 +7,8 @@ import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonSetting
 import com.ultratv.tv.nativeapp.i18n.tuttoCode
 import com.ultratv.tv.nativeapp.i18n.tuttoCodeHint
 import com.ultratv.tv.nativeapp.i18n.tuttoCodeSaved
+import com.ultratv.tv.nativeapp.i18n.tuttoCheckHint
+import com.ultratv.tv.nativeapp.i18n.tuttoCheckTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoConnRowHint
 import com.ultratv.tv.nativeapp.i18n.tuttoConnTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoBackupRow
@@ -1261,6 +1263,7 @@ private fun AdvancedPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, a
         val pre by com.ultratv.tv.nativeapp.update.UpdateChannel.preRelease.collectAsState()
         val stays = com.ultratv.tv.nativeapp.update.UpdateVersions.staysOnPreRelease(com.ultratv.tv.nativeapp.update.UpdateChannel.installed(), pre)
         ChoicePrefRow(D.updateChannel, if (pre) D.updateChannelPre else D.updateChannelStable, listOf(false to D.updateChannelStable, true to D.updateChannelPre), com.ultratv.tv.nativeapp.update.UpdateChannel.preRelease.value, hint = if (stays) D.updateChannelStay else D.updateChannelHint) { com.ultratv.tv.nativeapp.update.UpdateChannel.set(ctx, it) }
+        PrefRow(D.tuttoCheckTitle, "", hint = D.tuttoCheckHint) { onNavigate("list-check") }
         PrefRow(D.diagnostic, "", hint = D.diagnosticHint) { onNavigate("diagnostic") }
     }
 }

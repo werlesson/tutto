@@ -1,3 +1,9 @@
+## 1.5.3
+### Novidades
+- Conferir títulos, em Configurações › Avançado: mostra quantos títulos das listas do TMDB existem na sua, quantos já vêm com ID e quais fichas mudaram com a correção abaixo
+### Correções
+- Ficha de outro filme ou série: sinopse, arte, trailer e capa do TMDB só aparecem quando o nome confere. Sem confirmação, fica o que a sua lista manda. As fichas guardadas são refeitas quando você abre cada título
+
 ## 1.5.2
 ### Correções
 - Top 10 de hoje agora é o ranking do dia: os 10 filmes mais em alta que existem na sua lista. Antes, mostrava os de maior nota, que quase não mudavam

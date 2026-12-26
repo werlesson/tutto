@@ -16,17 +16,17 @@ import org.robolectric.RuntimeEnvironment
 
 private const val DAY = 24L * 3_600_000
 
-private val SEARCH = """{"results":[{"id":11,"release_date":"1999-03-01"},{"id":22,"release_date":"2010-07-16"},{"id":33}]}"""
+private val SEARCH = """{"results":[{"id":11,"title":"Rêve","release_date":"1999-03-01"},{"id":22,"title":"Rêve","release_date":"2010-07-16"},{"id":33}]}"""
 private val DETAIL = """{"id":22,"overview":"Un rêve dans un rêve.","poster_path":"/p.jpg","backdrop_path":"/b.jpg","vote_average":8.4,
  "original_language":"en",
  "credits":{"cast":[{"name":"Actrice A"},{"name":"Acteur B"}]},
  "videos":{"results":[{"site":"Vimeo","key":"vvvvvvvvvvv","type":"Trailer"},{"site":"YouTube","key":"teaser00000","type":"Teaser"},{"site":"YouTube","key":"trailer0000","type":"Trailer","official":true}]}}"""
 
 class TmdbParserTest {
-    @Test fun searchBest_anneeDonnee_choisitLeBonResultat() = assertEquals(22, TmdbParser.searchBest(SEARCH, 2010))
-    @Test fun searchBest_sansAnnee_premierResultat() = assertEquals(11, TmdbParser.searchBest(SEARCH, null))
+    @Test fun searchBest_anneeDonnee_choisitLeBonResultat() = assertEquals(22, TmdbParser.searchBest(SEARCH, TmdbQuery("Rêve", 2010)))
+    @Test fun searchBest_sansAnnee_premierResultat() = assertEquals(11, TmdbParser.searchBest(SEARCH, TmdbQuery("Rêve", null)))
     @Test fun searchBest_aucunResultat_ouJsonInvalide_null() {
-        assertNull(TmdbParser.searchBest("""{"results":[]}""", 2010)); assertNull(TmdbParser.searchBest("pas du json", null))
+        assertNull(TmdbParser.searchBest("""{"results":[]}""", TmdbQuery("Rêve", 2010))); assertNull(TmdbParser.searchBest("pas du json", TmdbQuery("Rêve", null)))
     }
     @Test fun details_extraitTout_etPrefereLaBandeAnnonceOfficielleYouTube() {
         val d = TmdbParser.details(DETAIL)!!
@@ -118,11 +118,11 @@ class TmdbLogicTest {
     }
 }
 
-private class FakeDao : TmdbDao {
+private class FakeDao(private val onWipe: () -> Unit = {}) : TmdbDao {
     val rows = mutableMapOf<Triple<String, Long, String>, TmdbInfoEntity>()
     override suspend fun get(kind: String, pid: Long, rid: String) = rows[Triple(kind, pid, rid)]
     override suspend fun upsert(row: TmdbInfoEntity) { rows[Triple(row.kind, row.providerId, row.remoteId)] = row }
-    override suspend fun deleteOlderThan(cutoffMs: Long) {}
+    override suspend fun deleteOlderThan(cutoffMs: Long) { onWipe(); rows.values.removeAll { it.fetchedAt < cutoffMs } }
 }
 
 private class FakeApi(var enabled: Boolean = true, var fail: Boolean = false) : TmdbApi {
@@ -161,6 +161,14 @@ class TmdbRepositoryTest {
         rp.forMovie(movie, now = 2_000)
         assertEquals(1, api.searches); assertEquals(22, first.tmdbId); assertEquals("ja", first.originalLanguage)
         assertEquals("ja", rp.cachedOriginalLanguage(TmdbKind.MOVIE, 1, "r"))
+    }
+    @Test fun fichasDaRegraAntiga_apagadasUmaVezSo() = runBlocking {
+        var wipes = 0; val dao = FakeDao(onWipe = { wipes++ }); val api = FakeApi()
+        dao.upsert(TmdbInfoEntity("movie", 1, "r", tmdbId = 99, lang = "en-US", fetchedAt = 1_000))
+        val rp = repo(api, dao)
+        assertEquals(22, rp.forMovie(movie, now = 2_000)!!.tmdbId)
+        rp.forMovie(movie, now = 3_000); repo(api, dao).forMovie(movie, now = 4_000)
+        assertEquals(1, wipes); assertEquals(1, api.searches)
     }
     @Test fun apres30Jours_recharge() = runBlocking {
         val api = FakeApi(); val rp = repo(api, FakeDao())

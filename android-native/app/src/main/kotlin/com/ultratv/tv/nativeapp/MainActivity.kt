@@ -895,6 +895,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
         screen("categories") { CategoriesScreen(onBack = { nav.popBackStack() }) }
         screen("account") { com.ultratv.tv.nativeapp.ui.account.AccountScreen() }
         screen("connection-test") { com.ultratv.tv.nativeapp.ui.settings.ConnectionTestScreen() }
+        screen("list-check") { com.ultratv.tv.nativeapp.ui.settings.ListCheckScreen() }
         com.ultratv.tv.nativeapp.ui.settings.SettingsPage.entries.forEach { page -> screen(page.route) { com.ultratv.tv.nativeapp.ui.settings.SettingsPageScreen(page) } }
         screen("diagnostic") { com.ultratv.tv.nativeapp.ui.settings.DiagnosticScreen() }
         screen("locked-channels") { com.ultratv.tv.nativeapp.ui.parental.LockedChannelsScreen(onBack = { nav.popBackStack() }) }
