@@ -928,6 +928,7 @@
   "DesignStrings/PersonalizationStringsKt.homeBlockName(RECENT_CHANNELS)": "Recently watched",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(RESUME)": "Continue watching",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(SHORTCUTS)": "Shortcuts",
+  "DesignStrings/PersonalizationStringsKt.homeBlockName(GENRES)": "Movies by genre",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(NOW_MOVIES)": "Movies on now",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(TOP_CHANNELS)": "Your most watched channels",
   "DesignStrings/PersonalizationStringsKt.homeBlockName(TMDB_MOVIES)": "Movies of the week",
