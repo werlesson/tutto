@@ -205,17 +205,15 @@ fun shortcutsOf(counts: HomeCounts, channelLogos: List<String>, moviePoster: Str
 /** Compteur avec séparateur de milliers de la langue (« 5 347 », « 5,347 »). */
 fun formatCount(n: Int, locale: java.util.Locale): String = java.text.NumberFormat.getIntegerInstance(locale).format(n.coerceAtLeast(0))
 
-/** Nombre de titres du « Top 10 aujourd'hui ». */
+/** Quantos títulos tem o « Top 10 de hoje ». */
 const val TOP10_SIZE = 10
 
 /**
- * « Top 10 aujourd'hui » : les tendances du jour (Trakt, déjà filtrées sur la source) si elles sont assez nombreuses ;
- * sinon les films les mieux notés. Moins de [MIN_LOCAL_ROW] titres : pas de rangée.
+ * « Top 10 de hoje » : os filmes em alta no dia (TMDB, já achados na lista da pessoa), na ordem do ranking. Com menos de
+ * [MIN_LOCAL_ROW], a fileira não aparece : os mais bem avaliados têm a deles e não mudam de um dia para o outro.
  */
-fun top10Of(trending: List<PosterCardUi>, topMovies: List<PosterCardUi>): List<PosterCardUi> {
-    val src = (if (trending.size >= MIN_LOCAL_ROW) trending else topMovies).distinctKeys { it.key }
-    return if (src.size >= MIN_LOCAL_ROW) src.take(TOP10_SIZE) else emptyList()
-}
+fun top10Of(today: List<PosterCardUi>): List<PosterCardUi> =
+    today.distinctKeys { it.key }.take(TOP10_SIZE).takeIf { it.size >= MIN_LOCAL_ROW }.orEmpty()
 
 /** Toutes les rangées de l'accueil en UNE valeur immuable ; [order] dit lesquelles existent et dans quel ordre. */
 @Immutable

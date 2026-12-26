@@ -108,6 +108,16 @@ class TrendingRepositoryTest {
         assertTrue(repo.titles(TmdbKind.TV, now = t0 + 8 * 24 * h).isEmpty())
     }
 
+    @Test fun ranking_do_dia_vence_em_3_horas_e_nao_passa_de_um_dia() = runBlocking {
+        val h = 3_600_000L; val t0 = 1_000 * h
+        repo.titles(TmdbKind.MOVIE, TitleList.TODAY, t0); repo.titles(TmdbKind.MOVIE, TitleList.TODAY, t0 + 2 * h)
+        assertEquals(1, calls)
+        fail = true
+        assertEquals(3, repo.titles(TmdbKind.MOVIE, TitleList.TODAY, t0 + 4 * h).size)
+        assertEquals(2, calls)
+        assertTrue(repo.titles(TmdbKind.MOVIE, TitleList.TODAY, t0 + 25 * h).isEmpty())
+    }
+
     @Test fun series_parecidas_sem_a_propria() = runBlocking {
         val (title, found) = catalog.similarSeries(1, "a", 12)!!
         assertEquals("O Farol", title)
@@ -125,6 +135,7 @@ class TrendingRepositoryTest {
 
     @Test fun cada_tipo_tem_as_suas_listas() {
         assertTrue(TitleList.CINEMA !in TitleList.forKind(TmdbKind.TV)); assertTrue(TitleList.NEW_EPISODE !in TitleList.forKind(TmdbKind.MOVIE))
+        TmdbKind.entries.forEach { assertTrue(TitleList.TODAY !in TitleList.forKind(it)) }
         TitleList.entries.forEach { assertEquals(it, TitleList.of(it.id)) }
         assertNull(TitleList.of("12")); assertNull(TitleList.of(null))
     }

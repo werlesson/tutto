@@ -65,6 +65,7 @@ test('limite por endereço', () => {
 test('receitas das listas', () => {
   const hoje = Date.parse('2026-12-24T12:00:00Z')
   assert.equal(receita('tv', 'momento').caminho, 'trending/tv/week')
+  assert.equal(receita('movie', 'hoje').caminho, 'trending/movie/day')
   assert.equal(receita('movie', 'globoplay').params.with_watch_providers, '307')
   assert.equal(receita('movie', 'cinema', hoje).params['release_date.lte'], '2026-12-03')
   assert.equal(receita('tv', 'semana', hoje).params['air_date.gte'], '2026-12-18')
@@ -85,6 +86,13 @@ test('lista junta as páginas, sem repetir e sem mandar o resto', async () => {
   assert.match(r.headers.get('cache-control'), /s-maxage=300$/)
   assert.equal((await pedir('lista/tv/xyz', '3.3.3.3')).status, 404)
   assert.deepEqual(enxuga('movie', [null]), [])
+})
+
+test('ranking do dia fica só uma hora no cache', async () => {
+  globalThis.fetch = async () => Response.json({ results: [{ id: 1, title: 'A' }] })
+  const guarda = async (l) => (await pedir(`lista/movie/${l}&language=pt-BR`, '5.5.5.5')).headers.get('cache-control')
+  assert.match(await guarda('hoje'), /s-maxage=3600$/)
+  assert.match(await guarda('momento'), /s-maxage=21600$/)
 })
 
 const L = (file_path, iso_639_1, iso_3166_1 = null, vote_average = 0, aspect_ratio = 3) => ({ file_path, iso_639_1, iso_3166_1, vote_average, aspect_ratio })

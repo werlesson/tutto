@@ -130,6 +130,7 @@ fun DesignStrings.tuttoUntil(v1: String, v2: String) = tx(R.string.tutto_until, 
 
 /** Nome de uma lista de Filmes ([movies]) ou de Séries. */
 fun DesignStrings.listName(l: com.ultratv.tv.nativeapp.data.tmdb.TitleList, movies: Boolean): String = when (l) {
+    com.ultratv.tv.nativeapp.data.tmdb.TitleList.TODAY -> homeTop10
     com.ultratv.tv.nativeapp.data.tmdb.TitleList.WEEK -> if (movies) tuttoTrendingMovies else tuttoTrendingSeries
     com.ultratv.tv.nativeapp.data.tmdb.TitleList.NEW_EPISODE -> tx(R.string.tutto_list_new_episode)
     com.ultratv.tv.nativeapp.data.tmdb.TitleList.CINEMA -> tx(R.string.tutto_list_cinema)

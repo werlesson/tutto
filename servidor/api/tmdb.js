@@ -47,6 +47,7 @@ const dia = (agora, dias) => new Date(agora + dias * 86_400_000).toISOString().s
 export function receita(tipo, nome, agora = Date.now()) {
   const populares = (extra) => ({ caminho: `discover/${tipo}`, params: { sort_by: 'popularity.desc', ...(tipo === 'tv' ? { without_genres: SEM_NOTICIA } : {}), ...extra } })
   if (nome === 'momento') return { caminho: `trending/${tipo}/week`, params: {} }
+  if (nome === 'hoje') return { caminho: `trending/${tipo}/day`, params: {} }
   if (nome === 'avaliados') return { caminho: `discover/${tipo}`, params: { sort_by: 'vote_average.desc', 'vote_count.gte': tipo === 'tv' ? '800' : '2500' } }
   if (nome === 'brasil') return populares({ with_origin_country: 'BR' })
   if (Object.hasOwn(STREAMING, nome)) return populares({ with_watch_providers: String(STREAMING[nome]), watch_region: 'BR', with_watch_monetization_types: 'flatrate' })
@@ -77,7 +78,8 @@ async function lista(tipo, nome, idioma, chave) {
   }))
   if (!paginas[0]) return responder(502, { error: 'tmdb_error' })
   const inteira = paginas.every(Boolean)
-  return responder(200, { results: enxuga(tipo, paginas) }, { 'cache-control': `public, max-age=3600, s-maxage=${inteira ? 21600 : 300}` })
+  const guarda = nome === 'hoje' ? 3600 : 21600   // o ranking do dia não pode chegar velho
+  return responder(200, { results: enxuga(tipo, paginas) }, { 'cache-control': `public, max-age=3600, s-maxage=${inteira ? guarda : 300}` })
 }
 
 // Logo oficial do título, já escolhido: o app recebe só o caminho da imagem.

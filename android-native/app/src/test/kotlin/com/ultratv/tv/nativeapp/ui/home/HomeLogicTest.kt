@@ -198,22 +198,14 @@ class HomeLogicTest {
         assertEquals("0", formatCount(-4, java.util.Locale.US))
     }
 
-    @Test fun top10Of_tendancesSuffisantes_prioritaires_limiteesADix() {
-        val trend = (1L..12L).map { poster(it) }
-        assertEquals(trend.take(10), top10Of(trend, (100L..105L).map { poster(it) }))
+    @Test fun top10Of_naOrdemDoDia_noMaximoDez() {
+        val today = (1L..12L).map { poster(it) }
+        assertEquals(today.take(10), top10Of(today))
     }
 
-    @Test fun top10Of_tendancesInsuffisantes_replisSurLesMieuxNotes() {
-        val top = (100L..114L).map { poster(it) }
-        assertEquals(top.take(10), top10Of(listOf(poster(1)), top))
-    }
-
-    @Test fun top10Of_pasAssezDeTitres_aucuneRangee() {
-        assertEquals(emptyList<PosterCardUi>(), top10Of(listOf(poster(1)), listOf(poster(2), poster(3))))
-    }
-
-    @Test fun top10Of_doublonsRetires() {
-        assertEquals(4, top10Of((1L..4L).flatMap { listOf(poster(it), poster(it)) }, emptyList()).size)
+    @Test fun top10Of_poucosTitulosOuRepetidos_semFileira() {
+        assertEquals(emptyList<PosterCardUi>(), top10Of((1L..3L).flatMap { listOf(poster(it), poster(it)) }))
+        assertEquals(4, top10Of((1L..4L).flatMap { listOf(poster(it), poster(it)) }).size)
     }
 
     @Test fun heroInfoLine_separateurBarre_elementsAbsentsMasques() {

@@ -121,7 +121,7 @@ object TvChannelPlan {
     const val TOP10_SIZE = 10
     /** Lignes lues par requête (marge pour les éléments filtrés ou sans image). */
     const val FETCH = 60
-    /** Au moins autant de tendances Trakt pour un Top 10 « du jour » (sinon les films les mieux notés), comme l'accueil. */
+    /** Mínimo de títulos para haver um Top 10, como no Início. */
     const val MIN_TRENDING = 4
     /** Délai minimal depuis le démarrage de l'appareil avant le premier travail des chaînes activables. */
     const val BOOT_SETTLE_MS = 120_000L
@@ -170,11 +170,8 @@ object TvChannelPlan {
         return out
     }
 
-    /** Top 10 du jour : tendances Trakt (déjà rapprochées de la source) si assez nombreuses, sinon les mieux notés. */
-    fun top10(trending: List<Vod>, topRated: List<Vod>, guard: HomeGuard): List<Vod> {
-        val t = selectVod(trending, guard, TOP10_SIZE)
-        return if (t.size >= MIN_TRENDING) t else selectVod(topRated, guard, TOP10_SIZE)
-    }
+    /** Top 10 de hoje : ranking do dia, já achado na lista da pessoa. Com poucos títulos, nada, como no Início. */
+    fun top10(today: List<Vod>, guard: HomeGuard): List<Vod> = selectVod(today, guard, TOP10_SIZE).takeIf { it.size >= MIN_TRENDING }.orEmpty()
 
     fun vodProgram(prefix: String, v: Vod): TvProgramItem {
         val art = NewsChannelPlan.art(v.poster, v.landscape, v.title)

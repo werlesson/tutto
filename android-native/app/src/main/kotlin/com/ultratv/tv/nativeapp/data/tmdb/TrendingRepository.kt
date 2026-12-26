@@ -27,8 +27,8 @@ object TrendingCodec {
     const val STALE_MS = 7L * 86_400_000
 
     class Saved(val at: Long, val titles: List<PersonCredit>) {
-        fun fresh(now: Long) = now - at in 0 until TTL_MS
-        fun usable(now: Long) = now - at in 0 until STALE_MS
+        fun fresh(now: Long, ttl: Long = TTL_MS) = now - at in 0 until ttl
+        fun usable(now: Long, stale: Long = STALE_MS) = now - at in 0 until stale
     }
 
     fun encode(at: Long, titles: List<PersonCredit>): String = JSONObject().put("at", at).put("titles", JSONArray().apply {
@@ -48,8 +48,10 @@ object TrendingCodec {
 /**
  * Listas de Filmes e Séries feitas pela função do Tutto+ (pasta servidor/) com dados do TMDB. [key] é o nome delas lá ; [id], o que a tela usa
  * no lugar de uma categoria.
+ * [TODAY] só alimenta o Top 10 do Início : não aparece no botão Listas, e vence antes das outras.
  */
-enum class TitleList(val key: String, private val only: TmdbKind? = null) {
+enum class TitleList(val key: String, private val only: TmdbKind? = null, val ttlMs: Long = TrendingCodec.TTL_MS, val staleMs: Long = TrendingCodec.STALE_MS) {
+    TODAY("hoje", ttlMs = 3L * 3_600_000, staleMs = 24L * 3_600_000),
     WEEK("momento"), NEW_EPISODE("semana", TmdbKind.TV), CINEMA("cinema", TmdbKind.MOVIE),
     NETFLIX("netflix"), PRIME("prime"), GLOBOPLAY("globoplay"), MAX("max"),
     TOP("avaliados"), BRAZIL("brasil");
@@ -59,7 +61,7 @@ enum class TitleList(val key: String, private val only: TmdbKind? = null) {
     companion object {
         private const val PREFIX = "@lista:"
         fun of(id: String?): TitleList? = id?.takeIf { it.startsWith(PREFIX) }?.let { x -> entries.firstOrNull { it.id == x } }
-        fun forKind(kind: TmdbKind): List<TitleList> = entries.filter { it.only == null || it.only == kind }
+        fun forKind(kind: TmdbKind): List<TitleList> = entries.filter { it != TODAY && (it.only == null || it.only == kind) }
     }
 }
 
@@ -67,7 +69,7 @@ enum class TitleList(val key: String, private val only: TmdbKind? = null) {
 class FoundTitles<T>(val items: List<T>, val done: Boolean)
 
 /**
- * As listas de [TitleList], só com o que existe na lista da pessoa. Cada uma fica guardada por 12 h ; a procura no catálogo é local, e
+ * As listas de [TitleList], só com o que existe na lista da pessoa. Cada uma fica guardada por 12 h (a de hoje, 3 h) ; a procura no catálogo é local, e
  * os achados vão saindo aos poucos. Nada da lista da pessoa sai do aparelho.
  */
 @Singleton
@@ -83,6 +85,10 @@ class TrendingRepository @Inject constructor(
     /** Fileiras do Início : o começo do ranking da semana. */
     suspend fun series(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> = matchSeries(pid, titles(TmdbKind.TV), limit, HOME_TITLES, visible)
     suspend fun movies(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> = matchMovies(pid, titles(TmdbKind.MOVIE), limit, HOME_TITLES, visible)
+
+    /** Top 10 de hoje : o começo do ranking do dia, na ordem dele. */
+    suspend fun moviesToday(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> =
+        titles(TmdbKind.MOVIE, TitleList.TODAY).let { matchMovies(pid, it, limit, it.size, visible) }
 
     /** A lista inteira, para a grade de Séries / Filmes. */
     fun allSeries(pid: Long, list: TitleList, visible: (SeriesEntity) -> Boolean): Flow<FoundTitles<SeriesEntity>> =
@@ -113,9 +119,9 @@ class TrendingRepository @Inject constructor(
             withContext(Dispatchers.IO) {
                 val f = File(dir, "${list.key}-${kind.path}-$lang.json")
                 val saved = runCatching { if (f.isFile) TrendingCodec.decode(f.readText(), kind == TmdbKind.TV) else null }.getOrNull()
-                if (saved != null && saved.fresh(now)) return@withContext saved.titles
+                if (saved != null && saved.fresh(now, list.ttlMs)) return@withContext saved.titles
                 val got = try { api.list(kind, list, lang) } catch (e: java.io.IOException) { emptyList() }
-                if (got.isEmpty()) return@withContext saved?.takeIf { it.usable(now) }?.titles.orEmpty()
+                if (got.isEmpty()) return@withContext saved?.takeIf { it.usable(now, list.staleMs) }?.titles.orEmpty()
                 runCatching { dir.mkdirs(); f.writeText(TrendingCodec.encode(now, got)) }
                 got
             }

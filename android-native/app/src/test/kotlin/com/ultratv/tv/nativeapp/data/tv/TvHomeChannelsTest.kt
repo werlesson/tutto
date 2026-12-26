@@ -100,16 +100,12 @@ class TvHomeChannelsTest {
         assertFalse(out.any { it.remoteId == "41" || it.remoteId == "42" })
     }
 
-    @Test fun top10_tendances_sinon_mieux_notes_jamais_verrouille() {
+    @Test fun top10_do_dia_nunca_bloqueado_e_vazio_com_poucos() {
         val g = HomeGuard.of(emptySet(), cats, emptySet())
-        val trending = listOf(vod("t1", "ok"), vod("t2", "verrou"), vod("t3", "ok"))
-        val top = (1..15).map { vod("m$it", if (it % 2 == 0) "verrou" else "ok") }
-        val out = TvChannelPlan.top10(trending, top, g)
-        assertTrue(out.size <= TvChannelPlan.TOP10_SIZE)
-        assertTrue(out.all { it.categoryId == "ok" })
-        assertEquals("m1", out.first().remoteId)
-        val trend = (1..6).map { vod("t$it", "ok") }
-        assertEquals(trend.map { it.remoteId }, TvChannelPlan.top10(trend, top, g).map { it.remoteId })
+        val today = (1..15).map { vod("m$it", if (it % 2 == 0) "verrou" else "ok") }
+        assertEquals(listOf("m1", "m3", "m5", "m7", "m9", "m11", "m13", "m15"), TvChannelPlan.top10(today, g).map { it.remoteId })
+        assertEquals(TvChannelPlan.TOP10_SIZE, TvChannelPlan.top10((1..15).map { vod("t$it", "ok") }, g).size)
+        assertTrue(TvChannelPlan.top10(today.take(5), g).isEmpty())
     }
 
     @Test fun chaines_du_direct_ni_verrouillees_ni_de_categorie_verrouillee() {

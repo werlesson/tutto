@@ -63,7 +63,7 @@ class GoogleTvSync @Inject constructor(
     private val categoryDao: com.ultratv.tv.nativeapp.data.db.CategoryDao,
     private val lockedStore: com.ultratv.tv.nativeapp.data.prefs.LockedChannelsStore,
     private val sportRepo: dagger.Lazy<com.ultratv.tv.nativeapp.data.sport.SportRepository>,
-    private val traktMatcher: dagger.Lazy<com.ultratv.tv.nativeapp.data.trakt.TraktCatalogMatcher>,
+    private val trendingRepo: dagger.Lazy<com.ultratv.tv.nativeapp.data.tmdb.TrendingRepository>,
     private val artStore: TvArtStore,
 ) {
     private val isTv = ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
@@ -328,10 +328,9 @@ class GoogleTvSync @Inject constructor(
             }
         }
         optional(TvHomeChannel.TOP10, 5_000) { _, pid ->
-            combine(traktMatcher.get().rows(flowOf(pid)), stamp(pid), rowGuard(pid)) { rows, _, g -> rows to g }.map { (rows, g) ->
-                val trending = trendingVods(rows.trending)
-                val top = movies.observeTopRatedCopies(pid, TvChannelPlan.FETCH * COPIES).first().bestCopies { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf)
-                TvChannelPlan.top10(trending, top, g).map { TvChannelPlan.vodProgram("TOP10", it) }
+            combine(stamp(pid), rowGuard(pid)) { _, g -> g }.map { g ->
+                val today = trendingRepo.get().moviesToday(pid, TvChannelPlan.TOP10_SIZE) { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf)
+                TvChannelPlan.top10(today, g).map { TvChannelPlan.vodProgram("TOP10", it) }
             }
         }
         optional(TvHomeChannel.MY_LIST, 3_000) { prof, pid ->
@@ -398,14 +397,6 @@ class GoogleTvSync @Inject constructor(
         if (rids.isEmpty()) return emptyList()
         val by = rids.distinct().take(TvChannelPlan.FETCH * 5).chunked(900).flatMap { seriesDao.byRemoteIds(pid, it) }.associateBy { it.remoteId }
         return rids.mapNotNull { by[it] }
-    }
-
-    /** Tendances Trakt (identifiants locaux, déjà rapprochées de la source) dans leur ordre. */
-    private suspend fun trendingVods(cards: List<com.ultratv.tv.nativeapp.data.trakt.TraktCard>): List<TvChannelPlan.Vod> {
-        if (cards.isEmpty()) return emptyList()
-        val ms = cards.filter { !it.isShow }.map { it.id }.distinct().chunked(900).flatMap { movies.byIds(it) }.associateBy { it.id }
-        val ss = cards.filter { it.isShow }.map { it.id }.distinct().chunked(900).flatMap { seriesDao.byIds(it) }.associateBy { it.id }
-        return cards.mapNotNull { c -> if (c.isShow) ss[c.id]?.let(::vodOf) else ms[c.id]?.let(::vodOf) }
     }
 
     /** Matchs en cours (rubrique Sport) sur des chaînes que l'accueil peut montrer : une tuile par chaîne. */

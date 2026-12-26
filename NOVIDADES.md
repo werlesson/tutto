@@ -1,5 +1,6 @@
 ## 1.5.2
 ### Correções
+- Top 10 de hoje agora é o ranking do dia: os 10 filmes mais em alta que existem na sua lista. Antes, mostrava os de maior nota, que quase não mudavam
 - Categoria favorita agora leva o coração, como o resto dos Favoritos, no lugar da estrela
 - Fuso horário: as horas do Brasil entraram na lista (Brasília, Fortaleza, Manaus, Cuiabá, Rio Branco e Fernando de Noronha)
 
