@@ -19,8 +19,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.ultratv.tv.nativeapp.data.db.ChannelEntity
 import com.ultratv.tv.nativeapp.data.net.ConnSample
@@ -100,11 +100,11 @@ class Versao130RenderTest {
     @Test fun senhaDoBackup_exigeDezCaracteres() {
         val got = mutableListOf<String>()
         show("senha-backup") { BackupPasswordDialog(LocalDs.current, creating = true, onDismiss = {}) { got += it } }
-        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performTextInput("senha1234")
-        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performImeAction()
+        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performTextReplacement("senha1234")
+        rule.onNodeWithTag("dialog-submit").performClick()
         rule.waitForIdle(); org.junit.Assert.assertTrue(got.isEmpty())
-        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performTextInput("5")
-        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performImeAction()
+        rule.onNodeWithTag("field-backup-pass", useUnmergedTree = true).performTextReplacement("senha12345")
+        rule.onNodeWithTag("dialog-submit").performClick()
         rule.waitForIdle(); org.junit.Assert.assertEquals(listOf("senha12345"), got)
     }
 }
