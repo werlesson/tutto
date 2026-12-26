@@ -1,6 +1,5 @@
 package com.ultratv.tv.nativeapp.ui.home
 
-import com.ultratv.tv.nativeapp.data.db.CategoryCount
 import com.ultratv.tv.nativeapp.data.db.EpgEntity
 import com.ultratv.tv.nativeapp.data.db.EpisodeEntity
 import com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity
@@ -10,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Regras da 1.5.0: programa seguinte, gêneros do Início e andamento dos favoritos. */
+/** Regras da 1.5.0: programa seguinte e andamento dos favoritos. */
 class Versao150Test {
     private val min = 60_000L
     private fun p(c: Long, t: String, a: Long, b: Long) = EpgEntity(channelId = c, title = t, description = null, startMs = a, endMs = b)
@@ -27,11 +26,6 @@ class Versao150Test {
         val vazio = onAirOf(listOf(p(1, "Mais tarde", 300, 400)), 100)[1]
         assertNull(vazio?.now); assertEquals("Mais tarde", vazio?.next?.title)
         assertNull(onAirOf(listOf(p(1, "Agora", 0, 200), p(1, " ", 200, 300)), 100)[1]?.next)
-    }
-
-    @Test fun generos_com_mais_filmes_sem_outros_nem_quase_vazios() {
-        val l = genreTiles(listOf(CategoryCount("DRAMA", 80), CategoryCount("OTHER", 900), CategoryCount("WAR", 3), CategoryCount("ACTION", 200), CategoryCount(null, 50)))
-        assertEquals(listOf(GenreTileUi("ACTION", 200), GenreTileUi("DRAMA", 80)), l)
     }
 
     private fun h(rid: String, pos: Long, dur: Long, kind: String = "EPISODE") =

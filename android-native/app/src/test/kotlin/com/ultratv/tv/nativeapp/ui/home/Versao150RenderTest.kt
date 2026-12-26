@@ -76,15 +76,6 @@ class Versao150RenderTest {
 
     private fun canal(id: Long, nome: String) = com.ultratv.tv.nativeapp.data.db.ChannelEntity(id = id, providerId = 1, remoteId = "c$id", name = nome, logo = null, categoryId = null, streamUrl = "u")
 
-    @Test fun generos_do_inicio() {
-        var aberto: String? = null
-        show { Box(Modifier.padding(80.design)) { GenresRow(listOf(GenreTileUi("ACTION", 5347), GenreTileUi("COMEDY", 4120), GenreTileUi("SCIFI", 980), GenreTileUi("DOCUMENTARY", 412))) { aberto = it } } }
-        rule.onNodeWithText("Ficção científica").assertIsDisplayed()
-        rule.onNodeWithText("Comédia").performClick(); rule.waitForIdle()
-        assertEquals("COMEDY", aberto)
-        save("generos-tv-pt.png")
-    }
-
     @Test fun favoritos_com_andamento() {
         val itens = listOf(
             "Vale Escuro" to com.ultratv.tv.nativeapp.ui.favorites.FavProgress(0.75f, 32),

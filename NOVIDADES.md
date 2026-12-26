@@ -1,3 +1,7 @@
+## 1.5.1
+### Correções
+- A fileira Filmes por gênero saiu do Início
+
 ## 1.5.0
 ### Novidades
 - Canais do Início mostram também o próximo programa e a hora em que começa

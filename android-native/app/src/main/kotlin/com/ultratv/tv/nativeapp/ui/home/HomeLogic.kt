@@ -43,8 +43,6 @@ enum class HomeSectionId(val contentType: String) {
     /** Os mais vistos da semana no TMDB que existem na lista. */
     TMDB_SERIES("posters"),
     TMDB_MOVIES("posters"),
-    /** Atalhos para Filmes já no gênero escolhido. */
-    GENRES("genres"),
     TOP_MOVIES("posters"),
     TOP_SERIES("posters"),
     TRAKT_WATCHLIST("posters"),
@@ -74,7 +72,7 @@ val MOBILE_SECTIONS: Set<HomeSectionId> = setOf(
     HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR, HomeSectionId.CHANNELS,
     HomeSectionId.TRAKT_UP_NEXT, HomeSectionId.TRAKT_LIST_1, HomeSectionId.TRAKT_LIST_2, HomeSectionId.TRAKT_LIST_3,
     HomeSectionId.TRAKT_LIST_4, HomeSectionId.TRAKT_LIST_5,
-    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.GENRES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
+    HomeSectionId.BECAUSE_WATCHED, HomeSectionId.TMDB_SERIES, HomeSectionId.TMDB_MOVIES, HomeSectionId.TOP_MOVIES, HomeSectionId.TOP_SERIES,
     HomeSectionId.SHORTCUTS,
 )
 
@@ -174,18 +172,6 @@ fun onAirOf(rows: List<com.ultratv.tv.nativeapp.data.db.EpgEntity>, now: Long): 
         OnAir(on, l.filter { it.startMs > now && it.startMs >= (on?.endMs ?: now) && it.title.isNotBlank() }.minByOrNull { it.startMs })
     }
 
-/** Gênero com atalho no Início: [code] = [com.ultratv.tv.nativeapp.data.repo.Genre]; [count] = filmes da lista. */
-@Immutable
-data class GenreTileUi(val code: String, val count: Int)
-
-private const val MIN_GENRE_TITLES = 10
-const val GENRES_SHOWN = 10
-
-/** Os gêneros com mais filmes; « Outros » e os quase vazios ficam de fora. */
-fun genreTiles(counts: List<com.ultratv.tv.nativeapp.data.db.CategoryCount>): List<GenreTileUi> =
-    counts.mapNotNull { c -> c.categoryId?.takeIf { it != com.ultratv.tv.nativeapp.data.repo.GenreGrouping.OTHER_CODE && c.n >= MIN_GENRE_TITLES }?.let { GenreTileUi(it, c.n) } }
-        .sortedWith(compareByDescending<GenreTileUi> { it.count }.thenBy { it.code }).take(GENRES_SHOWN)
-
 /** Último canal visto; [loaded] falso = ainda lendo o histórico (o Início guarda o lugar, sem mostrar outra coisa). */
 @Immutable
 data class LastChannelUi(val loaded: Boolean = false, val card: ChannelCardUi? = null)
@@ -256,7 +242,6 @@ data class HomeRows(
     val nowMovies: List<NowMovieUi> = emptyList(),
     val tmdbSeries: List<PosterCardUi> = emptyList(),
     val tmdbMovies: List<PosterCardUi> = emptyList(),
-    val genres: List<GenreTileUi> = emptyList(),
     val topMovies: List<PosterCardUi> = emptyList(),
     val topSeries: List<PosterCardUi> = emptyList(),
     val channels: List<ChannelCardUi> = emptyList(),
@@ -297,7 +282,6 @@ private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.because.size >= MIN_LOCAL_ROW) add(HomeSectionId.BECAUSE_WATCHED)
     if (rows.tmdbSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_SERIES)
     if (rows.tmdbMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TMDB_MOVIES)
-    if (rows.genres.size >= MIN_LOCAL_ROW) add(HomeSectionId.GENRES)
     if (rows.topMovies.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_MOVIES)
     if (rows.topSeries.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP_SERIES)
     if (rows.watchlist.isNotEmpty()) add(HomeSectionId.TRAKT_WATCHLIST)

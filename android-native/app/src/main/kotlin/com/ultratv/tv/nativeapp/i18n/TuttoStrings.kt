@@ -120,7 +120,6 @@ val DesignStrings.tuttoTopChannels get() = tx(R.string.tutto_top_channels)
 val DesignStrings.tuttoNowMovies get() = tx(R.string.tutto_now_movies)
 fun DesignStrings.tuttoNextShort(v1: String, v2: String) = tx(R.string.tutto_next_short, v1, v2)
 fun DesignStrings.tuttoNextTag(v1: String) = tx(R.string.tutto_next_tag, v1)
-val DesignStrings.tuttoGenresRow get() = tx(R.string.tutto_genres_row)
 fun DesignStrings.tuttoUntil(v1: String, v2: String) = tx(R.string.tutto_until, v1, v2)
 
 /** Nome de uma lista de Filmes ([movies]) ou de Séries. */
