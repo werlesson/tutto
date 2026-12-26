@@ -350,7 +350,7 @@ dependencies {
 // (cœurs visibles de la JVM).
 tasks.withType<Test>().configureEach {
     maxHeapSize = (findProperty("testHeap") as String?) ?: "2g"
-    forkEvery = 800
+    forkEvery = 400
     (findProperty("testCpus") as String?)?.let { jvmArgs("-XX:ActiveProcessorCount=$it") }
 }
 
