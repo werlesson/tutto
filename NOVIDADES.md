@@ -1,3 +1,14 @@
+## 1.6.3
+### Correções
+- Conexão caiu no meio do filme ou episódio: continua de onde estava, e não do ponto em que você abriu. Vale também para Tentar de novo e para a troca de player ou de buffer
+- Episódio já visto recomeça do início, em vez de abrir no fim e pular para o próximo. Filme já visto também
+- Transmissão cortada no meio não conta mais como episódio visto: aparece o aviso de erro, e Tentar de novo continua dali
+- A velocidade escolhida continua valendo no próximo episódio
+- Próximo e anterior pulam a cópia repetida do mesmo episódio
+- Vídeo pausado continua pausado quando você sai do app e volta
+- Fim do último episódio volta para a tela de onde você abriu
+- Saiu durante os créditos: a página da série oferece o próximo episódio, igual ao Início
+
 ## 1.6.2
 ### Novidades
 - Movimento mais suave: as fileiras deslizam junto com o foco, o cartão que perde o foco encolhe aos poucos, o contorno pousa sem balançar e as telas abrem clareando
