@@ -370,7 +370,7 @@ internal fun HomeTvContent(
         refocus = null
     }
     val sportTile = if (sportOn) SportTile(sportLive, onGoSport) else null
-    CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides com.ultratv.tv.nativeapp.ui.design.smoothScroll(listState, pivotSpec)) {
         LazyColumn(
             Modifier.fillMaxSize(),
             state = listState,
@@ -443,7 +443,7 @@ private class SportTile(val live: Int?, val onClick: () -> Unit)
 /** Altura do bloco do alto: sobra lugar para « Seus canais » inteiro e o começo da fileira seguinte. */
 private val HOME_TOP_HEIGHT get() = 384.design
 
-/** Pivot vertical de l'accueil : voir [pivotScrollDistance] ; animation courte (125 ms) comme le pivot TV de Compose. */
+/** Pivot vertical de l'accueil : voir [pivotScrollDistance] ; a duração é a de [com.ultratv.tv.nativeapp.ui.design.smoothScroll]. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 /**
  * [topFocused] : focus dans le bloc du haut (« À la une », raccourcis). Le pivot ne déplace alors PAS la page : il
@@ -451,8 +451,6 @@ private val HOME_TOP_HEIGHT get() = 384.design
  * remontait ensuite, d'où un va-et-vient à chaque Gauche / Droite entre les boutons.
  */
 private class HomePivotSpec(private val topFocused: () -> Boolean) : BringIntoViewSpec {
-    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> =
-        androidx.compose.animation.core.tween(durationMillis = 125, easing = androidx.compose.animation.core.CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f))
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         if (topFocused()) 0f else pivotScrollDistance(offset, size, containerSize)
 }
@@ -516,7 +514,7 @@ private fun HomeSection(
 @Composable
 private fun ResumeRow(rawCards: List<ResumeCardUi>, onFocusCard: (ResumeCardUi) -> Unit, onPlay: (WatchHistoryEntity) -> Unit) {
     val cards = remember(rawCards) { rawCards.withUniqueKeys() }
-    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
+    com.ultratv.tv.nativeapp.ui.design.GlideRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
         items(cards, key = { it.key }, contentType = { "resume" }) { c -> ResumeCard(c, Modifier.width(340.design).height(192.design).onFocusChanged { if (it.isFocused) onFocusCard(c) }) { onPlay(c.entry) } }
     }
 }
@@ -539,7 +537,7 @@ private fun NewEpisodesRow(cards: List<NewEpisodeCardUi>, onOpen: (PosterCardUi)
 @Composable
 private fun PosterRow(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Unit, seeAll: String? = null, onSeeAll: () -> Unit = {}) {
     val cards = remember(rawCards) { rawCards.withUniqueKeys() }
-    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
+    com.ultratv.tv.nativeapp.ui.design.GlideRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
         items(cards, key = { it.key }, contentType = { "poster" }) { p ->
             HomePoster(p.item, Modifier.width(PosterWidth), kind = p.kind) { onOpen(p) }
         }
@@ -555,7 +553,7 @@ private fun openWeekList() { com.ultratv.tv.nativeapp.ui.catalog.CatalogSourceCh
 internal fun NowMoviesRow(cards: List<NowMovieUi>, onPlay: (ChannelEntity) -> Unit) {
     val D = LocalDs.current
     val unique = remember(cards) { cards.distinctBy { it.channel.id } }
-    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
+    com.ultratv.tv.nativeapp.ui.design.GlideRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
         items(unique, key = { it.channel.id }, contentType = { "nowmovie" }) { m ->
             Box(Modifier.width(PosterWidth)) {
                 val item = remember(m, D.lang) { m.poster.copy(title = D.tuttoUntil(m.poster.title, m.until)) }
@@ -572,7 +570,7 @@ internal fun NowMoviesRow(cards: List<NowMovieUi>, onPlay: (ChannelEntity) -> Un
 
 @Composable
 private fun ChannelRow(cards: List<ChannelCardUi>, onPlay: (ChannelEntity) -> Unit, seeAll: String? = null, onSeeAll: () -> Unit = {}) {
-    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
+    com.ultratv.tv.nativeapp.ui.design.GlideRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
         items(cards.distinctBy { it.channel.id }, key = { it.channel.id }, contentType = { "channel" }) { c -> ChannelCard(c) { onPlay(c.channel) } }
         // « Tout voir » : dernière carte de la rangée (un lien en haut à droite du titre capterait le focus en descendant).
         if (seeAll != null) item(key = "see-all", contentType = "see-all") { SeeAllCard(seeAll, Modifier.width(220.design).height(CHANNEL_CARD_HEIGHT), onSeeAll) }
@@ -595,7 +593,7 @@ private fun SeeAllCard(label: String, modifier: Modifier, onClick: () -> Unit) {
 @Composable
 private fun Top10Row(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Unit) {
     val cards = remember(rawCards) { rawCards.withUniqueKeys() }
-    LazyRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
+    com.ultratv.tv.nativeapp.ui.design.GlideRow(Modifier.homeRow(), horizontalArrangement = Arrangement.spacedBy(CARD_GAP), contentPadding = RowPadding) {
         itemsIndexed(cards, key = { _, p -> p.key }, contentType = { _, _ -> "top10" }) { i, p ->
             Box(Modifier.width(PosterWidth)) {
                 HomePoster(p.item, Modifier.fillMaxWidth(), kind = p.kind, foot = 48.design) { onOpen(p) }

@@ -71,7 +71,8 @@ object MotionMath {
     /** Avanço máximo por quadro. Uma travada (tela nova sendo montada) atrasa a animação em vez de fazê-la pular para o fim. */
     const val MAX_STEP_MS = 34f
 
-    const val SLIDE_MS = 260
+    /** Contorno, zoom e rolagem andam juntos : a fileira desliza e o contorno parece parado. */
+    const val SLIDE_MS = 280
     /** O item que perde o foco volta ao tamanho dele. */
     const val SHRINK_MS = 220
     /** A tela nova clareia a partir do fundo. */

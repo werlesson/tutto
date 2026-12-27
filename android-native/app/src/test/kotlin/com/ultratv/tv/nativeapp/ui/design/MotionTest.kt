@@ -124,29 +124,28 @@ class MotionTest {
         assertEquals(200f, w(0), 1f); assertEquals(240f, w(1), 1f)
     }
 
+    /** A fileira desliza no tempo do contorno, e com a seta apertada termina no último item pedido. */
     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-    @Test fun medidaDaRolagem() {
+    @Test fun aFileiraDeslizaJuntoComOFoco() {
         val f = List(12) { FocusRequester() }
-        for (own in listOf(true)) {
-            lateinit var st: androidx.compose.foundation.lazy.LazyListState
-            val spec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
-                @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
-                override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)
-                override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - 0.3f * containerSize
-            }
-            screen {
-                st = androidx.compose.foundation.lazy.rememberLazyListState()
-                CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
-                    androidx.compose.foundation.lazy.LazyRow(state = st) { items(12) { i -> FocusSurface({}, Modifier.width(200.dp).height(80.dp).focusRequester(f[i])) { } } }
-                }
-            }
-            focus(f[1]); rule.mainClock.advanceTimeBy(1500)
-            focus(f[3]); val l = StringBuilder()
-            repeat(24) { rule.mainClock.advanceTimeBy(48); l.append(st.firstVisibleItemIndex * 400 + st.firstVisibleItemScrollOffset).append(' ') }
-            println("ROLAGEM $l")
-            File(outDir, "rolagem.txt").writeText(l.toString())
-            throw AssertionError("ROLAGEM $l")
+        val spec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - 0.3f * containerSize
         }
+        screen {
+            CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
+                GlideRow(Modifier.padding(top = 100.dp)) { items(12) { i -> FocusSurface({}, Modifier.width(200.dp).height(80.dp).focusRequester(f[i]).testTag("i$i"), focusedScale = 1f) { } } }
+            }
+        }
+        fun x(i: Int) = rule.onNode(hasTestTag("i$i")).fetchSemanticsNode().positionInRoot.x
+        focus(f[2]); rule.mainClock.advanceTimeBy(900)
+        assertEquals("no ponto de parada", 576f, x(2), 3f)
+        focus(f[3]); rule.mainClock.advanceTimeBy(80)
+        val mid = x(3)
+        assertTrue("a caminho : $mid", mid > 616f && mid < 960f)
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(576f, x(3), 3f)
+        focus(f[4]); rule.mainClock.advanceTimeBy(60); focus(f[5]); rule.mainClock.advanceTimeBy(60); focus(f[6]); rule.mainClock.advanceTimeBy(900)
+        assertEquals("seta apertada", 576f, x(6), 3f)
     }
 
     @Test fun semItemEmFocoOContornoSome() {
