@@ -341,11 +341,11 @@ private fun DockPill(icon: String, label: String, active: Boolean = false, onCli
 }
 
 /**
- * Carte « Épisode suivant dans N s » : vignette, titre, résumé et barre du compte à rebours. Informative (non focalisable) :
- * le passage à l'épisode suivant reste celui de la fin de lecture / du bouton existant.
+ * Carte « Épisode suivant dans N s » : vignette, titre, résumé et barre du compte à rebours. Non focalisable :
+ * [okHint] = OK passe à la suite sans attendre (géré par le lecteur, commandes masquées).
  */
 @Composable
-internal fun NextEpisodeCard(tag: String, label: String, title: String, summary: String?, image: String?, fraction: Float, modifier: Modifier = Modifier) {
+internal fun NextEpisodeCard(tag: String, label: String, title: String, summary: String?, image: String?, fraction: Float, modifier: Modifier = Modifier, okHint: Boolean = false) {
     Row(
         modifier.width(620.design).clip(RoundedCornerShape(Radius.CARD.design)).background(CARD_BG).padding(16.design),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design),
@@ -354,7 +354,11 @@ internal fun NextEpisodeCard(tag: String, label: String, title: String, summary:
             ThumbImage(image, tag, Modifier.fillMaxSize(), radius = Radius.TILE, decodeSize = DpSize(100.dp, 56.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.design)) {
-            Text(label, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = letter(1.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
+                Text(label, color = P.accentText, fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = Txt.CAPTION.spx, letterSpacing = letter(1.5f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (okHint) Text("OK", color = P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx,
+                    modifier = Modifier.clip(RoundedCornerShape(Radius.BADGE.design)).background(DOCK_BG).padding(horizontal = 8.design, vertical = 2.design))
+            }
             Text(title, color = P.text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!summary.isNullOrBlank()) Text(summary, color = P.text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.fillMaxWidth().height(4.design).clip(RoundedCornerShape(2.design)).background(DOCK_BG)) {

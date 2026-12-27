@@ -69,7 +69,7 @@ class VodOverlayRenderTest {
         return bmp
     }
 
-    private fun render(episode: Boolean, file: String, steps: Int = 0) {
+    private fun render(episode: Boolean, file: String, steps: Int = 0, hidden: Boolean = false) {
         I18n.init(ApplicationProvider.getApplicationContext())
         val labels = vodLabels(PlayerExtraStrings(lang), stringsOf(lang), DesignStrings(lang))
         val pauseFocus = FocusRequester()
@@ -81,7 +81,7 @@ class VodOverlayRenderTest {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1E2A38), Color(0xFF2E1E26), Color(0xFF1B2735))))) {
                     val pos = if (episode) 3_046_000L else 1_872_000L
                     val dur = if (episode) 3_240_000L else 7_560_000L
-                    VodOverlay(
+                    if (!hidden) VodOverlay(
                         title = if (lang == AppLang.PortugueseBr) (if (episode) "A lanterna" else "Órbita baixa") else if (episode) "La lanterne" else "Orbite basse",
                         kicker = if (episode) (if (lang == AppLang.PortugueseBr) "OS FAROLEIROS · T2 E4" else "LES GARDIENS DU PHARE · S02E04") else if (lang == AppLang.PortugueseBr) "FILME" else "FILM",
                         episode = episode,
@@ -94,12 +94,13 @@ class VodOverlayRenderTest {
                     )
                     if (episode) NextEpisodeCard(
                         tag = "É5", label = if (lang == AppLang.PortugueseBr) "PRÓXIMO EPISÓDIO · 12 s" else "ÉPISODE SUIVANT · 12 s", title = if (lang == AppLang.PortugueseBr) "5. Maré baixa" else "5. Marée basse", summary = if (lang == AppLang.PortugueseBr) "Um barco encalha sem tripulação" else "Un bateau s'échoue sans équipage", image = null, fraction = 0.2f,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.design, bottom = 330.design),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.design, bottom = if (hidden) 72.design else 330.design), okHint = hidden,
                     )
                 }
             }
         }
         rule.waitForIdle()
+        if (hidden) { rule.onNodeWithText("OK").assertExists(); save(file); return }
         remoteFocus(pauseFocus)
         // Série : le focus de la maquette est sur « Épisode suivant » (Pause, −10 s, +10 s, Précédent, Suivant).
         repeat(steps) { rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle() }
@@ -124,6 +125,8 @@ class VodOverlayRenderTest {
 
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_playerFilme() { lang = AppLang.PortugueseBr; render(episode = false, file = "player-filme-tv-pt.png") }
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_playerSerie() { lang = AppLang.PortugueseBr; render(episode = true, file = "player-serie-tv-pt.png", steps = 4) }
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_proximoEpisodio() { lang = AppLang.PortugueseBr; render(episode = true, file = "player-proximo-tv-pt.png", hidden = true) }
 
     @Test fun capture_movie_player_tv_en() { lang = AppLang.English; render(episode = false, file = "movie-player-tv-en.png") }
 }

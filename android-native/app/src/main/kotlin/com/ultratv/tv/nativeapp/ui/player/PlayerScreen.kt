@@ -1041,10 +1041,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     // Rien n'est jamais sauté sans l'utilisateur : un bouton s'affiche pendant le passage, OK (ou un appui) l'exécute.
     var skipSegs by remember { mutableStateOf(emptyList<com.ultratv.tv.nativeapp.data.skip.SkipSegment>()) }
     var skipHasNext by remember { mutableStateOf(false) }
-    val skipDurKnown = dur > 0
-    LaunchedEffect(item?.remoteId, skipDurKnown) {
+    // Duração em segundos na chave : ao trocar de episódio, a do anterior ainda aparece por um instante, e os tempos dependem dela.
+    val skipDurSec = dur / 1_000
+    LaunchedEffect(item?.remoteId, skipDurSec) {
         skipSegs = emptyList(); skipHasNext = false
-        if (isLive || !skipDurKnown || (item?.kind != "MOVIE" && item?.kind != "EPISODE")) return@LaunchedEffect
+        if (isLive || skipDurSec <= 0 || (item?.kind != "MOVIE" && item?.kind != "EPISODE")) return@LaunchedEffect
+        delay(700)   // duração do episódio anterior : cancelado aqui, sem pedido à toa
         skipHasNext = vm.hasNextEpisode()
         skipSegs = vm.skipSegments(dur)
     }
@@ -1055,14 +1057,6 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             if (item?.kind == "LIVE" || skipSegs.isEmpty() || state.phase != Phase.PLAYING) null
             else com.ultratv.tv.nativeapp.data.skip.SkipSegmentsLogic.offerAt(skipSegs, pos, dur, item?.kind == "EPISODE", skipHasNext)
         }
-    }
-    val skipOffer = skipOfferState.value
-    val doSkip: () -> Unit = {
-        val o = skipOffer
-        if (o != null && o.toNextEpisode) scope.launch {
-            session.engine?.let { e -> val d = e.durationMs.coerceAtLeast(0); if (d > 0) { vm.recordProgress(d, d); vm.scrobbleStop(d, d) } }
-            vm.nextEpisode()?.let { currentUrl = it.streamUrl }
-        } else o?.targetMs?.let { t -> session.engine?.seekTo(t); pos = t / 1_000 * 1_000 }
     }
     // Pastilles techniques (film / épisode) : calculées à l'affichage de la surcouche et à chaque changement de flux ou de
     // moteur, jamais en continu. Deux relectures après la première image (les statistiques audio arrivent un peu plus tard).
@@ -1079,8 +1073,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     }
     var epNav by remember { mutableStateOf(false to false) }
     LaunchedEffect(item?.remoteId) { epNav = if (item?.kind == "EPISODE") vm.episodeNeighbors() else (false to false) }
-    // Carte « Épisode suivant dans N s » : informative, affichée pendant les NEXT_CARD_SECONDS dernières secondes d'un épisode qui
-    // a une suite. Le passage à la suite reste celui de la fin de lecture (Réglages › Lecture) ou du bouton « Épisode suivant ».
+    // Carte « Épisode suivant dans N s » : OK (commandes masquées) passe à la suite sans attendre ; affichée pendant les NEXT_CARD_SECONDS dernières secondes d'un épisode qui
+    // a une suite. Sans appui, le passage à la suite reste celui de la fin de lecture (Réglages › Lecture).
     var nextInfo by remember { mutableStateOf<NextEpisodeInfo?>(null) }
     LaunchedEffect(item?.remoteId, epNav.second) { nextInfo = if (epNav.second) vm.peekNextEpisode() else null }
     val nextSecsState = remember {
@@ -1091,6 +1085,22 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         }
     }
     val nextSecs = if (nextInfo != null) nextSecsState.value else 0
+    val skipOffer = com.ultratv.tv.nativeapp.data.skip.SkipSegmentsLogic.withNextCard(skipOfferState.value, nextSecs)
+    // Dois OK seguidos não pulam dois episódios : a posição do anterior ainda aparece por um instante.
+    val lastSkipNext = remember { longArrayOf(0L) }
+    val doSkip: () -> Unit = {
+        val o = skipOffer
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (o != null && o.toNextEpisode) {
+            if (now - lastSkipNext[0] > 3_000) {
+                lastSkipNext[0] = now
+                scope.launch {
+                    session.engine?.let { e -> val d = e.durationMs.coerceAtLeast(0); if (d > 0) { vm.recordProgress(d, d); vm.scrobbleStop(d, d) } }
+                    vm.nextEpisode()?.let { currentUrl = it.streamUrl }
+                }
+            }
+        } else o?.targetMs?.let { t -> session.engine?.seekTo(t); pos = t / 1_000 * 1_000 }
+    }
     // Marques d'intro / de générique sur la barre (fractions de la durée), seulement quand on les connaît.
     val vodMarks = remember(skipSegs, dur) {
         if (dur <= 0) emptyList() else skipSegs.map { sg -> (sg.startMs.toFloat() / dur).coerceIn(0f, 1f) to ((sg.endMs ?: dur).toFloat() / dur).coerceIn(0f, 1f) }
@@ -1564,7 +1574,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 val hidden = !overlayVisible && panel == Panel.None && !drawerOpen
                 val okKey = isOkKey(ev.key)
                 // Bouton « Passer l'intro » affiché (commandes masquées) : OK l'exécute au lieu d'afficher les commandes.
-                if (hidden && okKey && skipOffer != null) { doSkip(); return@onPreviewKeyEvent true }
+                if (hidden && okKey && skipOffer != null) { if (ev.nativeKeyEvent.repeatCount == 0) doSkip(); return@onPreviewKeyEvent true }
                 if (isLive && panel == Panel.None && !drawerOpen) {
                     val code = ev.nativeKeyEvent.keyCode
                     val osdKey = when {
@@ -1791,19 +1801,20 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         if (nextShown) nextInfo?.let { ni ->
             NextEpisodeCard(
                 tag = D.episodeShort(ni.number), label = "${X.nextEpisode.uppercase()} · $nextSecs s", title = "${ni.number}. ${ni.title}".trimEnd('.', ' '),
-                summary = ni.summary, image = ni.image, fraction = 1f - nextSecs.toFloat() / NEXT_CARD_SECONDS,
+                summary = ni.summary, image = ni.image, fraction = 1f - nextSecs.toFloat() / NEXT_CARD_SECONDS, okHint = !overlayVisible,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.design, bottom = if (overlayVisible) 330.design else 72.design),
             )
         }
         // TV : visible seulement commandes masquées (non focalisable, OK l'exécute). Tactile : toujours, au doigt.
-        if (skipOffer != null && !drawerOpen && panel == Panel.None && !sleepMenu && (touch || !overlayVisible || !isLive)) SkipChip(
+        // Com o cartão do próximo episódio na tela, o botão com a mesma ação seria repetido.
+        if (skipOffer != null && !(nextShown && skipOffer.toNextEpisode) && !drawerOpen && panel == Panel.None && !sleepMenu && (touch || !overlayVisible || !isLive)) SkipChip(
             label = when {
                 skipOffer.toNextEpisode -> X.nextEpisode
                 skipOffer.kind == com.ultratv.tv.nativeapp.data.skip.SkipKind.RECAP -> X.skipRecap
                 skipOffer.kind == com.ultratv.tv.nativeapp.data.skip.SkipKind.CREDITS -> X.skipCredits
                 else -> X.skipIntro
             },
-            okHint = !touch, onClick = doSkip,
+            okHint = !touch && !overlayVisible, onClick = doSkip,
             modifier = Modifier.align(Alignment.BottomEnd).padding(
                 end = if (touch) 96.design else 72.design,
                 bottom = (if (touch) 150.design else if (overlayVisible && !isLive) 330.design else 96.design) + (if (nextShown) 168.design else 0.design),
@@ -1909,7 +1920,7 @@ private fun SkipChip(label: String, okHint: Boolean, onClick: () -> Unit, modifi
 }
 
 /** Durée (s) pendant laquelle la carte « Épisode suivant dans N s » est affichée, avant la fin de l'épisode. */
-private const val NEXT_CARD_SECONDS = 15
+private const val NEXT_CARD_SECONDS = 30
 
 // ───────────────────────── Surcouche ─────────────────────────
 

@@ -147,7 +147,7 @@ class TraktActionsViewModel @Inject constructor(
 
     private suspend fun work(t: TraktTarget) = TraktWork(
         t.isShow, t.title, t.year,
-        runCatching { tmdb.get(if (t.isShow) TmdbKind.TV.name else TmdbKind.MOVIE.name, t.providerId, t.remoteId)?.tmdbId }.getOrNull(),
+        runCatching { tmdb.get((if (t.isShow) TmdbKind.TV else TmdbKind.MOVIE).path, t.providerId, t.remoteId)?.tmdbId }.getOrNull(),
     )
 
     private fun run(D: DesignStrings, op: suspend (TraktWork) -> TraktWriteResult) {

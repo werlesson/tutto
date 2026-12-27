@@ -28,6 +28,13 @@ object SkipSegmentsLogic {
         if (durationMs != null && durationMs > 0) append("&duration_ms=").append(durationMs)
     }
 
+    /**
+     * O que OK faz agora : o trecho conhecido, se houver ; senão, com o cartão do próximo episódio na tela
+     * ([nextSecs] > 0), passar para ele, mesmo que ninguém tenha marcado os créditos deste episódio.
+     */
+    fun withNextCard(known: SkipOffer?, nextSecs: Int): SkipOffer? =
+        known ?: if (nextSecs > 0) SkipOffer(SkipKind.CREDITS, null, toNextEpisode = true) else null
+
     /** Réponse `/media` → passages valides, triés par début. Réponse illisible = liste vide (jamais d'exception). */
     fun parse(json: String): List<SkipSegment> {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()

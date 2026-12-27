@@ -104,7 +104,7 @@ class DbTraktIdentityResolver @Inject constructor(
             val m = movies.byRemoteId(item.providerId, item.remoteId)
             TraktIdentity(
                 kind = "movie", title = (m?.title ?: item.title).ifBlank { item.title }, year = m?.year,
-                tmdb = tmdb.get(TmdbKind.MOVIE.name, item.providerId, item.remoteId)?.tmdbId,
+                tmdb = tmdb.get(TmdbKind.MOVIE.path, item.providerId, item.remoteId)?.tmdbId,
             )
         }
         "EPISODE" -> {
@@ -114,7 +114,7 @@ class DbTraktIdentityResolver @Inject constructor(
             if (ep == null || s == null || s.title.isBlank()) null
             else TraktIdentity(
                 kind = "episode", title = s.title, year = s.year, season = ep.season, episode = ep.episode,
-                tmdb = tmdb.get(TmdbKind.TV.name, item.providerId, s.remoteId)?.tmdbId,
+                tmdb = tmdb.get(TmdbKind.TV.path, item.providerId, s.remoteId)?.tmdbId,
             )
         }
         else -> null

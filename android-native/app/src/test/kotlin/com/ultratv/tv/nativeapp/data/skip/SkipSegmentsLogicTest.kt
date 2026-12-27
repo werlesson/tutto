@@ -54,4 +54,11 @@ class SkipSegmentsLogicTest {
         val midCredits = listOf(SkipSegment(SkipKind.CREDITS, 7_000_000, 7_200_000))
         assertEquals(SkipOffer(SkipKind.CREDITS, 7_200_000, false), SkipSegmentsLogic.offerAt(midCredits, 7_100_000, 7_400_000, false, false))
     }
+
+    @Test fun cartaoDoProximo_valeSemCreditosMarcados_eNaoPassaNaFrenteDoTrechoConhecido() {
+        val intro = SkipOffer(SkipKind.INTRO, 10_000, false)
+        assertNull(SkipSegmentsLogic.withNextCard(null, 0))
+        assertEquals(SkipOffer(SkipKind.CREDITS, null, true), SkipSegmentsLogic.withNextCard(null, 12))
+        assertEquals(intro, SkipSegmentsLogic.withNextCard(intro, 12))
+    }
 }

@@ -1,3 +1,10 @@
+## 1.6.1
+### Novidades
+- Próximo episódio sem esperar: o cartão aparece nos 30 segundos finais, e OK já passa para ele, mesmo em série sem os créditos marcados
+### Correções
+- Pular abertura, resumo e créditos: o botão não aparecia porque o app não achava o título na base de tempos. Agora aparece quando a base conhece o episódio, inclusive ao abrir direto do Início
+- Ao trocar de episódio, os tempos são os do vídeo novo, e não os do anterior
+
 ## 1.6.0
 ### Novidades
 - Lista de canais mais limpa na TV: cada canal ocupa uma linha só, e as qualidades (FHD, HD) aparecem no canal em foco. Para abrir outra, segure OK e escolha Outras qualidades
