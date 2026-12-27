@@ -1,3 +1,9 @@
+## 1.5.4
+### Novidades
+- Guia adicional do Brasil, completo ou leve: preenche os canais que a sua lista deixa sem programação. Escolha em Configurações, na opção Guia adicional
+### Correções
+- O guia da França não é mais baixado por padrão: o Guia adicional agora começa desativado
+
 ## 1.5.3
 ### Novidades
 - Conferir títulos, em Configurações › Avançado: mostra quantos títulos das listas do TMDB existem na sua, quantos já vêm com ID e quais fichas mudaram com a correção abaixo

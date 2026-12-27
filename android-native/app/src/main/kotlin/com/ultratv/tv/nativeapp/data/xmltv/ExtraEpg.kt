@@ -5,20 +5,16 @@ import com.ultratv.tv.nativeapp.data.repo.TimeshiftChannels
 import java.text.Normalizer
 
 /**
- * Guide complémentaire gratuit, utilisé SEULEMENT pour les chaînes restées sans programme après le guide de la source.
- * Choix par défaut : XMLTV France (xmltvfr.fr) — projet communautaire maintenu, ~400 chaînes françaises, 7 à 10 jours,
- * identifiants au même format que la plupart des sources (« TF1.fr », « France2.fr »).
+ * Guia adicional gratuito, usado SÓ nos canais que ficaram sem programação depois do guia da lista.
+ * Desativado por padrão: nada é baixado de terceiros sem a escolha da pessoa.
  */
 object ExtraEpg {
-    const val DEFAULT = "https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"
+    const val DEFAULT = ""
 
-    /** (URL, libellé) proposés dans les réglages ; "" = désactivé. */
+    /** (endereço, nome) oferecidos em Configurações; "" = desativado. Outros países: endereço personalizado. */
     val OPTIONS = listOf(
-        DEFAULT to "XMLTV France",
-        "https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz" to "XMLTV France · TNT (léger)",
-        "https://epgshare01.online/epgshare01/epg_ripper_BEIN1.xml.gz" to "epgshare01 · beIN Sports",
-        "https://epgshare01.online/epgshare01/epg_ripper_SA1.xml.gz" to "epgshare01 · Arabie saoudite (MBC, Rotana…)",
-        "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz" to "epgshare01 · Émirats",
+        "https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz" to "Brasil (completo)",
+        "https://epgshare01.online/epgshare01/epg_ripper_BR2.xml.gz" to "Brasil (leve)",
     )
 
     fun labelOf(url: String): String? = OPTIONS.firstOrNull { it.first == url }?.second
@@ -33,16 +29,26 @@ object ExtraEpg {
      * Un chiffre reste significatif : « TVN » ≠ « TVN 7 ». Même règle côté bureau (web/src/sync/epgNames.ts).
      */
     fun norm(name: String): String {
-        var s = Normalizer.normalize(name, Normalizer.Form.NFKD).replace(MARKS, "").lowercase()
+        // Antes do NFKD, que transformaria a marca « SporTV HD ³ » no número de outro canal (« SporTV 3 »).
+        var s = Normalizer.normalize(name.replace(COPY_MARK, " "), Normalizer.Form.NFKD).replace(MARKS, "").lowercase()
         s = COUNTRY_PREFIX.replace(s) { m -> if ((m.groupValues[1].ifEmpty { m.groupValues[2] }) in COUNTRIES) "" else m.value }
         val tokens = s.split(NON_ALNUM).filter { it.isNotEmpty() && it !in QUALITY }.toMutableList()
         // Suffixe de pays : seulement s'il reste un nom devant (« TVP 1 PL » → « tvp1 », mais « PL » seul reste).
         while (tokens.size >= 2 && tokens.last() in COUNTRIES) tokens.removeAt(tokens.lastIndex)
-        return tokens.joinToString("")
+        return tokens.joinToString("").let { BR_ALIASES[it] ?: it }
     }
+    /** ¹ ² ³ soltos ou depois da qualidade (« HD² ») marcam cópia do canal. Colados ao nome (« HBO² ») podem ser o número: ficam. */
+    private val COPY_MARK = Regex("(?:(?<=[\\s.])|(?<=HD|SD|4K))[¹²³]", RegexOption.IGNORE_CASE)
+    /** Mesmo canal com nomes diferentes nas listas e nos guias. O guia do Brasil traz a programação de São Paulo. */
+    private val BR_ALIASES = mapOf(
+        "recordtv" to "record", "redetv" to "rede", "premiereclubes" to "premiere",
+        "globosp" to "globo", "sbtsp" to "sbt", "recordsp" to "record", "recordtvsp" to "record", "bandsp" to "band",
+    )
+    /** Praça no começo do nome, no guia do Brasil: « São Paulo/SP  SporTV », « Belo.Horizonte/MG..Premiere.6 ». */
+    private val BR_CITY = Regex("^[\\p{L}\\s.'-]{3,40}/[A-Za-z]{2}[\\s.:|-]+(?=\\S)")
     private val QUALITY = setOf("hd", "fhd", "uhd", "sd", "4k", "8k", "hevc", "h265", "raw", "vip", "tv")
     /** Codes pays des préfixes et suffixes des listes IPTV (liste volontairement courte : seuls les bords du nom sont touchés). */
-    private val COUNTRIES = setOf("pl", "fr", "uk", "gb", "us", "de", "es", "pt", "it", "nl", "tr", "ro", "ru", "gr")
+    private val COUNTRIES = setOf("pl", "fr", "uk", "gb", "us", "de", "es", "pt", "it", "nl", "tr", "ro", "ru", "gr", "br")
     /** Début du nom : « [PL] », « (PL) », ou « PL » suivi de `:`, `|`, `/` ou `-`. */
     private val COUNTRY_PREFIX = Regex("^\\s*(?:[\\[(]\\s*([a-z]{2})\\s*[\\])]|([a-z]{2})\\s*[:|/-])\\s*(?=\\S)")
 
@@ -72,7 +78,7 @@ object ExtraEpg {
             val feedCountry = feedId.substringAfterLast('.', "").uppercase().takeIf { it.length == 2 }
             val out = LinkedHashMap<Long, Int>()
             for (n in displayNames + feedId.substringBeforeLast('.')) {
-                byName[norm(n)]?.forEach { (t, h) ->
+                byName[norm(if (feedCountry == "BR") n.replace(BR_CITY, "") else n)]?.forEach { (t, h) ->
                     val c = t.country?.uppercase()
                     if (c == null || feedCountry == null || c == feedCountry) out.putIfAbsent(t.id, h)
                 }

@@ -338,7 +338,7 @@ class ProviderRepository @Inject constructor(
 
     /**
      * Le guide complémentaire seul (source sans guide propre) n'est lu que si l'utilisateur l'a CHOISI (adresse personnalisée ou
-     * option enregistrée) : la valeur par défaut (XMLTV France) ne doit pas être téléchargée pour toute playlist sans url-tvg.
+     * option enregistrée) ; par défaut il est désactivé.
      */
     private suspend fun guidePlan(p: ProviderEntity): com.ultratv.tv.nativeapp.data.xmltv.GuidePlan {
         val u = prefs.flow.first()

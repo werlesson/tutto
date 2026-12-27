@@ -54,7 +54,7 @@ macOS : pas de ffmpeg embarqué ; celui du système est utilisé s'il est instal
 - **OMDb** : notes IMDb / Rotten Tomatoes / Metacritic (clé du Worker, facultative).
 - **TheIntroDB** : passages intro / résumé / générique (base communautaire, sans clé).
 - **YouTube** (`youtube-nocookie.com`) : lecture des bandes-annonces.
-- **Guides XMLTV complémentaires** (xmltvfr.fr, epgshare01) : programmes des chaînes sans guide, selon les conditions de
+- **Guides XMLTV complémentaires** (epgshare01, au choix de l'utilisateur) : programmes des chaînes sans guide, selon les conditions de
   chaque fournisseur.
 - **OpenSubtitles.com** : legendas de filmes e séries, por uma função própria na Vercel (`servidor/api/legendas.js`).
 - **Trakt** : via le Worker, compte de l'utilisateur.
