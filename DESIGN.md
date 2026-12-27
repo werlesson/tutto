@@ -78,7 +78,8 @@ volta para a página da série. Pode ser desligado em Configurações.
 
 O Firestick põe o ícone quadrado no centro de um bloco cinza e ignora a arte larga de app instalado por fora da loja. Por isso a
 TV usa um ícone sem fundo (`mipmap-television-nodpi`): símbolo e nome direto no cinza, com sombra leve. No celular vale o ícone
-de sempre. O banner continua para Android TV e Google TV.
+de sempre. O Firestick pode ignorar a pasta de TV e pegar o ícone do celular; por isso o APK dele é gerado à parte, só com o ícone
+sem fundo (`src/firestick/res`, `-PFIRESTICK=true`). O banner continua para Android TV e Google TV.
 
 ## Destaque de Filmes e Séries
 

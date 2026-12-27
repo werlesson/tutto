@@ -56,6 +56,20 @@ jobs:
           source ../.github/chave.sh   # a chave só existe neste passo
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain --stacktrace
+          # O do celular fica guardado; a segunda geração troca só o ícone, para o Firestick.
+          saida=app/build/outputs/apk/release
+          cp $saida/app-arm64-v8a-release.apk "$RUNNER_TEMP/celular.apk"
+          ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain --stacktrace -PFIRESTICK=true
+          cp "$RUNNER_TEMP/celular.apk" $saida/app-arm64-v8a-release.apk
+
+      - name: Conferir o ícone de cada APK
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$aapt2" dump resources app/build/outputs/apk/release/app-armeabi-v7a-release.apk > /tmp/tv.txt
+          "$aapt2" dump resources app/build/outputs/apk/release/app-arm64-v8a-release.apk > /tmp/cel.txt
+          grep -A9 "mipmap/ic_launcher$" /tmp/tv.txt
+          grep -q "drawable/icone_tv" /tmp/tv.txt || { echo "::error::O APK do Firestick saiu com o ícone do celular."; exit 1; }
+          if grep -q "drawable/icone_tv" /tmp/cel.txt; then echo "::error::O APK do celular saiu com o ícone da TV."; exit 1; fi
 
       # O APK do Firestick precisa sair com a chave do Tutto+ e ser aceito desde o Android 7.1 (Fire OS 6).
       - name: Conferir a assinatura do APK
