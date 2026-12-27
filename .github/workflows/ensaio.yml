@@ -1,0 +1,90 @@
+name: Gerar APK
+
+# Só manual: Actions › Gerar APK › Run workflow.
+on:
+  push:
+    branches: [ensaio-icone]
+
+permissions:
+  contents: read   # para publicar em Releases
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: android-native
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
+
+      # Cada geração precisa de um número novo: é por ele que o app sabe que há atualização.
+      - name: Conferir o número da versão
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "::error::A versão $v já foi publicada. Aumente o arquivo VERSION."; exit 1; fi
+          grep -q "^## $v$" NOVIDADES.md || { echo "::error::Falta contar a versão $v em NOVIDADES.md."; exit 1; }
+          echo "VERSAO=$v" >> "$GITHUB_ENV"
+
+      # Sem a chave certa, para aqui: um APK com outra chave não instala por cima do anterior.
+      - name: Conferir a chave de assinatura
+        working-directory: .
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: bash .github/chave.sh
+
+      - name: Instalar NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
+
+      - name: Gerar APK
+        env:
+          TMDB_FUNCAO: ${{ secrets.TMDB_FUNCAO }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          case "$TMDB_FUNCAO" in https://*) ;; *) echo "::error::Falta o segredo TMDB_FUNCAO: o app sairia sem sinopses, notas e legendas."; exit 1;; esac
+          source ../.github/chave.sh   # a chave só existe neste passo
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain --stacktrace
+          # O do celular fica guardado; a segunda geração troca só o ícone, para o Firestick.
+          saida=app/build/outputs/apk/release
+          cp $saida/app-arm64-v8a-release.apk "$RUNNER_TEMP/celular.apk"
+          ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain --stacktrace -PFIRESTICK=true
+          cp "$RUNNER_TEMP/celular.apk" $saida/app-arm64-v8a-release.apk
+
+      - name: Conferir o ícone de cada APK
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$aapt2" dump resources app/build/outputs/apk/release/app-armeabi-v7a-release.apk > /tmp/tv.txt
+          "$aapt2" dump resources app/build/outputs/apk/release/app-arm64-v8a-release.apk > /tmp/cel.txt
+          grep -A9 "mipmap/ic_launcher$" /tmp/tv.txt
+          grep -q "drawable/icone_tv" /tmp/tv.txt || { echo "::error::O APK do Firestick saiu com o ícone do celular."; exit 1; }
+          if grep -q "drawable/icone_tv" /tmp/cel.txt; then echo "::error::O APK do celular saiu com o ícone da TV."; exit 1; fi
+
+      # O APK do Firestick precisa sair com a chave do Tutto+ e ser aceito desde o Android 7.1 (Fire OS 6).
+      - name: Conferir a assinatura do APK
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for f in app/build/outputs/apk/release/app-armeabi-v7a-release.apk app/build/outputs/apk/release/app-arm64-v8a-release.apk; do
+            "$apksigner" verify --verbose --print-certs --min-sdk-version 25 "$f" | tee /tmp/assinatura.txt
+            grep -qi "e474a489ca20eea796b660abed45cb51ec32c8d47c80f45490697f957692eb95" /tmp/assinatura.txt || { echo "::error::$f saiu com outra chave."; exit 1; }
+          done
+
+      # Dois apps com o mesmo provedor não convivem: o Android recusa a instalação (aconteceu com o Ultra TV na mesma TV).
+      - name: Conferir que nada repete o Ultra TV
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$aapt2" dump xmltree --file AndroidManifest.xml app/build/outputs/apk/release/app-armeabi-v7a-release.apk | grep -oE 'authorities[^"]*"[^"]+"' | grep -oE '"[^"]+"' | tr -d '"' | sort -u | tee /tmp/provedores.txt
+          if grep -vE '^(app\.tutto\.tv\.|android\.media\.tv$)' /tmp/provedores.txt; then echo "::error::Provedor sem o nome do Tutto+."; exit 1; fi
+
