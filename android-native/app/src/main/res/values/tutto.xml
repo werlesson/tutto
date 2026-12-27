@@ -309,4 +309,16 @@
     <string name="tutto_check_again">Check again</string>
     <string name="tutto_check_change">Before: %1$s · Now: %2$s</string>
     <string name="tutto_check_no_sheet">no details</string>
+    <string name="tutto_live_group_open">Free-to-air</string>
+    <string name="tutto_live_group_theme">By theme</string>
+    <string name="tutto_live_group_other">Other</string>
+    <string name="tutto_live_region">From your region</string>
+    <string name="tutto_live_all">All</string>
+    <string name="tutto_live_until">until %1$s</string>
+    <string name="tutto_live_left">%1$s left</string>
+    <string name="tutto_live_next">Next</string>
+    <string name="tutto_live_hold_ok">Hold OK</string>
+    <string name="tutto_live_hold_does">Favorite, quality</string>
+    <string name="tutto_live_region_set">Keep %1$s at the top</string>
+    <string name="tutto_live_region_clear">Remove %1$s from the top</string>
 </resources>

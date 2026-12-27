@@ -1,3 +1,12 @@
+## 1.6.0
+### Novidades
+- Lista de canais mais limpa na TV: cada canal ocupa uma linha só, e as qualidades (FHD, HD) aparecem no canal em foco. Para abrir outra, segure OK e escolha Outras qualidades
+- Emissoras regionais mostram a sigla do estado no lugar do logo, e as da sua região ficam no topo. Para trocar de estado, segure OK em uma emissora
+- Categorias sem o "Canais |" repetido, separadas em TV aberta, Por tema e Outros
+- A prévia mostra quanto falta para acabar e os próximos três programas. A hora aparece no alto de Ao vivo e do Guia
+### Correções
+- Programa de ontem que aparecia no ar o dia todo: quando o guia manda um horário final errado, com mais de 8 horas de duração, o programa não aparece mais
+
 ## 1.5.3
 ### Novidades
 - Conferir títulos, em Configurações › Avançado: mostra quantos títulos das listas do TMDB existem na sua, quantos já vêm com ID e quais fichas mudaram com a correção abaixo

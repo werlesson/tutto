@@ -1,7 +1,7 @@
 package com.ultratv.tv.nativeapp.ui.live
 
 import androidx.compose.ui.platform.testTag
-import com.ultratv.tv.nativeapp.i18n.locale
+import com.ultratv.tv.nativeapp.i18n.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -75,8 +76,6 @@ import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.common.prettyCategoryName
 import com.ultratv.tv.nativeapp.ui.design.FocusSurface
 import com.ultratv.tv.nativeapp.ui.design.LiveBadge
-import com.ultratv.tv.nativeapp.i18n.liveHeaderCount
-import com.ultratv.tv.nativeapp.i18n.nextWord
 import androidx.compose.ui.graphics.luminance
 import com.ultratv.tv.nativeapp.ui.design.designT
 import com.ultratv.tv.nativeapp.ui.design.LogoBox
@@ -114,7 +113,12 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
     // Horloge UNIQUE (toutes les 30 s) : lue seulement au dessin des barres de progression.
     val clock = com.ultratv.tv.nativeapp.ui.common.rememberEpgClock()
     val favs by vm.favoriteIds.collectAsState()
-    val channels = vm.channels.collectAsLazyPagingItems()
+    // TV: uma linha por canal, com as qualidades juntas. Telefone e tablet: a lista inteira, como antes.
+    val merged = !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+    androidx.compose.runtime.SideEffect { vm.mergedList = merged }
+    val channels = (if (merged) vm.mergedChannels else vm.channels).collectAsLazyPagingItems()
+    val pinsNow by vm.regionPins.collectAsState()
+    val region by vm.region.collectAsState()
     val langView by vm.langView.collectAsState()
     val langCounts by vm.langCounts.collectAsState()
     var langPanel by remember { mutableStateOf(false) }
@@ -237,7 +241,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         onActions = { actionsFor = it },
     ) else Column(Modifier.fillMaxSize()) {
         val switchFocus = remember { FocusRequester() }
-        com.ultratv.tv.nativeapp.ui.components.LiveHeader(guide = false, onSwitch = onGoGuide, modifier = Modifier.padding(start = 48.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
+        com.ultratv.tv.nativeapp.ui.components.LiveHeader(guide = false, onSwitch = onGoGuide, modifier = Modifier.padding(start = 48.design, end = 72.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
         Row(Modifier.fillMaxWidth().weight(1f)) {
         // Retour depuis les chaînes ou l'aperçu : focus sur la catégorie en cours (puis Retour racine : menu latéral).
         val selectedCatFocus = remember { FocusRequester() }
@@ -247,7 +251,8 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
         val startOverFocus = remember { FocusRequester() }
         var hasStartOver by remember { mutableStateOf(false) }
         // Colonne des catégories : état de défilement gardé, positionnée sur la catégorie en cours à l'ouverture.
-        val selectedCatIndex = cats.indexOfFirst { it.id == selected }
+        val catItems = remember(cats) { arrangeLiveCategories(cats) }
+        val selectedCatIndex = catItems.indexOfFirst { it.category.id == selected }
         val catState = rememberLiveCategoryListState(selectedCatIndex)
         LiveBackToCategories(contentFocused, catState, selectedCatIndex, selectedCatFocus, catListFocus)
         // ── Catégories (340) ──
@@ -259,18 +264,22 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             val focus = LocalFocusManager.current
             // OK sur une catégorie : le focus passe aux chaînes, à droite en LTR, à GAUCHE en arabe (sinon il partait vers le menu).
             val towardChannels = com.ultratv.tv.nativeapp.ui.common.towardContent(androidx.compose.ui.platform.LocalLayoutDirection.current)
-            LazyColumn(modifier = markMoved.focusRequester(catListFocus), state = catState, verticalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(bottom = 54.design)) {
+            LazyColumn(modifier = markMoved.focusRequester(catListFocus), state = catState, verticalArrangement = Arrangement.spacedBy(4.design), contentPadding = PaddingValues(bottom = 54.design)) {
                 // Catégorie répétée par le fournisseur : clés départagées (règle commune), jamais de plantage.
-                val catKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(cats) { it.id }
-                items(cats.size, key = { catKeys[it] }, contentType = { "cat" }) { ci ->
-                    val c = cats[ci]
+                val catKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(catItems) { it.category.id }
+                items(catItems.size, key = { catKeys[it] }, contentType = { "cat" }) { ci ->
+                    val c = catItems[ci].category
+                    // Título do grupo dentro do item: os índices da coluna continuam os das categorias.
+                    Column {
+                    catItems[ci].header?.let { GroupLabel(when (it) { LiveGroup.OPEN_TV -> D.tuttoLiveGroupOpen; LiveGroup.OTHER -> D.tuttoLiveGroupOther; else -> D.tuttoLiveGroupTheme }, Modifier.padding(top = 10.design)) }
                     CategoryRow(
-                        fav = c.fav, label = when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) },
+                        fav = c.fav, label = when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> catItems[ci].label },
                         count = c.count, selected = c.id == selected, locked = c.locked,
                         modifier = if (c.id == selected) Modifier.focusRequester(selectedCatFocus) else Modifier,
                         onFocus = { if (userMoved) vm.selectCategory(c.id) },
                         onClick = { vm.selectCategory(c.id); focus.moveFocus(towardChannels) },
                     )
+                    }
                 }
             }
         }
@@ -286,19 +295,13 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                 .onPreviewKeyEvent { e -> if (holdAfterReturn && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)) holdAfterReturn = false; false },
             verticalArrangement = Arrangement.spacedBy(12.design),
         ) {
-            val name = when (selected) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(current?.name.orEmpty()) }
-            // « <Catégorie> · <N> chaînes » : le nom (tel quel, éventuellement dans une autre écriture) et le compteur (langue
-            // de l'interface) sont deux textes distincts — jamais de mélange d'écritures dans une même ligne de texte, le
-            // nom long est coupé (…) sans jamais masquer le compteur. Sections affichées seulement s'il y en a plusieurs.
+            val name = when (selected) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> catItems.getOrNull(selectedCatIndex)?.label.orEmpty() }
+            // Só o nome: a contagem já está na coluna das categorias, ao lado.
             Row(Modifier.fillMaxWidth().padding(bottom = 4.design), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     name, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                     modifier = Modifier.weight(1f, fill = false),
-                )
-                Text(
-                    "  ·  " + D.liveHeaderCount(current?.count ?: 0, current?.sections ?: 0),
-                    color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false,
                 )
             }
             ChannelList(channels, locked, favs, nowNext, selected, vm, clock,
@@ -306,7 +309,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                 onPlay = { c -> if ("${c.providerId}:${c.remoteId}" in locked) pinPrompt = c else play(c) },
                 onActions = { actionsFor = it },
                 emptyText = if (selected == CATEGORY_FAVORITES) D.noFavorites else D.noChannels, categoryName = name, first = firstChannel,
-                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey else null)
+                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey else null,
+                returnTo = if (refocusKey == null && holdAfterReturn) heldChannel else null,
+                pins = pinsNow?.takeIf { it.category == selected && moving == null }?.channels.orEmpty(),
+                compact = selected != CATEGORY_FAVORITES && (current?.sections ?: 0) <= 1)
         }
 
         // ── Aperçu ──
@@ -326,10 +332,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
             else ({ shared?.stopPreview(); vm.startOver(c, now, onPlay) })
         }
         androidx.compose.runtime.SideEffect { hasStartOver = startOver != null }
-        // Les deux programmes à venir de la chaîne montrée (cartes « Ensuite ») : une seule lecture, hors thread principal.
+        // Les programmes à venir de la chaîne montrée (« Depois ») : une seule lecture, hors thread principal.
         val upcoming by androidx.compose.runtime.produceState(emptyList<EpgEntity>(), shown?.id, shownNow?.id) {
             val id = shown?.id
-            value = if (id == null) emptyList() else vm.upcoming(id, 2)
+            value = if (id == null) emptyList() else vm.upcoming(id, 3)
         }
         Preview(
             channel = shown,
@@ -384,6 +390,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
                 PillButton(if (isFav) D.removeFavorite else D.addFavorite, onClick = { vm.toggleFavorite(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 PillButton(if (isLocked) D.unlockChannel else D.lockChannel, onClick = { vm.toggleLock(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 if (variants.size > 1) PillButton(D.otherQualities, onClick = { variantPicker = true }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
+                // Emissora regional: fixa (ou tira) as do mesmo estado no topo da lista.
+                if (!touch) com.ultratv.tv.nativeapp.data.repo.StationRegion.ufOf(ch.title)?.let { uf ->
+                    PillButton(if (uf == region) D.tuttoLiveRegionClear(uf) else D.tuttoLiveRegionSet(uf), onClick = { vm.setRegion(if (uf == region) "" else uf); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
+                }
                 // Ordre personnel du profil : pas dans « Tout » (liste mélangée de toutes les catégories) ni sous un filtre de langue
                 // (le rang d'un déplacement serait faussé par les chaînes masquées).
                 if (selected != CATEGORY_ALL && langView.useLang == 0) {
@@ -406,9 +416,9 @@ internal fun CategoryRow(label: String, count: Int, selected: Boolean, locked: B
         bg = if (selected) Ux.NowTint else Color.Transparent,
         ringWidth = 5.design,
         // Hauteur minimale : un nom de catégorie long passe sur 2 lignes au lieu d'être coupé par « … ».
-        modifier = modifier.fillMaxWidth().heightIn(min = 64.designT).onFocusChanged { if (it.isFocused) onFocus() },
+        modifier = modifier.fillMaxWidth().heightIn(min = 54.designT).onFocusChanged { if (it.isFocused) onFocus() },
     ) { f ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.designT).height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 54.designT).height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).padding(horizontal = 16.design, vertical = 8.design), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (fav) { com.ultratv.tv.nativeapp.ui.design.DIcon(com.ultratv.tv.nativeapp.ui.design.Icons.Heart, 24.design, if (f) Ux.TextOnLight else Ux.AccentInk, fill = true); Spacer(Modifier.width(10.design)) }
                 Text(
@@ -442,20 +452,35 @@ private fun ChannelList(
     highlightId: Long? = null,
     /** Chaîne regardée au retour du plein écran (« fournisseur:chaîne ») : la liste y défile et lui donne le focus, une fois. */
     returnToKey: String? = null,
+    /** O mesmo canal, para achar a linha dele quando o que tocava era outra qualidade (fora da lista). */
+    returnTo: ChannelEntity? = null,
+    /** Emissoras da região, repetidas no topo. */
+    pins: List<ChannelEntity> = emptyList(),
+    /** Linha enxuta: a qualidade só aparece no canal em foco. */
+    compact: Boolean = false,
 ) {
+    // Itens antes da lista: título, emissoras da região e título « Todas ».
+    val lead = if (pins.isEmpty()) 0 else pins.size + 2
+    val leadNow by androidx.compose.runtime.rememberUpdatedState(lead)
     val state = rememberLazyListState()
     LaunchedEffect(selected) { state.scrollToItem(0) }
+    // As da região chegam depois da lista, que se manteria ancorada na primeira linha antiga: volta ao topo, se ainda estava nele.
+    LaunchedEffect(pins) { if (returnToKey == null && lead > 0 && state.firstVisibleItemIndex <= lead) state.scrollToItem(0) }
     // Retour du plein écran : défilement jusqu'à la chaîne regardée puis focus dessus. Avant, le focus restait sur la
     // première ligne (chaîne 40 regardée, 13EME RUE focalisée : OK relançait une autre chaîne). Une seule fois par retour :
     // une page de la liste qui arrive ensuite ne doit pas reprendre le focus à l'utilisateur.
     val returnFocus = remember { FocusRequester() }
     var returnDone by remember(returnToKey) { mutableStateOf(false) }
-    LaunchedEffect(returnToKey, channels.itemCount, selected) {
+    var returnId by remember(returnToKey) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(returnToKey, returnTo, channels.itemCount, selected) {
         val key = returnToKey ?: return@LaunchedEffect
         if (returnDone) return@LaunchedEffect
-        val idx = (0 until channels.itemCount).firstOrNull { i -> channels.peekOrNull(i)?.let { channelKey(it) } == key } ?: return@LaunchedEffect
+        val idx = (0 until channels.itemCount).firstOrNull { i -> channels.peekOrNull(i)?.let { channelKey(it) } == key }
+            ?: returnTo?.let { sameChannelOf(it) }?.let { same -> (0 until channels.itemCount).firstOrNull { i -> channels.peekOrNull(i)?.let { sameChannelOf(it) } == same } }
+            ?: return@LaunchedEffect
+        returnId = channels.peekOrNull(idx)?.id
         kotlinx.coroutines.delay(150)   // après le scrollToItem(0) d'un changement de catégorie
-        state.scrollToItem((idx - 2).coerceAtLeast(0))
+        state.scrollToItem((idx + leadNow - 2).coerceAtLeast(0))
         repeat(15) {
             if (runCatching { returnFocus.requestFocus() }.getOrDefault(false)) { returnDone = true; return@LaunchedEffect }
             kotlinx.coroutines.delay(50)
@@ -467,11 +492,11 @@ private fun ChannelList(
     // Avant : snapshotFlow sur layoutInfo.visibleItemsInfo — réévalué et une liste allouée à CHAQUE pixel défilé.
     // Désormais : première ligne visible (change une fois par ligne) + liste chargée (change à chaque page reçue) ;
     // fenêtre fixe de [VISIBLE_WINDOW] lignes, un peu plus que l'écran (le guide des 2-3 suivantes est préchargé).
-    LaunchedEffect(state, channels) {
+    LaunchedEffect(state, channels, pins) {
         kotlinx.coroutines.flow.combine(
             snapshotFlow { state.firstVisibleItemIndex }.distinctUntilChanged(),
             snapshotFlow { channels.itemSnapshotList },
-        ) { first, snap -> visibleChannelIds(snap, first, VISIBLE_WINDOW) }
+        ) { first, snap -> (if (first < lead) pins.map { it.id } else emptyList()) + visibleChannelIds(snap, first - lead, VISIBLE_WINDOW) }
             .distinctUntilChanged().collect { ids -> vm.setVisible(ids) }
     }
     // Section de chaque ligne et numéro de doublon PRÉCALCULÉS une fois par page reçue (incrémental : seules les lignes
@@ -485,9 +510,9 @@ private fun ChannelList(
     // L'en-tête de section a SA place au-dessus de la liste (plus de superposition : il masquait le haut de la première
     // chaîne, agrandie par la sélection). Place réservée seulement si la liste a au moins une section à afficher.
     val hasSections = remember(rowIndex, categoryName) { rowIndex.hasSectionOtherThan(categoryName) }
-    val stickyLabel by remember(state, rowIndex, categoryName) {
+    val stickyLabel by remember(state, rowIndex, categoryName, lead) {
         androidx.compose.runtime.derivedStateOf {
-            val first = state.firstVisibleItemIndex
+            val first = (state.firstVisibleItemIndex - lead).coerceAtLeast(0)
             // Séparateur encore visible en haut de la liste : l'en-tête garde la section PRÉCÉDENTE jusqu'à ce qu'il soit
             // passé (pas de libellé affiché deux fois l'un sous l'autre) ; en tout début de liste, sa propre section.
             val at = if (first > 0 && rowIndex.isSeparatorAt(first)) first - 1 else first
@@ -502,7 +527,20 @@ private fun ChannelList(
     Column {
         if (hasSections) Box(Modifier.fillMaxWidth().height(56.designT).padding(top = 6.design, bottom = 6.design)) { stickyLabel?.let { SectionHeader(it) } }
         val safeKey0 = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(channels) { it.id }
-        LazyColumn(state = state, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.design), contentPadding = PaddingValues(bottom = 54.design, top = 10.design)) {
+        LazyColumn(state = state, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(bottom = 54.design, top = 10.design)) {
+            if (lead > 0) {
+                item(key = "region-title", contentType = "title") { GroupLabel(LocalDs.current.tuttoLiveRegion) }
+                items(count = pins.size, key = { "region-${pins[it].id}" }, contentType = { "channel" }) { i ->
+                    val c = pins[i]
+                    ChannelRow(
+                        c, position = i + 1, locked = "${c.providerId}:${c.remoteId}" in locked, favorite = c.remoteId in favs,
+                        now = nowNext[c.id]?.first, next = nowNext[c.id]?.second, clock = clock,
+                        modifier = if (i == 0) Modifier.focusRequester(first).onFocusChanged { firstFocused = it.isFocused } else Modifier,
+                        onFocus = { onFocusChannel(c) }, onClick = { onPlay(c) }, onLongClick = { onActions(c) }, compact = compact, pinned = true, qualities = { vm.qualitiesOf(c) },
+                    )
+                }
+                item(key = "region-all", contentType = "title") { GroupLabel(LocalDs.current.tuttoLiveAll) }
+            }
             items(count = channels.itemCount, key = safeKey0, contentType = { idx -> if (channels.peekOrNull(idx)?.isSeparator == true) "section" else "channel" }) { i ->
                 val c = channels.getOrNull(i)
                 when {
@@ -515,14 +553,21 @@ private fun ChannelList(
                         now = nowNext[c.id]?.first, next = nowNext[c.id]?.second, clock = clock,
                         highlighted = c.id == highlightId,
                         variant = rowIndex.variantAt(i),
-                        modifier = (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) Modifier else if (i == 0 || (i == 1 && channels.peekOrNull(0)?.isSeparator == true)) Modifier.focusRequester(first).onFocusChanged { firstFocused = it.isFocused } else Modifier)
-                            .then(if (returnToKey != null && channelKey(c) == returnToKey) Modifier.focusRequester(returnFocus) else Modifier),
-                        onFocus = { onFocusChannel(c) }, onClick = { onPlay(c) }, onLongClick = { onActions(c) },
+                        modifier = (if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) Modifier else if (lead == 0 && (i == 0 || (i == 1 && channels.peekOrNull(0)?.isSeparator == true))) Modifier.focusRequester(first).onFocusChanged { firstFocused = it.isFocused } else Modifier)
+                            .then(if (returnToKey != null && c.id == returnId) Modifier.focusRequester(returnFocus) else Modifier),
+                        onFocus = { onFocusChannel(c) }, onClick = { onPlay(c) }, onLongClick = { onActions(c) }, compact = compact, qualities = { vm.qualitiesOf(c) },
                     )
                 }
             }
         }
     }
+}
+
+/** Título de grupo, nas categorias e na lista: só texto, sem barra nem linha. */
+@Composable
+internal fun GroupLabel(label: String, modifier: Modifier = Modifier) {
+    Text(label, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = modifier.padding(start = 16.design, top = 4.design, bottom = 4.design))
 }
 
 private fun sameLabel(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
@@ -680,13 +725,15 @@ internal fun StreamBadges(quality: Int, flags: Int, focused: Boolean, variant: I
 }
 
 /**
- * Linha de canal da TV: número, logo, nome, o que passa agora e o andamento. O programa seguinte aparece só na prévia, à direita
- * ([next] serve ao telefone): assim cabem mais canais, com letra maior.
+ * Linha de canal da TV: sigla do estado (emissora regional) ou logo, nome, o que passa agora e até quando. As qualidades aparecem
+ * só no canal em foco ([qualities]: a primeira é a que o OK abre); o andamento e os próximos ficam na prévia, à direita ([next]
+ * serve ao telefone). Fora da lista enxuta ([compact] falso), os selos continuam em todas: é o que separa duas linhas iguais.
  */
 @Composable
 internal fun ChannelRow(
     c: ChannelEntity, position: Int, locked: Boolean, favorite: Boolean, now: EpgEntity?, next: EpgEntity?, clock: androidx.compose.runtime.State<Long>,
     modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit, highlighted: Boolean = false, variant: Int = 1,
+    compact: Boolean = false, pinned: Boolean = false, qualities: (suspend () -> List<Int>)? = null,
 ) {
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) { TouchChannelRow(c, position, locked, favorite, now, highlighted, onClick, onLongClick, variant); return }
     FocusSurface(
@@ -694,38 +741,44 @@ internal fun ChannelRow(
         focusedScale = 1.03f, ringWidth = 5.design,
         modifier = modifier.fillMaxWidth().height(ROW_H.designT).onFocusChanged { if (it.isFocused) onFocus() },
     ) { f ->
-        // Marge verticale : les pastilles (FR, HD, 4K, #2) ne touchent plus le bord haut de la carte.
-        Row(Modifier.fillMaxSize().padding(horizontal = 20.design, vertical = 10.design), verticalAlignment = Alignment.CenterVertically) {
-            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers) {
-                Text(position.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 52.design))
-                Spacer(Modifier.width(12.design))
-            }
-            // Logo à taille de décodage explicite ; sans logo : initiales sur fond neutre (SlotImage).
-            if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) {
+        // Lidas com o foco parado, para não consultar o banco a cada linha que passa.
+        val shown by androidx.compose.runtime.produceState(emptyList<Int>(), c.id, f) {
+            value = if (f && qualities != null) { kotlinx.coroutines.delay(200); qualities() } else emptyList()
+        }
+        Row(Modifier.fillMaxSize().padding(start = 16.design, end = 24.design), verticalAlignment = Alignment.CenterVertically) {
+            val uf = remember(c.title) { com.ultratv.tv.nativeapp.data.repo.StationRegion.ufOf(c.title) }
+            if (uf != null) {
+                Box(Modifier.width(88.design).height(60.design).clip(RoundedCornerShape(Radius.TILE.design)).background(if (f) Ux.TextOnLight else if (pinned) Ux.NowTint else Ux.Surface2), contentAlignment = Alignment.Center) {
+                    Text(uf, color = if (f) Ux.Cta else if (pinned) Ux.AccentInk else Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
+                }
+                Spacer(Modifier.width(18.design))
+            } else if (com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showLogos) {
+                // Logo à taille de décodage explicite ; sans logo : initiales sur fond neutre (SlotImage).
                 LogoBox(c.logo, c.title, Modifier.width(88.design).height(60.design), radius = Radius.TILE, pad = 5, bg = if (f) Ux.TileOnFocus else Ux.Surface2, decodeSize = androidx.compose.ui.unit.DpSize(88.design, 60.design))
                 Spacer(Modifier.width(18.design))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.design)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Nom sur une ligne : retours à la ligne / espaces multiples du fournisseur ramenés à un espace.
-                    Text((if (locked) "🔒 " else "") + oneLine(c.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
-                    if (favorite) { Text("♥", color = Ux.Accent, fontSize = Txt.BODY.spx, maxLines = 1); Spacer(Modifier.width(8.design)) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.design)) {
+                // Nom sur une ligne : retours à la ligne / espaces multiples du fournisseur ramenés à un espace.
+                Text((if (locked) "🔒 " else "") + oneLine(c.title), color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(), style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
+                // Uma linha só, qualquer que seja o título (quebras de linha do guia incluídas): altura constante.
+                if (now != null) Text(oneLine(now.title), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().testTag("live-now-title"))
+            }
+            Spacer(Modifier.width(14.design))
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.design)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.design)) {
+                    if (favorite) Text("♥", color = Ux.Accent, fontSize = Txt.CAPTION.spx, maxLines = 1)
                     com.ultratv.tv.nativeapp.ui.common.LangBadge(c.lang, f)
-                    Spacer(Modifier.width(8.design))
-                    StreamBadges(measuredTier(c), c.flags, f, variant)
+                    if (f && shown.isNotEmpty()) shown.take(3).forEachIndexed { i, q -> Box(if (i == 0) Modifier else Modifier.alpha(0.55f)) { QualityBadge(q, f) } }
+                    else if (f || !compact) StreamBadges(measuredTier(c), c.flags, f, variant)
                 }
-                if (now != null) {
-                    // Uma linha só, qualquer que seja o título (quebras de linha do guia incluídas): altura constante.
-                    Text(oneLine(now.title), color = if (f) Ux.OnFocus2 else Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().testTag("live-now-title"))
-                    com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 3f, track = if (f) Ux.TrackOnFocus else Ux.Surface2)
-                }
+                if (now != null) Text(LocalDs.current.tuttoLiveUntil(EpgClock.hm(now.endMs)), color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1, softWrap = false)
             }
         }
     }
 }
 
-/** Altura da linha de canal na TV: nome, programa atual e barra. */
-private const val ROW_H = 112
+/** Altura da linha de canal na TV: nome e programa atual. */
+private const val ROW_H = 96
 
 /** Suite d'espaces dans un nom ou un titre : retours à la ligne, y compris Unicode (U+2028, U+2029, U+0085), insécables. */
 private val WS_RUN = Regex("[\\s\\u0085\\u00A0\\u2028\\u2029\\u200B]+")
@@ -763,49 +816,56 @@ internal fun Preview(
     startOverFocus: FocusRequester = remember { FocusRequester() },
 ) {
     // O quadro da prévia fica sempre na tela: o vídeo quando toca, senão a marca do canal (carregando, travado ou prévia desligada).
-    // Pior caso, em unidades de tela: quadro 374 (16:9), linha 40, título 96, descrição 76, andamento 38, botão 60, a seguir 148 e
-    // seis espaços de 12 = 904, dentro dos 906 disponíveis.
+    // Pior caso, em unidades de tela (« Ver do início » e dois próximos): quadro 374, título 84, canal 32, descrição 64, andamento 30,
+    // botão 60, próximos 103, dicas 40 e oito espaços de 12 = 883, dentro dos 906 disponíveis.
     Column(modifier.padding(start = 32.design, end = 72.design, bottom = 54.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
         if (channel == null) return@Column
         Box(Modifier.fillMaxWidth().height(374.design).clip(RoundedCornerShape(Radius.CARD.design)).background(Ux.Tone), contentAlignment = Alignment.Center) {
             val mark: @Composable () -> Unit = { com.ultratv.tv.nativeapp.ui.common.ChannelBigMark(channel, com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), Modifier.fillMaxSize(), radius = Radius.CARD, pad = 80, bg = Ux.Tone) }
             if (video != null) video(mark) else mark()
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-            if (now != null) LiveBadge(D.live)
-            Text(
-                if (now != null) channel.title + "  ·  " + EpgClock.range(now.startMs, now.endMs) else channel.title,
-                color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-            )
+            if (now != null) Box(Modifier.align(Alignment.TopStart).padding(18.design)) { LiveBadge(D.live) }
         }
         Text(now?.title ?: channel.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, lineHeight = Txt.line(Txt.TITLE).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (now != null) {
+            // O número do canal, que saiu da linha, fica aqui (se estiver ligado em Configurações).
+            Text(
+                com.ultratv.tv.nativeapp.ui.common.channelHeading(com.ultratv.tv.nativeapp.ui.common.shownChannelNumber(channel), oneLine(channel.title)) + "  ·  " + EpgClock.range(now.startMs, now.endMs),
+                color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(),
+                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+            )
             now.description?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(it, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
-                Text(EpgClock.hm(now.startMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
                 Box(Modifier.weight(1f)) { com.ultratv.tv.nativeapp.ui.common.EpgProgressBar(now.startMs, now.endMs, clock, heightDp = 4f) }
-                Text(EpgClock.hm(now.endMs), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1)
+                TimeLeft(now, clock, D)
             }
             if (onStartOver != null) PillButton(D.tuttoFromStart, onClick = onStartOver, heightPx = 60, hPadPx = 28, iconPath = com.ultratv.tv.nativeapp.ui.player.osd.OsdIcons.REPLAY, modifier = Modifier.focusRequester(startOverFocus))
         } else {
             Text(D.noProgramInfo, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
         }
-        // Hauteur fixe : le titre réserve toujours deux lignes (une seule ligne laisse l'espace en bas), cartes de même taille.
-        if (upcoming.isNotEmpty()) Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(top = 4.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
-            upcoming.forEachIndexed { i, p ->
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(Radius.ROW.design)).background(Ux.SurfaceDeep).border(1.dp, Ux.Line, RoundedCornerShape(Radius.ROW.design)).padding(horizontal = 20.design, vertical = 14.design),
-                    verticalArrangement = Arrangement.spacedBy(6.design),
-                ) {
-                    Text(if (i == 0) "${D.nextWord} · ${EpgClock.hm(p.startMs)}" else EpgClock.hm(p.startMs), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
-                    Text(p.title, color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (upcoming.isNotEmpty()) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.design)) {
+            Text(D.tuttoLiveNext, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1)
+            upcoming.take(if (onStartOver != null) 2 else 3).forEach { p ->
+                Row(horizontalArrangement = Arrangement.spacedBy(20.design)) {
+                    Text(EpgClock.hm(p.startMs), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, softWrap = false)
+                    Text(oneLine(p.title), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
             }
         }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(24.design), verticalAlignment = Alignment.CenterVertically) {
+            com.ultratv.tv.nativeapp.ui.design.KeyHint("OK", D.watch)
+            com.ultratv.tv.nativeapp.ui.design.KeyHint(D.tuttoLiveHoldOk, D.tuttoLiveHoldDoes)
+        }
     }
+}
+
+/** « falta 1 h 46 »: peça à parte, para o relógio só recompor este texto. */
+@Composable
+private fun TimeLeft(now: EpgEntity, clock: androidx.compose.runtime.State<Long>, D: DesignStrings) {
+    val left = com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(now.endMs, clock.value)
+    if (left > 0) Text(D.tuttoLiveLeft(durationText(D, left * 60_000L)), color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, maxLines = 1, softWrap = false)
 }
 
 private fun Int.sp() = androidx.compose.ui.unit.TextUnit(this.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp)

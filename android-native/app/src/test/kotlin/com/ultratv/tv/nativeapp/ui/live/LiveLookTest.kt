@@ -38,6 +38,11 @@ import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.designStringsFor
 import com.ultratv.tv.nativeapp.i18n.stringsFor
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveAll
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveGroupOpen
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveGroupOther
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveGroupTheme
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveRegion
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.components.LiveHeader
 import com.ultratv.tv.nativeapp.ui.components.RAIL_COLLAPSED_PX
@@ -75,10 +80,11 @@ class LiveLookTest {
         var guide = false
         val first = FocusRequester()
         val channels = listOf(
-            channel(1, "Canal Arena", 3) to prog(1, "Azul x Verde", -68, 28, "Rodada decisiva do campeonato, com transmissão desde o aquecimento."),
-            channel(2, "Canal Arena 2", 2) to prog(2, "Vôlei: final da liga", -20, 90), channel(3, "Notícias 24h", 2) to prog(3, "Jornal da noite", -10, 40),
-            channel(4, "Cine Mais", 4) to prog(4, "O Farol", -50, 60), channel(5, "Infantil", 1) to prog(5, "Desenhos", -5, 25),
-            channel(6, "Documenta", 2) to prog(6, "Oceanos profundos", -30, 30), channel(7, "Música", 2) to prog(7, "Ao vivo no estúdio", -40, 50),
+            channel(8, "SBT Ceará", 2) to prog(8, "Domingo Especial", -30, 45),
+            channel(1, "SBT Amapá", 3) to prog(1, "Azul x Verde", -68, 28, "Rodada decisiva do campeonato, com transmissão desde o aquecimento."),
+            channel(2, "SBT Bagé", 2) to null, channel(3, "SBT Bahia", 2) to prog(3, "Jornal da noite, edição especial de fim de ano com retrospectiva", -10, 40),
+            channel(4, "SBT Belém", 4) to prog(4, "O Farol", -50, 60), channel(5, "Infantil", 1) to prog(5, "Desenhos", -5, 25),
+            channel(6, "Documenta", 2) to prog(6, "Oceanos profundos", -30, 30),
         )
         rule.setContent {
             CompositionLocalProvider(LocalDs provides designStringsFor(lang), LocalStrings provides stringsFor(lang), LocalTouch provides false) {
@@ -89,20 +95,27 @@ class LiveLookTest {
                     Box(Modifier.fillMaxHeight().width(RAIL_COLLAPSED_PX.design).background(Ux.Rail))
                     Column(Modifier.fillMaxSize().padding(start = RAIL_COLLAPSED_PX.design)) {
                     val switchFocus = remember { FocusRequester() }
-                    LiveHeader(guide = false, onSwitch = { guide = true }, modifier = Modifier.padding(start = 48.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
+                    LiveHeader(guide = false, onSwitch = { guide = true }, modifier = Modifier.padding(start = 48.design, end = 72.design, top = 40.design, bottom = 20.design), switchFocus = switchFocus)
                     Row(Modifier.fillMaxWidth().weight(1f)) {
-                        Column(Modifier.width(340.design).padding(start = 48.design, end = 24.design), verticalArrangement = Arrangement.spacedBy(10.design)) {
-                            listOf("Favoritos" to 12, "Esportes" to 48, "Abertos" to 120, "Notícias" to 31, "Filmes" to 64, "Infantil" to 22).forEach { (n, c) ->
-                                CategoryRow(n, c, selected = n == "Esportes", locked = false, onFocus = {}, onClick = {}, fav = n == "Esportes" || n == "Filmes")
+                        val D = LocalDs.current
+                        Column(Modifier.width(340.design).padding(start = 48.design, end = 24.design), verticalArrangement = Arrangement.spacedBy(4.design)) {
+                            val names = listOf("Canais | 4K", "Canais | Globos Regionais", "Canais | Sbt", "Canais | Recordtv", "Canais | Band", "Canais | Filmes e Séries", "Canais | Documentários", "Area do Cliente")
+                            val cats = listOf(DirectCategory(CATEGORY_FAVORITES, null, 12), DirectCategory(CATEGORY_ALL, null, 928)) + names.mapIndexed { i, n -> DirectCategory(n, n, 20 + i * 7) }
+                            arrangeLiveCategories(cats).forEach { item ->
+                                item.header?.let { GroupLabel(when (it) { LiveGroup.OPEN_TV -> D.tuttoLiveGroupOpen; LiveGroup.OTHER -> D.tuttoLiveGroupOther; else -> D.tuttoLiveGroupTheme }, Modifier.padding(top = 10.design)) }
+                                val label = when (item.category.id) { CATEGORY_FAVORITES -> "Favoritos"; CATEGORY_ALL -> "Todos"; else -> item.label }
+                                CategoryRow(label, item.category.count, selected = label == "Sbt", locked = false, onFocus = {}, onClick = {})
                             }
                         }
-                        Column(Modifier.width(700.design).padding(horizontal = 32.design).endGoesTo(switchFocus), verticalArrangement = Arrangement.spacedBy(12.design)) {
+                        Column(Modifier.width(700.design).padding(horizontal = 32.design).endGoesTo(switchFocus), verticalArrangement = Arrangement.spacedBy(10.design)) {
+                            GroupLabel(D.tuttoLiveRegion)
                             channels.forEachIndexed { i, (c, p) ->
-                                ChannelRow(c, i + 1, false, i == 0, p, null, clock, if (i == 0) Modifier.focusRequester(first) else Modifier, {}, {}, {})
+                                if (i == 1) GroupLabel(D.tuttoLiveAll)
+                                ChannelRow(c, i + 1, false, i == 4, p, null, clock, if (i == 1) Modifier.focusRequester(first) else Modifier, {}, {}, {}, compact = true, pinned = i == 0, qualities = { listOf(3, 2) })
                             }
                         }
                         Preview(
-                            channels[0].first, channels[0].second, listOf(prog(1, "Mesa-redonda", 28, 85), prog(1, "Jornal esportivo", 85, 120)), clock, LocalDs.current,
+                            channels[1].first, channels[1].second, listOf(prog(1, "Mesa-redonda", 28, 85), prog(1, "Jornal esportivo", 85, 120), prog(1, "Filme da noite", 120, 240)), clock, LocalDs.current,
                             Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -113,6 +126,7 @@ class LiveLookTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.ShiftLeft) }; rule.waitForIdle()
         rule.runOnIdle { first.requestFocus() }; rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()   // as qualidades aparecem com o foco parado
         File("build/outputs/ui-v2").mkdirs()
         File("build/outputs/ui-v2/ao-vivo-tv-pt.png").outputStream().use { rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle()

@@ -41,7 +41,12 @@ Favoritos, com o coração (não "Minha lista" nem "salvos"; "salvar" é para ar
 ## Ao vivo e Guia
 
 São duas formas de ver a mesma coisa e dividem uma só entrada do menu. O topo é a peça `LiveHeader` (título e, ao lado, a troca
-Canais | Guia), igual e no mesmo ponto nas duas. Na lista de canais, Direita leva direto à troca.
+Canais | Guia), igual e no mesmo ponto nas duas, com a hora na ponta. Na lista de canais, Direita leva direto à troca.
+
+Lista enxuta, na TV: uma linha por canal, com as qualidades juntas (aparecem no canal em foco; a primeira é a que o OK abre). Emissora
+regional mostra a sigla do estado no lugar do logo, igual em todas (`StationRegion`), e as do estado da pessoa ficam no topo. A linha
+diz o programa e até quando vai; andamento e próximos ficam só na prévia. As categorias perdem o prefixo repetido e se dividem em TV
+aberta, Por tema e Outros (`arrangeLiveCategories`). Programa com mais de 8 horas é erro do guia e não aparece (`EpgSanity`).
 
 A prévia do canal fica sempre na tela, à direita, em 16:9: o vídeo quando toca, senão o logo do canal. Vem ligada e pode ser
 desligada em Configurações.
@@ -56,6 +61,7 @@ diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendad
 
 | Onde | Gesto | O que faz |
 | --- | --- | --- |
+| Lista de canais | Segurar OK | Favoritar, outras qualidades, minha região |
 | Canal em tela cheia | OK | Lista de canais |
 | Canal em tela cheia | Segurar OK | Volta ao canal anterior |
 | Vídeo com o aviso do Meu time na tela | OK | Vai ao jogo (o primeiro 1,5 s não conta) |

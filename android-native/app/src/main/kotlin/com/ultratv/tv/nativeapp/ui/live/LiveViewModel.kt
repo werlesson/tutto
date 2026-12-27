@@ -9,6 +9,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.ultratv.tv.nativeapp.data.db.CategoryEntity
 import com.ultratv.tv.nativeapp.data.prefs.FavoriteCategoriesStore
 import com.ultratv.tv.nativeapp.data.db.ChannelDao
@@ -225,6 +226,46 @@ class LiveViewModel @Inject constructor(
         }
         .cachedIn(viewModelScope)
 
+    /** Um canal por linha? Não em Favoritos (cada um foi escolhido) nem em listas com seções do provedor (« ## FHD ## »), que ficariam vazias. */
+    private fun mergesQualities(): Boolean {
+        val sel = selectedCategory.value
+        if (sel == CATEGORY_FAVORITES) return false
+        return categories.value.none { (sel == CATEGORY_ALL || it.id == sel) && it.sections > 1 }
+    }
+
+    /**
+     * Lista da TV: as qualidades de um mesmo canal viram uma linha só (as outras ficam em « Outras qualidades »). Durante um
+     * « Mover », a lista inteira volta: a posição de cada qualidade conta.
+     */
+    val mergedChannels: Flow<PagingData<ChannelEntity>> = combine(channels, _move.map { it != null }.distinctUntilChanged()) { data, moving ->
+        if (moving || !mergesQualities()) data else { val one = OnePerChannel(); data.filter { one.keep(it) } }
+    }.cachedIn(viewModelScope)
+
+    /** A tela mostra [mergedChannels] (TV): a troca de canal em tela cheia segue a mesma lista. */
+    @Volatile var mergedList = false
+
+    /** Qualidades de um canal, a que o OK abre primeiro; vazio se só houver uma. */
+    suspend fun qualitiesOf(c: ChannelEntity): List<Int> {
+        val all = variantsOf(c).map { it.quality }.filter { it > 0 }.distinct()
+        if (all.size < 2) return emptyList()
+        val first = preferredVariant(c).quality
+        return all.sortedByDescending { it == first }
+    }
+
+    // ── Emissoras da região no topo ──
+    private val _region = MutableStateFlow(landing.getString("region", null) ?: com.ultratv.tv.nativeapp.data.repo.StationRegion.ufOfZone(java.util.TimeZone.getDefault().id).orEmpty())
+    /** Estado da pessoa (« CE »), pelo fuso do aparelho até ela escolher; vazio = nada no topo. */
+    val region: StateFlow<String> = _region.asStateFlow()
+    fun setRegion(uf: String) { _region.value = uf; landing.edit().putString("region", uf).apply() }
+
+    data class RegionPins(val category: String, val channels: List<ChannelEntity>)
+    val regionPins: StateFlow<RegionPins?> = combine(pid, selectedCategory.debounce(120), _region, categories, _langView) { id, cat, uf, _, lv ->
+        val list = if (id == null || uf.isEmpty() || cat == CATEGORY_ALL || cat == CATEGORY_FAVORITES || lv.useLang != 0) emptyList()
+        else regionPins(channelDao.windowCategory(id, cat, 1_000, 0), uf, com.ultratv.tv.nativeapp.data.repo.StationRegion::ufOf)
+        RegionPins(cat, list)
+    }.flowOn(kotlinx.coroutines.Dispatchers.IO).distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     // ── Programme en cours / suivant, chargé pour les lignes VISIBLES seulement ──
     private val _nowNext = MutableStateFlow<Map<Long, Pair<EpgEntity?, EpgEntity?>>>(emptyMap())
     val nowNext: StateFlow<Map<Long, Pair<EpgEntity?, EpgEntity?>>> = _nowNext.asStateFlow()
@@ -242,7 +283,8 @@ class LiveViewModel @Inject constructor(
         }
         _nowNext.value = (_nowNext.value + add).let { m -> if (m.size > 600) add else m }
         // Guide complet absent (box qui n'a pas fini la synchro, XMLTV en échec) : programme court du fournisseur.
-        val missing = ids.filter { add[it]?.first == null }
+        // Programa descartado pela duração: o canal tem guia, e o programa curto apagaria os próximos dias dele.
+        val missing = ids.filter { add[it]?.first == null }.let { m -> if (m.isEmpty()) m else m - epgDao.overlongNow(m, now).toSet() }
         if (missing.isNotEmpty()) viewModelScope.launch {
             if (catalog.ensureShortEpg(missing)) loadNowNextLocal(missing)
         }
@@ -378,7 +420,9 @@ class LiveViewModel @Inject constructor(
                         channelOrder.categoryWindow(channel.providerId, cat, channel, 401)
                     }
                 }
-                zapQueue.set(_langView.value.filter(window) { it.lang }.map { if (it.id == channel0.id) channel else it }.ifEmpty { listOf(channel) }, channel)
+                val queue = _langView.value.filter(window) { it.lang }.map { if (it.id == channel0.id) channel else it }
+                    .let { if (mergedList && mergesQualities()) onePerChannel(it, channel) else it }
+                zapQueue.set(queue.ifEmpty { listOf(channel) }, channel)
                 val url = channel.streamUrl
                 playback.set(PlaybackContext.Item(channel.providerId, "LIVE", channel.remoteId, channel.title, channel.logo, url))
                 onReady(url, channel.title)

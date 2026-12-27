@@ -311,4 +311,16 @@
     <string name="tutto_check_again">Conferir de novo</string>
     <string name="tutto_check_change">Antes: %1$s · Agora: %2$s</string>
     <string name="tutto_check_no_sheet">sem ficha</string>
+    <string name="tutto_live_group_open">TV aberta</string>
+    <string name="tutto_live_group_theme">Por tema</string>
+    <string name="tutto_live_group_other">Outros</string>
+    <string name="tutto_live_region">Da sua região</string>
+    <string name="tutto_live_all">Todas</string>
+    <string name="tutto_live_until">até %1$s</string>
+    <string name="tutto_live_left">falta %1$s</string>
+    <string name="tutto_live_next">Depois</string>
+    <string name="tutto_live_hold_ok">Segurar OK</string>
+    <string name="tutto_live_hold_does">Favoritar, qualidade</string>
+    <string name="tutto_live_region_set">%1$s é a minha região</string>
+    <string name="tutto_live_region_clear">Tirar %1$s do topo</string>
 </resources>

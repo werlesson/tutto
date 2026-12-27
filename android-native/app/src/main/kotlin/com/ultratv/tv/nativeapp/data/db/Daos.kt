@@ -1316,7 +1316,7 @@ interface RecordingDao {
 
 @Dao
 interface EpgDao {
-    @Query("SELECT * FROM epg WHERE channelId = :cid AND endMs >= :nowMs ORDER BY startMs LIMIT 20")
+    @Query("SELECT * FROM epg WHERE channelId = :cid AND endMs >= :nowMs AND endMs - startMs <= ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS} ORDER BY startMs LIMIT 20")
     fun observeUpcoming(cid: Long, nowMs: Long): Flow<List<EpgEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -1327,7 +1327,7 @@ interface EpgDao {
         SELECT c.*, e.title AS pTitle, e.startMs AS pStart, e.endMs AS pEnd
         FROM epg e JOIN channel c ON c.id = e.channelId
         WHERE c.providerId = :pid AND c.junk = 0 AND c.isSeparator = 0 AND ${Hid.C}
-          AND e.endMs > :nowMs AND e.startMs <= :toMs AND e.title LIKE :pattern ESCAPE '\'
+          AND e.endMs > :nowMs AND e.startMs <= :toMs AND e.endMs - e.startMs <= ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS} AND e.title LIKE :pattern ESCAPE '\'
         ORDER BY e.startMs LIMIT :limit
     """)
     suspend fun searchPrograms(pid: Long, pattern: String, nowMs: Long, toMs: Long, limit: Int): List<com.ultratv.tv.nativeapp.data.repo.ProgramHitRow>
@@ -1363,15 +1363,19 @@ interface EpgDao {
     """)
     suspend fun deletePast(cutoffMs: Long, nowMs: Long): Int
 
-    @Query("SELECT * FROM epg WHERE channelId IN (:channelIds) AND endMs >= :nowMs AND startMs <= :windowEndMs ORDER BY startMs")
+    @Query("SELECT * FROM epg WHERE channelId IN (:channelIds) AND endMs >= :nowMs AND startMs <= :windowEndMs AND endMs - startMs <= ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS} ORDER BY startMs")
     suspend fun rangeForChannels(channelIds: List<Long>, nowMs: Long, windowEndMs: Long): List<EpgEntity>
 
     /**
      * Rubrique Sport : comme [rangeForChannels] mais SANS la description (souvent longue : des milliers de lignes en
      * mémoire sur une box modeste). Index (channelId, startMs). Paquets de 400 chaînes au plus.
      */
-    @Query("SELECT id, channelId, title, NULL AS description, startMs, endMs FROM epg WHERE channelId IN (:channelIds) AND endMs > :nowMs AND startMs <= :toMs ORDER BY startMs")
+    @Query("SELECT id, channelId, title, NULL AS description, startMs, endMs FROM epg WHERE channelId IN (:channelIds) AND endMs > :nowMs AND startMs <= :toMs AND endMs - startMs <= ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS} ORDER BY startMs")
     suspend fun sportRange(channelIds: List<Long>, nowMs: Long, toMs: Long): List<EpgEntity>
+
+    /** Canais cujo programa « no ar » foi descartado pela duração (EpgSanity): têm guia, só não há o que mostrar agora. */
+    @Query("SELECT DISTINCT channelId FROM epg WHERE channelId IN (:channelIds) AND startMs <= :nowMs AND endMs > :nowMs AND endMs - startMs > ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS}")
+    suspend fun overlongNow(channelIds: List<Long>, nowMs: Long): List<Long>
 
     /** Programas no ar com duração entre [minMs] e [maxMs], sem a descrição : ver NowMoviesRepository. */
     @Query("""
@@ -1387,7 +1391,7 @@ interface EpgDao {
 
     /** Full programme list for one channel within a time window — used by the
      *  "tonight's schedule" column on the Live screen. */
-    @Query("SELECT * FROM epg WHERE channelId = :cid AND endMs >= :fromMs AND startMs <= :toMs ORDER BY startMs")
+    @Query("SELECT * FROM epg WHERE channelId = :cid AND endMs >= :fromMs AND startMs <= :toMs AND endMs - startMs <= ${com.ultratv.tv.nativeapp.data.repo.EpgSanity.MAX_PROGRAMME_MS} ORDER BY startMs")
     suspend fun forChannelInRange(cid: Long, fromMs: Long, toMs: Long): List<EpgEntity>
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,14 +42,23 @@ import com.ultratv.tv.nativeapp.ui.design.Radius
 
 /**
  * Topo comum de Ao vivo e do Guia: o título e, logo ao lado, a troca « Canais | Guia ». É a mesma peça nas duas telas, no
- * mesmo ponto: ao trocar, só o conteúdo de baixo muda. [onSwitch] null = só o título.
+ * mesmo ponto: ao trocar, só o conteúdo de baixo muda. A hora fica na ponta. [onSwitch] null = só o título.
  */
 @Composable
 fun LiveHeader(guide: Boolean, onSwitch: (() -> Unit)?, modifier: Modifier = Modifier, switchFocus: FocusRequester? = null) {
-    Row(modifier.height(60.designT), horizontalArrangement = Arrangement.spacedBy(28.design), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(60.designT), horizontalArrangement = Arrangement.spacedBy(28.design), verticalAlignment = Alignment.CenterVertically) {
         Text(LocalDs.current.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
         if (onSwitch != null) LiveGuideSwitch(guide, onSwitch, onSwitch, focus = switchFocus)
+        Spacer(Modifier.weight(1f))
+        HeaderClock()
     }
+}
+
+/** Hora do aparelho; peça à parte, para o tique só recompor este texto. */
+@Composable
+private fun HeaderClock() {
+    val clock = com.ultratv.tv.nativeapp.ui.common.rememberEpgClock()
+    Text(com.ultratv.tv.nativeapp.ui.common.EpgClock.wall(clock.value), color = Ux.Text2, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1, softWrap = false)
 }
 
 /**
