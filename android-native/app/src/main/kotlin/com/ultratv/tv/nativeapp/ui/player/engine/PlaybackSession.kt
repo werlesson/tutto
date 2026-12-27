@@ -520,12 +520,14 @@ class PlaybackSession(
         return null
     }
 
+    /** Filme ou episódio: a próxima abertura do MESMO título continua de onde estava, e não do ponto em que ele foi aberto. */
+    private fun keepPosition() { if (!isLive) engine?.positionMs?.takeIf { it > 0 }?.let { resumeMs = it } }
+
     /** « Réessayer » / retour sur l'appli : tout repart de zéro (sinon, compteur à 8 = écran d'erreur à la 1re coupure). */
-    fun retry() { tried = mutableSetOf(); sameRetries = 0; recovery.reset(); everPlayed = false; armOpenDeadline(); launch(combo) }
+    fun retry() { keepPosition(); tried = mutableSetOf(); sameRetries = 0; recovery.reset(); everPlayed = false; armOpenDeadline(); launch(combo) }
 
     /** « Recharger » pendant une mise en mémoire tampon : relance le même flux (VOD : à la position courante, direct : même chaîne). */
     fun reload() {
-        engine?.let { if (!isLive && it.positionMs > 0) resumeMs = it.positionMs }
         _state.value = _state.value.copy(buffering = false)
         retry()
     }
@@ -533,6 +535,7 @@ class PlaybackSession(
     /** Changement manuel (pilule « Lecteur ») : on le mémorise tout de suite pour cette chaîne. */
     fun switchTo(c0: Combo) {
         val c = PlaybackPlanner.manualCombo(c0, isProtected)   // flux protégé : le choix VLC est ignoré
+        keepPosition()
         manualSwitch = true; vlcBySession = false; tried = mutableSetOf(); combo = c; if (!isProtected) key?.let { memory.remember(it, c, null) }; armOpenDeadline(); launch(c)
     }
 
@@ -544,7 +547,7 @@ class PlaybackSession(
         if (lang != null) key?.let { memory.rememberAudioLang(it, lang) }
     }
 
-    fun setBufferPreset(p: BufferPreset) { presetOverride = p; key?.let { memory.remember(it, null, p) }; armOpenDeadline(); launch(combo) }
+    fun setBufferPreset(p: BufferPreset) { keepPosition(); presetOverride = p; key?.let { memory.remember(it, null, p) }; armOpenDeadline(); launch(combo) }
 
     /** Ouvre [u] sur [e] : en flux protégé, avec ses propriétés de licence. */
     private fun loadOn(e: PlayerEngine, u: String = url, resume: Long = resumeMs) {
@@ -685,9 +688,24 @@ class PlaybackSession(
             }
             // Direct : une « fin » est une session fermée par le serveur, pas la fin du programme → on se reconnecte.
             is EngineEvent.HdrDetected -> onHdr(ev.kind, e)
-            EngineEvent.Ended -> if (reconnectAllowed) reconnectLive(LiveRecoveryPolicy.Cause.ENDED) else _state.value = _state.value.copy(phase = Phase.ENDED)
+            EngineEvent.Ended -> if (reconnectAllowed) reconnectLive(LiveRecoveryPolicy.Cause.ENDED)
+                else if (!isLive && com.ultratv.tv.nativeapp.data.repo.WatchRules.cutShort(e.positionMs, e.durationMs)) onCut()
+                else _state.value = _state.value.copy(phase = Phase.ENDED)
             is EngineEvent.Error -> onError(ev.kind, ev.httpStatus)
         }
+    }
+
+    /**
+     * Filme ou episódio cortado no meio pelo servidor: não terminou. Tela de erro, e « Tentar de novo » continua dali. Sem nova tentativa
+     * automática: um arquivo incompleto pararia sempre no mesmo ponto, sem fim.
+     */
+    private fun onCut() {
+        android.util.Log.i("UltraPlay", "vod cut short engine=${combo.engine}")
+        keepPosition()
+        watchdog?.cancel(); blackJob?.cancel(); rememberJob?.cancel(); startupJob?.cancel(); errorJob?.cancel(); bufferingWatchJob?.cancel()
+        releaseEngine()
+        presenceJob?.cancel()
+        _state.value = _state.value.copy(phase = Phase.ERROR, error = PlayErrorKind.NETWORK, errorHttp = null, buffering = false)
     }
 
     /**
@@ -710,7 +728,7 @@ class PlaybackSession(
         )
         if (!switch) return
         hdrSwitched = true; hdrSurfaceTrial = true; textureNow = false
-        if (!isLive && e.positionMs > 0) resumeMs = e.positionMs
+        keepPosition()
         android.util.Log.i("UltraPlay", "hdr -> surface relaunch engine=${combo.engine}")
         launch(combo)
     }
@@ -871,6 +889,7 @@ class PlaybackSession(
     }
 
     private fun onError(kind0: PlayErrorKind, http: Int? = null, logged: Boolean = false) {
+        keepPosition()   // antes de soltar o motor: a nova tentativa, automática ou não, continua daqui
         // Flux protégé : décodeur sécurisé absent ou image noire = niveau de sécurité de l'appareil insuffisant.
         val kind = if (isProtected && (kind0 == PlayErrorKind.DECODER || kind0 == PlayErrorKind.NO_PICTURE)) PlayErrorKind.DRM_UNSUPPORTED else kind0
         android.util.Log.i("UltraPlay", "error kind=$kind engine=${combo.engine} decoder=${combo.decoder}")

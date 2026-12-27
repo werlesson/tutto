@@ -575,8 +575,7 @@ class PlayerViewModel @Inject constructor(
         if (c.kind != "EPISODE") return false to false
         val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return false to false
         val all = episodeDao.observeForSeries(cur.seriesId).first()
-        val i = all.indexOfFirst { it.id == cur.id }
-        return (i > 0) to (i >= 0 && i + 1 < all.size)
+        return (com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, false) != null) to (com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, true) != null)
     }
 
     private suspend fun stepEpisode(delta: Int): PlaybackContext.Item? {
@@ -584,9 +583,7 @@ class PlayerViewModel @Inject constructor(
         if (c.kind != "EPISODE") return null
         val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return null
         val all = episodeDao.observeForSeries(cur.seriesId).first()
-        val at = all.indexOfFirst { it.id == cur.id }
-        if (at < 0) return null
-        val nx = all.getOrNull(at + delta) ?: return null
+        val nx = com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, forward = delta > 0) ?: return null
         val tag = "S${"%02d".format(java.util.Locale.ROOT, nx.season)}E${"%02d".format(java.util.Locale.ROOT, nx.episode)}"
         val series = c.title.substringBefore(" · ")
         val epTitle = com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(nx.title, series, series)
@@ -607,8 +604,7 @@ class PlayerViewModel @Inject constructor(
         if (c.kind != "EPISODE") return false
         val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return false
         val all = episodeDao.observeForSeries(cur.seriesId).first()
-        val i = all.indexOfFirst { it.id == cur.id }
-        return i >= 0 && i + 1 < all.size
+        return com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, forward = true) != null
     }
 
     /** Até [n] filmes parecidos com o que acabou, com capa ; vazio fora de um filme do catálogo. */
@@ -627,8 +623,7 @@ class PlayerViewModel @Inject constructor(
         if (c.kind != "EPISODE") return null
         val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return null
         val all = episodeDao.observeForSeries(cur.seriesId).first()
-        val i = all.indexOfFirst { it.id == cur.id }
-        val nx = all.getOrNull(i + 1)?.takeIf { i >= 0 } ?: return null
+        val nx = com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, forward = true) ?: return null
         val series = c.title.substringBefore(" · ")
         return NextEpisodeInfo(nx.episode, com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(nx.title, series, series), nx.plot?.takeIf { it.isNotBlank() }, nx.image ?: c.poster)
     }
@@ -920,8 +915,11 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var askNext by remember { mutableStateOf<NextEpisodeInfo?>(null) }
     var afterFilm by remember { mutableStateOf<List<com.ultratv.tv.nativeapp.ui.player.after.AfterFilmPick>?>(null) }
     LaunchedEffect(state.phase) {
-        if (state.phase != Phase.ENDED || isLive || item?.kind != "EPISODE" || !latestPrefs.autoPlayNextEpisode) return@LaunchedEffect
+        if (state.phase != Phase.ENDED || isLive || item?.kind != "EPISODE") return@LaunchedEffect
         session.engine?.let { e -> val d = e.durationMs.coerceAtLeast(0); if (d > 0) { vm.recordProgress(d, d); vm.scrobbleStop(d, d) } }
+        // Último episódio da lista: volta para a tela de onde veio, em vez de ficar parado na última imagem.
+        if (!vm.hasNextEpisode()) { if (!touch) onBack(); return@LaunchedEffect }
+        if (!latestPrefs.autoPlayNextEpisode) return@LaunchedEffect
         if (!touch && latestPrefs.askStillWatching && stillWatching.shouldAsk(android.os.SystemClock.elapsedRealtime())) {
             vm.peekNextEpisode()?.let { overlayVisible = false; askNext = it; return@LaunchedEffect }
         }
@@ -947,7 +945,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             when (ev) {
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
                     val inPip = (context as? android.app.Activity)?.isInPictureInPictureMode == true
-                    if (!inPip) session.engine?.let { e -> vm.recordProgress(e.positionMs, e.durationMs.coerceAtLeast(0)); vm.scrobblePause(e.positionMs, e.durationMs.coerceAtLeast(0)); e.pause(); stoppedByApp = true }
+                    if (!inPip) session.engine?.let { e -> vm.recordProgress(e.positionMs, e.durationMs.coerceAtLeast(0)); vm.scrobblePause(e.positionMs, e.durationMs.coerceAtLeast(0)); 
+                        // Já pausado pela pessoa: continua pausado na volta (carregando não é pausado).
+                        val st = session.state.value
+                        val pausedByUser = !isLive && st.phase == Phase.PLAYING && !st.buffering && !e.isPlaying
+                        e.pause(); stoppedByApp = !pausedByUser
+                    }
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_START -> if (stoppedByApp) {
                     stoppedByApp = false
@@ -1164,6 +1167,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         imagemPrefs.edit().putString("formato", aspect.name).apply()
     }
     LaunchedEffect(speed) { session.engine?.setSpeed(speed) }
+    // Outro episódio, ou nova tentativa: o motor é novo e nasce em 1x.
+    LaunchedEffect(state.combo, state.phase) { if (speed != 1f) session.engine?.setSpeed(speed) }
     LaunchedEffect(state.combo, state.phase) { session.engine?.setAspect(aspect) }
 
     fun touch() { lastInteraction = System.currentTimeMillis(); overlayVisible = true }

@@ -255,7 +255,7 @@ private fun SeriesDetailBody(
 fun resumeTarget(eps: List<EpisodeEntity>, watched: List<com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity>, traktSeen: Set<String> = emptySet()): EpisodeEntity? {
     if (eps.isEmpty()) return null
     val byRid = eps.associateBy { it.remoteId }
-    watched.firstOrNull { it.positionMs > 0 && (it.durationMs == 0L || it.positionMs < it.durationMs - 60_000) }
+    watched.firstOrNull { it.positionMs > 0 && !com.ultratv.tv.nativeapp.data.repo.WatchRules.finished("EPISODE", it.positionMs, it.durationMs) }
         ?.let { byRid[it.remoteId] }?.let { return it }
     if (watched.isEmpty() && traktSeen.isNotEmpty()) {
         com.ultratv.tv.nativeapp.data.trakt.TraktUpNext.nextEpisode(traktSeen, eps.map { com.ultratv.tv.nativeapp.data.trakt.EpisodeRef(it.season, it.episode) })

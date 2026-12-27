@@ -27,6 +27,11 @@ class SeriesDetailRulesTest {
         assertEquals("b", resumeTarget(eps, listOf(hist("a", 2_990_000, 3_000_000)))?.remoteId)
     }
 
+    @Test fun resumeTarget_saiuNosCreditos_vaiParaOSeguinte() {
+        val eps = listOf(ep("a", 1, 1), ep("b", 1, 2))
+        assertEquals("b", resumeTarget(eps, listOf(hist("a", 2_880_000, 3_000_000)))?.remoteId)
+    }
+
     @Test fun cleanEpisodeTitle_retireSerieEtMarqueur() {
         assertEquals("", cleanEpisodeTitle("AF-FR - SUGAR DADDY - S01E01", "AF-FR - SUGAR DADDY", "Sugar Daddy"))
         assertEquals("Le départ", cleanEpisodeTitle("Sugar Daddy - S02E03 - Le départ", "x", "Sugar Daddy").trim('-', ' '))

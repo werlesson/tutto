@@ -63,8 +63,7 @@ class HistoryRepository @Inject constructor(
     suspend fun remove(providerId: Long, kind: String, remoteId: String) =
         dao.remove(profiles.currentIdNow, providerId, kind, remoteId)
 
-    /** Resume position in ms for VOD/episode. 0 (or near-end) → start from the
-     *  beginning. Caller decides the threshold for "near-end". */
+    /** Ponto de retomada em ms; 0 = do começo (nunca visto, ou já terminado: [WatchRules.resumeMs]). */
     suspend fun resumePositionMs(providerId: Long, kind: String, remoteId: String): Long =
-        dao.positionFor(profiles.currentIdNow, providerId, kind, remoteId) ?: 0L
+        dao.get(profiles.currentIdNow, providerId, kind, remoteId)?.let { WatchRules.resumeMs(kind, it.positionMs, it.durationMs) } ?: 0L
 }

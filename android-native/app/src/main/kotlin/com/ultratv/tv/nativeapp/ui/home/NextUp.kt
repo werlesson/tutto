@@ -10,11 +10,9 @@ import com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity
  * lugar certo da fileira e que respeita o « Tirar daqui »).
  */
 object NextUp {
-    private const val MIN_LEFT_MS = 60_000L
-
     /** Terminado: falta menos de um minuto, ou menos de 5% (os créditos). Sem duração conhecida, não dá para dizer. */
     fun finished(h: WatchHistoryEntity): Boolean =
-        h.kind == "EPISODE" && h.durationMs > 0 && h.positionMs >= h.durationMs - maxOf(MIN_LEFT_MS, h.durationMs / 20)
+        h.kind == "EPISODE" && com.ultratv.tv.nativeapp.data.repo.WatchRules.finished(h.kind, h.positionMs, h.durationMs)
 
     /** A linha é um « próximo episódio », e não algo parado no meio. */
     fun isNext(h: WatchHistoryEntity): Boolean = h.kind == "EPISODE" && h.positionMs == 0L && h.durationMs == 0L
