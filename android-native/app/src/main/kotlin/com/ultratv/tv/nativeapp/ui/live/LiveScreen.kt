@@ -848,7 +848,7 @@ internal fun Preview(
             Text(D.tuttoLiveNext, color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.CAPTION.spx, lineHeight = Txt.line(Txt.CAPTION).spx, maxLines = 1)
             upcoming.take(if (onStartOver != null) 2 else 3).forEach { p ->
                 Row(horizontalArrangement = Arrangement.spacedBy(20.design)) {
-                    Text(EpgClock.hm(p.startMs), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, softWrap = false)
+                    Text(EpgClock.hm(p.startMs), color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 72.design))
                     Text(oneLine(p.title), color = Ux.Text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, lineHeight = Txt.line(Txt.BODY).spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
             }
@@ -861,7 +861,7 @@ internal fun Preview(
     }
 }
 
-/** « falta 1 h 46 »: peça à parte, para o relógio só recompor este texto. */
+/** « faltam 1 h 46 »: peça à parte, para o relógio só recompor este texto. */
 @Composable
 private fun TimeLeft(now: EpgEntity, clock: androidx.compose.runtime.State<Long>, D: DesignStrings) {
     val left = com.ultratv.tv.nativeapp.ui.common.EpgProgress.remainingMinutes(now.endMs, clock.value)

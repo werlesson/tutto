@@ -89,7 +89,7 @@ class AppInteiroTest {
         anda(ms)
     }
 
-    private fun lista() {
+    private fun lista(emissoras: Boolean = false) {
         val agora = System.currentTimeMillis()
         // O app também abre o banco ao iniciar: se os dois abrirem no mesmo instante, um espera o outro.
         val db = (1..20).firstNotNullOf { n ->
@@ -137,11 +137,24 @@ class AppInteiroTest {
             db.recordingDao().upsert(grav("Mesa-redonda", "scheduled", 0, 0, agora + 300 * min))
             db.recordingDao().upsert(grav("Jornal da noite", "done", 1_900_000_000, 1_900_000_000))
             db.recordingDao().upsert(grav("Cinema: O Farol", "failed", 120_000_000, 0))
+            if (emissoras) emissoras(db, pid, agora)
         }
         db.close()
     }
 
-    private fun abre(comLista: Boolean) {
+    /** Emissoras repetidas em FHD e HD, e o « Altas Horas » de 24 horas em Belém, como na lista do dono. */
+    private suspend fun emissoras(db: com.ultratv.tv.nativeapp.data.db.UltraDb, pid: Long, agora: Long) {
+        db.categoryDao().upsertAll(listOf(CategoryEntity(providerId = pid, kind = "LIVE", remoteId = "l9", name = "Canais | Sbts Regionais")))
+        val nomes = listOf("SBT AMAPA HD", "SBT BAGE HD", "SBT BAHIA FHD", "SBT BAHIA HD", "SBT BELEM FHD", "SBT BELEM HD", "SBT CUIABA HD", "SBT GOIAS HD", "SBT NATAL HD", "SBT RECIFE HD", "SBT VERDES MARES FHD", "SBT VERDES MARES HD")
+        db.channelDao().upsertAll(nomes.mapIndexed { i, n -> ChannelEntity(providerId = pid, remoteId = "${900 + i}", name = n, logo = null, categoryId = "l9", streamUrl = "http://lista-ficticia.invalid/r$i.ts", num = 50 + i, seq = i + 1) })
+        db.epgDao().upsertAll(nomes.indices.flatMap { i ->
+            val id = db.channelDao().byRemoteId(pid, "${900 + i}")!!.id
+            if ("BELEM" in nomes[i]) listOf(EpgEntity(channelId = id, title = "Programa de ontem", description = null, startMs = agora - 14 * 60 * min, endMs = agora + 10 * 60 * min))
+            else (0..3).map { k -> EpgEntity(channelId = id, title = listOf("Sessão da Tarde", "Jornal", "Novela", "Filme")[k], description = null, startMs = agora + (k * 110L - 4) * min, endMs = agora + (k * 110L + 106) * min) }
+        })
+    }
+
+    private fun abre(comLista: Boolean, emissoras: Boolean = false) {
         InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         // O aparelho é uma TV: sem isto o app abre o layout de celular.
         org.robolectric.Shadows.shadowOf(ctx.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK, true)
@@ -153,7 +166,8 @@ class AppInteiroTest {
         runBlocking { (ctx as UltraTvApp).prefsStore.get().setLanguage("pt-BR") }
         // A prévia de vídeo vem ligada, mas aqui não há decodificador: as fotos mostram o quadro com a marca do canal.
         ctx.getSharedPreferences("live_preview", Context.MODE_PRIVATE).edit().putString("mode", "off").apply()
-        if (comLista) { lista(); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
+        if (emissoras) ctx.getSharedPreferences("direct_state", Context.MODE_PRIVATE).edit().putString("last", "l9").putString("region", "CE").commit()
+        if (comLista) { lista(emissoras); runBlocking { (ctx as UltraTvApp).prefsStore.get().markOnboardingSeen() } }
         rule.mainClock.autoAdvance = false
         cena = ActivityScenario.launch(Intent(ctx, MainActivity::class.java))
         anda(6_000)
@@ -270,6 +284,31 @@ class AppInteiroTest {
         cena.close()
         assertTrue("antes $antes, depois $depois ; $passos", antes != null && depois != null && kotlin.math.abs(antes.top - depois.top) < 4f && kotlin.math.abs(antes.left - depois.left) < 4f)
         assertTrue("à vista : $depois", depois!!.top > 400f && depois.bottom < 1080f)
+    }
+
+    /** Lista enxuta com dados de verdade: a região abre a lista, um canal por linha, e o programa de 24 horas não aparece no ar. */
+    @Test fun e_canaisUmPorLinha() {
+        abre(comLista = true, emissoras = true)
+        fun textos(n: androidx.compose.ui.semantics.SemanticsNode): List<String> = n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.map { it.text } + n.children.flatMap { textos(it) }
+        fun foco() = rule.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes(false).flatMap { textos(it) }
+        fun quantos(s: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(s), useUnmergedTree = true).fetchSemanticsNodes(false).size
+        try {
+            vai(Routes.LIVE, 4_000)
+            foto("emissoras")
+            val inicio = foco()
+            assertTrue("a região recebe o foco : $inicio", "CE" in inicio && "SBT VERDES MARES" in inicio)
+            assertTrue("as duas qualidades : $inicio", "FHD" in inicio && "HD" in inicio)
+            org.junit.Assert.assertEquals("Belém em uma linha só", 1, quantos("SBT BELEM"))
+            org.junit.Assert.assertEquals("programa de 24 horas fora", 0, quantos("Programa de ontem"))
+            org.junit.Assert.assertEquals("prefixo repetido fora", 0, quantos("Canais | Sbts Regionais"))
+            tecla(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("depois da região : ${foco()}", "SBT AMAPA" in foco())
+            tecla(KeyEvent.KEYCODE_DPAD_DOWN, 3); assertTrue("Bagé, Bahia, Belém : ${foco()}", "SBT BELEM" in foco())
+            tecla(KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("Belém HD não é outra linha : ${foco()}", "SBT CUIABA" in foco())
+            foto("emissoras-andando")
+        } finally {
+            cena.close()
+            ctx.getSharedPreferences("direct_state", Context.MODE_PRIVATE).edit().clear().commit()
+        }
     }
 
     @Test fun a_primeiraAbertura() {

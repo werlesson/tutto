@@ -317,7 +317,7 @@
     <string name="tutto_live_region">Da sua região</string>
     <string name="tutto_live_all">Todas</string>
     <string name="tutto_live_until">até %1$s</string>
-    <string name="tutto_live_left">falta %1$s</string>
+    <string name="tutto_live_left">faltam %1$s</string>
     <string name="tutto_live_next">Depois</string>
     <string name="tutto_live_hold_ok">Segurar OK</string>
     <string name="tutto_live_hold_does">Favoritar, qualidade</string>
