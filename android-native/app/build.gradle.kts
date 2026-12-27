@@ -208,6 +208,8 @@ android {
     // src/main/kotlin et src/test/kotlin sont des dossiers source par défaut (Kotlin intégré d'AGP 9) : rien à déclarer.
     // Schémas exportés visibles de MigrationTestHelper (Robolectric lit les assets du build debug) ; absents du release.
     sourceSets["debug"].assets.directories.add("$projectDir/schemas")
+    // Versão do carro (Android Auto), gerada à parte : o app normal não muda.
+    if (resolveBuildConfigValue("CARRO", "") == "true") sourceSets["release"].manifest.srcFile("src/carro/AndroidManifest.xml")
 
     testOptions {
         unitTests.isIncludeAndroidResources = true

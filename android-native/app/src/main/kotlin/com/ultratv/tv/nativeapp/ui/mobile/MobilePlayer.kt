@@ -334,9 +334,14 @@ fun liveBadgeText(live: String, number: String?, channel: String?): String =
     listOfNotNull(live.uppercase(), listOfNotNull(number, channel?.uppercase()).joinToString(" ").takeIf { it.isNotBlank() }).joinToString(" · ")
 
 
+/** A tela é outra que não a do aparelho (painel do carro, no Android Auto). */
+fun android.app.Activity.onOtherDisplay(): Boolean =
+    android.os.Build.VERSION.SDK_INT >= 30 && runCatching { display?.displayId }.getOrNull().let { it != null && it != android.view.Display.DEFAULT_DISPLAY }
+
 /** Verrouille l'orientation (bouton « plein écran » du mode portrait) ; null rend la main au capteur. */
 fun Context.lockOrientation(landscape: Boolean?) {
     val a = findActivity() ?: return
+    if (a.onOtherDisplay()) return   // painel do carro : a orientação é a dele
     a.requestedOrientation = when (landscape) {
         true -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         false -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -360,7 +365,7 @@ fun ImmersiveWhen(fullscreen: Boolean) {
 /** Passe en image dans l'image (16:9), si l'appareil le permet. */
 fun Context.enterPip(): Boolean {
     val a = findActivity() ?: return false
-    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return false
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O || a.onOtherDisplay()) return false
     return runCatching {
         a.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).build())
     }.getOrDefault(false)

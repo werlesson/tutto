@@ -1,0 +1,55 @@
+name: Gerar APK do carro
+
+# Versão de teste para o Android Auto: outro nome e outro pacote, ao lado do Tutto+ normal. Não publica em Releases.
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-auto]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  carro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
+      - name: Instalar NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
+      - name: Gerar APK
+        working-directory: android-native
+        env:
+          TMDB_FUNCAO: ${{ secrets.TMDB_FUNCAO }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          source ../.github/chave.sh   # a chave só existe neste passo
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --no-configuration-cache --console=plain \
+            -PCARRO=true -PAPP_PACOTE=app.tutto.tv.carro "-PAPP_NOME=Tutto+ Carro" -PREPO_ATUALIZACOES=
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk ../TuttoPlus-Carro.apk
+      - name: Conferir
+        run: |
+          t="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          "${t}apksigner" verify --print-certs TuttoPlus-Carro.apk
+          "${t}aapt2" dump badging TuttoPlus-Carro.apk | grep -E "^package|^application-label:|launchable|minSdk|sdkVersion"
+          "${t}aapt2" dump xmltree --file AndroidManifest.xml TuttoPlus-Carro.apk > m.txt
+          grep -E "appCategory|CAR_LAUNCHER" m.txt
+          grep -q CAR_LAUNCHER m.txt; grep -q appCategory m.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: carro
+          path: TuttoPlus-Carro.apk
+          retention-days: 3

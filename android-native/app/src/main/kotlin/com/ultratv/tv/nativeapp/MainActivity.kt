@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp
 
+import com.ultratv.tv.nativeapp.ui.mobile.onOtherDisplay
 import com.ultratv.tv.nativeapp.ui.mobile.navigateTopLevel
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.requiredSize
@@ -223,7 +224,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.snapshotFlow { com.ultratv.tv.nativeapp.ui.design.Ux.playerActive }.collect { shown ->
                     runCatching {
                         setPictureInPictureParams(
-                            android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).setAutoEnterEnabled(shown).build(),
+                            android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).setAutoEnterEnabled(shown && !onOtherDisplay()).build(),
                         )
                     }
                 }
@@ -387,6 +388,8 @@ class MainActivity : ComponentActivity() {
         // TV : jamais d'image dans l'image. Beaucoup de box l'« acceptent » sans rien afficher : le son continuait
         // après avoir quitté l'application. Le lecteur se met en pause à l'arrêt de l'activité (PlayerScreen).
         if (com.ultratv.tv.nativeapp.ui.common.isTelevision(this)) return
+        // Painel do carro : ao sair (o Android Auto fecha quando o carro anda), o vídeo para. Nunca uma janelinha.
+        if (onOtherDisplay()) return
         // Téléphone / tablette : image dans l'image seulement depuis l'écran du lecteur (jamais depuis l'accueil).
         if (!com.ultratv.tv.nativeapp.ui.mobile.shouldEnterPip(hasPlayback = true, playerShown = com.ultratv.tv.nativeapp.ui.design.Ux.playerActive)) return
         runCatching {
