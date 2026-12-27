@@ -411,6 +411,7 @@ internal fun PosterCellTv(
     if (glide != null) com.ultratv.tv.nativeapp.ui.design.GlideTo(
         glide, key, com.ultratv.tv.nativeapp.ui.design.RingSpec(RoundedCornerShape(Radius.ROW.design), 4.design, outset = 6.design, scale = anim.focusScale(growTo), sheen = true),
     )
+    val size = com.ultratv.tv.nativeapp.ui.design.rememberFocusZoom(f, anim.focusScale(growTo), glide)
     // Capa que vira a tela da ficha.
     val zoom = com.ultratv.tv.nativeapp.ui.design.LocalPosterZoom.current
     val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
@@ -421,8 +422,7 @@ internal fun PosterCellTv(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
                 .then(if (glide != null) Modifier.glideTarget(glide, key) { at[0] = it } else Modifier)
                 .graphicsLayer {
-                    val full = if (f) anim.focusScale(growTo) else 1f
-                    val s = if (glide != null) 1f + (full - 1f) * glide.grow else full
+                    val s = size()
                     scaleX = s; scaleY = s
                 }
                 .drawBehind {

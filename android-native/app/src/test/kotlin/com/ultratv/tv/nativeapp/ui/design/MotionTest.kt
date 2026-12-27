@@ -106,6 +106,49 @@ class MotionTest {
         assertEquals(1, rule.onAllNodes(hasTestTag("focus-glide")).fetchSemanticsNodes().size)
     }
 
+    /** Quem perde o foco encolhe aos poucos, e quem recebe parte do próprio tamanho. */
+    @Test fun oItemQuePerdeOFocoEncolheAosPoucos() {
+        val a = FocusRequester(); val b = FocusRequester()
+        screen {
+            Row(Modifier.padding(50.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                for ((i, r) in listOf(a, b).withIndex()) FocusSurface({}, Modifier.width(100.dp).height(80.dp).focusRequester(r), focusedScale = 1.2f) { Box(Modifier.fillMaxSize().testTag("z$i")) }
+            }
+        }
+        fun w(i: Int) = rule.onNode(hasTestTag("z$i"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.width
+        focus(a); rule.mainClock.advanceTimeBy(600)
+        assertEquals(240f, w(0), 1f)
+        focus(b); rule.mainClock.advanceTimeBy(64)
+        assertTrue("encolhendo : ${w(0)}", w(0) > 202f && w(0) < 239f)
+        assertTrue("crescendo : ${w(1)}", w(1) > 201f && w(1) < 239f)
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(200f, w(0), 1f); assertEquals(240f, w(1), 1f)
+    }
+
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    @Test fun medidaDaRolagem() {
+        val f = List(12) { FocusRequester() }
+        for (own in listOf(true)) {
+            lateinit var st: androidx.compose.foundation.lazy.LazyListState
+            val spec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+                @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+                override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)
+                override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - 0.3f * containerSize
+            }
+            screen {
+                st = androidx.compose.foundation.lazy.rememberLazyListState()
+                CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
+                    androidx.compose.foundation.lazy.LazyRow(state = st) { items(12) { i -> FocusSurface({}, Modifier.width(200.dp).height(80.dp).focusRequester(f[i])) { } } }
+                }
+            }
+            focus(f[1]); rule.mainClock.advanceTimeBy(1500)
+            focus(f[3]); val l = StringBuilder()
+            repeat(24) { rule.mainClock.advanceTimeBy(48); l.append(st.firstVisibleItemIndex * 400 + st.firstVisibleItemScrollOffset).append(' ') }
+            println("ROLAGEM $l")
+            File(outDir, "rolagem.txt").writeText(l.toString())
+            throw AssertionError("ROLAGEM $l")
+        }
+    }
+
     @Test fun semItemEmFocoOContornoSome() {
         val a = FocusRequester(); val on = androidx.compose.runtime.mutableStateOf(true)
         screen {
