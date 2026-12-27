@@ -220,7 +220,12 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, onGoGuide: (() -> U
     val firstChannel = remember { FocusRequester() }
     LaunchedEffect(selected, channels.itemCount > 0) {
         // Retour du plein écran : c'est la chaîne regardée qui reçoit le focus (ChannelList, returnToKey), pas la première.
-        if (!userMoved && channels.itemCount > 0 && !(holdAfterReturn && playingKey != null)) { kotlinx.coroutines.delay(250); runCatching { firstChannel.requestFocus() } }
+        if (!userMoved && channels.itemCount > 0 && !(holdAfterReturn && playingKey != null)) {
+            kotlinx.coroutines.delay(250)
+            // As emissoras da região abrem a lista: espera por elas (pouco), senão o foco cairia na primeira das outras.
+            if (merged && kotlinx.coroutines.withTimeoutOrNull(800) { vm.regionPins.first { it?.category == selected } }?.channels?.isNotEmpty() == true) kotlinx.coroutines.delay(100)
+            runCatching { firstChannel.requestFocus() }
+        }
     }
     val current = cats.firstOrNull { it.id == selected }
     // Aucune chaîne en local : « hors ligne » / « erreur de source » en carte pleine (sinon l'écran vide habituel).
