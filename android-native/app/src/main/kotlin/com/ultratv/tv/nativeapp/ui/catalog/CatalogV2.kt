@@ -137,14 +137,14 @@ internal fun CatalogRowsTv(
     val landscape = hero?.art?.landscape?.takeIf { it != broken }
     Box(modifier.fillMaxSize()) {
     if (landscape != null) CatalogHeroArtTv(landscape, state) { broken = landscape }
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides listSpec) {
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides com.ultratv.tv.nativeapp.ui.design.smoothScroll(state, listSpec)) {
     LazyColumn(
         Modifier.fillMaxSize(), state = state,
         verticalArrangement = Arrangement.spacedBy(28.design),
         contentPadding = PaddingValues(top = 54.design, bottom = 54.design),
     ) {
         item(key = "tabs", contentType = "tabs") {
-            KeepRowScroll(rowSpec) { LazyRow(leaveRows, horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = 72.design, end = 96.design)) {
+            KeepRowScroll(rowSpec) { com.ultratv.tv.nativeapp.ui.design.GlideRow(leaveRows, horizontalArrangement = Arrangement.spacedBy(10.design), contentPadding = PaddingValues(start = 72.design, end = 96.design)) {
                 if (onSearch != null) item(key = "__search", contentType = "search") { SearchChip(onSearch) }
                 uniqueItems(tabs, key = { it.key ?: "__all" }, contentType = { "tab" }) { t -> Chip(t.label, selectedKey == t.key, fav = t.fav) { onTab(t.key) } }
             } }
@@ -167,7 +167,7 @@ internal fun CatalogRowsTv(
                 )
                 if (list == null) { SkeletonRow(false); return@Column }
                 // Marge verticale : l'affiche focalisée (x1,15 + contour) déborde de ~34 px en haut et en bas ; la LazyRow rogne à ses bords.
-                KeepRowScroll(rowSpec) { LazyRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 0.design)) {
+                KeepRowScroll(rowSpec) { com.ultratv.tv.nativeapp.ui.design.GlideRow(horizontalArrangement = Arrangement.spacedBy(24.design), contentPadding = PaddingValues(start = 72.design, end = 96.design, top = 40.design, bottom = 0.design)) {
                     items(list.size, key = { listKeys[it] }, contentType = { "poster" }) { i ->
                         val it = list[i]
                         val m = Modifier.width(200.design).onFocusChanged { f -> if (f.hasFocus) browsed = it }
@@ -411,6 +411,7 @@ internal fun PosterCellTv(
     if (glide != null) com.ultratv.tv.nativeapp.ui.design.GlideTo(
         glide, key, com.ultratv.tv.nativeapp.ui.design.RingSpec(RoundedCornerShape(Radius.ROW.design), 4.design, outset = 6.design, scale = anim.focusScale(growTo), sheen = true),
     )
+    val grown = com.ultratv.tv.nativeapp.ui.design.rememberFocusZoom(f, anim.focusScale(growTo), glide)
     // Capa que vira a tela da ficha.
     val zoom = com.ultratv.tv.nativeapp.ui.design.LocalPosterZoom.current
     val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
@@ -421,8 +422,7 @@ internal fun PosterCellTv(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
                 .then(if (glide != null) Modifier.glideTarget(glide, key) { at[0] = it } else Modifier)
                 .graphicsLayer {
-                    val full = if (f) anim.focusScale(growTo) else 1f
-                    val s = if (glide != null) 1f + (full - 1f) * glide.grow else full
+                    val s = grown()
                     scaleX = s; scaleY = s
                 }
                 .drawBehind {

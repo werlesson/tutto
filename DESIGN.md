@@ -78,7 +78,8 @@ volta para a página da série. Pode ser desligado em Configurações.
 
 O Firestick põe o ícone quadrado no centro de um bloco cinza e ignora a arte larga de app instalado por fora da loja. Por isso a
 TV usa um ícone sem fundo (`mipmap-television-nodpi`): símbolo e nome direto no cinza, com sombra leve. No celular vale o ícone
-de sempre. O banner continua para Android TV e Google TV.
+de sempre. O Firestick pode ignorar a pasta de TV e pegar o ícone do celular; por isso o APK dele é gerado à parte, só com o ícone
+sem fundo (`src/firestick/res`, `-PFIRESTICK=true`). O banner continua para Android TV e Google TV.
 
 ## Destaque de Filmes e Séries
 
@@ -101,8 +102,10 @@ android-native/app/src/main/res/drawable/abertura.xml`).
 - Um movimento só existe para mostrar de onde algo veio ou para onde foi. Nada se mexe sozinho com a tela parada.
 - Tudo é camada por cima ou camada que já existia: nenhuma tela é montada de novo a cada quadro. Por isso vale também em aparelho modesto; só sai com Animações desligadas (`Animations.motion`).
 - Um quadro atrasado não faz a animação pular (`MotionMath.MAX_STEP_MS`).
-- **Foco:** um contorno para a janela inteira (`FocusGlide`), 230 ms. `FocusSurface` já o usa; componente com contorno próprio usa `GlideTo` + `glideTarget`. Capas têm o reflexo de luz (`sheen`). Além de 62% da largura da tela ele aparece no lugar novo, sem atravessar.
+- **Foco:** um contorno para a janela inteira (`FocusGlide`), 280 ms, sem passar do ponto. Quem perde o foco encolhe em 220 ms (`rememberFocusZoom`), nunca de uma vez. `FocusSurface` já o usa; componente com contorno próprio usa `GlideTo` + `glideTarget`. Capas têm o reflexo de luz (`sheen`). Além de 62% da largura da tela ele aparece no lugar novo, sem atravessar.
 - **Capa que vira tela:** `PosterZoom`, 470 ms na ida e 360 ms na volta. Chamar `open` no OK de toda capa que abre uma ficha.
+- **Fileiras:** usar `GlideRow` (ou `smoothScroll` na lista que já tem estado). A rolagem do Compose ignora a duração pedida e corre em uns 150 ms; a nossa anda no tempo do contorno.
+- **Tela nova:** clareia a partir do fundo em 180 ms (`screenAppear`); a tela antiga não fica montada junto.
 - **Troca de canal:** `ZapCurtain`: faixas pretas por cima do vídeo, linha de luz e barras do símbolo. O canal não espera por ela.
 - **Volta:** o foco cai no item que abriu a tela (`ScreenEntry`). Tela com regra própria chama `handleOwnReturn` (Ao vivo).
 

@@ -25,6 +25,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -70,7 +71,12 @@ object MotionMath {
     /** Avanço máximo por quadro. Uma travada (tela nova sendo montada) atrasa a animação em vez de fazê-la pular para o fim. */
     const val MAX_STEP_MS = 34f
 
-    const val SLIDE_MS = 230
+    /** Contorno, zoom e rolagem andam juntos : a fileira desliza e o contorno parece parado. */
+    const val SLIDE_MS = 280
+    /** O item que perde o foco volta ao tamanho dele. */
+    const val SHRINK_MS = 220
+    /** A tela nova clareia a partir do fundo. */
+    const val SCREEN_MS = 180
     const val SHEEN_DELAY_MS = 130L
     const val SHEEN_MS = 560
     const val OPEN_MS = 470
@@ -78,8 +84,8 @@ object MotionMath {
     /** Além desta parte da largura da tela o contorno aparece no lugar novo, sem atravessar a tela. */
     const val REACH = 0.62f
 
-    /** Passa um pouco do ponto e volta : o contorno parece ter peso. */
-    val Slide: Easing = CubicBezierEasing(0.22f, 1.16f, 0.36f, 1f)
+    /** Sai rápido e pousa devagar, sem passar do ponto. */
+    val Slide: Easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
     val Out: Easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
     val InOut: Easing = CubicBezierEasing(0.7f, 0f, 0.2f, 1f)
 
@@ -140,7 +146,7 @@ class FocusGlide internal constructor(private val scope: CoroutineScope, interna
     private var job: Job? = null
 
     /** Zoom do item em foco : cresce junto com a chegada do contorno. */
-    val grow: Float get() = MotionMath.Out.transform(t)
+    val grow: Float get() = MotionMath.Slide.transform(t)
 
     /** Onde o contorno está agora, no sistema da camada. */
     fun visual(): Rect {
@@ -181,10 +187,10 @@ class FocusGlide internal constructor(private val scope: CoroutineScope, interna
         val f = from?.takeIf { MotionMath.near(it, to, screenWidth) }
         from = null; shine = 1f
         delta = if (f != null) Rect(f.left - to.left, f.top - to.top, f.right - to.right, f.bottom - to.bottom) else Rect.Zero
-        t = if (f != null) 0f else 1f
+        t = 0f   // longe demais, o contorno já nasce no lugar (delta zero), mas o item cresce do mesmo jeito
         val glint = spec?.sheen == true
         job = scope.launch {
-            if (f != null) launch { runMotion(MotionMath.SLIDE_MS) { t = it } }
+            launch { runMotion(MotionMath.SLIDE_MS) { t = it } }
             // Com a seta apertada o foco segue adiante antes disto : o reflexo só passa onde ele para.
             if (glint) { delay(MotionMath.SHEEN_DELAY_MS); runMotion(MotionMath.SHEEN_MS) { shine = it } }
         }
@@ -198,6 +204,42 @@ val LocalPosterZoom = staticCompositionLocalOf<PosterZoom?> { null }
 /** O contorno deslizante que serve a este ponto da tela (a mesma janela), ou null. */
 @Composable
 internal fun glideHere(): FocusGlide? = LocalFocusGlide.current?.takeIf { it.view == null || it.view === LocalView.current }
+
+/**
+ * Zoom de um item, lido só na camada dele : cresce junto com o contorno e, ao perder o foco, encolhe aos poucos em vez de saltar
+ * para o tamanho normal. Parte sempre do tamanho em que o item está, mesmo com a seta apertada.
+ */
+@Composable
+internal fun rememberFocusZoom(focused: Boolean, full: Float, glide: FocusGlide?): () -> Float {
+    val now = remember { floatArrayOf(1f) }
+    val from = remember(focused) { now[0] }
+    val back = remember(focused) { mutableFloatStateOf(0f) }
+    val moving = LocalAnimations.current.motion && !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+    if (!focused && moving && from > 1f) LaunchedEffect(Unit) { runMotion(MotionMath.SHRINK_MS) { back.floatValue = it } }
+    return {
+        val s = when {
+            focused -> if (glide != null) MotionMath.lerp(from, full, glide.grow) else full
+            moving && from > 1f -> MotionMath.lerp(from, 1f, MotionMath.Slide.transform(back.floatValue))
+            else -> 1f
+        }
+        now[0] = s
+        s
+    }
+}
+
+/** Uma tela que abre clareia a partir do fundo, por cima do que já está desenhado : nada é medido nem montado de novo. */
+@Composable
+internal fun Modifier.screenAppear(): Modifier {
+    if (!LocalAnimations.current.motion || com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) return this
+    val p = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) { runMotion(MotionMath.SCREEN_MS) { p.floatValue = it } }
+    val bg = Ux.Bg
+    return drawWithContent {
+        drawContent()
+        val a = 1f - MotionMath.Out.transform(p.floatValue)
+        if (a > 0f) drawRect(bg, alpha = a)
+    }
+}
 
 /** A pôr só enquanto o item está em foco ; a posição vem de [Modifier.glideTarget]. */
 @Composable

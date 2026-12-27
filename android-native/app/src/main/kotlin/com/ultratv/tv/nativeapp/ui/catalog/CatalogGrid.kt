@@ -508,8 +508,10 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         val cell0 = (maxWidth - 28.design * (gridCols - 1)) / gridCols
         val bleedX = if (touch) 0.dp else CatalogLayoutRules.focusOverflowX(cell0.value, 10.design.value).dp
         val bleedY = if (touch) 4.dp else CatalogLayoutRules.focusOverflowY(cell0.value, 10.design.value).dp
-        PosterGridScrollSpec(if (touch) 0.dp else bleedY) {
+        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        PosterGridScrollSpec(if (touch) 0.dp else bleedY, gridState) {
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Fixed(gridCols),
             horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 28.design),
             verticalArrangement = Arrangement.spacedBy(if (touch) 14.dp else 28.design),
@@ -718,7 +720,7 @@ private fun SplitBody(
                 else Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 2)
             } else {
                 val safeKey = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(items) { it.id }
-                PosterGridScrollSpec(bleedY) {
+                PosterGridScrollSpec(bleedY, gridState) {
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Fixed(columns),
@@ -752,7 +754,7 @@ private fun SplitBody(
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun PosterGridScrollSpec(margin: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+private fun PosterGridScrollSpec(margin: androidx.compose.ui.unit.Dp, state: androidx.compose.foundation.gestures.ScrollableState, content: @Composable () -> Unit) {
     // Tactile (marge nulle) : défilement par défaut inchangé.
     if (margin <= 0.dp) { content(); return }
     val base = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
@@ -765,7 +767,7 @@ private fun PosterGridScrollSpec(margin: androidx.compose.ui.unit.Dp, content: @
                 CatalogLayoutRules.scrollWithMargin(offset, size, containerSize, marginPx)
         }
     }
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides com.ultratv.tv.nativeapp.ui.common.quietWhileComingBack(spec), content = content)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides com.ultratv.tv.nativeapp.ui.design.smoothScroll(state, com.ultratv.tv.nativeapp.ui.common.quietWhileComingBack(spec)), content = content)
 }
 
 /** Bande horizontale de catégories (sans état : testée à part). La catégorie choisie porte [selReq] ; la bande entière, [listReq]. */

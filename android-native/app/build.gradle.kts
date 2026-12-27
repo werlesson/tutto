@@ -208,6 +208,8 @@ android {
     // src/main/kotlin et src/test/kotlin sont des dossiers source par défaut (Kotlin intégré d'AGP 9) : rien à déclarer.
     // Schémas exportés visibles de MigrationTestHelper (Robolectric lit les assets du build debug) ; absents du release.
     sourceSets["debug"].assets.directories.add("$projectDir/schemas")
+    // APK do Firestick : ícone sem fundo em todas as densidades (ver DESIGN.md, « Ícone na tela inicial do Firestick »).
+    if (resolveBuildConfigValue("FIRESTICK", "") == "true") sourceSets["release"].res.directories.add("$projectDir/src/firestick/res")
 
     testOptions {
         unitTests.isIncludeAndroidResources = true

@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.common
 
+import com.ultratv.tv.nativeapp.ui.design.screenAppear
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -123,6 +124,7 @@ fun ScreenFocusHost(
     // Item em que se deu OK antes de sair desta tela : guardado com ela, devolve o foco na volta.
     val opener = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Int?>(null) }
     val entry = remember { ScreenEntry(opener, returning = if (keepNavFocus) null else opener.value) }
+    val appear = Modifier.screenAppear()
     if (!keepNavFocus) RequestInitialFocus(requester, hasFocus = { hasFocus }, target = { if (entry.attached) entry.requester else requester })
     Box(
         modifier
@@ -130,6 +132,7 @@ fun ScreenFocusHost(
             // Fond opaque : pendant l'image où l'écran sortant et l'écran entrant coexistent, le nouvel écran (encore
             // vide ou en squelette) ne laisse plus voir l'ancien à travers lui (superposition visible en changeant de page).
             .background(com.ultratv.tv.nativeapp.ui.design.Ux.Bg)
+            .then(appear)
             .onFocusChanged { hasFocus = it.hasFocus }
             // Rien à restaurer (ouverture de l'écran) : la cible d'entrée déclarée par l'écran ([screenEntryTarget]), sinon
             // la recherche par défaut de Compose (coin haut gauche — en arabe, ce n'est pas le début de lecture).

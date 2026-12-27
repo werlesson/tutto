@@ -256,13 +256,13 @@ fun FocusSurface(
     // Contorno : um só na janela, que desliza de um item para o outro ([FocusGlide]) ; sem ele, o próprio item o desenha.
     val glide = if (focused && ringWidth.value > 0f) glideHere() else null
     if (glide != null) GlideTo(glide, self, RingSpec(shape, ringWidth, scale = anim.focusScale(focusedScale)))
+    val zoom = rememberFocusZoom(focused, anim.focusScale(focusedScale), glide)
     Box(
         modifier
             .focusRequester(self)
             .then(if (glide != null) Modifier.glideTarget(glide, self) else Modifier)
             .graphicsLayer {
-                val full = if (focused) anim.focusScale(focusedScale) else 1f
-                val s = if (glide != null) 1f + (full - 1f) * glide.grow else full
+                val s = zoom()
                 scaleX = s; scaleY = s
             }
             // Anneau seulement si sa largeur est positive (0 = focus par le seul fond, interface v2 : 0 dp tracerait un filet).

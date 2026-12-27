@@ -106,6 +106,48 @@ class MotionTest {
         assertEquals(1, rule.onAllNodes(hasTestTag("focus-glide")).fetchSemanticsNodes().size)
     }
 
+    /** Quem perde o foco encolhe aos poucos, e quem recebe parte do próprio tamanho. */
+    @Test fun oItemQuePerdeOFocoEncolheAosPoucos() {
+        val a = FocusRequester(); val b = FocusRequester()
+        screen {
+            Row(Modifier.padding(50.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                for ((i, r) in listOf(a, b).withIndex()) FocusSurface({}, Modifier.width(100.dp).height(80.dp).focusRequester(r), focusedScale = 1.2f) { Box(Modifier.fillMaxSize().testTag("z$i")) }
+            }
+        }
+        fun w(i: Int) = rule.onNode(hasTestTag("z$i"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.width
+        focus(a); rule.mainClock.advanceTimeBy(600)
+        assertEquals(240f, w(0), 1f)
+        focus(b); rule.mainClock.advanceTimeBy(64)
+        assertTrue("encolhendo : ${w(0)}", w(0) > 202f && w(0) < 239f)
+        assertTrue("crescendo : ${w(1)}", w(1) > 201f && w(1) < 239f)
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(200f, w(0), 1f); assertEquals(240f, w(1), 1f)
+    }
+
+    /** A fileira desliza no tempo do contorno, e com a seta apertada termina no último item pedido. */
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    @Test fun aFileiraDeslizaJuntoComOFoco() {
+        val f = List(12) { FocusRequester() }
+        val spec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset - 0.3f * containerSize
+        }
+        screen {
+            CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
+                GlideRow(Modifier.padding(top = 100.dp)) { items(12) { i -> FocusSurface({}, Modifier.width(200.dp).height(80.dp).focusRequester(f[i]).testTag("i$i"), focusedScale = 1f) { } } }
+            }
+        }
+        fun x(i: Int) = rule.onNode(hasTestTag("i$i")).fetchSemanticsNode().positionInRoot.x
+        focus(f[2]); rule.mainClock.advanceTimeBy(900)
+        assertEquals("no ponto de parada", 576f, x(2), 3f)
+        focus(f[3]); rule.mainClock.advanceTimeBy(80)
+        val mid = x(3)
+        assertTrue("a caminho : $mid", mid > 616f && mid < 960f)
+        rule.mainClock.advanceTimeBy(600)
+        assertEquals(576f, x(3), 3f)
+        focus(f[4]); rule.mainClock.advanceTimeBy(60); focus(f[5]); rule.mainClock.advanceTimeBy(60); focus(f[6]); rule.mainClock.advanceTimeBy(900)
+        assertEquals("seta apertada", 576f, x(6), 3f)
+    }
+
     @Test fun semItemEmFocoOContornoSome() {
         val a = FocusRequester(); val on = androidx.compose.runtime.mutableStateOf(true)
         screen {

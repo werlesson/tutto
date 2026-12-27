@@ -170,7 +170,7 @@ internal fun HomeBanners(
     ) {
         val anim = LocalAnimations.current
         val enter = remember(shown.key) { Animatable(if (moves > 0 && anim.motion) 0f else 1f) }
-        LaunchedEffect(shown.key) { enter.animateTo(1f, anim.tween(260)) }
+        LaunchedEffect(shown.key) { enter.animateTo(1f, androidx.compose.animation.core.tween(320, easing = com.ultratv.tv.nativeapp.ui.design.MotionMath.Slide)) }
         Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { val v = enter.value; alpha = 0.2f + 0.8f * v; translationX = (1f - v) * 90.design.toPx() }) {
             key(shown.key) {
                 val m = Modifier.fillMaxSize()

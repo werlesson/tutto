@@ -1,3 +1,9 @@
+## 1.6.2
+### Novidades
+- Movimento mais suave: as fileiras deslizam junto com o foco, o cartão que perde o foco encolhe aos poucos, o contorno pousa sem balançar e as telas abrem clareando
+### Correções
+- Ícone na tela inicial do Firestick sem o quadrado escuro no meio do cartão
+
 ## 1.6.1
 ### Novidades
 - Próximo episódio sem esperar: o cartão aparece nos 30 segundos finais, e OK já passa para ele, mesmo em série sem os créditos marcados
