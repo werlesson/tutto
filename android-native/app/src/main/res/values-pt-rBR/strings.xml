@@ -1734,6 +1734,7 @@
     <string name="pex_diag_variants">Variante</string>
     <string name="pex_diag_rebuffers">Buffering</string>
     <string name="pex_diag_errors">Erros</string>
+    <string name="pex_diag_handover">Espera na troca de player</string>
     <string name="pex_diag_no_errors">nenhum</string>
     <string name="pex_diag_fallback">Troca de player</string>
     <string name="pex_diag_copy">Copiar relatório</string>

@@ -1716,6 +1716,7 @@
     <string name="pex_diag_variants">Variant</string>
     <string name="pex_diag_rebuffers">Bufring</string>
     <string name="pex_diag_errors">Feil</string>
+    <string name="pex_diag_handover">Bytte av spiller</string>
     <string name="pex_diag_no_errors">ingen</string>
     <string name="pex_diag_fallback">Bytte av motor</string>
     <string name="pex_diag_copy">Kopier rapport</string>

@@ -592,7 +592,12 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         DisplayModeGate.removeListener(gateListener)
         mainHandler.removeCallbacksAndMessages(null)
         runCatching { player.removeListener(listener) }
+        val ticket = DecoderGate.app.begin()
+        val playback = runCatching { player.playbackLooper.thread }.getOrNull()
         runCatching { player.release() }
+        // A thread de reprodução termina depois de destruir os decodificadores: o fim dela é o fim real da liberação.
+        if (playback == null || !playback.isAlive) ticket.done()
+        else Thread({ try { playback.join() } catch (_: InterruptedException) { } finally { ticket.done() } }, "exo-release").apply { isDaemon = true }.start()
         runCatching { playerView.subtitleView?.removeOnLayoutChangeListener(subLiftOnLayout) }
         runCatching { playerView.player = null }
     }

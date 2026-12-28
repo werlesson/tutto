@@ -1686,6 +1686,7 @@
     <string name="pex_diag_variants">Versio</string>
     <string name="pex_diag_rebuffers">Puskurointi</string>
     <string name="pex_diag_errors">Virheet</string>
+    <string name="pex_diag_handover">Soittimen vaihto</string>
     <string name="pex_diag_no_errors">ei yhtään</string>
     <string name="pex_diag_fallback">Soittimen vaihto</string>
     <string name="pex_diag_copy">Kopioi raportti</string>

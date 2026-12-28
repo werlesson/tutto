@@ -1690,6 +1690,7 @@
 <string name="pex_diag_variants">Varyant</string>
 <string name="pex_diag_rebuffers">Yeniden arabelleğe alma</string>
 <string name="pex_diag_errors">Hatalar</string>
+<string name="pex_diag_handover">Oynatıcı değişimi</string>
 <string name="pex_diag_no_errors">yok</string>
 <string name="pex_diag_fallback">Oynatıcı yedeğe geçti</string>
 <string name="pex_diag_copy">Raporu kopyala</string>

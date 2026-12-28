@@ -147,6 +147,7 @@ class PlayerExtraStrings(val lang: AppLang) {
     val diagVariant get() = tx(R.string.pex_diag_variants)
     val diagRebuffers get() = tx(R.string.pex_diag_rebuffers)
     val diagErrors get() = tx(R.string.pex_diag_errors)
+    val diagHandover get() = tx(R.string.pex_diag_handover)
     val diagNone get() = tx(R.string.pex_diag_no_errors)
     val diagFallback get() = tx(R.string.pex_diag_fallback)
     val diagCopy get() = tx(R.string.pex_diag_copy)

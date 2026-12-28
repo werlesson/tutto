@@ -32,6 +32,8 @@ object StreamDiagnostic {
         /** Débit réellement reçu (estimation du moteur), kb/s. */
         val bandwidthKbps: Int? = null,
         val variants: List<Variant> = emptyList(),
+        /** Esperas pelo decodificador do player anterior, desde que o app abriu. */
+        val handover: com.ultratv.tv.nativeapp.ui.player.engine.DecoderGate.Stats = com.ultratv.tv.nativeapp.ui.player.engine.DecoderGate.Stats(),
     )
 
     /** Seuils (documentés pour les tests). */
@@ -124,6 +126,7 @@ object StreamDiagnostic {
             if (i.variants.isNotEmpty()) add("Variants: " + i.variants.sortedBy { it.height }.joinToString(", ") { "${it.height}p/${mbps(it.kbps)}" })
             add("Rebuffers: ${i.rebufferCount} (${String.format(Locale.US, "%.1f", i.rebufferTotalMs / 1000.0)} s total)")
             add("Dropped frames: ${i.droppedFrames ?: "n/a"}")
+            add("Decoder handover: ${i.handover.waits} waits, longest ${i.handover.longestMs} ms, not released in time: ${i.handover.stuck}")
             add("Errors: " + if (i.errors.isEmpty()) "none" else i.errors.joinToString(", ") { it.kind.name + (it.http?.let { h -> " (HTTP $h)" } ?: "") })
         }
         return redactText(lines.joinToString("\n"))

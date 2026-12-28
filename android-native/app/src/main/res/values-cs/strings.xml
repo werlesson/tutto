@@ -1722,6 +1722,7 @@
     <string name="pex_diag_variants">Varianta</string>
     <string name="pex_diag_rebuffers">Načítání do vyrovnávací paměti</string>
     <string name="pex_diag_errors">Chyby</string>
+    <string name="pex_diag_handover">Výměna přehrávače</string>
     <string name="pex_diag_no_errors">žádné</string>
     <string name="pex_diag_fallback">Přepnutí přehrávače</string>
     <string name="pex_diag_copy">Kopírovat zprávu</string>

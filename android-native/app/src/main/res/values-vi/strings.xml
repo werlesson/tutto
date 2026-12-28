@@ -1698,6 +1698,7 @@
     <string name="pex_diag_variants">Phiên bản</string>
     <string name="pex_diag_rebuffers">Đệm dữ liệu</string>
     <string name="pex_diag_errors">Lỗi</string>
+    <string name="pex_diag_handover">Chuyển trình phát</string>
     <string name="pex_diag_no_errors">không có</string>
     <string name="pex_diag_fallback">Chuyển trình phát</string>
     <string name="pex_diag_copy">Sao chép báo cáo</string>

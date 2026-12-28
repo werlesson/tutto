@@ -1694,6 +1694,7 @@
     <string name="pex_diag_variants">Wariant</string>
     <string name="pex_diag_rebuffers">Buforowanie</string>
     <string name="pex_diag_errors">Błędy</string>
+    <string name="pex_diag_handover">Zmiana odtwarzacza</string>
     <string name="pex_diag_no_errors">brak</string>
     <string name="pex_diag_fallback">Zmiana silnika</string>
     <string name="pex_diag_copy">Kopiuj raport</string>

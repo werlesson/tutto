@@ -1758,6 +1758,7 @@
     <string name="pex_diag_variants">Variante</string>
     <string name="pex_diag_rebuffers">Mises en mémoire tampon</string>
     <string name="pex_diag_errors">Erreurs</string>
+    <string name="pex_diag_handover">Relais du lecteur</string>
     <string name="pex_diag_no_errors">aucune</string>
     <string name="pex_diag_fallback">Repli de moteur</string>
     <string name="pex_diag_copy">Copier le rapport</string>

@@ -1716,6 +1716,7 @@
     <string name="pex_diag_variants">Variant</string>
     <string name="pex_diag_rebuffers">Buffering</string>
     <string name="pex_diag_errors">Fejl</string>
+    <string name="pex_diag_handover">Skift af afspiller</string>
     <string name="pex_diag_no_errors">ingen</string>
     <string name="pex_diag_fallback">Skift af afspiller</string>
     <string name="pex_diag_copy">Kopiér rapport</string>

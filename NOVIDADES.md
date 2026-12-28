@@ -1,3 +1,9 @@
+## 1.6.4
+### Correções
+- Travamento ao alternar entre canais, filmes e séries: o próximo vídeo só abre depois que o player anterior fecha de verdade, com espera de no máximo 3 segundos
+- Canal ou filme que ficava pesado mesmo depois de reiniciar: o app não guarda mais o player reserva quando a falha veio da troca. As escolhas de player já guardadas voltam ao automático uma vez
+- Diagnóstico do fluxo mostra a espera na troca de player: quantas, a mais longa e quantos players não fecharam a tempo
+
 ## 1.6.3
 ### Correções
 - Conexão caiu no meio do filme ou episódio: continua de onde estava, e não do ponto em que você abriu. Vale também para Tentar de novo e para a troca de player ou de buffer

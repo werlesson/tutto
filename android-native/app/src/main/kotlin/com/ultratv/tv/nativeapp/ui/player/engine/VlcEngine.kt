@@ -293,6 +293,7 @@ class VlcEngine(private val ctx: Context, override val config: EngineConfig) : P
         // destruction de la surface (ANR nativeSetVideoTrack depuis AWindow.onSurfacesDestroyed). Attente bornée.
         if (voutCount > 0 && !videoCut) commands.postAndWait(VIDEO_CUT_WAIT_MS) { mp.setVideoTrackEnabled(false) }
         released = true
+        val ticket = DecoderGate.app.begin()
         runCatching { mp.setEventListener(null) }
         // Arrêt / détachement / libération NATIFS hors du fil principal : avec l'affichage direct MediaCodec (gardé en
         // 1.2.48), mp.stop() et detachViews() attendent le fil de sortie vidéo de LibVLC, parfois plusieurs secondes —
@@ -304,6 +305,7 @@ class VlcEngine(private val ctx: Context, override val config: EngineConfig) : P
             runCatching { mp.detachViews() }
             runCatching { mp.release() }
             runCatching { libVlc.release() }
+            ticket.done()
         }
     }
 

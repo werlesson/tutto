@@ -1769,6 +1769,7 @@
     <string name="pex_diag_variants">Variant</string>
     <string name="pex_diag_rebuffers">Rebuffering</string>
     <string name="pex_diag_errors">Errors</string>
+    <string name="pex_diag_handover">Player handover</string>
     <string name="pex_diag_no_errors">none</string>
     <string name="pex_diag_fallback">Engine fallback</string>
     <string name="pex_diag_copy">Copy report</string>

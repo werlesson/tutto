@@ -2209,6 +2209,8 @@ private fun StreamDiagnosticBlock(session: PlaybackSession, D: DesignStrings) {
             X.diagRebuffers to "${d.rebufferCount} · " + statDecimal(D.locale, "%.1f s", d.rebufferTotalMs / 1000.0),
             X.diagErrors to (if (d.errors.isEmpty()) X.diagNone else d.errors.joinToString(", ") { it.kind.name + (it.http?.let { h -> " $h" } ?: "") }),
             D.engine to (d.engine + if (d.fellBack) " · " + X.diagFallback else ""),
+            // Esperas · a mais longa · players que não fecharam a tempo.
+            X.diagHandover to "${d.handover.waits} · " + statDecimal(D.locale, "%.1f s", d.handover.longestMs / 1000.0) + " · ⚠ ${d.handover.stuck}",
         ).forEach { (k, v) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(k, color = Ux.Text3, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)

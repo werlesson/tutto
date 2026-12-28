@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.ultratv.tv.nativeapp.ui.player.StreamDiagnostic
 
@@ -139,6 +140,8 @@ class PlaybackSession(
      * l'appli ; rien à attendre par défaut, moteurs factices des tests).
      */
     private val vlcNatives: NativeLibraryGate = NativeLibraryGate.Ready,
+    /** Espera o player anterior devolver o decodificador antes de criar o próximo. */
+    private val decoderGate: DecoderGate = DecoderGate.app,
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -169,6 +172,8 @@ class PlaybackSession(
     private var audioOnlyJob: Job? = null
     private var adaptJob: Job? = null
     private var manualSwitch = false
+    /** Um player antigo não devolveu o decodificador a tempo: a reserva usada agora não diz nada sobre este canal ou filme. */
+    private var decoderHeld = false
     private var launchedAtNs = 0L
     // Reconnexion automatique du direct (serveurs qui ferment la session, flux gelé).
     /** Délais, plafond et bascule VLC des reconnexions du direct (remis à zéro au changement de chaîne et par « Réessayer »). */
@@ -232,6 +237,7 @@ class PlaybackSession(
             currentKbps = st?.videoBitrateKbps,
             bandwidthKbps = st?.bandwidthKbps,
             variants = st?.variants.orEmpty(),
+            handover = decoderGate.stats,
         )
     }
     /** Surface effective du prochain moteur : [textureView], ou SurfaceView imposée pour un contenu HDR (cet élément seulement). */
@@ -391,7 +397,7 @@ class PlaybackSession(
         this.url = url; this.key = channelKey; this.resumeMs = resumeMs
         armOpenDeadline()
         this.props = found?.takeIf { it.isProtected }
-        tried = mutableSetOf(); sameRetries = 0; manualSwitch = false; vlcBySession = false
+        tried = mutableSetOf(); sameRetries = 0; manualSwitch = false; decoderHeld = false; vlcBySession = false
         hdrKind = null; hdrSwitched = false; hdrSurfaceTrial = false; hdrDiagJob?.cancel()
         val hintSurface = hdrHint && videoSurfacePref() == "auto" && textureView && HdrOutput.displayHdrCapable(ctx) && !HdrOutput.surfaceKnownBad(ctx)
         val wantTexture = if (hintSurface) false else textureView
@@ -573,12 +579,26 @@ class PlaybackSession(
         // (le chargement dans le constructeur de LibVLC bloquait le fil principal plusieurs secondes : ANR nativeLoad).
         val needOpen = pre == null && needsOpener
         val needNatives = c.engine == EngineKind.VLC && !vlcNatives.ready
-        if (needOpen || needNatives) openJob = scope.launch {
+        // O player anterior (deste título, da prévia ou do filme que acabou de fechar) ainda segura o decodificador: espera.
+        val needDecoder = decoderGate.busy
+        if (decoderGate.stuck) decoderHeld = true
+        if (needOpen || needNatives || needDecoder) openJob = scope.launch {
+            if (needDecoder) awaitDecoder()
             if (needNatives) vlcNatives.await()
             val o = if (needOpen) openNow() else pre ?: StreamOpen(url)
             o?.let { launchEngine(c, s, buffer, it) }
         }
         else launchEngine(c, s, buffer, pre ?: StreamOpen(url))
+    }
+
+    private suspend fun awaitDecoder() {
+        if (!decoderGate.awaitFree()) {
+            decoderHeld = true
+            val line = "decoder still held after ${DecoderGate.HANDOVER_MAX_MS}ms next=${combo.engine}"
+            android.util.Log.w("UltraPlay", line); com.ultratv.tv.nativeapp.RemoteLog.warn("play", line)
+        }
+        // Saiu do app durante a espera: o player só nasce na volta, senão o som começaria com o app fechado.
+        com.ultratv.tv.nativeapp.ui.common.AppForeground.state.first { it }
     }
 
     private fun launchEngine(c: Combo, s: ResolvedPlayback, buffer: BufferParams, o: StreamOpen) {
@@ -683,7 +703,7 @@ class PlaybackSession(
                 // Jamais depuis un aperçu (Direct, Guide) : vidéo dans un petit encadré, surface tardive ou partagée — un repli
                 // trouvé là n'est pas un défaut de la chaîne (constat box : VLC retenu, image noire ensuite sur la chaîne).
                 val fromPreview = waitForSurface || previewMode
-                rememberJob = scope.launch { delay(5_000); if ((tried.size > 1 || manualSwitch) && !vlcBySession && !fromPreview) key?.let { memory.remember(it, combo, null) } }
+                rememberJob = scope.launch { delay(5_000); if ((manualSwitch || (tried.size > 1 && !decoderHeld)) && !vlcBySession && !fromPreview) key?.let { memory.remember(it, combo, null) } }
                 sameRetries = 0
             }
             // Direct : une « fin » est une session fermée par le serveur, pas la fin du programme → on se reconnecte.

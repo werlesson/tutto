@@ -1734,6 +1734,7 @@
     <string name="pex_diag_variants">Variantă</string>
     <string name="pex_diag_rebuffers">Buffering</string>
     <string name="pex_diag_errors">Erori</string>
+    <string name="pex_diag_handover">Schimbarea playerului</string>
     <string name="pex_diag_no_errors">niciuna</string>
     <string name="pex_diag_fallback">Schimbare de motor</string>
     <string name="pex_diag_copy">Copiază raportul</string>

@@ -1698,6 +1698,7 @@
     <string name="pex_diag_variants">เวอร์ชัน</string>
     <string name="pex_diag_rebuffers">การบัฟเฟอร์</string>
     <string name="pex_diag_errors">ข้อผิดพลาด</string>
+    <string name="pex_diag_handover">การสลับเครื่องเล่น</string>
     <string name="pex_diag_no_errors">ไม่มี</string>
     <string name="pex_diag_fallback">สลับเครื่องเล่น</string>
     <string name="pex_diag_copy">คัดลอกรายงาน</string>

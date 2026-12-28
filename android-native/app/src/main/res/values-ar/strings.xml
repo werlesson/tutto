@@ -1810,6 +1810,7 @@
     <string name="pex_diag_variants">النسخة</string>
     <string name="pex_diag_rebuffers">التخزين المؤقت</string>
     <string name="pex_diag_errors">الأخطاء</string>
+    <string name="pex_diag_handover">تبديل المشغّل</string>
     <string name="pex_diag_no_errors">لا شيء</string>
     <string name="pex_diag_fallback">التحويل إلى محرك آخر</string>
     <string name="pex_diag_copy">نسخ التقرير</string>

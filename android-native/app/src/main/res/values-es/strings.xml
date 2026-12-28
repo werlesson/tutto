@@ -1749,6 +1749,7 @@
     <string name="pex_diag_variants">Variante</string>
     <string name="pex_diag_rebuffers">Almacenamiento en búfer</string>
     <string name="pex_diag_errors">Errores</string>
+    <string name="pex_diag_handover">Relevo del reproductor</string>
     <string name="pex_diag_no_errors">ninguno</string>
     <string name="pex_diag_fallback">Cambio de motor</string>
     <string name="pex_diag_copy">Copiar informe</string>
