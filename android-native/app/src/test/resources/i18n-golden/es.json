@@ -1367,6 +1367,7 @@
   "PlayerExtraStrings.getDiagVariant()": "Variante",
   "PlayerExtraStrings.getDiagRebuffers()": "Almacenamiento en búfer",
   "PlayerExtraStrings.getDiagErrors()": "Errores",
+  "PlayerExtraStrings.getDiagHandover()": "Relevo del reproductor",
   "PlayerExtraStrings.getDiagNone()": "ninguno",
   "PlayerExtraStrings.getDiagFallback()": "Cambio de motor",
   "PlayerExtraStrings.getDiagCopy()": "Copiar informe",

@@ -1367,6 +1367,7 @@
   "PlayerExtraStrings.getDiagVariant()": "Variante",
   "PlayerExtraStrings.getDiagRebuffers()": "Mises en mémoire tampon",
   "PlayerExtraStrings.getDiagErrors()": "Erreurs",
+  "PlayerExtraStrings.getDiagHandover()": "Relais du lecteur",
   "PlayerExtraStrings.getDiagNone()": "aucune",
   "PlayerExtraStrings.getDiagFallback()": "Repli de moteur",
   "PlayerExtraStrings.getDiagCopy()": "Copier le rapport",

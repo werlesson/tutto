@@ -1367,6 +1367,7 @@
   "PlayerExtraStrings.getDiagVariant()": "Variant",
   "PlayerExtraStrings.getDiagRebuffers()": "Rebuffering",
   "PlayerExtraStrings.getDiagErrors()": "Errors",
+  "PlayerExtraStrings.getDiagHandover()": "Player handover",
   "PlayerExtraStrings.getDiagNone()": "none",
   "PlayerExtraStrings.getDiagFallback()": "Engine fallback",
   "PlayerExtraStrings.getDiagCopy()": "Copy report",

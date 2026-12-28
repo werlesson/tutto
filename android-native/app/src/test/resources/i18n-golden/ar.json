@@ -1367,6 +1367,7 @@
   "PlayerExtraStrings.getDiagVariant()": "النسخة",
   "PlayerExtraStrings.getDiagRebuffers()": "التخزين المؤقت",
   "PlayerExtraStrings.getDiagErrors()": "الأخطاء",
+  "PlayerExtraStrings.getDiagHandover()": "تبديل المشغّل",
   "PlayerExtraStrings.getDiagNone()": "لا شيء",
   "PlayerExtraStrings.getDiagFallback()": "التحويل إلى محرك آخر",
   "PlayerExtraStrings.getDiagCopy()": "نسخ التقرير",
