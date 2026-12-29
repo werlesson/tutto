@@ -39,7 +39,23 @@ tec $OK:6; foto canal
 grava canal 22
 tec $CH:6 $CH:6
 fim canal; foto canal2
+# Início do aparelho no meio do canal: a conexão tem de fechar, e abrir de novo na volta.
+telas() { grep -a '^telas' servidor.txt | tail -1 | cut -d' ' -f2; }
+echo "TELAS|assistindo|$(telas)"
+tec 3:9; echo "TELAS|fora do app|$(telas)"; FORA=$(telas)
+adb shell am start -n "$A" > /dev/null 2>&1; sleep 9; foto canal-de-volta; echo "TELAS|de volta|$(telas)"
 tec $V:4; foto volta-aovivo
+# Descanso de tela: sozinho depois de 4 minutos parado; Voltar só fecha; « Ver agora » e OK abrem o título.
+vai home; sleep 5; tec $B:1; echo "TELAS|no Início|$(telas)"
+sleep 225; foto descanso-antes; sleep 32; foto descanso; sleep 21; foto descanso-2
+tec $V:2; foto descanso-fechou
+vai settings-saver; sleep 5; foto descanso-config
+tec $B:0.8 $B:0.8 $OK:2; foto cidade-menu
+tec $OK:2; foto cidade-permitir
+tec $OK:7; foto cidade-achada
+tec $V:2 $B:0.8 $OK:9; foto descanso-agora
+tec $OK:5; foto descanso-abriu
+[ "$FORA" = 0 ] && echo "RESULTADO|conexao|fechou" || echo "RESULTADO|conexao|ficou aberta"
 echo "== telas"; adb logcat -d | grep -aE "→ |UltraPlay" | tail -40 | cut -c1-160
 echo "== erros"
 adb logcat -d -b crash | tail -60

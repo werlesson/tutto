@@ -263,7 +263,7 @@ internal fun SaverContent(slide: SaverSlide?, weather: Weather?, strips: List<Sa
         Crossfade(slide, animationSpec = tween(fade), label = "saver") { s ->
             Box(Modifier.fillMaxSize().background(Ux.VeilStrong)) {
                 s?.image?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Ux.VeilSoft, 0.35f to Ux.VeilSoft.copy(alpha = 0.12f), 0.6f to Ux.VeilSoft.copy(alpha = 0.3f), 0.86f to Ux.Veil, 1f to Ux.VeilStrong)))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Ux.VeilSoft, 0.35f to Ux.VeilSoft.copy(alpha = 0.12f), 0.52f to Ux.VeilSoft.copy(alpha = 0.3f), 0.66f to Ux.VeilSoft, 0.86f to Ux.Veil, 1f to Ux.VeilStrong)))
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(0f to Ux.Veil, 0.45f to Ux.VeilSoft.copy(alpha = 0f), start = Offset(Float.POSITIVE_INFINITY, 0f), end = Offset(0f, Float.POSITIVE_INFINITY))))
                 if (s != null) SlideText(D, s, Modifier.align(Alignment.BottomStart).padding(start = 90.design, bottom = 210.design).offset(dx.design, -dy.design))
             }
@@ -297,7 +297,7 @@ internal fun SaverContent(slide: SaverSlide?, weather: Weather?, strips: List<Sa
 @Composable
 private fun SlideText(D: DesignStrings, s: SaverSlide, modifier: Modifier) {
     Column(modifier.widthIn(max = 1_080.design), verticalArrangement = Arrangement.spacedBy(12.design)) {
-        Text(if (s.movie) D.saverMovie else D.saverSeries, color = Ux.OnImage2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
+        Text(if (s.movie) D.saverMovie else D.saverSeries, color = Ux.OnImage, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1)
         Text(s.title, color = Ux.OnImage, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.DISPLAY.spx, lineHeight = Txt.line(Txt.DISPLAY).spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val meta = listOfNotNull(s.year?.toString(), s.genre?.takeIf { it.isNotBlank() }, s.rating?.takeIf { it > 0 && it <= 10 }?.let { D.saverRating(String.format(D.locale, "%.1f", it)) }).joinToString(" · ")
         if (meta.isNotEmpty()) Text(meta, color = Ux.OnImage2, fontFamily = Manrope, fontSize = Txt.SUBTITLE.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -36,7 +36,7 @@ def filmes():
 CANAIS = ['Arena Mundo', 'Canal da Praia', 'Litoral Notícias', 'Serra TV', 'Cine Farol', 'Infantil Maré']
 def api(q):
     a = q.get('action', [''])[0]; agora = int(time.time())
-    if a == '': return {'user_info': {'username': 'demo', 'password': 'demo', 'auth': 1, 'status': 'Active', 'exp_date': str(agora + 9_000_000), 'is_trial': '0', 'active_cons': '0', 'max_connections': '3', 'allowed_output_formats': ['ts', 'm3u8']},
+    if a == '': return {'user_info': {'username': 'demo', 'password': 'demo', 'auth': 1, 'status': 'Active', 'exp_date': str(agora + 9_000_000), 'is_trial': '0', 'active_cons': str(TELAS), 'max_connections': '3', 'allowed_output_formats': ['ts', 'm3u8']},
                         'server_info': {'url': '10.0.2.2', 'port': str(PORTA), 'https_port': '', 'server_protocol': 'http', 'timezone': 'America/Fortaleza', 'timestamp_now': agora}}
     if a == 'get_live_categories': return cats(['Abertos', 'Esportes'])
     if a == 'get_live_streams': return [{'num': 101 + i, 'name': n, 'stream_type': 'live', 'stream_id': 11 + i, 'stream_icon': '', 'epg_channel_id': f'c{i}', 'added': '1', 'category_id': '1' if i != 0 else '2', 'tv_archive': 0, 'tv_archive_duration': 0} for i, n in enumerate(CANAIS)]
@@ -53,6 +53,9 @@ def api(q):
                 'episodes': {str(t): [{'id': str(j * 1000 + t * 100 + n), 'episode_num': n, 'title': f'{SERIES[j]} - S0{t}E0{n} - {nomes[n - 1]}', 'container_extension': 'mp4', 'season': t,
                                        'info': {'plot': f'{nomes[n - 1]}: ' + RESUMO[(j + n) % 8], 'duration': f'00:{42 + n}:00', 'movie_image': f'{BASE}/quadro/{j}-{n + t}.jpg'}} for n in range(1, 7)] for t in (1, 2)}}
     return []
+TELAS = 0   # canais abertos agora, como o provedor conta
+def conta(n):
+    global TELAS; TELAS += n; print('telas', TELAS, flush=True)
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, f, *a): print('http', self.path[:110], flush=True)
@@ -76,11 +79,13 @@ class H(BaseHTTPRequestHandler):
                 time.sleep(1.2)   # como uma lista de verdade: o canal leva um instante para começar
                 d = open(f'{AQUI}/canal-{int(m[1]) % 3}.ts', 'rb').read(); passo = 188 * 700
                 self.send_response(200); self.send_header('Content-Type', 'video/mp2t'); self.send_header('Connection', 'close'); self.end_headers()
-                ritmo = len(d) / 90.0; t0 = time.time(); env = 0
-                for i in range(0, len(d), passo):
-                    self.wfile.write(d[i:i + passo]); env += passo
-                    falta = env / ritmo - 4 - (time.time() - t0)
-                    if falta > 0: time.sleep(falta)
+                ritmo = len(d) / 90.0; t0 = time.time(); env = 0; conta(1)
+                try:
+                    for i in range(0, len(d), passo):
+                        self.wfile.write(d[i:i + passo]); env += passo
+                        falta = env / ritmo - 4 - (time.time() - t0)
+                        if falta > 0: time.sleep(falta)
+                finally: conta(-1)
                 return
             self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers()
         except (BrokenPipeError, ConnectionResetError): pass
