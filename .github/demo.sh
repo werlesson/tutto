@@ -55,7 +55,7 @@ tec $OK:2; foto cidade-permitir
 tec $OK:7; foto cidade-achada
 tec $V:2.5; foto cidade-foco
 tec $OK:2 $B:0.8 $OK:3; adb shell input text Aracati; sleep 1; foto cidade-digitar
-tec 66:6; foto cidade-lista
+tec 66:2 $OK:6; foto cidade-lista
 tec $OK:3; foto cidade-escolhida
 tec $B:0.8 $OK:9; foto descanso-agora
 tec $OK:5; foto descanso-abriu
