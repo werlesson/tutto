@@ -46,6 +46,7 @@ class TrendingRepositoryTest {
     private lateinit var tmdb: TmdbRepository
     private var calls = 0
     private var fail = false
+    private val lists = ArrayList<TitleList>()
     private val asked = ArrayList<String>()
     private val films = mapOf(
         "Maré Alta" to TmdbFilm("Maré Alta", 2019, "/m.jpg", 7.1, 90), "A Travessia" to TmdbFilm("A Travessia", 2015, "/t.jpg", 8.2, 5_000),
@@ -62,7 +63,7 @@ class TrendingRepositoryTest {
         override suspend fun searchId(kind: TmdbKind, query: TmdbQuery, lang: String): Int? = 7
         override suspend fun details(kind: TmdbKind, id: Int, lang: String): TmdbDetails? = TmdbDetails(id, "R", "/p.jpg", "/b.jpg", 8.0, listOf("A"), null, "pt", imdbId = null, tvdbId = null)
         override suspend fun related(kind: TmdbKind, id: Int, lang: String) = ranking
-        override suspend fun list(kind: TmdbKind, list: TitleList, lang: String): List<PersonCredit> { calls++; if (fail) throw java.io.IOException("x"); return ranking }
+        override suspend fun list(kind: TmdbKind, list: TitleList, lang: String): List<PersonCredit> { calls++; lists += list; if (fail) throw java.io.IOException("x"); return ranking }
         override suspend fun film(query: TmdbQuery, lang: String): TmdbFilm? { asked += query.title; if (fail) throw java.io.IOException("x"); return films[query.title] }
     }
 
@@ -92,6 +93,13 @@ class TrendingRepositoryTest {
 
     @Test fun so_o_que_existe_na_lista_na_ordem_do_ranking() = runBlocking {
         assertEquals(listOf("b", "a"), repo.series(1, 20) { true }.map { it.remoteId })
+    }
+
+    @Test fun mais_bem_avaliados_seguem_o_ranking_de_notas_do_tmdb() = runBlocking {
+        assertEquals(listOf("b", "a"), repo.seriesTop(1, 15) { true }.map { it.remoteId })
+        assertEquals(listOf(TitleList.TOP), lists)
+        assertEquals(listOf("b"), repo.seriesTop(1, 1) { true }.map { it.remoteId })
+        assertEquals("a segunda leitura usa o ranking guardado", 1, calls)
     }
 
     @Test fun o_que_o_perfil_nao_ve_fica_de_fora() = runBlocking {

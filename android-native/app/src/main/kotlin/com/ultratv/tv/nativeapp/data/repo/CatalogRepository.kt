@@ -72,8 +72,6 @@ class CatalogRepository @Inject constructor(
     fun heroMovieCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeHeroesCopies(pid, limit * CATALOG_COPIES)
     fun latestMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeLatestCopies(pid, limit * CATALOG_COPIES)
     fun latestSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeLatestCopies(pid, limit * CATALOG_COPIES)
-    fun topRatedMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeTopRatedCopies(pid, limit * CATALOG_COPIES)
-    fun topRatedSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeTopRatedCopies(pid, limit * CATALOG_COPIES)
 
     /** Image paysage TMDB déjà connue (cache de l'enrichissement), sans requête réseau. */
     suspend fun cachedTmdbBackdrop(m: MovieEntity): String? = tmdb.cachedBackdrop(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, m.providerId, m.remoteId)

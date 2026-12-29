@@ -282,16 +282,6 @@ class HomeViewModel @Inject constructor(
         .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** « Films / séries les mieux notés » : note du fournisseur (ou de TMDB une fois la fiche ouverte). */
-    val topMovies: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
-        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.topRatedMoviesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "MOVIE", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it)) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val topSeries: StateFlow<List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>> = pid
-        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else catalog.topRatedSeriesCopies(id, 40).atMostEvery(1_000).snapshotWhile(syncing).visibleFor(id, "SERIES", { it.title }) { it.categoryId }.map { it.bestCopies().take(15) } }
-        .map { l -> l.map { com.ultratv.tv.nativeapp.ui.catalog.PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /** « Porque você assistiu a X » : parecidos com o último filme ou a última série que a pessoa viu, o que for mais recente. */
     val because: StateFlow<BecauseUi> = pid
         .flatMapLatest { id ->
@@ -375,6 +365,9 @@ class HomeViewModel @Inject constructor(
     val tmdbMovies = trendingRow { id, g -> trendingRepo.movies(id, TRENDING_SHOWN) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
     /** « Top 10 de hoje » : ranking do dia do TMDB, com as mesmas regras. */
     val moviesToday = trendingRow { id, g -> trendingRepo.moviesToday(id, TOP10_SIZE) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
+    /** « Filmes / Séries mais bem avaliados » : ranking do TMDB (só títulos com muitos votos), na ordem dele, e não a nota do provedor. */
+    val topMovies = trendingRow { id, g -> trendingRepo.moviesTop(id, TOP_SHOWN) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
+    val topSeries = trendingRow { id, g -> trendingRepo.seriesTop(id, TOP_SHOWN) { g.allows("SERIES", id, it.categoryId, it.title) }.map { seriesItem(it) } }
 
     /**
      * Dernières chaînes regardées (historique du profil). Filtre de l'historique ([HomeGuard.forHistory]) et non celui des
@@ -742,5 +735,7 @@ private const val RECENT_CHANNELS_SHOWN = 12
 private const val LAST_CHANNEL_READ = 12
 private const val WATCHED_READ = 80
 private const val TRENDING_SHOWN = 20
+/** Títulos de cada fileira « Mais bem avaliados ». */
+private const val TOP_SHOWN = 15
 private const val WEEK_WAIT_MS = 8_000L
 private const val TOP_CHANNELS_READ = 24

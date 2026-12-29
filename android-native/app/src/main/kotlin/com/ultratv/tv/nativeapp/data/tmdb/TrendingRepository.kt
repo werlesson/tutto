@@ -90,6 +90,10 @@ class TrendingRepository @Inject constructor(
     suspend fun moviesToday(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> =
         titles(TmdbKind.MOVIE, TitleList.TODAY).let { matchMovies(pid, it, limit, it.size, visible) }
 
+    /** Os mais bem avaliados do Início : o começo do ranking de notas do TMDB, na ordem dele. */
+    suspend fun seriesTop(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> = matchSeries(pid, titles(TmdbKind.TV, TitleList.TOP), limit, HOME_TITLES, visible)
+    suspend fun moviesTop(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> = matchMovies(pid, titles(TmdbKind.MOVIE, TitleList.TOP), limit, HOME_TITLES, visible)
+
     /** A lista inteira, para a grade de Séries / Filmes. */
     fun allSeries(pid: Long, list: TitleList, visible: (SeriesEntity) -> Boolean): Flow<FoundTitles<SeriesEntity>> =
         gradually(TmdbKind.TV, list, { it.id }) { matchSeries(pid, it, it.size, it.size, visible) }
