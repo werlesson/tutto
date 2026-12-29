@@ -839,6 +839,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var pendingPause by remember { mutableStateOf(false) }
     // Pause du direct par la fenêtre DVR du flux (HLS / DASH) : le lecteur garde le même flux, sans tampon ni relais.
     var tsDvr by remember { mutableStateOf(false) }
+    // Endereço trocado e já aberto na volta ao app: o efeito de [currentUrl] não abre de novo.
+    val skipNextStart = remember { booleanArrayOf(false) }
     fun startTimeshift() {
         val dvr = session.engine?.liveWindow()
         if (com.ultratv.tv.nativeapp.data.timeshift.DvrMath.usable(dvr)) {
@@ -936,25 +938,50 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         val picks = vm.similarToCurrent(3)
         if (picks.isEmpty()) onBack() else { overlayVisible = false; afterFilm = picks }
     }
-    // Application quittée (Accueil, autre appli, veille) hors image dans l'image : plus de son en arrière-plan.
-    // Au retour, le direct repart au bord du direct ; un film reprend où il en était.
+    // App deixado (Início, outro app, descanso) fora do picture-in-picture: a conexão com o provedor é FECHADA, não só pausada;
+    // aberta, a tela seguia contando no plano. Na volta, o ao vivo reabre no presente e o filme reabre no mesmo ponto.
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
-        var stoppedByApp = false
+        var stoodBy = false
+        var pausedByUser = false
+        var repauseJob: kotlinx.coroutines.Job? = null
         val obs = androidx.lifecycle.LifecycleEventObserver { _, ev ->
             when (ev) {
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
                     val inPip = (context as? android.app.Activity)?.isInPictureInPictureMode == true
-                    if (!inPip) session.engine?.let { e -> vm.recordProgress(e.positionMs, e.durationMs.coerceAtLeast(0)); vm.scrobblePause(e.positionMs, e.durationMs.coerceAtLeast(0)); 
-                        // Já pausado pela pessoa: continua pausado na volta (carregando não é pausado).
-                        val st = session.state.value
-                        val pausedByUser = !isLive && st.phase == Phase.PLAYING && !st.buffering && !e.isPlaying
-                        e.pause(); stoppedByApp = !pausedByUser
+                    val st = session.state.value
+                    // Filme no fim ou com erro: nada a reabrir na volta (a tela continua como estava).
+                    val over = !isLive && (st.phase == Phase.ENDED || st.phase == Phase.ERROR)
+                    if (!inPip) {
+                        val e = session.engine
+                        e?.let { vm.recordProgress(it.positionMs, it.durationMs.coerceAtLeast(0)); vm.scrobblePause(it.positionMs, it.durationMs.coerceAtLeast(0)) }
+                        if (over) e?.pause() else {
+                            // Já pausado pela pessoa: continua pausado na volta (carregando não é pausado).
+                            pausedByUser = repauseJob?.isActive == true || (!isLive && st.phase == Phase.PLAYING && !st.buffering && e != null && !e.isPlaying)
+                            repauseJob?.cancel()
+                            session.standBy()
+                            if (tsActive && !tsDvr) ts.deactivate()   // o relé da pausa ao vivo também segura uma conexão
+                            stoodBy = true
+                        }
                     }
                 }
-                androidx.lifecycle.Lifecycle.Event.ON_START -> if (stoppedByApp) {
-                    stoppedByApp = false
-                    if (isLive && !tsActive) session.retry() else session.engine?.play()
+                androidx.lifecycle.Lifecycle.Event.ON_START -> if (stoodBy) {
+                    stoodBy = false
+                    if (tsActive) {
+                        // Pausa ao vivo: o que estava guardado se foi com a conexão; volta ao presente.
+                        val live = liveUrlBeforeTs
+                        val relay = !tsDvr
+                        endDvr(); pendingPause = false
+                        if (relay && live != null) {
+                            currentUrl = live
+                            session.start(live, item?.let { "${it.providerId}:${it.remoteId}" }, 0)   // em espera: só troca o endereço que [wake] abre
+                            skipNextStart[0] = true
+                        }
+                    }
+                    session.wake()
+                    if (pausedByUser) repauseJob = scope.launch {
+                        if (session.state.first { it.phase != Phase.LOADING }.phase == Phase.PLAYING) session.engine?.pause()
+                    }
                 }
                 else -> Unit
             }
@@ -975,6 +1002,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         val resume = vm.prepareResume()
         subVm.ensureLoaded()
         if (tsActive && !ts.isLocalUrl(currentUrl)) { ts.deactivate(); tsActive = false; tsSnap = null; tsDvr = false }   // [B2·timeshift] autre chaîne : le relais lâche la connexion d'abord
+        if (skipNextStart[0]) { skipNextStart[0] = false; return@LaunchedEffect }   // já reaberto na volta ao app
         if (skipFirstStart[0]) { skipFirstStart[0] = false; if (currentUrl == url) return@LaunchedEffect }
         // Zapping en rafale : on attend que la série s'arrête (une nouvelle chaîne annule cet effet) — un seul flux ouvert.
         com.ultratv.tv.nativeapp.ui.player.zap.ZapTune.takeDelay().takeIf { it > 0 }?.let { kotlinx.coroutines.delay(it) }

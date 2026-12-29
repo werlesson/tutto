@@ -148,6 +148,7 @@ fun MySpaceScreen(
     val movies by favVm.movies.collectAsStateWithLifecycle()
     val series by favVm.series.collectAsStateWithLifecycle()
     val account by accountVm.state.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(accountVm) { accountVm.refreshOnShow(); onPauseOrDispose { } }
     // Mesma abertura do Início: fila de zapping e contexto do player já prontos.
     val openChannel: (ChannelEntity) -> Unit = remember(homeVm, onPlay) { { c -> homeVm.playChannel(c) { onPlay(c.streamUrl, c.title) } } }
     val favorites = remember(channels, movies, series, openChannel) {

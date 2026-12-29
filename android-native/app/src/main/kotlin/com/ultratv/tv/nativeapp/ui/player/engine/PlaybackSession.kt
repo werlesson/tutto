@@ -372,6 +372,8 @@ class PlaybackSession(
     /** Ouvre [url]. [channelKey] = « fournisseur:chaîne » pour la mémoire par chaîne (null = pas de mémoire). */
     fun start(url: String, channelKey: String?, resumeMs: Long = 0, props: com.ultratv.tv.nativeapp.data.m3u.StreamProps? = null) {
         startJob?.cancel()
+        pendingStart = StartRequest(url, channelKey, resumeMs, props)
+        if (standingBy) return   // app em segundo plano: abre em [wake]
         val lookup = propsLookup
         if (props == null && lookup != null && channelKey != null) {
             // Les propriétés d'un flux protégé sont lues dans la base (jamais dans l'URL) avant d'ouvrir le moteur. Pendant cette
@@ -388,6 +390,7 @@ class PlaybackSession(
     }
 
     private fun begin(url: String, channelKey: String?, resumeMs: Long, found: com.ultratv.tv.nativeapp.data.m3u.StreamProps?) {
+        pendingStart = null
         this.url = url; this.key = channelKey; this.resumeMs = resumeMs
         armOpenDeadline()
         this.props = found?.takeIf { it.isProtected }
@@ -437,6 +440,10 @@ class PlaybackSession(
             if (hintSurface) { hdrSwitched = true; hdrSurfaceTrial = true; android.util.Log.i("UltraPlay", "hdr hint (name) -> surface") }
             launch(combo)
         }
+        armAdapt()
+    }
+
+    private fun armAdapt() {
         adaptJob?.cancel()
         adaptJob = scope.launch { while (true) { delay(5_000); applyQualityLimit(adapter.tick(System.currentTimeMillis())) } }
     }
@@ -1015,6 +1022,34 @@ class PlaybackSession(
         engine = null
         launchedBuffer = null
         container.removeAllViews()
+    }
+
+    private class StartRequest(val url: String, val key: String?, val resumeMs: Long, val props: com.ultratv.tv.nativeapp.data.m3u.StreamProps?)
+
+    /** Pedido de [start] que ainda não chegou a [begin] (propriedades sendo lidas, ou app em segundo plano). */
+    private var pendingStart: StartRequest? = null
+    private var standingBy = false
+
+    /**
+     * App em segundo plano (Início, outro app, descanso): FECHA a conexão com o provedor. Só pausar a deixava aberta, e a
+     * tela continuava contando no plano até o app ser encerrado. O ponto do filme fica guardado para [wake].
+     */
+    fun standBy() {
+        if (standingBy) return
+        standingBy = true
+        keepPosition()
+        release()
+    }
+
+    /** Volta ao app: reabre o que tocava (ao vivo no presente, filme no mesmo ponto). Sem [standBy] antes, não faz nada. */
+    fun wake() {
+        if (!standingBy) return
+        standingBy = false
+        val p = pendingStart
+        if (p != null) { start(p.url, p.key, p.resumeMs, p.props); return }
+        if (url.isEmpty()) return   // nada foi aberto ainda
+        syncPresence(); armAdapt()
+        retry()
     }
 
     fun release() {

@@ -85,6 +85,7 @@ class AccountViewModel @Inject constructor(
     val state: StateFlow<AccountState> = _state
 
     private var job: kotlinx.coroutines.Job? = null
+    private var loadedAtMs = 0L
 
     // Suit la source ACTIVE : changer de source (ou ses identifiants) recharge l'abonnement tout seul. Avant, il n'était
     // lu qu'à la création de l'écran, gardé en mémoire par la navigation : il fallait « Actualiser ».
@@ -97,6 +98,12 @@ class AccountViewModel @Inject constructor(
         }
     }
 
+    /** Tela aberta ou retomada: relê as telas em uso (antes, o número da primeira leitura ficava até reiniciar o app). */
+    fun refreshOnShow() {
+        if (loadedAtMs == 0L || android.os.SystemClock.elapsedRealtime() - loadedAtMs < 5_000) return   // primeira leitura: já feita no init
+        refresh()
+    }
+
     fun refresh() {
         viewModelScope.launch {
             val list = providers.observeProviders().first()
@@ -106,6 +113,7 @@ class AccountViewModel @Inject constructor(
 
     private fun load(p: com.ultratv.tv.nativeapp.data.db.ProviderEntity?) {
         job?.cancel()
+        loadedAtMs = android.os.SystemClock.elapsedRealtime()
         _state.value = _state.value.copy(loading = true)
         job = viewModelScope.launch {
             // Portail Stalker : échéance lue par account_info/get_main_info, présentée comme un compte Xtream.

@@ -46,7 +46,8 @@ class PlaybackSessionPositionTest {
         override val hasVideo = true
         override fun limitQuality(maxHeight: Int, maxBitrateBps: Int?) {}
         override fun stats() = EngineStats()
-        override fun release() {}
+        var released = false
+        override fun release() { released = true }
     }
 
     private val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -109,6 +110,39 @@ class PlaybackSessionPositionTest {
         s.switchTo(Combo(EngineKind.VLC, DecoderMode.AUTO)); scope.runCurrent()
         assertEquals(EngineKind.VLC, created.last().kind)
         assertEquals(listOf(40 * min), created.last().starts)
+    }
+
+    @Test fun sair_do_app_fecha_a_conexao_e_voltar_continua_dali() {
+        val s = watching(0, 60 * min)
+        s.standBy(); elapse(10 * min)
+        assertEquals(true, created.single().released)
+        assertEquals(null, s.engine)
+        s.wake(); scope.runCurrent()
+        assertEquals(2, created.size)
+        assertEquals(listOf(60 * min), created.last().starts)
+    }
+
+    @Test fun canal_ao_vivo_nao_reconecta_em_segundo_plano() {
+        val s = session()
+        s.start("http://a/canal.ts", "1:c"); scope.runCurrent()
+        emit(EngineEvent.FirstFrame)
+        s.standBy(); elapse(10 * min)
+        assertEquals(1, created.size)
+        assertEquals(true, created.single().released)
+        s.wake(); scope.runCurrent()
+        assertEquals(2, created.size)
+        s.wake(); scope.runCurrent()
+        assertEquals("acordar duas vezes abre uma vez so", 2, created.size)
+        s.release()
+    }
+
+    @Test fun abertura_pedida_em_segundo_plano_espera_a_volta() {
+        val s = session(isLive = false)
+        s.standBy()
+        s.start("http://a/filme.mkv", "1:a", 5 * min); elapse(min)
+        assertEquals(0, created.size)
+        s.wake(); scope.runCurrent()
+        assertEquals(listOf(5 * min), created.single().starts)
     }
 
     @Test fun outro_titulo_nao_herda_o_ponto_do_anterior() {
