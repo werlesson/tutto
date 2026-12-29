@@ -78,6 +78,7 @@ import com.ultratv.tv.nativeapp.ui.common.InputClock
 import com.ultratv.tv.nativeapp.ui.common.design
 import com.ultratv.tv.nativeapp.ui.design.LiveBadge
 import com.ultratv.tv.nativeapp.ui.design.LocalAnimations
+import com.ultratv.tv.nativeapp.ui.design.LocalFocusGlide
 import com.ultratv.tv.nativeapp.ui.design.Manrope
 import com.ultratv.tv.nativeapp.ui.design.Sora
 import com.ultratv.tv.nativeapp.ui.design.Text
@@ -191,6 +192,8 @@ fun ScreenSaverHost(onPlayer: Boolean, listening: () -> Boolean, onShown: () -> 
     LaunchedEffect(ask) { if (ask != firstAsk && !onPlayer) shown = true }
 
     if (!shown) return
+    val glide = LocalFocusGlide.current
+    DisposableEffect(glide) { glide?.hidden = true; onDispose { glide?.hidden = false } }
     DisposableEffect(Unit) {
         began()
         SaverKeys.shared.arm { ok -> val s = slide; shown = false; if (ok && s != null) open(s.movie, s.id) }

@@ -53,7 +53,11 @@ vai settings-saver; sleep 5; foto descanso-config
 tec $B:0.8 $B:0.8 $OK:2; foto cidade-menu
 tec $OK:2; foto cidade-permitir
 tec $OK:7; foto cidade-achada
-tec $V:2 $B:0.8 $OK:9; foto descanso-agora
+tec $V:2.5; foto cidade-foco
+tec $OK:2 $B:0.8 $OK:3; adb shell input text Aracati; sleep 1; foto cidade-digitar
+tec 66:6; foto cidade-lista
+tec $OK:3; foto cidade-escolhida
+tec $B:0.8 $OK:9; foto descanso-agora
 tec $OK:5; foto descanso-abriu
 [ "$FORA" = 0 ] && echo "RESULTADO|conexao|fechou" || echo "RESULTADO|conexao|ficou aberta"
 echo "== telas"; adb logcat -d | grep -aE "→ |UltraPlay" | tail -40 | cut -c1-160

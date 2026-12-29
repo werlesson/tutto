@@ -103,6 +103,16 @@ class SaverRenderTest {
         rule.onNodeWithText("segunda-feira, 28 de dezembro").assertIsDisplayed()
     }
 
+    /** A explicação aparece inteira antes da resposta. */
+    @Test fun permissao_da_cidade() {
+        show { AllowCityDialog({}, {}) }
+        val r = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        rule.onNodeWithText("A TV não tem GPS", substring = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(r)
+        assertTrue(!r.single().hasVisualOverflow)
+        rule.onNodeWithText("Permitir").assertIsDisplayed()
+        save("descanso-permitir-tv-pt.png")
+    }
+
     @Test fun configuracoes() {
         show {
             Column(Modifier.padding(72.design), verticalArrangement = Arrangement.spacedBy(24.design)) {

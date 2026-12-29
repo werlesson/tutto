@@ -131,6 +131,8 @@ data class RingSpec(val shape: Shape, val width: Dp, val outset: Dp = 0.dp, val 
 @Stable
 class FocusGlide internal constructor(private val scope: CoroutineScope, internal val view: View?) {
     internal var host: LayoutCoordinates? = null
+    /** Algo cobre o app inteiro (descanso de tela): o contorno, que fica por cima de tudo, espera. */
+    var hidden by mutableStateOf(false)
     private var owner: Any? = null
     internal var spec by mutableStateOf<RingSpec?>(null)
         private set
@@ -269,6 +271,7 @@ fun MotionHost(on: Boolean = LocalAnimations.current.motion && !com.ultratv.tv.n
 
 @Composable
 private fun FocusGlideLayer(glide: FocusGlide) {
+    if (glide.hidden) return
     val spec = glide.spec ?: return
     val color = Ux.Accent
     Box(
