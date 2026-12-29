@@ -1,3 +1,12 @@
+## 1.7.0
+### Novidades
+- Descanso de tela do Tutto+: depois de 4 minutos sem ninguém mexer e sem nada tocando, aparecem filmes e séries da sua lista em tela cheia, com hora, data, previsão do tempo e, embaixo, o que passa nos seus canais, o próximo jogo e o episódio que vem a seguir. OK abre o título; qualquer outro botão volta para onde você estava
+- Em Configurações › Aparência › Descanso de tela dá para desligar, mudar o tempo de espera, escolher a cidade (pela sua localização, se você permitir, ou digitando) e ver na hora como fica
+### Correções
+- Sair do vídeo pelo botão Início fecha a conexão com a lista: a tela deixa de contar no seu plano. Na volta, o filme continua do mesmo ponto e o canal abre ao vivo
+- Meu espaço mostra sempre o número atual de telas em uso, sem precisar reiniciar o app
+- Filmes e Séries mais bem avaliados, no Início, seguem o ranking do TMDB, só com títulos que muita gente avaliou
+
 ## 1.6.3
 ### Correções
 - Conexão caiu no meio do filme ou episódio: continua de onde estava, e não do ponto em que você abriu. Vale também para Tentar de novo e para a troca de player ou de buffer

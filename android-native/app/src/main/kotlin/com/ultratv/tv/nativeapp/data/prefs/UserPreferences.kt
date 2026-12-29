@@ -119,6 +119,9 @@ data class UserPrefs(
     /** « Ainda está assistindo? » entre episódios, quando ninguém mexe no controle. */
     val askStillWatching: Boolean = true,
     /** Avisos do Meu time por cima do que estiver na tela: gol dele, e 10 minutos antes do jogo. */
+    /** Descanso de tela do app (só TV) e minutos sem ninguém mexer até ele abrir. */
+    val saverOn: Boolean = true,
+    val saverMinutes: Int = com.ultratv.tv.nativeapp.ui.saver.SaverRules.DEFAULT_MINUTES,
     val alertTeamGoal: Boolean = true,
     val alertTeamSoon: Boolean = true,
     /** Rendu vidéo : "auto" (TextureView sur NVIDIA Shield, SurfaceView ailleurs), "surface" ou "texture". */
@@ -263,6 +266,9 @@ class UserPreferencesStore @Inject constructor(
         val tunneledPlayback = booleanPreferencesKey("tunneled_playback")
         val zapVertical = booleanPreferencesKey("zap_vertical")
         val askStillWatching = booleanPreferencesKey("ask_still_watching")
+        val saverOn = booleanPreferencesKey("saver_on")
+        val saverMinutes = intPreferencesKey("saver_minutes")
+        val saverPlace = stringPreferencesKey("saver_place")
         val alertTeamGoal = booleanPreferencesKey("alert_team_goal")
         val alertTeamSoon = booleanPreferencesKey("alert_team_soon")
         val videoSurface = stringPreferencesKey("video_surface")
@@ -348,6 +354,7 @@ class UserPreferencesStore @Inject constructor(
             tunneledPlayback = p[Keys.tunneledPlayback] ?: false,
             zapVertical = p[Keys.zapVertical] ?: false,
             askStillWatching = p[Keys.askStillWatching] ?: true,
+            saverOn = p[Keys.saverOn] ?: true, saverMinutes = p[Keys.saverMinutes] ?: com.ultratv.tv.nativeapp.ui.saver.SaverRules.DEFAULT_MINUTES,
             alertTeamGoal = p[Keys.alertTeamGoal] ?: true,
             alertTeamSoon = p[Keys.alertTeamSoon] ?: true,
             videoSurface = p[Keys.videoSurface] ?: "auto",
@@ -418,6 +425,11 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setAutoFrameRate(v: Boolean) = update { it[Keys.autoFrameRate] = v }
     suspend fun setZapVertical(v: Boolean) = update { it[Keys.zapVertical] = v }
     suspend fun setAskStillWatching(v: Boolean) = update { it[Keys.askStillWatching] = v }
+    suspend fun setSaverOn(v: Boolean) = update { it[Keys.saverOn] = v }
+    suspend fun setSaverMinutes(v: Int) = update { it[Keys.saverMinutes] = v }
+    /** Cidade da previsão. Fora de [UserPrefs] para não ir parar em registro. */
+    val saverPlace: Flow<com.ultratv.tv.nativeapp.data.weather.Place?> = ctx.userPrefsDs.data.map { it[Keys.saverPlace] ?: "" }.distinctUntilChanged().map(com.ultratv.tv.nativeapp.data.weather.Place::decode)
+    suspend fun setSaverPlace(p: com.ultratv.tv.nativeapp.data.weather.Place?) = update { if (p == null) it.remove(Keys.saverPlace) else it[Keys.saverPlace] = p.encode() }
     suspend fun setAlertTeamGoal(v: Boolean) = update { it[Keys.alertTeamGoal] = v }
     suspend fun setAlertTeamSoon(v: Boolean) = update { it[Keys.alertTeamSoon] = v }
     suspend fun setTunneledPlayback(v: Boolean) = update { it[Keys.tunneledPlayback] = v }

@@ -14,6 +14,8 @@ Valem para todas as telas da TV. Os valores ficam em `ui/design/Tokens.kt`, `Des
 | `HEADLINE` | 42 | O que está em destaque: programa, jogo |
 | `DISPLAY` | 56 | Ficha de filme e boas-vindas |
 
+`CLOCK` (132) é só do relógio do descanso de tela.
+
 Escala medida na TV (a primeira, 20% maior, ficou grande demais). Quem quer outra usa Configurações › Aparência › Tamanho do texto:
 Pequeno, Normal, Grande ou Extragrande.
 
@@ -150,3 +152,10 @@ Na TV, só pelo celular (QR code). Restaurar acrescenta, nunca apaga. Senha erra
 
 ## Fileiras de Filmes e Séries
 - Com o foco numa fileira, um painel de 500 px no alto mostra nome, dados, resumo e a arte do título em foco. A arte só é pedida quando o foco para (420 ms).
+
+## Descanso de tela (`ui/saver`)
+- Só na TV, com o app na frente e nada tocando. Enquanto conta, o app segura a tela acesa para a galeria do Fire TV (5 minutos) não entrar antes; aberto há 30 minutos, solta, e a TV pode dormir.
+- É a exceção ao « nada se mexe sozinho »: o título troca a cada 20 s, a linha de baixo a cada 10 s, e os textos andam alguns pixels por minuto para não marcar a tela.
+- Só arte deitada e grande. Título sem ela fica de fora.
+- A primeira tecla nunca chega à tela de baixo. OK abre o título; as outras só fecham; volume passa.
+- A cidade fica no aparelho. A busca pela internet da casa (GeoJS) só acontece depois de « Permitir »; o Fire TV não tem serviço de localização, por isso o app não pede a permissão do Android.

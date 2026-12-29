@@ -1,5 +1,8 @@
 package com.ultratv.tv.nativeapp.ui.settings
 
+import com.ultratv.tv.nativeapp.i18n.saverHint
+import com.ultratv.tv.nativeapp.i18n.saverMinutes
+import com.ultratv.tv.nativeapp.i18n.saverTitle
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalHint
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertGoalSetting
 import com.ultratv.tv.nativeapp.i18n.tuttoAlertSoonHint
@@ -317,7 +320,7 @@ fun SettingsScreen(onNavigate: (String) -> Unit = {}, vm: SettingsViewModel = hi
                 UpdateRows(panes)
                 ChannelRows(panes, app, onNavigate)
             }
-            Rub.LOOK -> LookPane(panes, app)
+            Rub.LOOK -> LookPane(panes, app, onNavigate)
             Rub.WATCH -> WatchPane(panes, app)
             Rub.SPORT -> SportPane(panes, app)
             Rub.FAMILY -> {
@@ -1069,7 +1072,7 @@ private fun ChannelRows(panes: SettingsPanesViewModel, app: AppViewModel, onNavi
 // ───────────────────────── Aparência ─────────────────────────
 
 @Composable
-private fun LookPane(panes: SettingsPanesViewModel, app: AppViewModel) {
+private fun LookPane(panes: SettingsPanesViewModel, app: AppViewModel, onNavigate: (String) -> Unit) {
     val D = LocalDs.current
     val p by panes.state.collectAsState()
     var choice by remember { mutableStateOf("") }
@@ -1082,6 +1085,8 @@ private fun LookPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         val layout = remember(p.homeOrder, p.homeHidden) { com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden) }
         PrefRow(D.homeRows, D.homeRowsSummary(layout.order.count { layout.isVisible(it) }, layout.order.size), hint = D.tuttoHintRows) { choice = "home" }
         ChoicePrefRow(D.animations, D.animationName(com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations)), com.ultratv.tv.nativeapp.ui.design.AnimationLevel.entries.map { it to D.animationName(it) }, com.ultratv.tv.nativeapp.ui.design.AnimationLevel.parse(p.animations), hint = D.tuttoHintAnim) { app.setAnimations(it.key) }
+        if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current)
+            PrefRow(D.saverTitle, if (p.saverOn) D.saverMinutes(p.saverMinutes) else D.offState, hint = D.saverHint) { onNavigate(SettingsPage.SAVER.route) }
         if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
             val tabs = com.ultratv.tv.nativeapp.ui.mobile.bottomTabRoutes(p.bottomTabs, p.sportSection)
             PrefRow(D.shortcutsTitle, tabs.map { com.ultratv.tv.nativeapp.ui.mobile.bottomTabLabel(it) }.joinToString(" · ")) { choice = "shortcuts" }
@@ -1190,7 +1195,7 @@ private fun DevicePane(vm: SettingsViewModel, panes: SettingsPanesViewModel, app
 }
 
 /** Páginas próprias, abertas de Aparelho e backup; Voltar devolve à mesma linha. */
-enum class SettingsPage(val route: String) { MEMORY("settings-memory"), MESSAGES("settings-messages"), ABOUT("settings-about") }
+enum class SettingsPage(val route: String) { MEMORY("settings-memory"), MESSAGES("settings-messages"), ABOUT("settings-about"), SAVER("settings-saver") }
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -1208,6 +1213,7 @@ fun SettingsPageScreen(page: SettingsPage) {
                 SettingsPage.MEMORY -> com.ultratv.tv.nativeapp.ui.memory.MemoryPane()
                 SettingsPage.MESSAGES -> com.ultratv.tv.nativeapp.ui.common.AnnouncementHistoryPane()
                 SettingsPage.ABOUT -> AboutPane()
+                SettingsPage.SAVER -> com.ultratv.tv.nativeapp.ui.saver.SaverPane()
             }
         }
     }

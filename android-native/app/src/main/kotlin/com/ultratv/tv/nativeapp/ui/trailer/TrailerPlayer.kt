@@ -108,6 +108,7 @@ private const val ICON_CLOSE = "M6 6l12 12M18 6L6 18"
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun TrailerPlayer(key: String, title: String, onClose: () -> Unit) {
+    androidx.compose.runtime.DisposableEffect(Unit) { com.ultratv.tv.nativeapp.ui.saver.SaverSignals.playing++; onDispose { com.ultratv.tv.nativeapp.ui.saver.SaverSignals.playing-- } }
     val D = LocalDs.current
     val touch = LocalTouch.current
     val ctx = LocalContext.current

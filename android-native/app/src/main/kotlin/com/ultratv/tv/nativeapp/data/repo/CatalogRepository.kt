@@ -242,6 +242,18 @@ class CatalogRepository @Inject constructor(
         episodeDao.replaceForSeries(seriesId, eps)
     }
 
+    /** Título do descanso de tela, com a arte deitada: a da lista, senão a do TMDB. Nunca pede nada ao servidor da lista. */
+    data class WideTitle(val title: String, val year: Int?, val genre: String?, val rating: Double?, val art: String)
+    suspend fun wideTitle(movie: Boolean, id: Long): WideTitle? {
+        fun String?.url() = this?.trim()?.takeIf { it.startsWith("http") }
+        if (movie) {
+            val m = movieDao.byId(id) ?: return null
+            return WideTitle(m.title, m.year, m.genre?.substringBefore(',')?.trim(), m.rating, m.backdrop.url() ?: tmdb.backdropFor(m).url() ?: return null)
+        }
+        val s = seriesDao.byId(id) ?: return null
+        return WideTitle(s.title, s.year, s.genre?.substringBefore(',')?.trim(), s.rating, s.backdrop.url() ?: tmdb.forSeries(s)?.backdropUrl.url() ?: return null)
+    }
+
     /** Arte deitada (16:9) e resumo do título em destaque ; [landscape] null : a lista não tem essa arte. */
     data class FeaturedArt(val landscape: String?, val synopsis: String?)
 

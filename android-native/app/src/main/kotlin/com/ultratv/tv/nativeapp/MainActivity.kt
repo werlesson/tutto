@@ -331,6 +331,10 @@ class MainActivity : ComponentActivity() {
     private var backLongFired = false
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Descanso de tela aberto: a tecla só o fecha (OK abre o título). Conta como uso do controle.
+        if (event.action != android.view.KeyEvent.ACTION_MULTIPLE && com.ultratv.tv.nativeapp.ui.saver.SaverKeys.shared.handle(
+                event.keyCode, event.action == android.view.KeyEvent.ACTION_DOWN, event.repeatCount,
+            )) { com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = android.os.SystemClock.uptimeMillis(); return true }
         if (event.action == android.view.KeyEvent.ACTION_DOWN) com.ultratv.tv.nativeapp.ui.design.StartupSeen.skip()
         if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
             val long = event.isLongPress || com.ultratv.tv.nativeapp.ui.common.BackHold.isLong(event.eventTime, event.downTime)
@@ -718,6 +722,13 @@ private fun UltraTvAppRoot(sidebarPosition: SidebarPosition, simpleHome: Boolean
             val Dr = com.ultratv.tv.nativeapp.i18n.LocalDs.current
             LaunchedEffect(revoked) { if (revoked) com.ultratv.tv.nativeapp.ui.common.Toaster.err(Dr.cloudRevoked) }
         }
+        // Por cima das telas e janelas, por baixo dos avisos (lembrete, gol).
+        if (!touch) com.ultratv.tv.nativeapp.ui.saver.ScreenSaverHost(
+            onPlayer = onPlayer,
+            listening = { sharedLive.owner == com.ultratv.tv.nativeapp.ui.player.engine.LiveOwner.PREVIEW && !sharedLive.previewMuted },
+            onShown = { sharedLive.stopPreview() },   // a prévia muda não fica gastando uma tela do plano
+            onOpen = { movie, id -> nav.navigate(if (movie) Routes.movieDetail(id) else Routes.seriesDetail(id)) },
+        )
         com.ultratv.tv.nativeapp.ui.common.ReminderBannerHost()
         com.ultratv.tv.nativeapp.ui.common.TeamAlertHost(onPlayer = onPlayer, closePlayer = { if (nav.currentBackStackEntry?.destination?.route?.startsWith("player") == true) nav.popBackStack() })
         // Demande « Reprendre sur cet appareil ? » venue d'un autre appareil du compte (jamais de lecture sans réponse).

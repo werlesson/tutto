@@ -21,6 +21,8 @@ object Txt {
     const val HEADLINE = 42
     /** Título principal de uma tela de abertura ou de uma ficha. */
     const val DISPLAY = 56
+    /** Só o relógio do descanso de tela: precisa ser lido de longe. Fora da [SCALE]. */
+    const val CLOCK = 132
 
     /** Todos os tamanhos permitidos, do menor ao maior. */
     val SCALE = listOf(CAPTION, BODY, SUBTITLE, TITLE, HEADLINE, DISPLAY)
@@ -32,6 +34,7 @@ object Txt {
         SUBTITLE -> 35
         TITLE -> 42
         HEADLINE -> 50
+        CLOCK -> 146
         else -> 64
     }
 }
