@@ -800,6 +800,7 @@ private fun NavGraph(nav: androidx.navigation.NavHostController, simpleHome: Boo
     androidx.compose.runtime.LaunchedEffect(nav) {
         nav.currentBackStackEntryFlow.collect { entry ->
             RemoteLog.info("nav", "→ ${entry.destination.route ?: "(unknown)"}")
+            if (BuildConfig.DEBUG) android.util.Log.i("TuttoTela", entry.destination.route.orEmpty())
             com.ultratv.tv.nativeapp.perf.PerfTelemetry.onRoute(entry.destination.route)
         }
     }

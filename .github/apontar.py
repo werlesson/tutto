@@ -27,7 +27,7 @@ def foto(nome):
 
 
 def rotas():
-    return subprocess.run("adb logcat -d | grep -a '→ '", shell=True, capture_output=True, text=True).stdout.count("→ ")
+    return subprocess.run("adb logcat -d -s TuttoTela", shell=True, capture_output=True, text=True).stdout.count("TuttoTela:")
 
 
 falhas = []

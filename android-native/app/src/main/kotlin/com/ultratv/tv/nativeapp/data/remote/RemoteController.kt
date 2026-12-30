@@ -1,6 +1,6 @@
 package com.ultratv.tv.nativeapp.data.remote
 
-import com.ultratv.tv.nativeapp.RemoteLog
+import com.ultratv.tv.nativeapp.UtvLog
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +76,7 @@ class RemoteController @Inject constructor(
             if (s == null) { _ui.value = RemoteUi.Failed; return@withLock }
             s.start(); server = s; serverIp = ip.hostAddress
             secure = runCatching { RemoteServer(router, ip, RemoteServer.SECURE_PORT, tls = certs.forAddress(ip).sslContext(), socket = socket) }
-                .onFailure { RemoteLog.warn("remote", "https: ${it.javaClass.simpleName}") }.getOrNull()?.also { it.start() }
+                .onFailure { UtvLog.w("TuttoControle", "https: ${it.javaClass.simpleName}: ${it.message}") }.getOrNull()?.also { it.start() }
         }
         val port = server?.port ?: RemoteServer.DEFAULT_PORT
         _ui.value = RemoteUi.On("http://${ip.hostAddress}:$port/r", RemoteNet.url(ip.hostAddress ?: "", port, token))
