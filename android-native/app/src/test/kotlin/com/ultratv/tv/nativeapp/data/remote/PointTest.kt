@@ -75,7 +75,7 @@ class PointTest {
     }
 
     @Test fun pagina_semMarcadorSobrando_emTodasAsLinguas() {
-        for (l in listOf("pt", "en", "fr", "es", "ar", "xx")) assertFalse(l, RemotePage.html(l, 8776, point = true).contains("__"))
+        for (l in listOf("pt", "en", "fr", "es", "ar", "xx")) assertFalse(l, RemotePage.html(l, 8776, point = true, key = token).contains("__"))
     }
 
     @Test fun socket_exigeChaveEOrigemDaPropriaPagina() {

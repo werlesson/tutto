@@ -78,7 +78,7 @@ fun RemoteCursor(bus: RemoteBus) {
     val grip = animateFloatAsState(if (held) 1f else 0f, tween(120), label = "cursor-dedo")
     val arrow = remember { Path().apply { moveTo(0f, 0f); lineTo(0.30f, 0.92f); lineTo(0.48f, 0.52f); lineTo(0.88f, 0.34f); close() } }
     Box(Modifier.fillMaxSize().onSizeChanged { area = it }) {
-        edge?.let { EdgeHint(it) }
+        edge?.let { EdgeHint(it, at.value) }
         // Anel do clique, centrado na ponta da seta.
         Canvas(
             Modifier.align(AbsoluteAlignment.TopLeft).size(64.dp).graphicsLayer {
@@ -112,12 +112,12 @@ fun RemoteCursor(bus: RemoteBus) {
     }
 }
 
-/** Divisa na borda para onde a tela está andando. */
+/** Divisa na borda, junto do cursor, para onde a tela está andando. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.EdgeHint(edge: Pair<Int, Int>) {
+private fun androidx.compose.foundation.layout.BoxScope.EdgeHint(edge: Pair<Int, Int>, at: Offset) {
     // Na quina, o sentido de cima para baixo manda.
     val x = if (edge.second != 0) 0 else edge.first; val y = edge.second
-    Canvas(Modifier.align(BiasAbsoluteAlignment(x.toFloat(), y.toFloat())).padding(14.dp).size(44.dp)) {
+    Canvas(Modifier.align(BiasAbsoluteAlignment(if (x != 0) x.toFloat() else at.x * 2 - 1, if (y != 0) y.toFloat() else at.y * 2 - 1)).padding(14.dp).size(44.dp)) {
         drawCircle(Ux.OnAccent.copy(alpha = 0.72f))
         rotate(if (y > 0) 0f else if (y < 0) 180f else if (x > 0) 270f else 90f) {
             val c = center; val w = size.width * 0.17f

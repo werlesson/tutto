@@ -19,7 +19,7 @@ def pega(caminho, tls=True):
         s.sendall(f"GET {caminho} HTTP/1.1\r\nHost: {AT}\r\n\r\n".encode())
         r = b""
         while b := s.recv(65536): r += b
-    return r.decode()
+    return r.decode(errors="replace")
 
 
 def foto(nome):
@@ -40,6 +40,7 @@ def confere(nome, ok):
 
 
 confere("controle comum", "Apontar" in pega(f"/r?k={K}", tls=False))
+confere("ícone para a tela inicial", "image/png" in pega(f"/icone.png?k={K}") and "Controle Tutto+" in pega(f"/app.webmanifest?k={K}&p=1") and pega("/icone.png").startswith("HTTP/1.1 401"))
 confere("página sem chave recusada", pega("/p").startswith("HTTP/1.1 401"))
 confere("página abre", "deviceorientation" in pega(f"/p?k={K}"))
 s = liga()
@@ -83,7 +84,9 @@ foto("0-inicio")
 vai(.7, .62); im = foto("1-cursor"); confere("cursor na posição", cursor(im, .7, .62))
 n = rotas(); manda("t"); pausa(5); foto("2-clique"); confere("clique abriu uma tela", rotas() > n)
 n = rotas(); manda("k back"); pausa(4); confere("voltar", rotas() > n)
-vai(.5, .7); a = foto("3-antes")
+vai(.5, .5)   # a volta deixa o Início no fim: primeiro sobe
+for _ in range(40): manda("s 0 0.03"); time.sleep(1 / 60)
+pausa(1.5); vai(.5, .7); a = foto("3-antes")
 manda("h"); manda("m 0 0.3"); pausa(1.2); foto("4-borda-andando"); pausa(1.5); manda("u"); pausa(1)
 b = foto("5-borda-depois"); confere("borda de baixo rolou", mudou(a, b, FILEIRAS) > 8)
 vai(.5, .5)

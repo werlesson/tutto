@@ -3,6 +3,7 @@
 - Rolar com o celular: encoste o cursor na borda da TV, ainda segurando, e a tela anda sozinha para aquele lado. Ou arraste dois dedos na área grande
 - Cursor novo: uma seta com a ponta no lugar exato do clique, verde enquanto você segura. O item embaixo dela ganha contorno
 - Controle no celular redesenhado, com três abas: Setas, Apontar e Buscar. O que está tocando fica sempre à mão, e segurar uma seta repete
+- Controle na tela inicial do celular: no menu do navegador, escolha Adicionar à tela inicial. Ele ganha o ícone do Tutto+ e abre direto, sem ler o QR code de novo
 ### Correções
 - Cursor mais firme e rápido: menos tremor da mão, menos espera para começar a andar, e o Wi-Fi da TV não cochila enquanto o celular está conectado
 - Clicar com o vídeo em tela cheia mostra os botões do player

@@ -88,6 +88,8 @@ class RemoteRouter(
     private val api: RemoteApi,
     /** Porta HTTPS da página « Apontar » ; 0 = indisponível, e o botão não aparece. */
     private val securePort: () -> Int = { 0 },
+    /** Ícone para a tela inicial do celular (PNG). */
+    private val icon: () -> ByteArray? = { null },
     private val lang: suspend () -> String,
 ) : HttpHandler {
 
@@ -95,8 +97,10 @@ class RemoteRouter(
         val sent = req.headers["x-key"] ?: req.query["k"]
         if (!sameToken(sent, token())) return json(401, JSONObject().put("error", "unauthorized"))
         return when (req.path) {
-            "/r" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort()), socketHost(req)) else notAllowed()
-            "/p" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort(), point = true), socketHost(req)) else notAllowed()
+            "/r" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort(), key = token()), socketHost(req)) else notAllowed()
+            "/p" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort(), point = true, key = token()), socketHost(req)) else notAllowed()
+            "/app.webmanifest" -> if (req.method == "GET") manifest(if (req.query["p"] == "1") "/p" else "/r") else notAllowed()
+            "/icone.png" -> icon()?.let { HttpResponse(200, "image/png", it) } ?: json(404, JSONObject().put("error", "not_found"))
             "/api/search" -> if (req.method == "GET") search(req) else notAllowed()
             "/api/now" -> if (req.method == "GET") now() else notAllowed()
             "/api/open" -> if (req.method == "POST") open(req) else notAllowed()
@@ -111,8 +115,16 @@ class RemoteRouter(
 
     private fun page(html: String, connect: String = "") = HttpResponse(
         200, "text/html; charset=utf-8", html.toByteArray(Charsets.UTF_8),
-        mapOf("Content-Security-Policy" to "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'$connect; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+        mapOf("Content-Security-Policy" to "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'$connect; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
     )
+
+    /** « Adicionar à tela inicial »: nome, ícone e a página certa, já com a chave. */
+    private fun manifest(start: String): HttpResponse {
+        val image = JSONObject().put("src", "/icone.png?k=${token()}").put("sizes", "512x512").put("type", "image/png").put("purpose", "any maskable")
+        val o = JSONObject().put("name", "Controle Tutto+").put("short_name", "Tutto+").put("id", start).put("start_url", "$start?k=${token()}").put("scope", "/")
+            .put("display", "standalone").put("background_color", "#0a0e0d").put("theme_color", "#0a0e0d").put("icons", JSONArray().put(image))
+        return HttpResponse(200, "application/manifest+json; charset=utf-8", o.toString().toByteArray(Charsets.UTF_8))
+    }
 
     private suspend fun search(req: HttpRequest): HttpResponse {
         val q = req.query["q"].orEmpty().trim().take(80)

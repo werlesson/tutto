@@ -49,7 +49,7 @@ class RemoteController @Inject constructor(
     private val _enabled = MutableStateFlow(false)
     val enabled: StateFlow<Boolean> = _enabled
 
-    private val router = RemoteRouter({ token }, api, { secure?.port ?: 0 }) {
+    private val router = RemoteRouter({ token }, api, { secure?.port ?: 0 }, device::icon) {
         RemoteNet.pageLang(runCatching { prefs.flow.first().language }.getOrDefault("system"), Locale.getDefault().language)
     }
 

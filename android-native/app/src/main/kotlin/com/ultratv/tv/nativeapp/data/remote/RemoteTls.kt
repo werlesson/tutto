@@ -122,5 +122,7 @@ class RemoteDevice @Inject constructor(@ApplicationContext private val ctx: Cont
         (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).createWifiLock(mode, "tutto:controle").apply { setReferenceCounted(false) }
     }
 
+    fun icon(): ByteArray? = runCatching { ctx.resources.openRawResource(com.ultratv.tv.nativeapp.R.raw.controle_icone).use { it.readBytes() } }.getOrNull()
+
     fun quickWifi(on: Boolean) { runCatching { if (on) wifi.acquire() else if (wifi.isHeld) wifi.release() } }
 }
