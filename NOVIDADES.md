@@ -1,3 +1,8 @@
+## 1.8.0
+### Novidades
+- Celular como mouse, em teste: em Configurações › Controle no celular, ative e leia o QR code. No celular, toque em Apontar, segure a área grande e mexa o aparelho para mover o cursor na TV. Um toque curto clica. Também dá para usar como touchpad
+- No primeiro acesso, o celular avisa que a conexão não é particular: o certificado é feito pela própria TV. Toque em Avançado e continue. Tudo fica na rede da sua casa
+
 ## 1.7.0
 ### Novidades
 - Descanso de tela do Tutto+: depois de 4 minutos sem ninguém mexer e sem nada tocando, aparecem filmes e séries da sua lista em tela cheia, com hora, data, previsão do tempo e, embaixo, o que passa nos seus canais, o próximo jogo e o episódio que vem a seguir. OK abre o título; qualquer outro botão volta para onde você estava

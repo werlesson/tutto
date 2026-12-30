@@ -71,6 +71,7 @@ Guarde uma cópia da chave fora do GitHub e nunca coloque a chave ou a senha del
 
 - Telemetria desligada e endereços da nuvem do autor removidos. Por isso não funcionam: conta, sincronização e Trakt.
 - Lista e backup pelo celular, direto pela rede de casa, com QR code.
+- Celular como controle, e como mouse ao mexer o aparelho (em teste).
 - Séries e filmes do momento, sugestões e títulos semelhantes, só com o que existe na lista.
 - Resumo, elenco, nota, trailer e logos do TMDB, e legendas do OpenSubtitles, por uma função própria (pasta `servidor/`). As chaves ficam só nela.
 - Avisos de gol e de jogo do Meu time, e teste de conexão.

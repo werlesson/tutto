@@ -70,6 +70,9 @@ diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendad
 | Linhas do Início | Segurar OK | Opções da linha, a primeira tira o título dali |
 | Jogo em Esportes | Segurar OK | Lances e outros canais |
 
+Cursor do celular (`RemoteCursor`): segurar e mexer move, toque curto clica, some depois de 5 s parado. Com ele escondido, o primeiro
+toque só o mostra. A página `/p` vai em HTTPS com certificado da própria TV, porque o navegador só libera o sensor assim.
+
 ## Depois de assistir
 
 No fim do filme: até três parecidos e "Voltar à página do filme". Nada começa sozinho. Entre episódios, depois de 3 seguidos ou de
