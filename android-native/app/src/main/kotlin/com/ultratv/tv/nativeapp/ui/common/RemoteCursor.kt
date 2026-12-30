@@ -65,8 +65,8 @@ fun RemoteCursor(bus: RemoteBus) {
         while (true) {
             val now = withFrameNanos { it }
             val p = bus.pointer.value; val from = at.value
-            val k = PointerMath.glide((now - last) / 1_000_000f); last = now
             val gap = Offset(p.x - from.x, p.y - from.y)
+            val k = PointerMath.glide((now - last) / 1_000_000f, gap.getDistance()); last = now
             if (gap != Offset.Zero) at.value = if (gap.getDistance() < 0.0004f) Offset(p.x, p.y) else from + gap * k
         }
     }

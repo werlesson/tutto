@@ -226,8 +226,8 @@ function Euro(){this.x=null;this.v=0}
 Euro.prototype.next=function(x,dt){
   if(this.x===null){this.x=x;this.raw=x;return x}
   function a(hz){var r=2*Math.PI*hz*dt;return r/(r+1)}
-  this.v+=a(5)*((x-this.raw)/dt-this.v);this.raw=x;
-  this.x+=a(1.1+0.55*Math.abs(this.v))*(x-this.x);
+  this.v+=a(3)*((x-this.raw)/dt-this.v);this.raw=x;
+  this.x+=a(0.5+0.6*Math.abs(this.v))*(x-this.x);
   return this.x;
 };
 var fy=new Euro(),fp=new Euro(),turn=0;
@@ -242,7 +242,7 @@ function onOrient(e){
   var dt=Math.max(t-last.t,4)/1000,x=fy.next(turn,dt),y=fp.next(pitch,dt),dx=x-last.x,dy=last.y-y;
   last={yaw:yaw,t:t,x:x,y:y};
   if(!down||!point||down.two||t-down.t<HOLD)return;
-  var g=speed()/DEG_FULL;move(dx*g,dy*g);
+  var g=speed()/DEG_FULL;move(dx*g,dy*g);flush();   // já vem no ritmo da tela: esperar o quadro só atrasaria
 }
 function move(dx,dy){down.mx+=dx;down.my+=dy;push(dx,dy)}
 

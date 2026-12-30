@@ -66,7 +66,7 @@ class PointTest {
         assertEquals(0 to 1, PointerMath.edge(p)); assertEquals(1 to -1, PointerMath.edge(p.copy(x = 1f, y = 0f)))
         assertNull(PointerMath.edge(p.copy(held = false))); assertNull(PointerMath.edge(p.copy(shown = false))); assertNull(PointerMath.edge(p.copy(y = 0.9f)))
         assertTrue(PointerMath.edgeSpeed(0) < PointerMath.edgeSpeed(700)); assertEquals(PointerMath.edgeSpeed(1500), PointerMath.edgeSpeed(9000), 0f)
-        assertTrue(PointerMath.glide(16f) in 0.5f..0.8f)
+        assertTrue(PointerMath.glide(16f) in 0.5f..0.8f); assertTrue(PointerMath.glide(16f, gap = 0.1f) in 0.85f..1f)
     }
 
     @Test fun wifiRapido_doPrimeiroCelularAoUltimo() {

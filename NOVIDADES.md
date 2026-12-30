@@ -1,3 +1,7 @@
+## 1.8.3
+### Correções
+- Cursor do celular ainda mais firme com a mão parada, e mais colado ao gesto quando você mexe rápido
+
 ## 1.8.2
 ### Correções
 - Rolar o Início com o celular não volta mais sozinho para o topo

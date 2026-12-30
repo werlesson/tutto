@@ -11,6 +11,7 @@ object PointerMath {
     /** Tempo encostado antes de a tela andar: passar pela borda sem querer não rola. */
     const val EDGE_WAIT_MS = 220L
     private const val SMOOTH_MS = 16f
+    private const val QUICK_MS = 7f
 
     /** Borda em que o cursor está encostado com o dedo segurando: (-1, 0 ou 1) em cada sentido ; null = nenhuma. */
     fun edge(p: RemotePointer): Pair<Int, Int>? {
@@ -23,6 +24,9 @@ object PointerMath {
     /** Larguras de tela por segundo: começa devagar e acelera no primeiro segundo e meio. */
     fun edgeSpeed(sinceMs: Long): Float = 0.22f + 0.38f * (sinceMs / 1500f).coerceIn(0f, 1f)
 
-    /** Fração do caminho a andar neste quadro. As mensagens chegam em rajadas pelo Wi-Fi; o desenho anda sem degraus. */
-    fun glide(frameMs: Float): Float = 1f - exp(-frameMs.coerceIn(1f, 50f) / SMOOTH_MS)
+    /**
+     * Fração do caminho a andar neste quadro. As mensagens chegam em rajadas pelo Wi-Fi; o desenho anda sem degraus. Quanto maior a
+     * distância que falta ([gap], em telas), mais depressa: o gesto rápido não arrasta, e o fino continua macio.
+     */
+    fun glide(frameMs: Float, gap: Float = 0f): Float = 1f - exp(-frameMs.coerceIn(1f, 50f) / (SMOOTH_MS - gap * 290f).coerceAtLeast(QUICK_MS))
 }
