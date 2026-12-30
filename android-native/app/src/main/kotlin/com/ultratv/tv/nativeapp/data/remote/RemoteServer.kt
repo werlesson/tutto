@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.data.remote
 
+import com.ultratv.tv.nativeapp.UtvLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,6 +13,7 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
 
 /**
  * Petit serveur HTTP sur [ServerSocket], dans l'esprit de TimeshiftProxy : aucune dépendance, une coroutine par
@@ -62,7 +64,9 @@ class RemoteServer(
                 s.getOutputStream().apply { write(resp.toBytes()); flush() }
             } catch (e: HttpParser.Bad) {
                 runCatching { s.getOutputStream().write(RemoteRouter.json(e.status, org.json.JSONObject().put("error", "bad_request")).toBytes()) }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // Celular que saiu ou ainda não aceitou o certificado: normal, mas ajuda a entender uma conexão que não abre.
+                if (s is SSLSocket) UtvLog.i("TuttoControle", "https: ${UtvLog.why(e)}")
             }
         }
     }

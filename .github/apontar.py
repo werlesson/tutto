@@ -2,16 +2,20 @@
 import base64, io, os, socket, ssl, subprocess, sys, time
 from PIL import Image
 
-K, AT = sys.argv[1], "127.0.0.1:8776"
+IP, K = sys.argv[1:3]; AT = f"{IP}:8776"
 ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE   # como quem avança pelo aviso
 
 
-def liga():
-    return ctx.wrap_socket(socket.create_connection(("127.0.0.1", 8776), 10))
+def liga(tls=True):
+    """Até o endereço da TV por dentro do aparelho simulado: o simulador não repassa portas para o Wi-Fi dele."""
+    aqui, la = socket.socketpair()
+    subprocess.Popen(["adb", "shell", "-T", f"nc {IP} {8776 if tls else 8766}"], stdin=la, stdout=la); la.close()
+    aqui.settimeout(20)
+    return ctx.wrap_socket(aqui, server_hostname=IP) if tls else aqui
 
 
-def pega(caminho):
-    with liga() as s:
+def pega(caminho, tls=True):
+    with liga(tls) as s:
         s.sendall(f"GET {caminho} HTTP/1.1\r\nHost: {AT}\r\n\r\n".encode())
         r = b""
         while b := s.recv(65536): r += b
@@ -35,6 +39,7 @@ def confere(nome, ok):
     print(f"RESULTADO|{nome}|{'ok' if ok else 'FALHOU'}"); ok or falhas.append(nome)
 
 
+confere("controle comum", "Apontar" in pega(f"/r?k={K}", tls=False))
 confere("página sem chave recusada", pega("/p").startswith("HTTP/1.1 401"))
 confere("página abre", "deviceorientation" in pega(f"/p?k={K}"))
 s = liga()
