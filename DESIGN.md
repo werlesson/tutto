@@ -72,7 +72,8 @@ diz (`PosterTags`): "Novo" exige data de entrada nos últimos 14 dias; "Legendad
 
 Cursor do celular (`RemoteCursor`): segurar e mexer move, toque curto clica, dois dedos rolam, e segurar na borda faz a tela andar para
 aquele lado. É uma seta clara, verde com o dedo segurando ; o item embaixo ganha contorno fino, sem tirar o foco do lugar. Com vídeo em
-tela cheia, o primeiro clique mostra os botões. Some depois de 5 s parado. Com ele escondido, o primeiro
+tela cheia, o primeiro clique mostra os botões. Some depois de 5 s parado. Tela rolada
+pelo cursor fica onde está, e a primeira seta leva o foco ao último item em que ele passou (`CursorTrail`). Com ele escondido, o primeiro
 toque só o mostra. O celular tem três abas (Setas, Apontar, Buscar), nas cores da paleta escura. A página `/p` vai em HTTPS com certificado da própria TV, porque o navegador só libera o sensor assim.
 
 ## Depois de assistir

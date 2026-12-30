@@ -81,6 +81,13 @@ def mudou(a, b, caixa):
 
 FILEIRAS = (.1, .55, .95, .95)
 foto("0-inicio")
+# Seleção ainda no banner: rolar com o cursor não pode voltar sozinho ao topo.
+vai(.5, .7); a = foto("0a-topo")
+for _ in range(40): manda("s 0 -0.03"); time.sleep(1 / 60)
+pausa(4); vai(.5, .7); b = foto("0b-desceu"); confere("rolou e ficou", mudou(a, b, FILEIRAS) > 8)
+manda("k down"); pausa(2); c = foto("0c-seta"); confere("a seta seguiu dali", mudou(b, c, (.1, 0, .95, .3)) < 8)
+for _ in range(40): manda("s 0 0.03"); time.sleep(1 / 60)
+pausa(1.5)
 vai(.7, .62); im = foto("1-cursor"); confere("cursor na posição", cursor(im, .7, .62))
 n = rotas(); manda("t"); pausa(5); foto("2-clique"); confere("clique abriu uma tela", rotas() > n)
 n = rotas(); manda("k back"); pausa(4); confere("voltar", rotas() > n)

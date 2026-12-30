@@ -336,7 +336,9 @@ internal fun HomeTvContent(
     LaunchedEffect(topHasFocus, animsOff) {
         if (!topHasFocus || entry?.comingBack == true) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow {
-            !listState.isScrollInProgress && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+            // Rolada pelo cursor do celular, a página fica onde está: o foco continua no alto, mas não é ele que manda.
+            topHasFocus && !com.ultratv.tv.nativeapp.ui.common.CursorTrail.shared.scrolled &&
+                !listState.isScrollInProgress && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
         }.collect { off -> if (off) { if (animsOff) listState.scrollToItem(0) else listState.animateScrollToItem(0) } }
     }
     // Alto da tela: o último canal vem antes de qualquer destaque; ao lado, o jogo do dia. Problemas de fonte têm prioridade.

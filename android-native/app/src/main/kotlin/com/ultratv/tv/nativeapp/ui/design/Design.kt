@@ -259,6 +259,11 @@ fun FocusSurface(
     if (glide != null) GlideTo(glide, self, RingSpec(shape, ringWidth, scale = anim.focusScale(focusedScale)))
     // Cursor do celular por cima: contorno fino. O foco do controle remoto não sai do lugar, e a tela não rola sozinha.
     val hovered by interaction.collectIsHoveredAsState()
+    if (hovered) {
+        val trail = com.ultratv.tv.nativeapp.ui.common.CursorTrail.shared
+        androidx.compose.runtime.LaunchedEffect(self) { trail.onHover(self, android.os.SystemClock.uptimeMillis()) }
+    }
+    androidx.compose.runtime.DisposableEffect(self) { onDispose { com.ultratv.tv.nativeapp.ui.common.CursorTrail.shared.forget(self) } }
     val zoom = rememberFocusZoom(focused, anim.focusScale(focusedScale), glide)
     Box(
         modifier

@@ -1,3 +1,8 @@
+## 1.8.2
+### Correções
+- Rolar o Início com o celular não volta mais sozinho para o topo
+- Depois de usar o cursor, a primeira seta do controle continua do item em que ele estava
+
 ## 1.8.1
 ### Novidades
 - Rolar com o celular: encoste o cursor na borda da TV, ainda segurando, e a tela anda sozinha para aquele lado. Ou arraste dois dedos na área grande

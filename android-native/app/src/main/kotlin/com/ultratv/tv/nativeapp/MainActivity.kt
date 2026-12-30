@@ -369,6 +369,14 @@ class MainActivity : ComponentActivity() {
             com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyCode = event.keyCode
             com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = android.os.SystemClock.uptimeMillis()
         }
+        // Primeira seta depois do cursor do celular: o foco vai para o item em que ele estava, e não continua de um lugar fora da tela.
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val trail = com.ultratv.tv.nativeapp.ui.common.CursorTrail.shared
+            val arrow = event.keyCode in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+            val moved = trail.onKey(arrow, android.os.SystemClock.uptimeMillis())?.let { runCatching { it.requestFocus() }.getOrDefault(false) } ?: false
+            trail.release()
+            if (moved) return true
+        }
         // Aviso do Meu time por cima do vídeo: OK leva ao jogo.
         if (event.action != android.view.KeyEvent.ACTION_MULTIPLE && com.ultratv.tv.nativeapp.ui.common.AlertKeys.shared.handle(
                 event.keyCode, event.action == android.view.KeyEvent.ACTION_DOWN, event.repeatCount, android.os.SystemClock.uptimeMillis(),

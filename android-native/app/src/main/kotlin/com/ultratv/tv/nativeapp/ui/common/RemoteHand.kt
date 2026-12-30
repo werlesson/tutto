@@ -25,6 +25,8 @@ class RemoteHand(private val root: View, private val bus: RemoteBus) {
         // Destaque do item sob o cursor: 30 vezes por segundo basta, e poupa o aparelho.
         launch { bus.pointer.collect { hover(it); delay(33) } }
         launch { bus.scrolls.collect { used(); scroll(bus.pointer.value, it.dx, it.dy) } }
+        // A tela andou debaixo do cursor parado: o destaque passa para o item que ficou ali.
+        launch { bus.scrolls.collectLatest { delay(120); hover(bus.pointer.value) } }
         // Cursor encostado na borda com o dedo segurando: a tela anda sozinha.
         launch {
             bus.pointer.map(PointerMath::edge).distinctUntilChanged().collectLatest { edge ->
@@ -68,6 +70,7 @@ class RemoteHand(private val root: View, private val bus: RemoteBus) {
 
     /** Como a roda de um mouse. Perto da borda, vale o que está um pouco para dentro (o menu lateral não rola). */
     private fun scroll(p: RemotePointer, dx: Float, dy: Float) {
+        CursorTrail.shared.onScroll(SystemClock.uptimeMillis())
         val unit = 64 * root.resources.displayMetrics.density
         mouse(MotionEvent.ACTION_SCROLL, p.x.coerceIn(0.12f, 0.9f), p.y.coerceIn(0.1f, 0.9f), -dx * root.width / unit, dy * root.width / unit)
     }
