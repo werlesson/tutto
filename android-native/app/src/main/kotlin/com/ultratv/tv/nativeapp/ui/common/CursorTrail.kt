@@ -14,6 +14,8 @@ class CursorTrail {
     /** A tela foi rolada pelo cursor desde a última tecla. Lido em composição. */
     var scrolled by mutableStateOf(false)
         private set
+    /** O cursor está na tela: sem ele, nenhum item fica com o contorno de passagem. */
+    var showing by mutableStateOf(false)
     private var last: FocusRequester? = null
     private var usedAt = Long.MIN_VALUE / 2
 

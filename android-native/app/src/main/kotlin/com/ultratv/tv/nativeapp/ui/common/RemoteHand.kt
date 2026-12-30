@@ -63,6 +63,7 @@ class RemoteHand(private val root: View, private val bus: RemoteBus) {
     }
 
     private fun hover(p: RemotePointer) {
+        CursorTrail.shared.showing = p.shown
         if (!p.shown && !hovering) return
         hovering = p.shown
         mouse(if (p.shown) MotionEvent.ACTION_HOVER_MOVE else MotionEvent.ACTION_HOVER_EXIT, p.x, p.y)
