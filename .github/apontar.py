@@ -1,0 +1,77 @@
+"""O celular de mentira: HTTPS com o certificado da TV, WebSocket e as mesmas mensagens da página /p."""
+import base64, io, os, socket, ssl, subprocess, sys, time
+from PIL import Image
+
+K, AT = sys.argv[1], "127.0.0.1:8776"
+ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE   # como quem avança pelo aviso
+
+
+def liga():
+    return ctx.wrap_socket(socket.create_connection(("127.0.0.1", 8776), 10))
+
+
+def pega(caminho):
+    with liga() as s:
+        s.sendall(f"GET {caminho} HTTP/1.1\r\nHost: {AT}\r\n\r\n".encode())
+        r = b""
+        while b := s.recv(65536): r += b
+    return r.decode()
+
+
+def foto(nome):
+    im = Image.open(io.BytesIO(subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))).convert("RGB")
+    p = im.copy(); p.thumbnail((960, 960)); o = io.BytesIO(); p.save(o, "JPEG", quality=70)
+    t = base64.b64encode(o.getvalue()).decode()
+    for i in range(0, len(t), 3000): print(f"FOTO|apontar-{nome}.jpg|{i // 3000}|{t[i:i + 3000]}")
+    return im
+
+
+def rotas():
+    return subprocess.run("adb logcat -d | grep -a '→ '", shell=True, capture_output=True, text=True).stdout.count("→ ")
+
+
+falhas = []
+def confere(nome, ok):
+    print(f"RESULTADO|{nome}|{'ok' if ok else 'FALHOU'}"); ok or falhas.append(nome)
+
+
+confere("página sem chave recusada", pega("/p").startswith("HTTP/1.1 401"))
+confere("página abre", "deviceorientation" in pega(f"/p?k={K}"))
+s = liga()
+s.sendall((f"GET /ws?k={K} HTTP/1.1\r\nHost: {AT}\r\nOrigin: https://{AT}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+           f"Sec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+confere("conexão contínua", s.recv(4096).startswith(b"HTTP/1.1 101"))
+
+
+def manda(t):
+    m = os.urandom(4); b = t.encode()
+    s.sendall(bytes([0x81, 0x80 | len(b)]) + m + bytes(c ^ m[i % 4] for i, c in enumerate(b)))
+
+
+def pausa(seg):
+    """Como a página: um sinal a cada 2 s, senão a TV encerra a conexão."""
+    fim = time.time() + seg
+    while time.time() < fim: manda("p"); time.sleep(min(1.5, max(0, fim - time.time())))
+
+
+def vai(x, y, passos=30):
+    """Do centro até (x, y), em frações da tela, a 60 mensagens por segundo."""
+    manda("c")
+    for _ in range(passos): manda(f"m {(x - .5) / passos:.5f} {(y - .5) * 9 / 16 / passos:.5f}"); time.sleep(1 / 60)
+    time.sleep(.4)
+
+
+def cursor(im, x, y):
+    """O miolo do cursor é branco."""
+    px, py = int(x * im.width), int(y * im.height)
+    return any(min(im.getpixel((px + i, py + j))) > 225 for i in range(-3, 4) for j in range(-3, 4))
+
+
+foto("0-inicio")
+vai(.7, .62); im = foto("1-cursor"); confere("cursor na posição", cursor(im, .7, .62))
+n = rotas(); manda("t"); pausa(5); foto("2-clique"); confere("clique abriu uma tela", rotas() > n)
+n = rotas(); manda("k back"); pausa(4); foto("3-voltar"); confere("voltar", rotas() > n)
+for x, y in ((.02, .3), (.02, .45), (.02, .6)):
+    n = rotas(); vai(x, y, 40); manda("t"); pausa(4); foto(f"4-menu-{int(y * 100)}"); print(f"menu {y}: {rotas() - n} tela(s)")
+pausa(6); foto("5-parado")
+sys.exit(1 if falhas else 0)

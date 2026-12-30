@@ -6,9 +6,9 @@ package com.ultratv.tv.nativeapp.data.remote
  * `textContent` (jamais en HTML) ; le jeton est lu dans l'adresse et renvoyé en en-tête `X-Key`.
  */
 object RemotePage {
-    fun html(lang: String): String {
+    fun html(lang: String, securePort: Int = 0): String {
         val l = if (lang in setOf("pt", "fr", "en", "es", "ar")) lang else "en"
-        return TEMPLATE.replace("__LANG__", l).replace("__DIR__", if (l == "ar") "rtl" else "ltr")
+        return TEMPLATE.replace("__LANG__", l).replace("__DIR__", if (l == "ar") "rtl" else "ltr").replace("__SECURE__", securePort.toString())
     }
 
     private val TEMPLATE = """<!doctype html>
@@ -41,7 +41,7 @@ main{padding:10px 16px}
 .now{display:flex;align-items:center;gap:10px;margin:0 4px 8px}
 .now span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .now span.off{color:var(--mut);font-weight:400}
-#padbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surf2);color:var(--text);font:inherit;font-size:14px}
+.mini{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surf2);color:var(--text);font:inherit;font-size:14px}
 .row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .b{min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--surf2);color:var(--text);font:inherit;font-size:16px;font-weight:700;padding:0}
 .b:active{background:var(--acc);border-color:var(--acc)}
@@ -70,7 +70,7 @@ main{padding:10px 16px}
 <button class="b" data-c="left" aria-label="left">&#9664;</button><button class="b ok" data-c="ok">OK</button><button class="b" data-c="right" aria-label="right">&#9654;</button>
 <span></span><button class="b" data-c="down" aria-label="down">&#9660;</button><button class="b" data-c="back" id="backb"></button>
 </div>
-<div class="now"><span id="now" class="off"></span><button id="padbtn" aria-expanded="false"></button></div>
+<div class="now"><span id="now" class="off"></span><button id="point" class="mini" hidden></button><button id="padbtn" class="mini" aria-expanded="false"></button></div>
 <div class="row">
 <button class="b" data-c="prev" aria-label="prev">&#9198;</button>
 <button class="b" data-c="back30">&minus;30</button>
@@ -86,11 +86,11 @@ main{padding:10px 16px}
 (function(){
 var L='__LANG__';
 var T={
-fr:{ph:'Rechercher sur la TV…',movie:'Films',series:'Séries',live:'Direct',type:'Tapez au moins 2 lettres.',none:'Aucun résultat.',idle:'Rien en lecture',pad:'Flèches',back:'Retour',opened:'Ouvert sur la TV',err:'Action impossible.',auth:'Lien expiré : scannez de nouveau le code sur la TV.',off:'Connexion perdue avec la TV.'},
-pt:{ph:'Buscar na TV…',movie:'Filmes',series:'Séries',live:'Ao vivo',type:'Digite pelo menos 2 letras.',none:'Nada encontrado.',idle:'Nada tocando',pad:'Setas',back:'Voltar',opened:'Abriu na TV',err:'Não deu certo.',auth:'Este link venceu: aponte a câmera para o código da TV de novo.',off:'Sem conexão com a TV.'},
-en:{ph:'Search on the TV…',movie:'Movies',series:'Series',live:'Live',type:'Type at least 2 letters.',none:'No results.',idle:'Nothing playing',pad:'D-pad',back:'Back',opened:'Opened on the TV',err:'Could not do that.',auth:'Link expired: scan the code on the TV again.',off:'Lost connection to the TV.'},
-es:{ph:'Buscar en la TV…',movie:'Películas',series:'Series',live:'Directo',type:'Escribe al menos 2 letras.',none:'Sin resultados.',idle:'Nada en reproducción',pad:'Flechas',back:'Atrás',opened:'Abierto en la TV',err:'No se pudo.',auth:'Enlace caducado: escanea de nuevo el código en la TV.',off:'Conexión perdida con la TV.'},
-ar:{ph:'ابحث على التلفاز…',movie:'أفلام',series:'مسلسلات',live:'مباشر',type:'اكتب حرفين على الأقل.',none:'لا نتائج.',idle:'لا شيء قيد التشغيل',pad:'الأسهم',back:'رجوع',opened:'تم الفتح على التلفاز',err:'تعذّر التنفيذ.',auth:'انتهت صلاحية الرابط: امسح الرمز على التلفاز مجددًا.',off:'انقطع الاتصال بالتلفاز.'}
+fr:{ph:'Rechercher sur la TV…',movie:'Films',series:'Séries',live:'Direct',type:'Tapez au moins 2 lettres.',none:'Aucun résultat.',idle:'Rien en lecture',pad:'Flèches',point:'Pointer',back:'Retour',opened:'Ouvert sur la TV',err:'Action impossible.',auth:'Lien expiré : scannez de nouveau le code sur la TV.',off:'Connexion perdue avec la TV.'},
+pt:{ph:'Buscar na TV…',movie:'Filmes',series:'Séries',live:'Ao vivo',type:'Digite pelo menos 2 letras.',none:'Nada encontrado.',idle:'Nada tocando',pad:'Setas',point:'Apontar',back:'Voltar',opened:'Abriu na TV',err:'Não deu certo.',auth:'Este link venceu: aponte a câmera para o código da TV de novo.',off:'Sem conexão com a TV.'},
+en:{ph:'Search on the TV…',movie:'Movies',series:'Series',live:'Live',type:'Type at least 2 letters.',none:'No results.',idle:'Nothing playing',pad:'D-pad',point:'Point',back:'Back',opened:'Opened on the TV',err:'Could not do that.',auth:'Link expired: scan the code on the TV again.',off:'Lost connection to the TV.'},
+es:{ph:'Buscar en la TV…',movie:'Películas',series:'Series',live:'Directo',type:'Escribe al menos 2 letras.',none:'Sin resultados.',idle:'Nada en reproducción',pad:'Flechas',point:'Apuntar',back:'Atrás',opened:'Abierto en la TV',err:'No se pudo.',auth:'Enlace caducado: escanea de nuevo el código en la TV.',off:'Conexión perdida con la TV.'},
+ar:{ph:'ابحث على التلفاز…',movie:'أفلام',series:'مسلسلات',live:'مباشر',type:'اكتب حرفين على الأقل.',none:'لا نتائج.',idle:'لا شيء قيد التشغيل',pad:'الأسهم',point:'تأشير',back:'رجوع',opened:'تم الفتح على التلفاز',err:'تعذّر التنفيذ.',auth:'انتهت صلاحية الرابط: امسح الرمز على التلفاز مجددًا.',off:'انقطع الاتصال بالتلفاز.'}
 };
 var S=T[L]||T.en;
 var K=new URLSearchParams(location.search).get('k')||'';
@@ -107,6 +107,8 @@ function api(path,body){
 }
 el('q').placeholder=S.ph;
 el('padbtn').textContent=S.pad;
+var SP=__SECURE__;
+if(SP&&K){el('point').hidden=false;el('point').textContent=S.point;el('point').onclick=function(){location.href='https://'+location.hostname+':'+SP+'/p?k='+encodeURIComponent(K)}}
 el('backb').textContent=S.back;
 var tabs=document.querySelectorAll('.tab');
 for(var i=0;i<tabs.length;i++){(function(b){

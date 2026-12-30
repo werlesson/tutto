@@ -83,13 +83,20 @@ object HttpParser {
  * une requête sans jeton reçoit toujours 401, qu'elle vise une route connue ou non.
  * Le jeton est lu dans `?k=` ou dans l'en-tête `X-Key` (la page l'envoie en en-tête, donc hors des journaux d'URL).
  */
-class RemoteRouter(private val token: () -> String, private val api: RemoteApi, private val lang: suspend () -> String) : HttpHandler {
+class RemoteRouter(
+    private val token: () -> String,
+    private val api: RemoteApi,
+    /** Porta HTTPS da página « Apontar » ; 0 = indisponível, e o botão não aparece. */
+    private val securePort: () -> Int = { 0 },
+    private val lang: suspend () -> String,
+) : HttpHandler {
 
     override suspend fun handle(req: HttpRequest): HttpResponse {
         val sent = req.headers["x-key"] ?: req.query["k"]
         if (!sameToken(sent, token())) return json(401, JSONObject().put("error", "unauthorized"))
         return when (req.path) {
-            "/r" -> if (req.method == "GET") page() else notAllowed()
+            "/r" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort())) else notAllowed()
+            "/p" -> if (req.method == "GET") page(PointPage.html(lang()), socketHost(req)) else notAllowed()
             "/api/search" -> if (req.method == "GET") search(req) else notAllowed()
             "/api/now" -> if (req.method == "GET") now() else notAllowed()
             "/api/open" -> if (req.method == "POST") open(req) else notAllowed()
@@ -98,9 +105,13 @@ class RemoteRouter(private val token: () -> String, private val api: RemoteApi, 
         }
     }
 
-    private suspend fun page() = HttpResponse(
-        200, "text/html; charset=utf-8", RemotePage.html(lang()).toByteArray(Charsets.UTF_8),
-        mapOf("Content-Security-Policy" to "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+    /** O Safari antigo não aceita `'self'` para WebSocket: o endereço da TV vai por extenso. */
+    private fun socketHost(req: HttpRequest): String =
+        req.headers["host"]?.takeIf { Regex("[0-9.]+:[0-9]+").matches(it) }?.let { " ws://$it wss://$it" }.orEmpty()
+
+    private fun page(html: String, connect: String = "") = HttpResponse(
+        200, "text/html; charset=utf-8", html.toByteArray(Charsets.UTF_8),
+        mapOf("Content-Security-Policy" to "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'$connect; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
     )
 
     private suspend fun search(req: HttpRequest): HttpResponse {

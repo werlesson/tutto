@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       so:
-        description: "Só um trabalho: publicado, android7, atualizar, demo, espaco ou sessao (vazio = todos menos espaco e sessao)"
+        description: "Só um trabalho: publicado, android7, atualizar, demo, apontar, espaco ou sessao (vazio = todos menos apontar, espaco e sessao)"
         required: false
         default: ""
 
@@ -163,6 +163,45 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/demo.sh tutto.apk
+
+  # Apontar pelo celular: um celular de mentira conecta por HTTPS, move o cursor e clica no menu. Só quando pedido.
+  apontar:
+    if: inputs.so == 'apontar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # v6.5.0
+      - name: Gerar para x86
+        working-directory: android-native
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
+          sed -i 's/include("armeabi-v7a", "arm64-v8a")/include("x86")/' app/build.gradle.kts
+          chmod +x gradlew; ./gradlew assembleDebug --console=plain
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -c "lib/x86/"; cp app/build/outputs/apk/debug/app-debug.apk ../tutto.apk
+      - name: Preparar
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          pip install --quiet --break-system-packages pillow
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          cores: 4
+          ram-size: 3072M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash .github/apontar.sh tutto.apk
 
   # A atualização feita pelo código de agora: a mesma árvore, assinada, com número antigo, precisa trocar a si mesma pela publicada
   # e, sem espaço, dizer o motivo.

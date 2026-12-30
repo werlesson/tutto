@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.data.remote
 
+import com.ultratv.tv.nativeapp.RemoteLog
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,11 +32,15 @@ class RemoteController @Inject constructor(
     private val store: RemoteStore,
     private val api: RemoteApiImpl,
     private val prefs: UserPreferencesStore,
+    private val certs: RemoteCertStore,
+    private val bus: RemoteBus,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private var server: RemoteServer? = null
     private var serverIp: String? = null
+    /** O mesmo controle em HTTPS, para apontar mexendo o celular. Se não abrir, o controle comum segue funcionando. */
+    @Volatile private var secure: RemoteServer? = null
     @Volatile private var token: String = ""
     @Volatile private var foreground = false
 
@@ -44,9 +49,11 @@ class RemoteController @Inject constructor(
     private val _enabled = MutableStateFlow(false)
     val enabled: StateFlow<Boolean> = _enabled
 
-    private val router = RemoteRouter({ token }, api) {
+    private val router = RemoteRouter({ token }, api, { secure?.port ?: 0 }) {
         RemoteNet.pageLang(runCatching { prefs.flow.first().language }.getOrDefault("system"), Locale.getDefault().language)
     }
+
+    private val socket = PointerSocket({ token }, bus)
 
     fun onForeground(v: Boolean) { foreground = v; refresh() }
     fun setEnabled(v: Boolean) { scope.launch { store.setEnabled(v); refresh() } }
@@ -65,13 +72,15 @@ class RemoteController @Inject constructor(
         if (ip == null) { stop(); _ui.value = RemoteUi.NoNetwork; return@withLock }
         if (force || server == null || serverIp != ip.hostAddress) {
             stop()
-            val s = runCatching { RemoteServer(router, ip) }.getOrNull()
+            val s = runCatching { RemoteServer(router, ip, socket = socket) }.getOrNull()
             if (s == null) { _ui.value = RemoteUi.Failed; return@withLock }
             s.start(); server = s; serverIp = ip.hostAddress
+            secure = runCatching { RemoteServer(router, ip, RemoteServer.SECURE_PORT, tls = certs.forAddress(ip).sslContext(), socket = socket) }
+                .onFailure { RemoteLog.warn("remote", "https: ${it.javaClass.simpleName}") }.getOrNull()?.also { it.start() }
         }
         val port = server?.port ?: RemoteServer.DEFAULT_PORT
         _ui.value = RemoteUi.On("http://${ip.hostAddress}:$port/r", RemoteNet.url(ip.hostAddress ?: "", port, token))
     }
 
-    private fun stop() { server?.close(); server = null; serverIp = null }
+    private fun stop() { server?.close(); server = null; serverIp = null; secure?.close(); secure = null; bus.hidePointer() }
 }

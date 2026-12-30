@@ -1244,7 +1244,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 if (tsActive) tsJump((a.deltaMs / 1_000).toInt())
                 else if (!isLive) session.engine?.let { it.seekTo(com.ultratv.tv.nativeapp.ui.mobile.seekTarget(it.positionMs, a.deltaMs, it.durationMs)) }
             is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Zap -> if (isLive) scope.launch { vm.zap(a.forward)?.let { currentUrl = it } }
-            is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Key -> Unit      // gérées par l'activité principale
+            is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Key, is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Tap -> Unit      // gérées par l'activité principale
         }
         touch()
     }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +22,12 @@ sealed interface RemoteAction {
     data class Zap(val forward: Boolean) : RemoteAction
     /** Flèche / OK / Retour (activité principale). */
     data class Key(val key: RemoteKey) : RemoteAction
+    /** Clique do cursor (activité principale) ; [x] e [y] vão de 0 a 1. */
+    data class Tap(val x: Float, val y: Float) : RemoteAction
 }
+
+/** Cursor na tela da TV: posição de 0 a 1. [shown] fica falso depois de um tempo parado; a posição continua guardada. */
+data class RemotePointer(val x: Float = 0.5f, val y: Float = 0.5f, val shown: Boolean = false)
 
 /** Traduction des commandes de la page (`/api/control`) en [RemoteAction]. Liste blanche : tout le reste est refusé. */
 object RemoteCommands {
@@ -58,4 +64,22 @@ class RemoteBus @Inject constructor() {
 
     fun send(action: RemoteAction) { _actions.tryEmit(action) }
     fun setPlaying(value: Boolean?) { _playing.value = value }
+
+    private val _pointer = MutableStateFlow(RemotePointer())
+    val pointer: StateFlow<RemotePointer> = _pointer
+
+    /** [dx] e [dy] em frações da LARGURA da tela: o mesmo gesto anda igual nos dois sentidos. */
+    fun movePointer(dx: Float, dy: Float) = _pointer.update {
+        RemotePointer((it.x + dx).coerceIn(0f, 1f), (it.y + dy * SCREEN_RATIO).coerceIn(0f, 1f), true)
+    }
+    fun centerPointer() { _pointer.value = RemotePointer(shown = true) }
+    fun hidePointer() = _pointer.update { it.copy(shown = false) }
+
+    /** Com o cursor escondido, o primeiro toque só o mostra: ninguém clica no que não está vendo. */
+    fun tap() {
+        val p = _pointer.value
+        if (p.shown) send(RemoteAction.Tap(p.x, p.y)) else _pointer.value = p.copy(shown = true)
+    }
+
+    private companion object { const val SCREEN_RATIO = 16f / 9f }
 }

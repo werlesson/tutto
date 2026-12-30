@@ -208,12 +208,29 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
-        setContent { Root() }
+        setContent {
+            Root()
+            com.ultratv.tv.nativeapp.ui.common.RemoteCursor(remoteBus)
+        }
         com.ultratv.tv.nativeapp.ui.startup.StartupTraceLog.mark("content")
         // Télécommande sur le téléphone : flèches / OK / Retour injectés DANS l'appli (aucune permission système).
         lifecycleScope.launch {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                remoteBus.actions.collect { a -> if (a is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Key) injectKey(a.key) }
+                remoteBus.actions.collect { a ->
+                    if (a is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Key) injectKey(a.key)
+                    if (a is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Tap) injectTap(a.x, a.y)
+                }
+            }
+        }
+        // Cursor do celular em movimento: conta como uso do controle e fecha o descanso de tela.
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                remoteBus.pointer.collect { p ->
+                    if (!p.shown) return@collect
+                    com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = android.os.SystemClock.uptimeMillis()
+                    val saver = com.ultratv.tv.nativeapp.ui.saver.SaverKeys.shared
+                    if (saver.handle(android.view.KeyEvent.KEYCODE_BACK, true, 0)) saver.handle(android.view.KeyEvent.KEYCODE_BACK, false, 0)
+                }
             }
         }
         com.ultratv.tv.nativeapp.perf.PerfTelemetry.attach(this)
@@ -291,6 +308,10 @@ class MainActivity : ComponentActivity() {
         if (intent.hasExtra("debug_rub")) StartupNav.debugRub.value = intent.getIntExtra("debug_rub", 0)
         // Mesures (debug) : moteur (auto|exo|vlc), décodage (auto|hw|sw) et préréglage de tampon.
         if (intent.hasExtra("debug_simple")) intent.getBooleanExtra("debug_simple", false).let { v -> lifecycleScope.launch(Dispatchers.IO) { prefsStore.get().setSimpleMode(v) } }
+        if (intent.getBooleanExtra("debug_controle", false)) lifecycleScope.launch(Dispatchers.IO) {
+            val r = phoneRemote.get(); r.setEnabled(true)
+            r.ui.first { it is com.ultratv.tv.nativeapp.data.remote.RemoteUi.On }.let { android.util.Log.i("TuttoControle", "url " + (it as com.ultratv.tv.nativeapp.data.remote.RemoteUi.On).url) }
+        }
         intent.getStringExtra("debug_lang")?.let { v -> lifecycleScope.launch(Dispatchers.IO) { prefsStore.get().setLanguage(v) } }
         intent.getStringExtra("debug_engine")?.let { v -> lifecycleScope.launch(Dispatchers.IO) { prefsStore.get().setPlayerEngine(v) } }
         intent.getStringExtra("debug_decoder")?.let { v -> lifecycleScope.launch(Dispatchers.IO) { prefsStore.get().setDecoderMode(v) } }
@@ -380,6 +401,21 @@ class MainActivity : ComponentActivity() {
         val t = android.os.SystemClock.uptimeMillis()
         window.decorView.dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0))
         window.decorView.dispatchKeyEvent(android.view.KeyEvent(t, t + 40, android.view.KeyEvent.ACTION_UP, code, 0))
+    }
+
+    /** Clique do cursor: um toque curto no conteúdo do app, na posição [x], [y] (0 a 1). Nunca sai do app. */
+    private fun injectTap(x: Float, y: Float) {
+        val v = window.decorView
+        if (v.width == 0 || v.height == 0) return
+        val px = x * (v.width - 1); val py = y * (v.height - 1)
+        val t = android.os.SystemClock.uptimeMillis()
+        fun send(action: Int, at: Long) {
+            val e = android.view.MotionEvent.obtain(t, at, action, px, py, 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            v.dispatchTouchEvent(e); e.recycle()
+        }
+        send(android.view.MotionEvent.ACTION_DOWN, t)
+        v.postDelayed({ send(android.view.MotionEvent.ACTION_UP, android.os.SystemClock.uptimeMillis()) }, 50)
     }
 
     override fun onSearchRequested(): Boolean { StartupNav.searchRequest.value += 1; return true }
