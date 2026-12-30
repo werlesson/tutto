@@ -1248,7 +1248,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         }
         touch()
     }
-    LaunchedEffect(Unit) { vm.remoteBus.actions.collect { onRemote(it) } }
+    LaunchedEffect(Unit) { vm.remoteBus.actions.collect { if (it !is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Tap) onRemote(it) } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.remoteBus.setPlaying(null) } }
     // Épisode précédent / suivant (boutons de la surcouche) : la position atteinte est enregistrée avant de changer.
     fun stepEpisode(delta: Int) {
@@ -1279,6 +1279,15 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     // (plus de zapping, OK = pause).
     var controlsEngaged by remember { mutableStateOf(false) }
     LaunchedEffect(overlayVisible) { if (!overlayVisible) controlsEngaged = false }
+    // Cursor do celular: clique com o vídeo limpo mostra os botões, para o próximo escolher um deles ; mexer não os deixa sumir.
+    val onCursorTap by androidx.compose.runtime.rememberUpdatedState {
+        if (panel == Panel.None && !drawerOpen && !infoOpen && askNext == null && afterFilm == null && pinPending == null && state.phase != Phase.ERROR) {
+            touch(); if (isLive) controlsEngaged = true
+        }
+        lastInteraction = System.currentTimeMillis()
+    }
+    LaunchedEffect(Unit) { vm.remoteBus.actions.collect { if (it is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Tap) onCursorTap() } }
+    LaunchedEffect(Unit) { vm.remoteBus.pointer.collect { if (it.shown) lastInteraction = System.currentTimeMillis() } }
     // Téléphone : « Plus » ouvre les commandes complètes de l'OSD (barre minimale par défaut) ; refermé avec la surcouche.
     var osdMore by remember { mutableStateOf(false) }
     LaunchedEffect(overlayVisible) { if (!overlayVisible) osdMore = false }

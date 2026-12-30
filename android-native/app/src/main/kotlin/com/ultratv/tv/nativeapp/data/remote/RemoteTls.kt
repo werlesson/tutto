@@ -106,12 +106,21 @@ class RemoteCert(val key: PrivateKey, val cert: X509Certificate) {
     }
 }
 
-/** Guarda o certificado na área privada do app: assim o aviso do celular não volta a cada abertura, só se o endereço da TV mudar. */
+/** O que o controle pelo celular pede ao aparelho. Guarda o certificado na área privada do app: assim o aviso do celular não volta a cada abertura, só se o endereço da TV mudar. */
 @Singleton
-class RemoteCertStore @Inject constructor(@ApplicationContext private val ctx: Context) {
+class RemoteDevice @Inject constructor(@ApplicationContext private val ctx: Context) {
     fun forAddress(ip: InetAddress, nowMs: Long = System.currentTimeMillis()): RemoteCert {
         val f = File(ctx.noBackupFilesDir, "controle-tls")
         runCatching { RemoteCert.fromBytes(f.readBytes()) }.getOrNull()?.takeIf { it.fits(ip.hostAddress.orEmpty(), nowMs) }?.let { return it }
         return RemoteCert.create(ip, nowMs).also { c -> runCatching { f.writeBytes(c.toBytes()) } }
     }
+
+    /** Sem isto, o Wi-Fi da TV cochila entre um pacote e outro, e o cursor anda aos trancos. Só com um celular conectado. */
+    @Suppress("DEPRECATION")
+    private val wifi by lazy {
+        val mode = if (android.os.Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY else android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).createWifiLock(mode, "tutto:controle").apply { setReferenceCounted(false) }
+    }
+
+    fun quickWifi(on: Boolean) { runCatching { if (on) wifi.acquire() else if (wifi.isHeld) wifi.release() } }
 }

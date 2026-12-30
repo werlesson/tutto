@@ -26,8 +26,9 @@ sealed interface RemoteAction {
     data class Tap(val x: Float, val y: Float) : RemoteAction
 }
 
-/** Cursor na tela da TV: posição de 0 a 1. [shown] fica falso depois de um tempo parado; a posição continua guardada. */
-data class RemotePointer(val x: Float = 0.5f, val y: Float = 0.5f, val shown: Boolean = false)
+/** Cursor na tela da TV: posição de 0 a 1. [shown] fica falso depois de um tempo parado; a posição continua
+ * guardada. [held]: o dedo está segurando a área do celular. */
+data class RemotePointer(val x: Float = 0.5f, val y: Float = 0.5f, val shown: Boolean = false, val held: Boolean = false)
 
 /** Traduction des commandes de la page (`/api/control`) en [RemoteAction]. Liste blanche : tout le reste est refusé. */
 object RemoteCommands {
@@ -70,10 +71,15 @@ class RemoteBus @Inject constructor() {
 
     /** [dx] e [dy] em frações da LARGURA da tela: o mesmo gesto anda igual nos dois sentidos. */
     fun movePointer(dx: Float, dy: Float) = _pointer.update {
-        RemotePointer((it.x + dx).coerceIn(0f, 1f), (it.y + dy * SCREEN_RATIO).coerceIn(0f, 1f), true)
+        it.copy(x = (it.x + dx).coerceIn(0f, 1f), y = (it.y + dy * SCREEN_RATIO).coerceIn(0f, 1f), shown = true)
     }
+    fun holdPointer(held: Boolean) = _pointer.update { it.copy(held = held, shown = it.shown || held) }
     fun centerPointer() { _pointer.value = RemotePointer(shown = true) }
-    fun hidePointer() = _pointer.update { it.copy(shown = false) }
+    fun hidePointer() = _pointer.update { it.copy(shown = false, held = false) }
+
+    private val _scrolls = MutableSharedFlow<RemoteScroll>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val scrolls: SharedFlow<RemoteScroll> = _scrolls
+    fun scroll(dx: Float, dy: Float) { _pointer.update { it.copy(shown = true) }; _scrolls.tryEmit(RemoteScroll(dx, dy)) }
 
     /** Com o cursor escondido, o primeiro toque só o mostra: ninguém clica no que não está vendo. */
     fun tap() {

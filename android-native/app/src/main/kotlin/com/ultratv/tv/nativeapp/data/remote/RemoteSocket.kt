@@ -8,6 +8,10 @@ import java.security.MessageDigest
 /** O que a página « Apontar » manda, já conferido. As distâncias são frações da largura da tela. */
 sealed interface PointerMsg {
     data class Move(val dx: Float, val dy: Float) : PointerMsg
+    /** Dois dedos: rolar. */
+    data class Scroll(val dx: Float, val dy: Float) : PointerMsg
+    /** Dedo segurando (ou soltou) a área grande. */
+    data class Hold(val on: Boolean) : PointerMsg
     data object Tap : PointerMsg
     data object Center : PointerMsg
     data class Key(val key: RemoteKey) : PointerMsg
@@ -17,19 +21,21 @@ sealed interface PointerMsg {
     companion object {
         private const val MAX_STEP = 0.5f
 
-        /** « m 0.01 -0.02 », « t », « c », « k up », « p ». Qualquer outra coisa é ignorada (null). */
+        /** « m 0.01 -0.02 », « s 0 0.1 », « h » e « u » (segura, solta), « t », « c », « k up », « p ». Qualquer outra coisa é ignorada (null). */
         fun parse(text: String): PointerMsg? {
             val p = text.split(' ')
             return when {
-                p[0] == "m" && p.size == 3 -> {
+                (p[0] == "m" || p[0] == "s") && p.size == 3 -> {
                     val dx = p[1].toFloatOrNull(); val dy = p[2].toFloatOrNull()
                     if (dx == null || dy == null || !dx.isFinite() || !dy.isFinite()) null
-                    else Move(dx.coerceIn(-MAX_STEP, MAX_STEP), dy.coerceIn(-MAX_STEP, MAX_STEP))
+                    else { val x = dx.coerceIn(-MAX_STEP, MAX_STEP); val y = dy.coerceIn(-MAX_STEP, MAX_STEP); if (p[0] == "m") Move(x, y) else Scroll(x, y) }
                 }
                 p[0] == "k" && p.size == 2 -> (RemoteCommands.parse(p[1]) as? RemoteAction.Key)?.let { Key(it.key) }
                 p.size != 1 -> null
                 p[0] == "t" -> Tap
                 p[0] == "c" -> Center
+                p[0] == "h" -> Hold(true)
+                p[0] == "u" -> Hold(false)
                 p[0] == "p" -> Ping
                 else -> null
             }
@@ -41,6 +47,7 @@ sealed interface PointerMsg {
 interface SocketHandler {
     /** Chave certa e pedido vindo da nossa própria página. */
     fun allows(req: HttpRequest): Boolean
+    fun opened() {}
     fun message(text: String)
     fun closed()
 }
@@ -89,7 +96,16 @@ object WebSocket {
 }
 
 /** Do celular para a tela: move o cursor, clica e repassa as setas. */
-class PointerSocket(private val token: () -> String, private val bus: RemoteBus) : SocketHandler {
+class PointerSocket(
+    private val token: () -> String,
+    private val bus: RemoteBus,
+    /** true do primeiro celular conectado até o último sair. */
+    private val inUse: (Boolean) -> Unit = {},
+) : SocketHandler {
+    private var phones = 0
+
+    override fun opened() = synchronized(this) { if (++phones == 1) inUse(true) }
+
     override fun allows(req: HttpRequest): Boolean {
         if (!RemoteRouter.sameToken(req.query["k"], token())) return false
         val host = req.headers["host"] ?: return false
@@ -99,6 +115,8 @@ class PointerSocket(private val token: () -> String, private val bus: RemoteBus)
     override fun message(text: String) {
         when (val m = PointerMsg.parse(text)) {
             is PointerMsg.Move -> bus.movePointer(m.dx, m.dy)
+            is PointerMsg.Scroll -> bus.scroll(m.dx, m.dy)
+            is PointerMsg.Hold -> bus.holdPointer(m.on)
             PointerMsg.Tap -> bus.tap()
             PointerMsg.Center -> bus.centerPointer()
             is PointerMsg.Key -> { bus.hidePointer(); bus.send(RemoteAction.Key(m.key)) }
@@ -106,5 +124,5 @@ class PointerSocket(private val token: () -> String, private val bus: RemoteBus)
         }
     }
 
-    override fun closed() = bus.hidePointer()
+    override fun closed() { bus.hidePointer(); synchronized(this) { if (--phones == 0) inUse(false) } }
 }

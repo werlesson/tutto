@@ -1,6 +1,6 @@
 """O celular de mentira: HTTPS com o certificado da TV, WebSocket e as mesmas mensagens da página /p."""
 import base64, io, os, socket, ssl, subprocess, sys, time
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 IP, K = sys.argv[1:3]; AT = f"{IP}:8776"
 ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE   # como quem avança pelo aviso
@@ -67,16 +67,33 @@ def vai(x, y, passos=30):
 
 
 def cursor(im, x, y):
-    """O miolo do cursor é branco."""
+    """A seta é clara, logo abaixo e à direita da ponta."""
     px, py = int(x * im.width), int(y * im.height)
-    return any(min(im.getpixel((px + i, py + j))) > 225 for i in range(-3, 4) for j in range(-3, 4))
+    return any(min(im.getpixel((px + i, py + i))) > 225 for i in range(8, 26))
 
 
+def mudou(a, b, caixa):
+    """Quanto a imagem mudou dentro da caixa (frações da tela), de 0 a 255."""
+    c = tuple(int(v * (a.width if i % 2 == 0 else a.height)) for i, v in enumerate(caixa))
+    return ImageStat.Stat(ImageChops.difference(a.crop(c).convert("L"), b.crop(c).convert("L"))).mean[0]
+
+
+FILEIRAS = (.1, .55, .95, .95)
 foto("0-inicio")
 vai(.7, .62); im = foto("1-cursor"); confere("cursor na posição", cursor(im, .7, .62))
 n = rotas(); manda("t"); pausa(5); foto("2-clique"); confere("clique abriu uma tela", rotas() > n)
-n = rotas(); manda("k back"); pausa(4); foto("3-voltar"); confere("voltar", rotas() > n)
-for x, y in ((.02, .3), (.02, .45), (.02, .6)):
-    n = rotas(); vai(x, y, 40); manda("t"); pausa(4); foto(f"4-menu-{int(y * 100)}"); print(f"menu {y}: {rotas() - n} tela(s)")
-pausa(6); foto("5-parado")
+n = rotas(); manda("k back"); pausa(4); confere("voltar", rotas() > n)
+vai(.5, .7); a = foto("3-antes")
+manda("h"); manda("m 0 0.3"); pausa(1.2); foto("4-borda-andando"); pausa(1.5); manda("u"); pausa(1)
+b = foto("5-borda-depois"); confere("borda de baixo rolou", mudou(a, b, FILEIRAS) > 8)
+vai(.5, .5)
+for _ in range(40): manda("s 0 0.03"); time.sleep(1 / 60)
+pausa(1.5); c = foto("6-dois-dedos"); confere("dois dedos rolaram de volta", mudou(b, c, FILEIRAS) > 8)
+vai(.5, .6); a = foto("7-antes-lado"); manda("h"); manda("m 0.5 0"); pausa(2); manda("u"); pausa(1)
+b = foto("8-lado"); confere("borda direita andou a fileira", mudou(a, b, FILEIRAS) > 8)
+vai(.02, .3); manda("t"); pausa(5)
+vai(.42, .21); manda("t"); pausa(8); foto("9-canal")
+vai(.42, .21); manda("t"); pausa(12); a = foto("a-video")
+vai(.5, .4); manda("t"); pausa(1); b = foto("b-video-clique")
+pausa(6); foto("c-video-depois")
 sys.exit(1 if falhas else 0)

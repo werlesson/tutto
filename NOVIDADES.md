@@ -1,3 +1,12 @@
+## 1.8.1
+### Novidades
+- Rolar com o celular: encoste o cursor na borda da TV, ainda segurando, e a tela anda sozinha para aquele lado. Ou arraste dois dedos na área grande
+- Cursor novo: uma seta com a ponta no lugar exato do clique, verde enquanto você segura. O item embaixo dela ganha contorno
+- Controle no celular redesenhado, com três abas: Setas, Apontar e Buscar. O que está tocando fica sempre à mão, e segurar uma seta repete
+### Correções
+- Cursor mais firme e rápido: menos tremor da mão, menos espera para começar a andar, e o Wi-Fi da TV não cochila enquanto o celular está conectado
+- Clicar com o vídeo em tela cheia mostra os botões do player
+
 ## 1.8.0
 ### Novidades
 - Celular como mouse, em teste: em Configurações › Controle no celular, ative e leia o QR code. No celular, toque em Apontar, segure a área grande e mexa o aparelho para mover o cursor na TV. Um toque curto clica. Também dá para usar como touchpad

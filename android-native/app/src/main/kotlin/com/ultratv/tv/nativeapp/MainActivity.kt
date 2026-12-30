@@ -218,20 +218,12 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
                 remoteBus.actions.collect { a ->
                     if (a is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Key) injectKey(a.key)
-                    if (a is com.ultratv.tv.nativeapp.data.remote.RemoteAction.Tap) injectTap(a.x, a.y)
                 }
             }
         }
-        // Cursor do celular em movimento: conta como uso do controle e fecha o descanso de tela.
+        // Cursor do celular: passar por cima, clicar e rolar.
         lifecycleScope.launch {
-            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-                remoteBus.pointer.collect { p ->
-                    if (!p.shown) return@collect
-                    com.ultratv.tv.nativeapp.ui.common.InputClock.lastKeyMs = android.os.SystemClock.uptimeMillis()
-                    val saver = com.ultratv.tv.nativeapp.ui.saver.SaverKeys.shared
-                    if (saver.handle(android.view.KeyEvent.KEYCODE_BACK, true, 0)) saver.handle(android.view.KeyEvent.KEYCODE_BACK, false, 0)
-                }
-            }
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { com.ultratv.tv.nativeapp.ui.common.RemoteHand(window.decorView, remoteBus).run() }
         }
         com.ultratv.tv.nativeapp.perf.PerfTelemetry.attach(this)
         // Android 12+ : le geste « accueil » entre en image dans l'image sans passer par onUserLeaveHint, tant que le lecteur est affiché.
@@ -401,21 +393,6 @@ class MainActivity : ComponentActivity() {
         val t = android.os.SystemClock.uptimeMillis()
         window.decorView.dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0))
         window.decorView.dispatchKeyEvent(android.view.KeyEvent(t, t + 40, android.view.KeyEvent.ACTION_UP, code, 0))
-    }
-
-    /** Clique do cursor: um toque curto no conteúdo do app, na posição [x], [y] (0 a 1). Nunca sai do app. */
-    private fun injectTap(x: Float, y: Float) {
-        val v = window.decorView
-        if (v.width == 0 || v.height == 0) return
-        val px = x * (v.width - 1); val py = y * (v.height - 1)
-        val t = android.os.SystemClock.uptimeMillis()
-        fun send(action: Int, at: Long) {
-            val e = android.view.MotionEvent.obtain(t, at, action, px, py, 0)
-            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
-            v.dispatchTouchEvent(e); e.recycle()
-        }
-        send(android.view.MotionEvent.ACTION_DOWN, t)
-        v.postDelayed({ send(android.view.MotionEvent.ACTION_UP, android.os.SystemClock.uptimeMillis()) }, 50)
     }
 
     override fun onSearchRequested(): Boolean { StartupNav.searchRequest.value += 1; return true }

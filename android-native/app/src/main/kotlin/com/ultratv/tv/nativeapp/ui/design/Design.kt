@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.focus.focusRequester
 import com.ultratv.tv.nativeapp.ui.mobile.minTouchTarget
@@ -256,6 +257,8 @@ fun FocusSurface(
     // Contorno : um só na janela, que desliza de um item para o outro ([FocusGlide]) ; sem ele, o próprio item o desenha.
     val glide = if (focused && ringWidth.value > 0f) glideHere() else null
     if (glide != null) GlideTo(glide, self, RingSpec(shape, ringWidth, scale = anim.focusScale(focusedScale)))
+    // Cursor do celular por cima: contorno fino. O foco do controle remoto não sai do lugar, e a tela não rola sozinha.
+    val hovered by interaction.collectIsHoveredAsState()
     val zoom = rememberFocusZoom(focused, anim.focusScale(focusedScale), glide)
     Box(
         modifier
@@ -267,6 +270,7 @@ fun FocusSurface(
             }
             // Anneau seulement si sa largeur est positive (0 = focus par le seul fond, interface v2 : 0 dp tracerait un filet).
             .then(if (focused && glide == null && ringWidth.value > 0f) Modifier.border(ringWidth, Ux.Accent, shape) else Modifier)
+            .then(if (hovered && !focused) Modifier.border(4.design, Ux.Accent, shape) else Modifier)
             .clip(shape)
             .background(if (focused) focusedBg else bg)
             .combinedClickable(

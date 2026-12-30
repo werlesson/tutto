@@ -32,7 +32,7 @@ class RemoteController @Inject constructor(
     private val store: RemoteStore,
     private val api: RemoteApiImpl,
     private val prefs: UserPreferencesStore,
-    private val certs: RemoteCertStore,
+    private val device: RemoteDevice,
     private val bus: RemoteBus,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -53,7 +53,7 @@ class RemoteController @Inject constructor(
         RemoteNet.pageLang(runCatching { prefs.flow.first().language }.getOrDefault("system"), Locale.getDefault().language)
     }
 
-    private val socket = PointerSocket({ token }, bus)
+    private val socket = PointerSocket({ token }, bus, device::quickWifi)
 
     fun onForeground(v: Boolean) { foreground = v; refresh() }
     fun setEnabled(v: Boolean) { scope.launch { store.setEnabled(v); refresh() } }
@@ -75,7 +75,7 @@ class RemoteController @Inject constructor(
             val s = runCatching { RemoteServer(router, ip, socket = socket) }.getOrNull()
             if (s == null) { _ui.value = RemoteUi.Failed; return@withLock }
             s.start(); server = s; serverIp = ip.hostAddress
-            secure = runCatching { RemoteServer(router, ip, RemoteServer.SECURE_PORT, tls = certs.forAddress(ip).sslContext(), socket = socket) }
+            secure = runCatching { RemoteServer(router, ip, RemoteServer.SECURE_PORT, tls = device.forAddress(ip).sslContext(), socket = socket) }
                 .onFailure { UtvLog.w("TuttoControle", "https: ${it.javaClass.simpleName}: ${it.message}") }.getOrNull()?.also { it.start() }
         }
         val port = server?.port ?: RemoteServer.DEFAULT_PORT

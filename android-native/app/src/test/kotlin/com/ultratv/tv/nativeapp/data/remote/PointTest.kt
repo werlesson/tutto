@@ -35,6 +35,8 @@ class PointTest {
     @Test fun mensagens_soAsConhecidas() {
         assertEquals(PointerMsg.Move(0.01f, -0.02f), PointerMsg.parse("m 0.01 -0.02"))
         assertEquals(PointerMsg.Move(0.5f, -0.5f), PointerMsg.parse("m 9 -9"))
+        assertEquals(PointerMsg.Scroll(0f, 0.1f), PointerMsg.parse("s 0 0.1"))
+        assertEquals(PointerMsg.Hold(true), PointerMsg.parse("h")); assertEquals(PointerMsg.Hold(false), PointerMsg.parse("u"))
         assertEquals(PointerMsg.Tap, PointerMsg.parse("t"))
         assertEquals(PointerMsg.Key(RemoteKey.BACK), PointerMsg.parse("k back"))
         for (bad in listOf("", "m", "m 1", "m NaN 0", "m Infinity 0", "m a b", "k playpause", "k", "t t", "x")) assertNull(bad, PointerMsg.parse(bad))
@@ -57,6 +59,23 @@ class PointTest {
         assertEquals(RemotePointer(1f, 1f, true), bus.pointer.value)
         bus.centerPointer(); bus.movePointer(0.09f, 0.09f)
         assertEquals(0.59f, bus.pointer.value.x, 0.001f); assertEquals(0.66f, bus.pointer.value.y, 0.001f)
+    }
+
+    @Test fun borda_soComODedoSegurando_eAceleraAosPoucos() {
+        val p = RemotePointer(0.4f, 1f, shown = true, held = true)
+        assertEquals(0 to 1, PointerMath.edge(p)); assertEquals(1 to -1, PointerMath.edge(p.copy(x = 1f, y = 0f)))
+        assertNull(PointerMath.edge(p.copy(held = false))); assertNull(PointerMath.edge(p.copy(shown = false))); assertNull(PointerMath.edge(p.copy(y = 0.9f)))
+        assertTrue(PointerMath.edgeSpeed(0) < PointerMath.edgeSpeed(700)); assertEquals(PointerMath.edgeSpeed(1500), PointerMath.edgeSpeed(9000), 0f)
+        assertTrue(PointerMath.glide(16f) in 0.5f..0.8f)
+    }
+
+    @Test fun wifiRapido_doPrimeiroCelularAoUltimo() {
+        val uses = mutableListOf<Boolean>(); val s = PointerSocket({ token }, RemoteBus(), uses::add)
+        s.opened(); s.opened(); s.closed(); assertEquals(listOf(true), uses); s.closed(); assertEquals(listOf(true, false), uses)
+    }
+
+    @Test fun pagina_semMarcadorSobrando_emTodasAsLinguas() {
+        for (l in listOf("pt", "en", "fr", "es", "ar", "xx")) assertFalse(l, RemotePage.html(l, 8776, point = true).contains("__"))
     }
 
     @Test fun socket_exigeChaveEOrigemDaPropriaPagina() {

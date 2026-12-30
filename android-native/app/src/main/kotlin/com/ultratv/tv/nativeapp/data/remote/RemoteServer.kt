@@ -55,6 +55,7 @@ class RemoteServer(
                 val req = HttpParser.read(s.getInputStream(), maxBody)
                 if (socket != null && req.path == "/ws" && WebSocket.isUpgrade(req) && socket.allows(req)) {
                     s.getOutputStream().apply { write(WebSocket.handshake(req)); flush() }
+                    socket.opened()
                     try { WebSocket.read(s.getInputStream(), socket::message) } finally { socket.closed() }
                     return
                 }

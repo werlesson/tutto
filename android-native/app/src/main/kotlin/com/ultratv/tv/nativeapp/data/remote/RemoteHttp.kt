@@ -95,8 +95,8 @@ class RemoteRouter(
         val sent = req.headers["x-key"] ?: req.query["k"]
         if (!sameToken(sent, token())) return json(401, JSONObject().put("error", "unauthorized"))
         return when (req.path) {
-            "/r" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort())) else notAllowed()
-            "/p" -> if (req.method == "GET") page(PointPage.html(lang()), socketHost(req)) else notAllowed()
+            "/r" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort()), socketHost(req)) else notAllowed()
+            "/p" -> if (req.method == "GET") page(RemotePage.html(lang(), securePort(), point = true), socketHost(req)) else notAllowed()
             "/api/search" -> if (req.method == "GET") search(req) else notAllowed()
             "/api/now" -> if (req.method == "GET") now() else notAllowed()
             "/api/open" -> if (req.method == "POST") open(req) else notAllowed()

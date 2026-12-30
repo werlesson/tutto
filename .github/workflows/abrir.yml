@@ -190,6 +190,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           pip install --quiet --break-system-packages pillow
+          command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          i=0; for a in vento feira mares; do ffmpeg -y -loglevel error -loop 1 -i .github/demo/art/$a.jpg -f lavfi -i anullsrc=r=48000:cl=stereo -t 90 -vf "zoompan=z='1+0.08*sin(on/60)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=25" -c:v libx264 -profile:v main -preset veryfast -g 25 -pix_fmt yuv420p -b:v 1500k -minrate 1500k -maxrate 1500k -bufsize 1500k -c:a aac -b:a 64k -muxrate 1900k -f mpegts .github/demo/canal-$i.ts; i=$((i+1)); done; ls -l .github/demo
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 30
