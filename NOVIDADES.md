@@ -1,3 +1,8 @@
+## 1.9.0
+### Novidades
+- Troca rápida no ao vivo: uma faixa no pé da tela com Recentes, Favoritos e Jogos agora, e o que está passando em cada canal. Se Cima e Baixo trocam de canal, abra com Esquerda; no modo padrão, abra com Baixo
+- Botões do player em três grupos: o que está passando, canais, e som e imagem
+
 ## 1.8.3
 ### Correções
 - Cursor do celular ainda mais firme com a mão parada, e mais colado ao gesto quando você mexe rápido

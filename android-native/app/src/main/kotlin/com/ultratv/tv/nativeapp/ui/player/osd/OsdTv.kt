@@ -282,6 +282,7 @@ private fun ButtonBar(
         horizontalArrangement = Arrangement.spacedBy(18.design),
     ) {
         main.forEachIndexed { i, a ->
+            if (i > 0 && TvBar.groupOf(a.id) != TvBar.groupOf(main[i - 1].id)) Spacer(Modifier.width(GROUP_GAP.design))
             val mod = if (i == 0) Modifier.focusRequester(focus.bar) else Modifier
             when (a.id) {
                 OsdActionId.ASPECT -> BarButton(D.tuttoPicture, a.icon, mod.focusRequester(pictureButton), open = panel == TvPanel.PICTURE) { toggle(TvPanel.PICTURE) }
@@ -293,6 +294,9 @@ private fun ButtonBar(
         BarButton(moreLabel.ifBlank { "+" }, MORE_ICON, Modifier.focusRequester(moreButton), open = panel == TvPanel.MORE, stroke = 3.4f) { toggle(TvPanel.MORE) }
     }
 }
+
+/** Espaço a mais entre dois grupos de botões. */
+private const val GROUP_GAP = 30
 
 private const val MORE_ICON = "M5 12h.01M12 12h.01M19 12h.01"
 

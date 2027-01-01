@@ -18,13 +18,14 @@ class LiveOsdLogicTest {
         assertEquals(OsdDecision.OpenChannels, decide(OsdKey.OK))   // OK : liste des chaînes
         assertEquals(OsdDecision.OpenOsd, decide(OsdKey.DOWN))
         assertEquals(OsdDecision.OpenChannels, decide(OsdKey.OK, hidden = true))
-        assertEquals(OsdDecision.OpenOsd, decide(OsdKey.DOWN, hidden = true))
+        assertEquals(OsdDecision.OpenQuick, decide(OsdKey.DOWN, hidden = true))
     }
 
-    @Test fun ferme_HautEtBas_ouvrentLOsd() {
+    @Test fun fechado_cimaAbreOsBotoes_baixoATrocaRapida() {
         for (h in listOf(false, true)) {
             assertEquals(OsdDecision.OpenOsd, decide(OsdKey.UP, hidden = h))
-            assertEquals(OsdDecision.OpenOsd, decide(OsdKey.DOWN, hidden = h))
+            assertEquals(OsdDecision.OpenQuick, decide(OsdKey.DOWN, hidden = h))
+            assertEquals(OsdDecision.OpenOsd, decide(OsdKey.DOWN, hidden = h, ts = true))
         }
     }
 
@@ -234,7 +235,12 @@ class LiveOsdLogicTest {
         assertEquals(listOf(OsdActionId.PLAY_PAUSE, OsdActionId.REPLAY, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT), TvBar.main(all).map { it.id })
         assertEquals(listOf(OsdActionId.SUBS, OsdActionId.FAVORITE, OsdActionId.RECORD, OsdActionId.PIP, OsdActionId.SLEEP, OsdActionId.PLAYER), TvBar.more(all).map { it.id })
         // Canal que não guarda o que passou: sem « Ver do início », o favorito fica à vista.
-        assertEquals(OsdActionId.FAVORITE, TvBar.main(OsdActions.build(inputs(), labels)).last().id)
+        assertEquals(
+            listOf(OsdActionId.PLAY_PAUSE, OsdActionId.CHANNELS, OsdActionId.FAVORITE, OsdActionId.AUDIO, OsdActionId.ASPECT),
+            TvBar.main(OsdActions.build(inputs(), labels)).map { it.id },
+        )
+        // Os grupos ficam juntos: cada um aparece uma vez só, na ordem.
+        for (a in listOf(all, OsdActions.build(inputs(ts = true, replay = "x"), labels))) TvBar.main(a).map { TvBar.groupOf(it.id) }.let { assertEquals(it.sorted(), it) }
     }
 
     @Test fun tv_barra_comAtraso_mostraSaltosEVoltarAoVivo() {
@@ -327,12 +333,13 @@ class LiveOsdLogicTest {
 
     // ── Réglage « Zapper avec Haut / Bas » ──
 
-    @Test fun zapVertical_hautBasZappent_gaucheDroiteOuvrentLOsd() {
+    @Test fun zapVertical_cimaBaixoTrocam_esquerdaTrocaRapida_direitaBotoes() {
         fun d(k: OsdKey, ts: Boolean = false, hidden: Boolean = false) =
             LiveOsdLogic.decide(k, osdOpen = false, controlsHidden = hidden, tsActive = ts, zapVertical = true)
         assertEquals(OsdDecision.Zap(forward = false, closeOsd = false), d(OsdKey.UP))
         assertEquals(OsdDecision.Zap(forward = true, closeOsd = false), d(OsdKey.DOWN))
-        assertEquals(OsdDecision.OpenOsd, d(OsdKey.LEFT))
+        for (h in listOf(false, true)) assertEquals(OsdDecision.OpenQuick, d(OsdKey.LEFT, hidden = h))
+        assertEquals(OsdDecision.OpenOsd, d(OsdKey.LEFT, ts = true))
         assertEquals(OsdDecision.OpenOsd, d(OsdKey.RIGHT))
         assertEquals(OsdDecision.OpenChannels, d(OsdKey.OK))
         // Différé : Haut / Bas ouvrent l'OSD, Gauche / Droite gardent le saut de 30 s quand tout est masqué.

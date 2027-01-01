@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.settings
 
+import com.ultratv.tv.nativeapp.i18n.tuttoZapVerticalHint
 import com.ultratv.tv.nativeapp.i18n.saverHint
 import com.ultratv.tv.nativeapp.i18n.saverMinutes
 import com.ultratv.tv.nativeapp.i18n.saverTitle
@@ -1119,7 +1120,7 @@ private fun WatchPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         if (p.autoPlayNextEpisode && !com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.tuttoStillSetting, p.askStillWatching, hint = D.tuttoStillSettingHint) { app.setAskStillWatching(it) }
         SwitchPrefRow(D.resumePlayback, p.resumePlayback, hint = D.tuttoHintResume) { app.setResumePlayback(it) }
         if (com.ultratv.tv.nativeapp.data.tmdb.TmdbGateway.site != null) PrefRow(D.tuttoCode, if (homeCode.isBlank()) D.none else D.tuttoCodeSaved, hint = D.tuttoCodeHint) { choice = "code" }
-        if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.zapVertical, p.zapVertical, hint = D.zapVerticalHint) { app.setZapVertical(it) }
+        if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) SwitchPrefRow(D.zapVertical, p.zapVertical, hint = D.tuttoZapVerticalHint) { app.setZapVertical(it) }
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.live.LivePreviewSettingsRows()
     }
     com.ultratv.tv.nativeapp.ui.downloads.DownloadSettingsSection()   // Téléchargements hors ligne (Wi-Fi seulement, emplacement)

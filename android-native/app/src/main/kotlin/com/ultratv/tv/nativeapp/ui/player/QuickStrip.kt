@@ -1,0 +1,238 @@
+package com.ultratv.tv.nativeapp.ui.player
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.ultratv.tv.nativeapp.data.db.ChannelEntity
+import com.ultratv.tv.nativeapp.data.sport.SportEntry
+import com.ultratv.tv.nativeapp.data.sport.SportLogic
+import com.ultratv.tv.nativeapp.data.sport.matchLineOf
+import com.ultratv.tv.nativeapp.i18n.LocalDs
+import com.ultratv.tv.nativeapp.i18n.tuttoLiveUntil
+import com.ultratv.tv.nativeapp.i18n.tuttoQuickGames
+import com.ultratv.tv.nativeapp.i18n.tuttoQuickNoGames
+import com.ultratv.tv.nativeapp.i18n.tuttoQuickNoRecent
+import com.ultratv.tv.nativeapp.i18n.tuttoQuickRecent
+import com.ultratv.tv.nativeapp.ui.common.EpgClock
+import com.ultratv.tv.nativeapp.ui.common.ModalFocusScope
+import com.ultratv.tv.nativeapp.ui.common.design
+import com.ultratv.tv.nativeapp.ui.design.DarkPalette
+import com.ultratv.tv.nativeapp.ui.design.FocusSurface
+import com.ultratv.tv.nativeapp.ui.design.LocalUxPalette
+import com.ultratv.tv.nativeapp.ui.design.LogoBox
+import com.ultratv.tv.nativeapp.ui.design.Manrope
+import com.ultratv.tv.nativeapp.ui.design.Radius
+import com.ultratv.tv.nativeapp.ui.design.Sora
+import com.ultratv.tv.nativeapp.ui.design.Text
+import com.ultratv.tv.nativeapp.ui.design.Txt
+import com.ultratv.tv.nativeapp.ui.design.Ux
+import com.ultratv.tv.nativeapp.ui.design.designT
+import com.ultratv.tv.nativeapp.ui.design.spx
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Abas da troca rápida. */
+enum class QuickTab { RECENT, FAVORITES, GAMES }
+
+/** Regras da troca rápida, sem Android nem Compose: testadas na JVM. */
+object QuickLogic {
+    const val MAX = 30
+
+    /** Jogos no ar: só o que o guia anuncia como « A x B ». Programa de estúdio em canal de esporte fica de fora. */
+    fun games(entries: List<SportEntry>, nowMs: Long): List<ChannelEntity> =
+        SportLogic.liveNow(entries, nowMs).filter { matchLineOf(it.prog.title).let { l -> l.home != null && l.away != null } }.map { it.channel }
+
+    /** Sem o canal da tela e sem cópia: o mesmo canal costuma vir em vários endereços com o mesmo nome. Mantém a ordem. */
+    fun visible(channels: List<ChannelEntity>, providerId: Long, remoteId: String, title: String): List<ChannelEntity> {
+        fun name(s: String) = s.trim().lowercase()
+        val seen = hashSetOf(name(title))
+        return channels.asSequence().filterNot { it.providerId == providerId && it.remoteId == remoteId }
+            .filter { name(it.title).isEmpty() || seen.add(name(it.title)) }.distinctBy { it.id }.take(MAX).toList()
+    }
+}
+
+/** Um cartão pronto para desenhar. [fraction] null = sem programa no guia. */
+internal data class QuickCardUi(val id: Long, val logo: String?, val name: String, val title: String?, val until: String?, val fraction: Float?)
+
+private val P = DarkPalette
+private const val PAD = 72
+
+/** Sem nenhuma tecla por este tempo, a faixa sai sozinha. */
+private const val HIDE_MS = 10_000L
+
+/** Troca rápida no ao vivo: lê os canais da aba e devolve o escolhido. O canal atual continua tocando atrás. */
+@Composable
+internal fun QuickStripHost(vm: PlayerViewModel, onPick: (QuickTab, ChannelEntity) -> Unit, onDismiss: () -> Unit) {
+    var tab by remember { mutableStateOf(QuickTab.RECENT) }
+    // A lista anda junto com a aba de onde veio: trocar de aba nunca mostra os canais da anterior.
+    var loaded by remember { mutableStateOf<Pair<QuickTab, List<PlayerViewModel.DrawerEntry>>?>(null) }
+    LaunchedEffect(tab) {
+        val first = vm.quickChannels(tab)
+        loaded = tab to first
+        val extra = vm.quickProgrammes(first.filter { it.now == null }.take(8).map { it.channel }).associateBy { it.channel.id }
+        if (extra.isNotEmpty()) loaded = tab to first.map { extra[it.channel.id] ?: it }
+    }
+    val D = LocalDs.current
+    val entries = loaded?.takeIf { it.first == tab }?.second
+    val cards = remember(entries, D.lang) {
+        val now = System.currentTimeMillis()
+        entries?.map { e ->
+            val n = e.now
+            QuickCardUi(
+                e.channel.id, e.channel.logo, e.channel.title, n?.title, n?.let { D.tuttoLiveUntil(EpgClock.hm(it.endMs)) },
+                n?.let { SportLogic.progress(it.startMs, it.endMs, now) },
+            )
+        }
+    }
+    BackHandler { onDismiss() }
+    ModalFocusScope(onBack = null) {
+        QuickStrip(tab, cards, onTab = { tab = it }, onPick = { i -> entries?.getOrNull(i)?.let { onPick(tab, it.channel) } }, onIdle = onDismiss)
+    }
+}
+
+/**
+ * Faixa no pé da tela: abas em cima, um cartão por canal embaixo. O foco entra no primeiro canal; Cima vai às abas, e a aba em
+ * foco já troca a lista. [cards] null = carregando.
+ */
+@Composable
+internal fun QuickStrip(tab: QuickTab, cards: List<QuickCardUi>?, onTab: (QuickTab) -> Unit, onPick: (Int) -> Unit, onIdle: () -> Unit = {}) {
+    val D = LocalDs.current
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val tabFocus = remember { QuickTab.entries.associateWith { FocusRequester() } }
+    val cardFocus = remember { FocusRequester() }
+    // Cartão que recebe o foco ao entrar na fileira: o último em que se esteve.
+    var at by remember(tab) { mutableIntStateOf(0) }
+    var entered by remember { mutableStateOf(false) }
+    var keys by remember { mutableIntStateOf(0) }
+    LaunchedEffect(keys) { delay(HIDE_MS); onIdle() }
+    suspend fun focusCards() {
+        list.scrollToItem(at)
+        // O cartão só existe depois de medido.
+        repeat(20) { if (runCatching { cardFocus.requestFocus() }.getOrDefault(false)) return; delay(30) }
+    }
+    LaunchedEffect(tab) { list.scrollToItem(0) }
+    LaunchedEffect(cards?.isNotEmpty()) { if (!entered && !cards.isNullOrEmpty()) { entered = true; focusCards() } }
+
+    CompositionLocalProvider(LocalUxPalette provides DarkPalette) {
+        Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) keys++; false }, contentAlignment = Alignment.BottomStart) {
+            Column(
+                Modifier.fillMaxWidth().background(Ux.VeilStrong).padding(top = 32.design, bottom = 44.design),
+                verticalArrangement = Arrangement.spacedBy(26.design),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = PAD.design).onPreviewKeyEvent { ev ->
+                        if (ev.key != Key.DirectionDown) false
+                        else { if (ev.type == KeyEventType.KeyDown && !cards.isNullOrEmpty()) scope.launch { focusCards() }; true }
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(14.design),
+                ) {
+                    for (t in QuickTab.entries) TabPill(
+                        when (t) { QuickTab.RECENT -> D.tuttoQuickRecent; QuickTab.FAVORITES -> D.catFavorites; QuickTab.GAMES -> D.tuttoQuickGames },
+                        t == tab, Modifier.focusRequester(tabFocus.getValue(t)).onFocusChanged { if (it.isFocused && t != tab) { entered = true; onTab(t) } },
+                    ) { scope.launch { if (!cards.isNullOrEmpty()) focusCards() } }
+                }
+                if (cards != null && cards.isEmpty()) Box(Modifier.height(CARD_H.designT).padding(horizontal = PAD.design), contentAlignment = Alignment.CenterStart) {
+                    Text(
+                        when (tab) { QuickTab.RECENT -> D.tuttoQuickNoRecent; QuickTab.FAVORITES -> D.noFavorites; QuickTab.GAMES -> D.tuttoQuickNoGames },
+                        color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx,
+                    )
+                } else LazyRow(
+                    Modifier.fillMaxWidth().height(CARD_H.designT).onPreviewKeyEvent { ev ->
+                        if (ev.key != Key.DirectionUp) false
+                        else { if (ev.type == KeyEventType.KeyDown) runCatching { tabFocus.getValue(tab).requestFocus() }; true }
+                    },
+                    state = list, contentPadding = PaddingValues(horizontal = PAD.design), horizontalArrangement = Arrangement.spacedBy(22.design),
+                ) {
+                    itemsIndexed(cards.orEmpty(), key = { _, c -> c.id }) { i, c ->
+                        QuickCard(
+                            c, Modifier.then(if (i == at) Modifier.focusRequester(cardFocus) else Modifier).onFocusChanged { if (it.isFocused) at = i },
+                        ) { onPick(i) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val CARD_W = 338
+private const val CARD_H = 200
+
+@Composable
+private fun TabPill(label: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    FocusSurface(
+        onClick = onClick, shape = RoundedCornerShape(50), bg = Ux.pickBg(chosen, P.button), focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        modifier = modifier.height(56.designT).semantics { selected = chosen },
+    ) { f ->
+        Box(Modifier.fillMaxHeight().padding(horizontal = 28.design), contentAlignment = Alignment.Center) {
+            Text(label, color = Ux.pickInk(f, chosen), fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+private fun QuickCard(c: QuickCardUi, modifier: Modifier, onClick: () -> Unit) {
+    FocusSurface(
+        onClick = onClick, shape = RoundedCornerShape(Radius.CARD.design), bg = P.button, focusedBg = P.focusFill, focusedScale = 1f, ringWidth = 5.design,
+        modifier = modifier.testTag("quick-card").width(CARD_W.design).fillMaxHeight(),
+    ) { f ->
+        Column(Modifier.fillMaxSize().padding(22.design)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.design)) {
+                LogoBox(c.logo, c.name, Modifier.size(64.design), radius = Radius.TILE, pad = 6, bg = if (f) Ux.TileOnFocus else P.tile)
+                Column(Modifier.weight(1f)) {
+                    Text(c.name, color = if (f) P.focusText else P.text, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (c.until != null) Text(c.until, color = if (f) P.focusText2 else P.text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            if (!c.title.isNullOrBlank()) Text(
+                c.title, color = if (f) P.focusText else P.text, fontFamily = Sora, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (c.fraction != null) Box(Modifier.padding(top = 14.design).fillMaxWidth().height(6.design).clip(CircleShape).background(if (f) Ux.TrackOnFocus else P.line)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(c.fraction.coerceIn(0f, 1f)).background(Ux.Accent))
+            }
+        }
+    }
+}

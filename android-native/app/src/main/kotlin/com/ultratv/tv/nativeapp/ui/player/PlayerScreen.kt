@@ -1,5 +1,7 @@
 package com.ultratv.tv.nativeapp.ui.player
 
+import com.ultratv.tv.nativeapp.i18n.tuttoBannerHint
+import com.ultratv.tv.nativeapp.i18n.tuttoBannerHintVertical
 import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.data.db.countLive
 import androidx.compose.ui.draw.alpha
@@ -210,6 +212,8 @@ class PlayerViewModel @Inject constructor(
     private val handoffSender: com.ultratv.tv.nativeapp.data.config.HandoffSender,
     private val mediaServer: com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient,
     private val channelUsage: com.ultratv.tv.nativeapp.data.prefs.ChannelUsageStore,
+    private val recentStore: com.ultratv.tv.nativeapp.data.prefs.RecentChannelsStore,
+    private val sport: com.ultratv.tv.nativeapp.data.sport.SportRepository,
 ) : ViewModel() {
 
     /** Mais um minuto neste canal (« Seus canais mais vistos »). */
@@ -563,6 +567,30 @@ class PlayerViewModel @Inject constructor(
         return guard.request(channel) { zapQueue.set(list, channel); setLive(channel, channel.streamUrl); channel.streamUrl }
     }
 
+    /** Canais de uma aba da troca rápida, com o programa de agora, sem o canal que já está na tela. */
+    suspend fun quickChannels(tab: QuickTab): List<DrawerEntry> {
+        val cur = playback.current.value?.takeIf { it.kind == "LIVE" } ?: return emptyList()
+        val now = System.currentTimeMillis()
+        val channels = when (tab) {
+            QuickTab.RECENT -> recentStore.recent.first().mapNotNull { channelDao.byRemoteId(it.providerId, it.remoteId) }
+            QuickTab.FAVORITES -> channelOrder.favorites(cur.providerId).filter { !it.junk && !it.isSeparator }
+            QuickTab.GAMES -> QuickLogic.games(sport.load(cur.providerId, now).entries, now)
+        }
+        return entriesFor(QuickLogic.visible(channels, cur.providerId, cur.remoteId, cur.title), null)
+    }
+
+    /** Canais sem programa no guia completo: pede o programa curto ao provedor. Vazio = nada novo. */
+    suspend fun quickProgrammes(channels: List<com.ultratv.tv.nativeapp.data.db.ChannelEntity>): List<DrawerEntry> =
+        if (channels.isEmpty() || !catalogRepo.ensureShortEpg(channels.map { it.id })) emptyList() else entriesFor(channels, null).filter { it.now != null }
+
+    /** Canal escolhido nos Favoritos: trocar de canal passa a seguir os favoritos, como na lista. Nas outras abas, a categoria dele. */
+    suspend fun zapToQuick(tab: QuickTab, channel: com.ultratv.tv.nativeapp.data.db.ChannelEntity): String? {
+        if (tab != QuickTab.FAVORITES) return zapToRecent(channel)
+        val list = channelOrder.favorites(channel.providerId).filter { !it.junk && !it.isSeparator }
+        if (list.none { it.id == channel.id }) return zapToRecent(channel)
+        return guard.request(channel) { zapQueue.set(list, channel); setLive(channel, channel.streamUrl); channel.streamUrl }
+    }
+
     /** Épisode suivant (saison suivante comprise) devenu l'élément courant ; null en fin de série ou hors épisode. */
     suspend fun nextEpisode(): PlaybackContext.Item? = stepEpisode(1)
 
@@ -732,6 +760,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var currentUrl by remember { mutableStateOf(url) }
     var panel by remember { mutableStateOf(Panel.None) }
     var drawerOpen by remember { mutableStateOf(false) }
+    /** Troca rápida aberta (só na TV, no ao vivo): ela cuida das próprias teclas. */
+    var quickOpen by remember { mutableStateOf(false) }
     var infoOpen by remember { mutableStateOf(false) }
     /** Choix de la durée d'un enregistrement du direct (null = fermé). */
     var recordChoice by remember { mutableStateOf<List<LiveRecordOption>?>(null) }
@@ -1281,7 +1311,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     LaunchedEffect(overlayVisible) { if (!overlayVisible) controlsEngaged = false }
     // Cursor do celular: clique com o vídeo limpo mostra os botões, para o próximo escolher um deles ; mexer não os deixa sumir.
     val onCursorTap by androidx.compose.runtime.rememberUpdatedState {
-        if (panel == Panel.None && !drawerOpen && !infoOpen && askNext == null && afterFilm == null && pinPending == null && state.phase != Phase.ERROR) {
+        if (panel == Panel.None && !drawerOpen && !quickOpen && !infoOpen && askNext == null && afterFilm == null && pinPending == null && state.phase != Phase.ERROR) {
             touch(); if (isLive) controlsEngaged = true
         }
         lastInteraction = System.currentTimeMillis()
@@ -1311,6 +1341,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             // précédente : touche « chaîne précédente » de la télécommande pour cela (KEYCODE_LAST_CHANNEL).
             panel != Panel.None -> panel = Panel.None
             drawerOpen -> drawerOpen = false
+            quickOpen -> quickOpen = false
             // Direct, OSD ouvert : Retour dans les récents ramène le focus sur la barre ; dans la barre, il ferme l'OSD.
             osdBack == LiveOsdLogic.BackEffect.FOCUS_CONTROLS -> { touch(); runCatching { osdFocus.bar.requestFocus() } }
             osdBack == LiveOsdLogic.BackEffect.CLOSE_OSD -> overlayVisible = false
@@ -1548,7 +1579,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 ?: replayProg?.let { rp -> OsdBadge(D.replayTag + " · " + EpgClock.wall(com.ultratv.tv.nativeapp.data.replay.ReplayTransport.wallClockMs(rp.startMs, replayPosMs)), true) }
                 ?: OsdBadge(D.live, false),
             clock = clock, actions = osdActions, recents = osdRecents, recentsTitle = O.recentChannels,
-            expanded = controlsEngaged || touch, hint = O.bannerHint, aspect = aspect,
+            expanded = controlsEngaged || touch, hint = if (zapVertical) D.tuttoBannerHintVertical else D.tuttoBannerHint, aspect = aspect,
         )
     }
 
@@ -1573,7 +1604,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                 // Volume : toujours laissé à Android (sinon les boutons du téléphone n'avaient aucun effet en direct).
                 if (com.ultratv.tv.nativeapp.ui.player.osd.LiveOsdLogic.isSystemPassThrough(ev.nativeKeyEvent.keyCode)) return@onPreviewKeyEvent false
                 // Fenêtre de code ou fiche programme ouverte : elles gèrent leurs propres touches.
-                if (pinPending != null || infoOpen || askNext != null || afterFilm != null) return@onPreviewKeyEvent false
+                if (pinPending != null || infoOpen || quickOpen || askNext != null || afterFilm != null) return@onPreviewKeyEvent false
                 // Panneau d'erreur affiché : ses boutons (Réessayer, Chaîne suivante, Fermer) reçoivent les touches. Avant, le
                 // direct les interceptait (Bas zappait, Gauche/Droite « engageaient » des commandes masquées, OK ouvrait la liste) :
                 // aucun bouton n'était sélectionnable à la télécommande.
@@ -1660,6 +1691,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                         }
                         is OsdDecision.TimeshiftJump -> { tsJump(d.seconds); touch(); return@onPreviewKeyEvent true }
                         OsdDecision.OpenOsd -> { touch(); controlsEngaged = true; return@onPreviewKeyEvent true }
+                        // Seta que ficou presa não reabre: só o primeiro toque conta.
+                        OsdDecision.OpenQuick -> { if (ev.nativeKeyEvent.repeatCount == 0) { overlayVisible = false; quickOpen = true }; return@onPreviewKeyEvent true }
                         OsdDecision.Consume -> { touch(); return@onPreviewKeyEvent true }
                         OsdDecision.Pass -> Unit
                     }
@@ -1912,6 +1945,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         )
         if (statsOpen) StatsCard(session, D, Modifier.align(Alignment.TopEnd).padding(top = 220.design, end = 96.design))
         if (drawerOpen && isLive) LiveDrawer(vm = vm, onPick = { ch -> scope.launch { vm.zapTo(ch)?.let { currentUrl = it }; drawerOpen = false } }, onDismiss = { drawerOpen = false })
+        if (quickOpen && isLive && !touch && state.phase != Phase.ERROR) QuickStripHost(
+            vm = vm, onDismiss = { quickOpen = false },
+            onPick = { tab, ch -> quickOpen = false; touch(); scope.launch { vm.zapToQuick(tab, ch)?.let { currentUrl = it } } },
+        )
+        // Erro ou saída do ao vivo com a faixa aberta: ela fecha, e os botões do aviso recebem as teclas.
+        LaunchedEffect(isLive, state.phase == Phase.ERROR) { if (!isLive || state.phase == Phase.ERROR) quickOpen = false }
         if (panel == Panel.Subtitles) {
             val eng = session.engine
             var subTracks by remember { mutableStateOf(eng?.subtitleTracks().orEmpty()) }

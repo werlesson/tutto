@@ -23,6 +23,8 @@ sealed interface OsdDecision {
     /** Saut dans le tampon du différé (secondes, négatif = arrière). */
     data class TimeshiftJump(val seconds: Int) : OsdDecision
     data object OpenChannels : OsdDecision
+    /** Abre a troca rápida: canais recentes, favoritos e jogos no pé da tela. */
+    data object OpenQuick : OsdDecision
     data object RecallPrevious : OsdDecision
     /** Touche absorbée (relance seulement la minuterie de masquage). */
     data object Consume : OsdDecision
@@ -73,8 +75,10 @@ object LiveOsdLogic {
         if (zapVertical) return when (key) {
             OsdKey.OK -> OsdDecision.OpenChannels
             OsdKey.UP, OsdKey.DOWN -> if (tsActive) OsdDecision.OpenOsd else OsdDecision.Zap(forward = key == OsdKey.DOWN, closeOsd = false)
+            // Esquerda: troca rápida; Direita: botões. Vendo com atraso, as duas continuam pulando no tempo.
             OsdKey.LEFT, OsdKey.RIGHT ->
                 if (tsActive && controlsHidden) OsdDecision.TimeshiftJump(if (key == OsdKey.LEFT) -TIMESHIFT_JUMP_SEC else TIMESHIFT_JUMP_SEC)
+                else if (!tsActive && key == OsdKey.LEFT) OsdDecision.OpenQuick
                 else OsdDecision.OpenOsd
             OsdKey.MENU, OsdKey.INFO -> OsdDecision.OpenOsd
             else -> OsdDecision.Consume
@@ -83,7 +87,9 @@ object LiveOsdLogic {
             // OK : liste des chaînes ; Haut et Bas : OSD complet ; Gauche / Droite : chaîne précédente / suivante
             // (en différé masqué : ±30 s). Demandé par les utilisateurs.
             OsdKey.OK -> OsdDecision.OpenChannels
-            OsdKey.UP, OsdKey.DOWN, OsdKey.MENU, OsdKey.INFO -> OsdDecision.OpenOsd
+            // Baixo: troca rápida; Cima: botões.
+            OsdKey.DOWN -> if (tsActive) OsdDecision.OpenOsd else OsdDecision.OpenQuick
+            OsdKey.UP, OsdKey.MENU, OsdKey.INFO -> OsdDecision.OpenOsd
             OsdKey.LEFT, OsdKey.RIGHT ->
                 if (tsActive && controlsHidden)
                     OsdDecision.TimeshiftJump(if (key == OsdKey.LEFT) -TIMESHIFT_JUMP_SEC else TIMESHIFT_JUMP_SEC)
@@ -234,7 +240,7 @@ object OsdActions {
  */
 object TvBar {
     private val MAIN = listOf(
-        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT, OsdActionId.FAVORITE,
+        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.CHANNELS, OsdActionId.FAVORITE, OsdActionId.AUDIO, OsdActionId.ASPECT,
     )
     private val HIDDEN = setOf(
         OsdActionId.HISTORY, OsdActionId.MY_LIST, OsdActionId.MOVIES, OsdActionId.SERIES, OsdActionId.RECORDINGS, OsdActionId.SETTINGS,
@@ -248,6 +254,13 @@ object TvBar {
         val byId = actions.associateBy { it.id }
         val ids = if (OsdActionId.REPLAY !in byId) MAIN else MAIN.flatMap { if (it == OsdActionId.JUMP_FORWARD) listOf(it, OsdActionId.REPLAY) else listOf(it) } - OsdActionId.FAVORITE
         return ids.mapNotNull { byId[it] }
+    }
+
+    /** Grupo do botão na barra: 0 = o que está passando, 1 = canais, 2 = som e imagem (e « Mais »). Entre grupos, um espaço maior. */
+    fun groupOf(id: OsdActionId): Int = when (id) {
+        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.REPLAY -> 0
+        OsdActionId.CHANNELS, OsdActionId.FAVORITE -> 1
+        else -> 2
     }
 
     /** Tudo o que não está na barra, na ordem original. */

@@ -320,3 +320,12 @@ val DesignStrings.tuttoLiveHoldOk get() = tx(R.string.tutto_live_hold_ok)
 val DesignStrings.tuttoLiveHoldDoes get() = tx(R.string.tutto_live_hold_does)
 fun DesignStrings.tuttoLiveRegionSet(v1: String) = tx(R.string.tutto_live_region_set, v1)
 fun DesignStrings.tuttoLiveRegionClear(v1: String) = tx(R.string.tutto_live_region_clear, v1)
+
+// Troca rápida de canal.
+val DesignStrings.tuttoQuickRecent get() = tx(R.string.tutto_quick_recent)
+val DesignStrings.tuttoQuickGames get() = tx(R.string.tutto_quick_games)
+val DesignStrings.tuttoQuickNoRecent get() = tx(R.string.tutto_quick_no_recent)
+val DesignStrings.tuttoQuickNoGames get() = tx(R.string.tutto_quick_no_games)
+val DesignStrings.tuttoBannerHint get() = tx(R.string.tutto_banner_hint)
+val DesignStrings.tuttoBannerHintVertical get() = tx(R.string.tutto_banner_hint_vertical)
+val DesignStrings.tuttoZapVerticalHint get() = tx(R.string.tutto_zap_vertical_hint)
