@@ -129,9 +129,10 @@ class QuickStripTest {
     }
 
     @Test fun jogos_soPartidasNoAr() {
-        fun e(id: Long, t: String, from: Long, to: Long) = SportEntry(ch(id, "Canal $id"), EpgEntity(channelId = id, title = t, description = null, startMs = from, endMs = to), true, true)
+        fun e(id: Long, t: String, from: Long, to: Long, strict: Boolean = false) = SportEntry(ch(id, "Canal $id"), EpgEntity(channelId = id, title = t, description = null, startMs = from, endMs = to), true, strict)
         val h = 3_600_000L
-        val got = QuickLogic.games(listOf(e(1, "Azul x Amarelo", 0, 2 * h), e(2, "Mesa Redonda", 0, 2 * h), e(3, "Verde x Branco", 2 * h, 4 * h)), h)
-        assertEquals(listOf(1L), got.map { it.id })
+        val got = QuickLogic.games(listOf(e(1, "Azul x Amarelo", 0, 2 * h), e(2, "Mesa Redonda", 0, 2 * h), e(3, "Verde x Branco", 2 * h, 4 * h),
+            e(4, "Jornal do Esporte - Reprise", 0, 2 * h), e(5, "Cinza - Vinho", 0, 2 * h, strict = true), e(6, "Brasileirão: Laranja x Roxo", 0, 2 * h)), h)
+        assertEquals(setOf(1L, 5L, 6L), got.map { it.id }.toSet())
     }
 }

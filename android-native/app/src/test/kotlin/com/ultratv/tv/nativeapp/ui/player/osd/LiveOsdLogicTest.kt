@@ -14,9 +14,9 @@ class LiveOsdLogicTest {
 
     // ── OSD fermé ──
 
-    @Test fun ferme_OK_ouvreLaListe_Bas_ouvreLOsd() {
+    @Test fun fechado_okAbreALista_baixoATrocaRapida() {
         assertEquals(OsdDecision.OpenChannels, decide(OsdKey.OK))   // OK : liste des chaînes
-        assertEquals(OsdDecision.OpenOsd, decide(OsdKey.DOWN))
+        assertEquals(OsdDecision.OpenQuick, decide(OsdKey.DOWN))
         assertEquals(OsdDecision.OpenChannels, decide(OsdKey.OK, hidden = true))
         assertEquals(OsdDecision.OpenQuick, decide(OsdKey.DOWN, hidden = true))
     }

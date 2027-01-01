@@ -48,7 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.ultratv.tv.nativeapp.data.db.ChannelEntity
 import com.ultratv.tv.nativeapp.data.sport.SportEntry
 import com.ultratv.tv.nativeapp.data.sport.SportLogic
-import com.ultratv.tv.nativeapp.data.sport.matchLineOf
+import com.ultratv.tv.nativeapp.data.sport.SportMatching
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.tuttoLiveUntil
 import com.ultratv.tv.nativeapp.i18n.tuttoQuickGames
@@ -80,9 +80,14 @@ enum class QuickTab { RECENT, FAVORITES, GAMES }
 object QuickLogic {
     const val MAX = 30
 
-    /** Jogos no ar: só o que o guia anuncia como « A x B ». Programa de estúdio em canal de esporte fica de fora. */
+    private val VERSUS = Regex("""\s(?:x|×|vs\.?|versus)\s""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Jogos no ar: só o que o guia anuncia como « A x B ». Com traço (« A - B ») o título também precisa ser reconhecido como
+     * esporte: « Jornal do Esporte - Reprise » em canal de esporte não é jogo.
+     */
     fun games(entries: List<SportEntry>, nowMs: Long): List<ChannelEntity> =
-        SportLogic.liveNow(entries, nowMs).filter { matchLineOf(it.prog.title).let { l -> l.home != null && l.away != null } }.map { it.channel }
+        SportLogic.liveNow(entries, nowMs).filter { SportMatching.parse(it.prog.title).isMatch && (it.strict || VERSUS.containsMatchIn(it.prog.title)) }.map { it.channel }
 
     /** Sem o canal da tela e sem cópia: o mesmo canal costuma vir em vários endereços com o mesmo nome. Mantém a ordem. */
     fun visible(channels: List<ChannelEntity>, providerId: Long, remoteId: String, title: String): List<ChannelEntity> {
