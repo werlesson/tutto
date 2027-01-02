@@ -164,7 +164,7 @@ class QuickStripTest {
         I18n.init(ApplicationProvider.getApplicationContext())
         rule.mainClock.autoAdvance = false
         val lang = AppLang.PortugueseBr
-        val D = designStringsFor(lang)
+        val D = com.ultratv.tv.nativeapp.i18n.DesignStrings(lang)
         fun seen(n: Int, pos: Long) = "s2e$n" to WatchHistoryEntity(providerId = 1, kind = "EPISODE", remoteId = "s2e$n", title = "", poster = null, streamUrl = "", positionMs = pos, durationMs = 3_000_000)
         val s = QuickSeries("Os Faroleiros", "s2e4", all, mapOf(seen(3, 2_990_000), seen(6, 1_500_000)), null)
         val seasons = QuickEpisodesLogic.seasons(all, "s2e4")
