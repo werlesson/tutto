@@ -85,12 +85,15 @@ object QuickLogic {
 
     private val VERSUS = Regex("""\s(?:x|×|vs\.?|versus)\s""", RegexOption.IGNORE_CASE)
 
+    /** O título anuncia uma partida? [strict] = já reconhecido como esporte. */
+    fun isGame(title: String, strict: Boolean = false): Boolean = SportMatching.parse(title).isMatch && (strict || VERSUS.containsMatchIn(title))
+
     /**
      * Jogos no ar: só o que o guia anuncia como « A x B ». Com traço (« A - B ») o título também precisa ser reconhecido como
      * esporte: « Jornal do Esporte - Reprise » em canal de esporte não é jogo.
      */
     fun games(entries: List<SportEntry>, nowMs: Long): List<ChannelEntity> =
-        SportLogic.liveNow(entries, nowMs).filter { SportMatching.parse(it.prog.title).isMatch && (it.strict || VERSUS.containsMatchIn(it.prog.title)) }.map { it.channel }
+        SportLogic.liveNow(entries, nowMs).filter { isGame(it.prog.title, it.strict) }.map { it.channel }
 
     /** Sem o canal da tela e sem cópia: o mesmo canal costuma vir em vários endereços com o mesmo nome. Mantém a ordem. */
     fun visible(channels: List<ChannelEntity>, providerId: Long, remoteId: String, title: String): List<ChannelEntity> {

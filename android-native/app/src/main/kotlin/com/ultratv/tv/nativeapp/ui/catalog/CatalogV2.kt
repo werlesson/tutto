@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -117,6 +118,8 @@ internal fun CatalogRowsTv(
     onFirstPosterFocus: (Boolean) -> Unit,
     kind: TmdbKind? = null,
     modifier: Modifier = Modifier,
+    /** Fileira em que a ordem conta (« Top 10 ») : a posição vai no pé da capa. */
+    rankedRow: String? = null,
     /** Arte e resumo do título em foco nas fileiras ; null = o topo não acompanha o foco. */
     artOf: (suspend (Long) -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt?)? = null,
 ) {
@@ -171,10 +174,17 @@ internal fun CatalogRowsTv(
                     items(list.size, key = { listKeys[it] }, contentType = { "poster" }) { i ->
                         val it = list[i]
                         val m = Modifier.width(200.design).onFocusChanged { f -> if (f.hasFocus) browsed = it }
-                        PosterCellTv(
+                        val cell: @Composable () -> Unit = { PosterCellTv(
                             it, if (hero == null && idx == 0 && i == 0) m.focusRequester(firstPoster).onFocusChanged { f -> onFirstPosterFocus(f.isFocused) } else m,
                             kind, 200.design, caption = artOf == null,
-                        ) { onOpen(it.id) }
+                        ) { onOpen(it.id) } }
+                        if (c.remoteId != rankedRow) cell() else {
+                            var on by remember { mutableStateOf(false) }
+                            Box(Modifier.zIndex(if (on) 1f else 0f).onFocusChanged { f -> on = f.hasFocus }) {
+                                cell()
+                                Box(Modifier.size(200.design, 300.design).zIndex(2f)) { RankBadge(i + 1, Modifier.align(Alignment.BottomStart)) }
+                            }
+                        }
                     }
                     if (list.size >= ROW_SIZE_TV) item(key = "more-${c.remoteId}") {
                         FocusSurface(
@@ -369,6 +379,13 @@ private fun CatalogHeroTvBody(hero: CatalogHero, showPoster: Boolean, featured: 
         }
     }
 }
+
+/** Posição no « Top 10 », no pé da capa. */
+@Composable
+internal fun RankBadge(n: Int, modifier: Modifier) = Text(
+    "$n", color = Ux.OnAccent, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1,
+    modifier = modifier.padding(start = 12.design, bottom = 12.design).clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Accent).padding(horizontal = 14.design, vertical = 2.design),
+)
 
 /** Aumento da capa em foco no Início: cabe no espaço entre o título da fileira e as capas. */
 private const val COMPACT_GROW = 1.06f

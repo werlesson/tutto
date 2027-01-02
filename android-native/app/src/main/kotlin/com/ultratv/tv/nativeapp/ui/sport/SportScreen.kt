@@ -186,7 +186,7 @@ fun SportScreen(
     val hub = HubState(
         lg = lg, all = all,
         onAll = { all = true }, onSelect = { k -> all = false; lvm.select(k) },
-        onOpenMatch = { m -> lvm.openMatch(m) }, onOpenCard = lvm::openCard, onNoSpoiler = lvm::setNoSpoiler, onRevealTable = lvm::revealTable,
+        onOpenMatch = { m -> lvm.openMatch(m) }, onOpenCard = lvm::openCard, onNoSpoiler = lvm::setNoSpoiler, onHideTeam = lvm::setHideTeam, onRevealTable = lvm::revealTable,
         onFullTable = { fullTable = true }, onCustomize = { customizing = true },
         team = team?.name, onTeam = { pickingTeam = true },
     )
@@ -205,7 +205,7 @@ fun SportScreen(
             }
             val startOver = remember(channels, locked) { vm.startOverOf(channels.filter { "${it.channel.providerId}:${it.channel.remoteId}" !in locked }) }
             MatchSheetScreen(
-                D, live, s.sheet, s.loading, lg.noSpoiler, s.match.id in lg.revealed,
+                D, live, s.sheet, s.loading, remember(live, lg.hiding) { lg.hiding.hides(live) }, s.match.id in lg.revealed,
                 channels = channels,
                 onStartOver = startOver?.let { e -> { lvm.closeMatch(); vm.startOver(e, onPlay) } },
                 league = s.league, programme = s.programme,

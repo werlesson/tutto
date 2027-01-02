@@ -181,6 +181,13 @@ object LeagueLogic {
         }
 }
 
+/** O que o perfil pediu para esconder: [all] = todos os placares; [team] = só os jogos do time seguido. */
+data class ScoreHiding(val all: Boolean = false, val team: MyTeam? = null) {
+    fun hides(m: LeagueMatch): Boolean = all || team?.plays(m) == true
+    /** A tabela conta o resultado: some também a da competição do time. */
+    fun hidesTable(leagueKey: String): Boolean = all || team?.league == leagueKey
+}
+
 /** Mode sans spoiler : quand les scores, classements et détails sont-ils montrés ? Fonctions pures. */
 object SpoilerLogic {
     /** Score affichable : toujours si le mode est coupé ; sinon seulement pour un match que l'utilisateur a choisi de révéler. */

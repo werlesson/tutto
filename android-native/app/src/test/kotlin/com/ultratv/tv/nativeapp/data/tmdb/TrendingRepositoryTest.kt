@@ -133,7 +133,7 @@ class TrendingRepositoryTest {
         val week = r.counts.first { it.list == TitleList.WEEK && it.kind == TmdbKind.TV }
         assertEquals(1 to 3, week.found to week.total)
         assertEquals(4, r.checked); assertEquals(4, r.none); assertNull(r.seriesIds)
-        assertTrue(r.counts.none { it.list == TitleList.TODAY && it.kind == TmdbKind.TV })
+        assertEquals(TmdbKind.entries.toSet(), r.counts.filter { it.list == TitleList.TODAY }.map { it.kind }.toSet())
     }
 
     @Test fun series_parecidas_sem_a_propria() = runBlocking {
@@ -153,7 +153,7 @@ class TrendingRepositoryTest {
 
     @Test fun cada_tipo_tem_as_suas_listas() {
         assertTrue(TitleList.CINEMA !in TitleList.forKind(TmdbKind.TV)); assertTrue(TitleList.NEW_EPISODE !in TitleList.forKind(TmdbKind.MOVIE))
-        TmdbKind.entries.forEach { assertTrue(TitleList.TODAY !in TitleList.forKind(it)) }
+        TmdbKind.entries.forEach { assertEquals(TitleList.TODAY, TitleList.forKind(it).first()) }
         TitleList.entries.forEach { assertEquals(it, TitleList.of(it.id)) }
         assertNull(TitleList.of("12")); assertNull(TitleList.of(null))
     }

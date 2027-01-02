@@ -79,6 +79,7 @@ import com.ultratv.tv.nativeapp.i18n.sportNoGuideBody
 import com.ultratv.tv.nativeapp.i18n.sportNoGuideTitle
 import com.ultratv.tv.nativeapp.i18n.sportNoSource
 import com.ultratv.tv.nativeapp.i18n.sportNoSpoilerShort
+import com.ultratv.tv.nativeapp.i18n.tuttoHideTeam
 import com.ultratv.tv.nativeapp.i18n.sportOkHint
 import com.ultratv.tv.nativeapp.i18n.sportOpenSync
 import com.ultratv.tv.nativeapp.i18n.sportProgramme
@@ -129,6 +130,7 @@ internal data class HubState(
     /** OK sur une carte « En direct » : ouvre toujours une feuille (match ou programme) avec le choix de la chaîne. */
     val onOpenCard: ((LiveCardModel) -> Unit)? = null,
     val onNoSpoiler: (Boolean) -> Unit = {},
+    val onHideTeam: (Boolean) -> Unit = {},
     val onRevealTable: (String) -> Unit = {},
     val onFullTable: () -> Unit = {},
     val onCustomize: () -> Unit = {},
@@ -230,13 +232,13 @@ private fun LeaguePills(D: DesignStrings, hub: HubState, modifier: Modifier = Mo
 }
 
 @Composable
-private fun SpoilerToggle(D: DesignStrings, on: Boolean, onChange: (Boolean) -> Unit) {
+private fun SpoilerToggle(D: DesignStrings, on: Boolean, onChange: (Boolean) -> Unit, label: String = D.sportNoSpoilerShort) {
     FocusSurface(
         onClick = { onChange(!on) }, shape = RoundedCornerShape(50), bg = Color.Transparent, focusedBg = Ux.Cta, focusedScale = 1f, ringWidth = 5.design,
         modifier = Modifier.height(60.designT),
     ) { f ->
         Row(Modifier.padding(horizontal = 22.design).height(60.designT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.design)) {
-            Text(D.sportNoSpoilerShort, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = Txt.BODY.spx, maxLines = 1)
             Switch(on, inverted = f)
         }
     }
@@ -406,7 +408,7 @@ private fun MiniTable(D: DesignStrings, hub: HubState, modifier: Modifier = Modi
             val round = lg.table?.let { SportHubLogic.roundOf(it) }
             if (league != null) Text(listOfNotNull(league.name, round?.let { D.sportMatchRound(it) }).joinToString(" · "), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        val hidden = key != null && !SpoilerLogic.showTable(lg.noSpoiler, key, lg.revealedTables)
+        val hidden = key != null && !SpoilerLogic.showTable(lg.hiding.hidesTable(key), key, lg.revealedTables)
         val rows = lg.table
         when {
             key == null -> Text(D.sportLgEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
@@ -530,6 +532,8 @@ internal fun SportTvContent(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.design)) {
             Text(D.sportNav, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+            // Com time escolhido, dá para esconder só os jogos dele; escondendo todos, a segunda opção não faz diferença.
+            if (showSections && hub.team != null && !hub.lg.noSpoiler) SpoilerToggle(D, hub.lg.hideTeam != null, hub.onHideTeam, D.tuttoHideTeam(hub.team))
             if (showSections) SpoilerToggle(D, hub.lg.noSpoiler, hub.onNoSpoiler)
             Text(EpgClock.wall(clock.value), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = Txt.TITLE.spx, maxLines = 1, softWrap = false)
         }
@@ -546,7 +550,7 @@ internal fun SportTvContent(
                         if (lists.live.isEmpty()) Text(D.sportEmptyLive, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
                         else LazyRow(Modifier.focusRestorer().focusGroup(), horizontalArrangement = Arrangement.spacedBy(20.design), contentPadding = PaddingValues(vertical = 8.design, horizontal = 6.design)) {
                             uniqueItems(lists.live, key = { it.key }, contentType = { "live" }) { m ->
-                                TvLiveCard(m, D, hub.lg.noSpoiler, hub.lg.revealed, Modifier.width(500.design).height(LIVE_CARD_H), onDetails = { open(m) }) { watch(m) }
+                                TvLiveCard(m, D, remember(m.match, hub.lg.hiding) { m.match?.let(hub.lg.hiding::hides) == true }, hub.lg.revealed, Modifier.width(500.design).height(LIVE_CARD_H), onDetails = { open(m) }) { watch(m) }
                             }
                         }
                         // ── À venir ──
@@ -608,10 +612,11 @@ internal fun SportTouchContent(
             !st.hasSource -> item(key = "nosource") { StateCard(D.sportNav, D.sportNoSource, SportIcons.Trophy, D.openSourceSettings, onGoSettings, Modifier.fillMaxWidth()) }
             else -> {
                 if (showSections) item(key = "spoiler") { SpoilerToggle(D, hub.lg.noSpoiler, hub.onNoSpoiler) }
+                if (showSections && hub.team != null && !hub.lg.noSpoiler) item(key = "spoiler-team") { SpoilerToggle(D, hub.lg.hideTeam != null, hub.onHideTeam, D.tuttoHideTeam(hub.team)) }
                 item(key = "pills") { LeaguePills(D, hub, Modifier.fillMaxWidth()) }
                 item(key = "live-h") { SectionHead(D.sportLgLive, if (lists.live.isNotEmpty()) D.sportLiveCount(lists.live.size) else null, dot = true) }
                 if (lists.live.isEmpty()) item(key = "live-empty") { Text(D.sportEmptyLive, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.BODY.spx) }
-                else uniqueItems(lists.live, key = { it.key }, contentType = { "live" }) { m -> HubLiveCard(m, D, hub.lg.noSpoiler, hub.lg.revealed, Modifier.fillMaxWidth()) { open(m) } }
+                else uniqueItems(lists.live, key = { it.key }, contentType = { "live" }) { m -> HubLiveCard(m, D, remember(m.match, hub.lg.hiding) { m.match?.let(hub.lg.hiding::hides) == true }, hub.lg.revealed, Modifier.fillMaxWidth()) { open(m) } }
                 item(key = "up-h") { SectionHead(D.sportUpcomingShort, D.sportUpcomingSub) }
                 when {
                     !st.hasGuide -> item(key = "noguide") { StateCard(D.sportNoGuideTitle, D.sportNoGuideBody, SportIcons.Trophy, D.sportOpenSync, onGoSettings, Modifier.fillMaxWidth()) }

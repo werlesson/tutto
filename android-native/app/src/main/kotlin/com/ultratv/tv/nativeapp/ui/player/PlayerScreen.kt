@@ -1,6 +1,8 @@
 package com.ultratv.tv.nativeapp.ui.player
 
 import com.ultratv.tv.nativeapp.i18n.tuttoBannerHint
+import com.ultratv.tv.nativeapp.i18n.tuttoGame
+import com.ultratv.tv.nativeapp.i18n.tuttoStartOffer
 import com.ultratv.tv.nativeapp.i18n.tuttoBannerHintVertical
 import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.data.db.countLive
@@ -778,6 +780,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var drawerOpen by remember { mutableStateOf(false) }
     /** Troca rápida aberta (só na TV, no ao vivo): ela cuida das próprias teclas. */
     var quickOpen by remember { mutableStateOf(false) }
+    /** Painel do jogo por cima do vídeo (só na TV): não prende o foco, a raiz lê as teclas dele. */
+    var gameOpen by remember { mutableStateOf(false) }
+    var gameRight by remember { mutableStateOf(true) }
+    val gameScroll = androidx.compose.foundation.rememberScrollState()
+    /** Aviso « Ver do início » ao entrar num jogo já começado. */
+    var startOffer by remember { mutableStateOf<EpgEntity?>(null) }
     var infoOpen by remember { mutableStateOf(false) }
     /** Choix de la durée d'un enregistrement du direct (null = fermé). */
     var recordChoice by remember { mutableStateOf<List<LiveRecordOption>?>(null) }
@@ -1364,6 +1372,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             panel != Panel.None -> panel = Panel.None
             drawerOpen -> drawerOpen = false
             quickOpen -> quickOpen = false
+            gameOpen && !controlsEngaged -> gameOpen = false
             // Direct, OSD ouvert : Retour dans les récents ramène le focus sur la barre ; dans la barre, il ferme l'OSD.
             osdBack == LiveOsdLogic.BackEffect.FOCUS_CONTROLS -> { touch(); runCatching { osdFocus.bar.requestFocus() } }
             osdBack == LiveOsdLogic.BackEffect.CLOSE_OSD -> overlayVisible = false
@@ -1459,6 +1468,40 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     val isFavNow by vm.isFavoriteNow.collectAsState()
     val pipSupported = remember { context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE) }
     val currentKey = item?.let { "${it.providerId}:${it.remoteId}" }
+    // Jogo que o canal está passando: procurado uma vez por programa, e de novo de tempos em tempos enquanto não aparece.
+    val gameVm: GamePanelViewModel = hiltViewModel()
+    var gameWatch by remember(currentKey) { mutableStateOf<GameWatch?>(null) }
+    LaunchedEffect(currentKey, nowProg?.channelId, nowProg?.startMs, touch) {
+        val np = nowProg; val it = item
+        if (touch || !isLive || np == null || it == null) return@LaunchedEffect
+        delay(2_000)
+        while (true) {
+            val g = gameVm.find(it.providerId, it.remoteId, np)
+            if (g != null) { gameWatch = g; return@LaunchedEffect }
+            // Prorrogação: o guia já mudou de programa, mas o jogo de antes ainda vale por um tempo.
+            if (gameWatch?.let { w -> GamePanelLogic.over(w, System.currentTimeMillis()) } == true) gameWatch = null
+            if (!GamePanelLogic.worthRetry(np, System.currentTimeMillis())) return@LaunchedEffect
+            delay(GamePanelLogic.RETRY_MS)
+        }
+    }
+    // Vendo do início ou com atraso, o placar de agora estragaria o jogo: sem painel.
+    val game = gameWatch?.takeIf { isLive && !touch && replayProg == null && !tsActive }
+    LaunchedEffect(game == null) { if (game == null) gameOpen = false }
+    val gameHiding by gameVm.hiding.collectAsState()
+    var gameRevealed by remember(game?.match?.id) { mutableStateOf(false) }
+    val gameHidden = game != null && !gameRevealed && remember(game, gameHiding) { gameHiding.hides(game.match) }
+    // « Ver do início »: uma vez por jogo, quando a faixa do canal some.
+    val offered = remember { mutableSetOf<String>() }
+    LaunchedEffect(currentKey, nowProg?.id, canReplay, overlayVisible, replayProg, tsActive, state.phase, panel, drawerOpen, quickOpen, gameOpen) {
+        startOffer = null
+        val np = nowProg
+        if (touch || !isLive || !canReplay || np == null || overlayVisible || replayProg != null || tsActive || state.phase != Phase.PLAYING || panel != Panel.None || drawerOpen || quickOpen || gameOpen) return@LaunchedEffect
+        delay(1_000)
+        if (!GamePanelLogic.offerStart(np.title, np.startMs, np.endMs, System.currentTimeMillis()) || !offered.add("${np.channelId}-${np.startMs}")) return@LaunchedEffect
+        startOffer = np
+        delay(GamePanelLogic.OFFER_MS)
+        startOffer = null
+    }
     // Réglage « Numéros de chaîne » désactivé : l'OSD (tactile et TV) n'affiche aucun numéro.
     val showNumbers = com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.showNumbers
     val osdRecents = remember(zapRecent, currentKey, item?.title, showNumbers) {
@@ -1474,6 +1517,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             pipSupported = pipSupported, shortcuts = onNavigate != null,
             replayBar = replayProg != null, prevProgrammeLabel = X.prevProgramme, nextProgrammeLabel = X.nextProgramme,
             rewindLabel = if (canReplay && replayProg == null) X.rewindLive else null,
+            gameLabel = if (game != null) D.tuttoGame else null,
         ),
         osdLabels,
     )
@@ -1494,6 +1538,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             OsdActionId.SUBS -> panel = Panel.Subtitles
             OsdActionId.ASPECT -> aspect = LiveOsdLogic.nextAspect(aspect)        // même état que le panneau Lecteur
             OsdActionId.CHANNELS -> drawerOpen = true
+            OsdActionId.GAME -> { controlsEngaged = false; overlayVisible = false; gameOpen = true }
             // Historique : pas d'écran « regardé récemment » pour le Direct ; on place le focus sur la rangée des chaînes récentes.
             OsdActionId.HISTORY -> if (osdRecents.isNotEmpty()) runCatching { osdFocus.recents.requestFocus() } else Toaster.show(O.historyEmpty)
             OsdActionId.FAVORITE -> vm.toggleFavorite()
@@ -1666,9 +1711,24 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                     com.ultratv.tv.nativeapp.ui.player.zap.NumberEntry.digitOfKeyCode(ev.nativeKeyEvent.keyCode)?.let { d -> zap.digit(d) { u -> currentUrl = u }; return@onPreviewKeyEvent true }
                     if (zap.isEntering && (ev.key == Key.Enter || ev.key == Key.DirectionCenter || ev.key == Key.NumPadEnter)) { zap.commitNow(); return@onPreviewKeyEvent true }
                 }
+                // Painel do jogo aberto: as setas são dele. Canal +/−, Menu e, sem nada a mostrar, OK seguem como sempre.
+                if (gameOpen && isLive && panel == Panel.None && !drawerOpen && !controlsEngaged) {
+                    when {
+                        ev.key == Key.DirectionUp || ev.key == Key.DirectionDown -> {
+                            val by = if (ev.key == Key.DirectionDown) gameScroll.viewportSize / 2 else -gameScroll.viewportSize / 2
+                            scope.launch { gameScroll.animateScrollTo((gameScroll.value + by).coerceIn(0, gameScroll.maxValue)) }
+                            return@onPreviewKeyEvent true
+                        }
+                        ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight -> { gameRight = (ev.key == Key.DirectionRight); return@onPreviewKeyEvent true }
+                        isOkKey(ev.key) && gameHidden -> { gameRevealed = true; return@onPreviewKeyEvent true }
+                        else -> Unit
+                    }
+                }
                 val hidden = !overlayVisible && panel == Panel.None && !drawerOpen
                 val okKey = isOkKey(ev.key)
                 // Bouton « Passer l'intro » affiché (commandes masquées) : OK l'exécute au lieu d'afficher les commandes.
+                // Aviso « Ver do início » na tela: OK volta ao começo do jogo.
+                if (hidden && okKey && startOffer != null) { if (ev.nativeKeyEvent.repeatCount == 0) { startOffer = null; toggleReplay() }; return@onPreviewKeyEvent true }
                 if (hidden && okKey && skipOffer != null) { if (ev.nativeKeyEvent.repeatCount == 0) doSkip(); return@onPreviewKeyEvent true }
                 if (isLive && panel == Panel.None && !drawerOpen) {
                     val code = ev.nativeKeyEvent.keyCode
@@ -1980,6 +2040,14 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             vm = vm, position = { session.engine?.positionMs ?: 0L }, duration = { session.engine?.durationMs?.coerceAtLeast(0) ?: 0L },
             onPick = { ep -> quickOpen = false; playEpisode(ep) }, onDismiss = { quickOpen = false },
         )
+        if (gameOpen && game != null && state.phase != Phase.ERROR) GamePanelHost(
+            gameVm, game, hidden = gameHidden, scroll = gameScroll,
+            modifier = Modifier.align(if (gameRight) Alignment.CenterEnd else Alignment.CenterStart),
+        )
+        startOffer?.let { np ->
+            val min = ((System.currentTimeMillis() - np.startMs) / 60_000L).toInt().coerceAtLeast(1)
+            SkipChip(D.tuttoStartOffer(min), okHint = true, onClick = { startOffer = null; toggleReplay() }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 72.design, bottom = 96.design))
+        }
         // Erro, outro canal ou o episódio seguinte com a faixa aberta: ela fecha, porque o que mostra já não vale.
         LaunchedEffect(currentUrl, state.phase == Phase.ERROR) { quickOpen = false }
         if (panel == Panel.Subtitles) {

@@ -138,7 +138,8 @@ fun DesignStrings.homeBlockName(b: HomeBlock): String = when (b) {
     HomeBlock.CHANNELS -> directTitle
     HomeBlock.SPORT -> sportHomeRow
     HomeBlock.SHORTCUTS -> homeShortcutsRow
-    HomeBlock.TOP10 -> homeTop10
+    HomeBlock.TOP10 -> tuttoTop10Movies
+    HomeBlock.TOP10_SERIES -> tuttoTop10Series
 }
 
 // ── Chaînes de l'écran d'accueil Android TV (Réglages › Affichage, TV seulement) ──

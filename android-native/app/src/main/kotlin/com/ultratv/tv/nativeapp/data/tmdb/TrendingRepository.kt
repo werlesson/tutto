@@ -48,7 +48,7 @@ object TrendingCodec {
 /**
  * Listas de Filmes e Séries feitas pela função do Tutto+ (pasta servidor/) com dados do TMDB. [key] é o nome delas lá ; [id], o que a tela usa
  * no lugar de uma categoria.
- * [TODAY] só alimenta o Top 10 do Início : não aparece no botão Listas, e vence antes das outras.
+ * [TODAY] é o ranking do dia : só os [TOP10] primeiros, e vence antes das outras.
  */
 enum class TitleList(val key: String, private val only: TmdbKind? = null, val ttlMs: Long = TrendingCodec.TTL_MS, val staleMs: Long = TrendingCodec.STALE_MS) {
     TODAY("hoje", ttlMs = 3L * 3_600_000, staleMs = 24L * 3_600_000),
@@ -58,10 +58,14 @@ enum class TitleList(val key: String, private val only: TmdbKind? = null, val tt
 
     val id: String get() = PREFIX + key
 
+    /** Quantos títulos a lista mostra ; null = todos. */
+    val limit: Int? get() = if (this == TODAY) TOP10 else null
+
     companion object {
+        const val TOP10 = 10
         private const val PREFIX = "@lista:"
         fun of(id: String?): TitleList? = id?.takeIf { it.startsWith(PREFIX) }?.let { x -> entries.firstOrNull { it.id == x } }
-        fun forKind(kind: TmdbKind): List<TitleList> = entries.filter { it != TODAY && (it.only == null || it.only == kind) }
+        fun forKind(kind: TmdbKind): List<TitleList> = entries.filter { it.only == null || it.only == kind }
     }
 }
 
@@ -89,6 +93,8 @@ class TrendingRepository @Inject constructor(
     /** Top 10 de hoje : o começo do ranking do dia, na ordem dele. */
     suspend fun moviesToday(pid: Long, limit: Int, visible: (MovieEntity) -> Boolean): List<MovieEntity> =
         titles(TmdbKind.MOVIE, TitleList.TODAY).let { matchMovies(pid, it, limit, it.size, visible) }
+    suspend fun seriesToday(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> =
+        titles(TmdbKind.TV, TitleList.TODAY).let { matchSeries(pid, it, limit, it.size, visible) }
 
     /** Os mais bem avaliados do Início : o começo do ranking de notas do TMDB, na ordem dele. */
     suspend fun seriesTop(pid: Long, limit: Int, visible: (SeriesEntity) -> Boolean): List<SeriesEntity> = matchSeries(pid, titles(TmdbKind.TV, TitleList.TOP), limit, HOME_TITLES, visible)
@@ -115,9 +121,12 @@ class TrendingRepository @Inject constructor(
         val parts = titles(kind, list).chunked(STEP)
         if (parts.isEmpty()) emit(FoundTitles(emptyList(), true))
         val out = LinkedHashMap<Long, T>()
-        parts.forEachIndexed { i, part ->
+        val max = list.limit ?: Int.MAX_VALUE
+        for ((i, part) in parts.withIndex()) {
             match(part).forEach { out.putIfAbsent(idOf(it), it) }
-            emit(FoundTitles(out.values.toList(), i == parts.lastIndex))
+            val done = i == parts.lastIndex || out.size >= max
+            emit(FoundTitles(out.values.take(max), done))
+            if (done) break
         }
     }.flowOn(Dispatchers.IO)
 

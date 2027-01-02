@@ -42,9 +42,6 @@ class GameOfDayViewModel @Inject constructor(
     private val pid = providers.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
     private val followed = profiles.currentSportLeagues.map { LeaguePrefs.decode(it).visible() }.distinctUntilChanged()
 
-    /** Modo sem spoiler: o cartão aparece sem o placar. */
-    val hideScore: StateFlow<Boolean> = profiles.currentSportNoSpoiler.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-
     val game: StateFlow<GameOfDay?> = combine(pid, followed, profiles.currentMyTeam) { id, list, team -> Triple(id, list, team) }.flatMapLatest { (id, list0, team) ->
         val list = GameOfDayLogic.leagues(list0, team, java.time.LocalDate.now().monthValue)
         flow {
@@ -59,6 +56,10 @@ class GameOfDayViewModel @Inject constructor(
             }
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Placar escondido (todos, ou só os do time): o cartão aparece sem ele. */
+    val hideScore: StateFlow<Boolean> = combine(profiles.currentScoreHiding, game) { h, g -> h.all || (g != null && h.hides(g.match)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private suspend fun matchesOf(league: String, now: Long): List<LeagueMatch> {
         val schedule = ok(leagues.schedule(league, now))

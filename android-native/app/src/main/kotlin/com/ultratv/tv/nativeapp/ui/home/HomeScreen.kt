@@ -83,7 +83,8 @@ import com.ultratv.tv.nativeapp.i18n.homeLiveNow
 import com.ultratv.tv.nativeapp.i18n.homeMoreInfo
 import com.ultratv.tv.nativeapp.i18n.homeMoviesCount
 import com.ultratv.tv.nativeapp.i18n.homeSeriesCount
-import com.ultratv.tv.nativeapp.i18n.homeTop10
+import com.ultratv.tv.nativeapp.i18n.tuttoTop10Movies
+import com.ultratv.tv.nativeapp.i18n.tuttoTop10Series
 import com.ultratv.tv.nativeapp.i18n.extNewEpisodes
 import com.ultratv.tv.nativeapp.i18n.locale
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
@@ -480,7 +481,8 @@ private fun HomeSection(
     when (id) {
         HomeSectionId.SPORT -> Unit   // desenhada pela tela (sportRow)
         HomeSectionId.SHORTCUTS -> ShortcutsRow(rows.shortcuts, sportTile, onShortcut)
-        HomeSectionId.TOP10 -> Section(D.homeTop10) { Top10Row(rows.top10, openPoster) }
+        HomeSectionId.TOP10 -> Section(D.tuttoTop10Movies) { Top10Row(rows.top10, openPoster) }
+        HomeSectionId.TOP10_SERIES -> Section(D.tuttoTop10Series) { Top10Row(rows.top10Series, openPoster) }
         HomeSectionId.RESUME -> Section(D.continueWatching) { ResumeRow(rows.resume, onResumeFocus, playHistory) }
         // Trakt : seulement ce qui est disponible dans la playlist (rien si le compte n'est pas lié).
         HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6 ->
@@ -600,11 +602,7 @@ private fun Top10Row(rawCards: List<PosterCardUi>, onOpen: (PosterCardUi) -> Uni
             Box(Modifier.width(PosterWidth)) {
                 HomePoster(p.item, Modifier.fillMaxWidth(), kind = p.kind, foot = 48.design) { onOpen(p) }
                 // Posição no pé da capa; o nome em foco fica acima dela.
-                Text(
-                    "${i + 1}", color = Ux.OnAccent, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = Txt.SUBTITLE.spx, maxLines = 1,
-                    modifier = Modifier.align(Alignment.BottomStart).zIndex(2f).padding(start = 12.design, bottom = 12.design)
-                        .clip(RoundedCornerShape(Radius.TILE.design)).background(Ux.Accent).padding(horizontal = 14.design, vertical = 2.design),
-                )
+                com.ultratv.tv.nativeapp.ui.catalog.RankBadge(i + 1, Modifier.align(Alignment.BottomStart).zIndex(2f))
             }
         }
     }

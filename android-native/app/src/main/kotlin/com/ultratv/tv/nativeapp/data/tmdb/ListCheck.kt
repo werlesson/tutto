@@ -92,8 +92,8 @@ class ListCheck @Inject constructor(
             if (failures >= MAX_FAILURES) { r = r.copy(stopped = true); break }
             delay(pauseMs)
         }
-        for (list in listOf(TitleList.TODAY) + TitleList.entries.filter { it != TitleList.TODAY }) for (kind in TmdbKind.entries) {
-            if (if (list == TitleList.TODAY) kind == TmdbKind.TV else list !in TitleList.forKind(kind)) continue
+        for (list in TitleList.entries) for (kind in TmdbKind.entries) {
+            if (list !in TitleList.forKind(kind)) continue
             val (found, total) = if (kind == TmdbKind.MOVIE) trending.countMovies(p.id, list, PER_LIST, seesMovie) else trending.countSeries(p.id, list, PER_LIST, seesSeries)
             r = r.copy(counts = r.counts + ListCount(list, kind, found, total))
             onStep(r)

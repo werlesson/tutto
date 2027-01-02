@@ -106,6 +106,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -115,6 +116,7 @@ import com.ultratv.tv.nativeapp.ui.design.Txt
 import com.ultratv.tv.nativeapp.ui.design.Radius
 import com.ultratv.tv.nativeapp.i18n.tuttoSortBy
 import com.ultratv.tv.nativeapp.i18n.tuttoLists
+import com.ultratv.tv.nativeapp.i18n.homeTop10
 import com.ultratv.tv.nativeapp.i18n.tuttoListEmpty
 import com.ultratv.tv.nativeapp.i18n.listName
 import com.ultratv.tv.nativeapp.data.tmdb.TitleList
@@ -138,6 +140,7 @@ data class CategoryChip(val remoteId: String, val name: String, val count: Int =
 private data class Target(val cat: String?, val source: CategorySource)
 
 private const val ROW_SIZE = 20
+private const val TOP10_MIN = 4
 /** Le choix d'une catégorie suit le focus de la liste, après cette pause : un défilement rapide ne lance pas une requête par ligne. */
 private const val PREVIEW_DELAY_MS = 280L
 /** Espera pela arte do destaque (a ficha vem da lista, às vezes devagar). */
@@ -309,12 +312,31 @@ class CatalogGridViewModel @Inject constructor(
      * qui sort puis revient à l'écran en défilant retrouve sa dernière valeur tout de suite (avant : nouvelle requête,
      * squelette puis clignotement). Pendant une synchro, au plus une relecture par seconde.
      */
+    /** « Top 10 de hoje » desta tela, só com o que existe na lista e o perfil vê ; com menos de [TOP10_MIN], a fileira não aparece. */
+    val top10: StateFlow<List<PosterItem>> = combine(pid, kind, hiddenStore.hidden, syncing) { p, k, h, busy -> listOf<Any?>(p, k, h, busy) }
+        .flatMapLatest { a ->
+            @Suppress("UNCHECKED_CAST") val hidden = a[2] as Set<String>
+            val p = a[0] as Long?; val k = a[1] as CatalogKind
+            flow {
+                if (p == null || a[3] == true) return@flow
+                val name = kindName(k)
+                val found = try {
+                    val g = com.ultratv.tv.nativeapp.ui.home.HomeGuard.of(hidden, catalog.categories(p, name).first(), emptySet())
+                    if (k == CatalogKind.MOVIES) lists.moviesToday(p, TitleList.TOP10) { g.allows(name, p, it.categoryId, it.title) }
+                        .map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.movie(it)) }
+                    else lists.seriesToday(p, TitleList.TOP10) { g.allows(name, p, it.categoryId, it.title) }
+                        .map { PosterItem(it.id, it.title, it.poster, it.year, it.rating, tags = tagger.series(it)) }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+                emit(found.takeIf { it.size >= TOP10_MIN }.orEmpty())
+            }
+        }.flowOn(kotlinx.coroutines.Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(30_000), emptyList())
+
     private val rowCache = java.util.concurrent.ConcurrentHashMap<String, StateFlow<List<PosterItem>?>>()
 
     // Manque de mémoire : les rangées déjà construites sont rendues (les rangées affichées se rechargent depuis la base).
     private val pressure = com.ultratv.tv.nativeapp.data.memory.MemoryPressure.register { rowCache.clear() }
     override fun onCleared() { pressure.close(); super.onCleared() }
-    fun rowItems(cat: String): StateFlow<List<PosterItem>?> = rowCache.getOrPut(cat) {
+    fun rowItems(cat: String): StateFlow<List<PosterItem>?> = if (cat == TitleList.TODAY.id) top10 else rowCache.getOrPut(cat) {
         combine(pid, kind, sourceFlow) { p, k, s -> Triple(p, k, s) }.flatMapLatest { (p, k, s) ->
             val genre = s == CategorySource.GENRES
             if (p == null) flowOf(emptyList())
@@ -488,7 +510,8 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         }
         // « Tous » : une rangée par catégorie (comme Netflix), « Voir tout » ouvre la grille de la catégorie.
         if (selected == null && chips.isNotEmpty() && !filter.narrows) {
-            CategoryRows(vm, chips, touch, onOpen)
+            val top10 by vm.top10.collectAsState()
+            CategoryRows(vm, withTop10(chips, top10, D.homeTop10), touch, onOpen)
             return@Column
         }
         if (items.itemCount == 0) {
@@ -530,6 +553,10 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
     }
 }
 
+/** As fileiras da tela, com o « Top 10 de hoje » na frente quando há títulos. */
+internal fun withTop10(chips: List<CategoryChip>, top10: List<PosterItem>, label: String): List<CategoryChip> =
+    if (top10.isEmpty()) chips else listOf(CategoryChip(TitleList.TODAY.id, label, top10.size)) + chips
+
 /** Vue « Tous » TV : câble le ViewModel (rangées en cache, focus initial, filtres) à la mise en page sans état [CatalogRowsTv]. */
 @Composable
 private fun CatalogHeroHost(
@@ -553,6 +580,8 @@ private fun CatalogHeroHost(
         add(CatalogTabUi(null, D.allChip))
         chips.forEach { add(CatalogTabUi(it.remoteId, if (it.isGenre) D.genreName(it.remoteId) else it.name, it.fav)) }
     }
+    val top10 by vm.top10.collectAsState()
+    val rows = withTop10(chips, top10, D.homeTop10)
     val listNames = remember(kind, D.lang) { TitleList.forKind(kind.tmdb).map { it to D.listName(it, kind == CatalogKind.MOVIES) } }
     val openSearch = rememberScopedSearch(kind)
     val sourceChoices by vm.sourceChoices.collectAsState()
@@ -569,7 +598,7 @@ private fun CatalogHeroHost(
             }
         },
         hero = hero, featuredLabel = D.featured, watchLabel = D.watch, onWatch = onOpen, heroExtra = {},
-        chips = chips,
+        chips = rows, rankedRow = TitleList.TODAY.id,
         labelOf = { c -> categoryLabel(c) },
         rowItems = { id -> vm.rowItems(id).collectAsState().value },
         seeAllLabel = D.seeAll, onOpen = onOpen, onSeeAll = { vm.select(it) },

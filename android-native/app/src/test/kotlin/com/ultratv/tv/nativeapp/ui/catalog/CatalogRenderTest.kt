@@ -79,7 +79,7 @@ class CatalogRenderTest {
         return f.absolutePath
     }
 
-    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String, art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null, browse: String? = null) {
+    private fun render(lang: AppLang, light: Boolean, series: Boolean, file: String, art: com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt? = null, browse: String? = null, top10: Boolean = false) {
         I18n.init(ApplicationProvider.getApplicationContext())
         val pt = lang == AppLang.PortugueseBr
         val chips = if (pt) listOf(CategoryChip("action", "Lançamentos", 120), CategoryChip("comedie", "Comédia", 90), CategoryChip("familial", "Família", 60))
@@ -101,7 +101,7 @@ class CatalogRenderTest {
                             selectedKey = null, onTab = {}, filters = {},
                             hero = hero, featuredLabel = D.featured, watchLabel = D.watch, onWatch = {},
                             heroExtra = { Box(Modifier.size(30.dp).clip(CircleShape).background(Ux.Surface), contentAlignment = Alignment.Center) { DIcon(Icons.Heart, 12.dp, Ux.Text) } },
-                            chips = chips, labelOf = { it.name }, rowItems = { id -> data[id] }, seeAllLabel = D.seeAll,
+                            chips = if (top10) withTop10(chips, data.getValue("action"), D.homeTop10) else chips, rankedRow = com.ultratv.tv.nativeapp.data.tmdb.TitleList.TODAY.id, labelOf = { it.name }, rowItems = { id -> data[id] ?: data.getValue("comedie") }, seeAllLabel = D.seeAll,
                             onOpen = {}, onSeeAll = {}, firstPoster = focus, onFirstPosterFocus = {},
                             artOf = browse?.let { u -> { _ -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(u, "Duas irmãs herdam um hotel na serra e descobrem que os hóspedes nunca foram embora.") } },
                         )
@@ -155,6 +155,8 @@ class CatalogRenderTest {
     /** Com o foco numa fileira, o alto da tela mostra o título em foco e a arte dele. */
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_acompanha_o_foco() =
         render(AppLang.PortugueseBr, light = false, series = true, file = "fundo-acompanha-tv-pt.png", browse = testArt())
+
+    @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun capture_tv_pt_top10() { render(AppLang.PortugueseBr, light = false, series = false, file = "filmes-top10-tv-pt.png", browse = testArt(), top10 = true) }
 
     @Test fun capture_dimensions() {
         render(AppLang.French, light = false, series = false, file = "movies-tv-fr-dark.png")

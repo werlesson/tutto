@@ -77,9 +77,27 @@ private fun sidesOf(text: String): Triple<String, String, Boolean>? {
     return SportMatching.atSplit(text)?.let { Triple(it[1], it[0], true) } // « at » : le second est l'hôte, le premier se déplace
 }
 
+/** « Time x Time », o jeito brasileiro. « X Games » e « Malcolm X - … » não são jogo. */
+private val X_SEPARATOR = Regex("\\s+[x×]\\s+(?![-–—|:]|games\\b)", RegexOption.IGNORE_CASE)
+private val AROUND = Regex("\\s+[-–—|/]\\s+|\\s*:\\s+")
+
+/** « Brasileirão: A x B - Rodada 5 » : o que cerca os times fica de fora. Sigla de estado (« Atlético - MG ») continua com o time. */
+private fun brazilianLine(title: String): MatchLine? {
+    val x = X_SEPARATOR.find(title) ?: return null
+    fun isState(s: String) = s.length == 2 && s.all { it.isUpperCase() }
+    val left = AROUND.split(title.substring(0, x.range.first)).map { it.trim() }.filter { it.isNotEmpty() }
+    val right = AROUND.split(title.substring(x.range.last + 1)).map { it.trim() }.filter { it.isNotEmpty() }
+    if (left.isEmpty() || right.isEmpty()) return null
+    val n = if (left.size >= 2 && isState(left.last())) 2 else 1
+    val home = left.takeLast(n).joinToString(" - ")
+    val away = right.take(if (right.size >= 2 && isState(right[1])) 2 else 1).joinToString(" - ")
+    return MatchLine(left.dropLast(n).joinToString(" - ").ifEmpty { null }, home, away, title)
+}
+
 /** Décompose le titre d'un programme de sport ; sans séparateur reconnu, [MatchLine.home] et [MatchLine.away] sont nuls. */
 fun matchLineOf(rawTitle: String): MatchLine {
     val title = rawTitle.trim()
+    brazilianLine(title)?.let { return it }
     var competition: String? = null
     var rest = title
     // « Football : Qualifications de la CAN | RD Congo / Sierra Leone » : la compétition est avant la barre.

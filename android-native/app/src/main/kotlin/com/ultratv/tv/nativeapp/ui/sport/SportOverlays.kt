@@ -370,7 +370,7 @@ private fun TablePane(D: DesignStrings, lg: LeaguesState, vm: LeagueActions, key
             if (round != null) Text(D.sportMatchRound(round), color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx, maxLines = 1)
         }
         val rows = lg.table
-        val hidden = key != null && !SpoilerLogic.showTable(lg.noSpoiler, key, lg.revealedTables)
+        val hidden = key != null && !SpoilerLogic.showTable(lg.hiding.hidesTable(key), key, lg.revealedTables)
         when {
             key == null || (rows != null && rows.isEmpty()) -> Text(D.sportLgEmpty, color = Ux.Text2, fontFamily = Manrope, fontSize = Txt.CAPTION.spx)
             hidden -> Column(verticalArrangement = Arrangement.spacedBy(16.design)) {

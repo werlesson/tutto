@@ -66,7 +66,7 @@ class ListCheckRenderTest {
     }
 
     private val done = ListCheckUi(result = ListCheckResult(
-        counts = TmdbKind.entries.flatMap { k -> (if (k == TmdbKind.MOVIE) listOf(TitleList.TODAY) else emptyList<TitleList>()).plus(TitleList.forKind(k)).mapIndexed { i, l -> ListCount(l, k, 71 - 6 * i, 100) } },
+        counts = TmdbKind.entries.flatMap { k -> TitleList.forKind(k).mapIndexed { i, l -> ListCount(l, k, 71 - 6 * i, 100) } },
         movieIds = 184 to 200, seriesIds = 0 to 200, checked = 50, same = 38, none = 2,
         changes = (1..7).map { SheetChange("Costa Norte $it (2024)", "Costa Norte do Brasil (2021)", if (it < 5) "Costa Norte $it (2024)" else null) },
     ))

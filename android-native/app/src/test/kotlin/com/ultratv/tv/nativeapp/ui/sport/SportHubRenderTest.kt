@@ -143,7 +143,7 @@ class SportHubRenderTest {
     /** Tutto+: OK num jogo assiste no melhor canal; a linha « Mais tarde » é um botão só. */
     @Test @Config(sdk = [34], qualifiers = "pt-rBR-w960dp-h540dp-xhdpi") fun tv_pt_okNoJogo_assisteNoMelhorCanal() {
         lang = AppLang.PortugueseBr
-        capture("esportes-tv-pt.png") { home(HubState(lg = lgState(), all = true), false) }
+        capture("esportes-tv-pt.png") { home(HubState(lg = lgState(), all = true, team = "Flamengo", onTeam = {}), false) }
         rule.onNodeWithText("Assistir em Stade 1").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("Stade 1", played)

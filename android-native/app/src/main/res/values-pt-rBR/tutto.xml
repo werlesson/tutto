@@ -374,4 +374,14 @@
     <string name="tutto_banner_hint_vertical">OK Canais · Segure OK Último canal · ◀ ou Menu Troca rápida · ▶ Botões · ▲▼ Anterior / próximo</string>
     <string name="tutto_zap_vertical_hint">Cima e Baixo trocam de canal. Esquerda ou Menu abre a troca rápida, e Direita, os botões.</string>
     <string name="tutto_quick_watching">Assistindo</string>
+    <string name="tutto_top10_movies">Top 10 de hoje: filmes</string>
+    <string name="tutto_top10_series">Top 10 de hoje: séries</string>
+    <string name="tutto_game">Jogo</string>
+    <string name="tutto_game_ended">Encerrado</string>
+    <string name="tutto_game_goal">Gol</string>
+    <string name="tutto_game_card">Cartão</string>
+    <string name="tutto_game_hint">◀ ▶ Mudar de lado · Voltar Fechar</string>
+    <string name="tutto_game_hint_hidden">OK Mostrar placar · ◀ ▶ Mudar de lado · Voltar Fechar</string>
+    <string name="tutto_hide_team">Sem placar: %1$s</string>
+    <string name="tutto_start_offer">Ver do início · começou há %1$d min</string>
 </resources>

@@ -356,4 +356,14 @@ class LiveOsdLogicTest {
         assertFalse(LiveOsdLogic.isSystemPassThrough(android.view.KeyEvent.KEYCODE_DPAD_UP))
         assertFalse(LiveOsdLogic.isSystemPassThrough(android.view.KeyEvent.KEYCODE_CHANNEL_UP))
     }
+
+    @Test fun jogo_entraNaBarraJuntoDoQueEstaPassando() {
+        val a = OsdActions.build(inputs(replay = "x").copy(gameLabel = "Jogo"), labels)
+        assertEquals(
+            listOf(OsdActionId.PLAY_PAUSE, OsdActionId.REPLAY, OsdActionId.GAME, OsdActionId.CHANNELS, OsdActionId.AUDIO, OsdActionId.ASPECT),
+            TvBar.main(a).map { it.id },
+        )
+        TvBar.main(a).map { TvBar.groupOf(it.id) }.let { assertEquals(it.sorted(), it) }
+        assertTrue(OsdActions.build(inputs(), labels).none { it.id == OsdActionId.GAME })
+    }
 }

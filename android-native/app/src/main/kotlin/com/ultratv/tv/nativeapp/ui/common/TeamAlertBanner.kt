@@ -88,10 +88,10 @@ class TeamAlertViewModel @Inject constructor(
 
     private val setup = combine(
         providers.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id },
-        profiles.currentMyTeam, profiles.currentSportLeagues, profiles.currentSportNoSpoiler, prefs.flow,
-    ) { pid, team, followed, noSpoiler, p ->
+        profiles.currentMyTeam, profiles.currentSportLeagues, profiles.currentScoreHiding, prefs.flow,
+    ) { pid, team, followed, hiding, p ->
         // Quem esconde os placares não recebe gol: o aviso já seria o spoiler.
-        Setup(pid, team, followed, p.sportSection && p.alertTeamGoal && !noSpoiler, p.sportSection && p.alertTeamSoon)
+        Setup(pid, team, followed, p.sportSection && p.alertTeamGoal && !hiding.all && hiding.team == null, p.sportSection && p.alertTeamSoon)
     }.distinctUntilChanged()
 
     val alerts: Flow<TeamAlert> = setup.flatMapLatest { s ->

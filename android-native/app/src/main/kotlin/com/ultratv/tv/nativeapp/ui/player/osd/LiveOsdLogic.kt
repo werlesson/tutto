@@ -131,6 +131,8 @@ enum class OsdActionId {
     MY_LIST, MOVIES, SERIES, RECORDINGS, SETTINGS,
     // Replay : sauts d'une minute, programme précédent / suivant ; direct : retour arrière dans l'archive du fournisseur.
     JUMP_BACK_MIN, JUMP_FORWARD_MIN, PREV_PROGRAMME, NEXT_PROGRAMME, LIVE_REWIND,
+    /** Painel do jogo que está no ar. */
+    GAME,
 }
 
 /** Un bouton de la barre : libellé, tracé d'icône (grille 24), état actif visible, complément de libellé (format courant). */
@@ -162,6 +164,8 @@ data class OsdActionInputs(
     val prevProgrammeLabel: String = "", val nextProgrammeLabel: String = "",
     /** Libellé du retour arrière depuis le direct (chaîne avec archive) ; null = indisponible. */
     val rewindLabel: String? = null,
+    /** « Jogo »: o canal passa uma partida que o app reconhece; null = não. */
+    val gameLabel: String? = null,
 )
 
 object OsdIcons {
@@ -184,6 +188,7 @@ object OsdIcons {
     const val MOVIES = "M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"
     const val SERIES = "M3 8h18v12H3zM8 4h8"
     const val RECORDINGS = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+    const val GAME = "M3 5h18v14H3zM12 5v14M7 10v4M17 10v4"
     const val SETTINGS = "M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"
 }
 
@@ -204,6 +209,7 @@ object OsdActions {
             add(OsdAction(OsdActionId.NEXT_PROGRAMME, i.nextProgrammeLabel, OsdIcons.NEXT))
         }
         if (i.rewindLabel != null && !i.tsActive && !i.replayBar) add(OsdAction(OsdActionId.LIVE_REWIND, i.rewindLabel, OsdIcons.REPLAY))
+        if (i.gameLabel != null) add(OsdAction(OsdActionId.GAME, i.gameLabel, OsdIcons.GAME))
         add(OsdAction(OsdActionId.AUDIO, L.audio, OsdIcons.AUDIO))
         add(OsdAction(OsdActionId.SUBS, L.subs, OsdIcons.SUBS))
         add(OsdAction(OsdActionId.ASPECT, L.aspect, OsdIcons.ASPECT, detail = L.aspectNames[i.aspect]))
@@ -242,7 +248,7 @@ object OsdActions {
  */
 object TvBar {
     private val MAIN = listOf(
-        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.CHANNELS, OsdActionId.FAVORITE, OsdActionId.AUDIO, OsdActionId.ASPECT,
+        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.GAME, OsdActionId.CHANNELS, OsdActionId.FAVORITE, OsdActionId.AUDIO, OsdActionId.ASPECT,
     )
     private val HIDDEN = setOf(
         OsdActionId.HISTORY, OsdActionId.MY_LIST, OsdActionId.MOVIES, OsdActionId.SERIES, OsdActionId.RECORDINGS, OsdActionId.SETTINGS,
@@ -260,7 +266,7 @@ object TvBar {
 
     /** Grupo do botão na barra: 0 = o que está passando, 1 = canais, 2 = som e imagem (e « Mais »). Entre grupos, um espaço maior. */
     fun groupOf(id: OsdActionId): Int = when (id) {
-        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.REPLAY -> 0
+        OsdActionId.PLAY_PAUSE, OsdActionId.JUMP_BACK, OsdActionId.JUMP_FORWARD, OsdActionId.REPLAY, OsdActionId.GAME -> 0
         OsdActionId.CHANNELS, OsdActionId.FAVORITE -> 1
         else -> 2
     }

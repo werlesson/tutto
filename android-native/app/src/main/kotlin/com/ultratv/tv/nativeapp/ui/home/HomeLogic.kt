@@ -28,6 +28,7 @@ enum class HomeSectionId(val contentType: String) {
     TOP_CHANNELS("channels"),
     NOW_MOVIES("nowmovies"),
     TOP10("top10"),
+    TOP10_SERIES("top10"),
     TRAKT_UP_NEXT("posters"),
     /** Titres de la watchlist (Trakt ou Simkl) devenus disponibles dans la source après une synchro du catalogue. */
     TRAKT_AVAILABLE("posters"),
@@ -68,7 +69,7 @@ enum class HomeSectionId(val contentType: String) {
  */
 val MOBILE_SECTIONS: Set<HomeSectionId> = setOf(
     HomeSectionId.TOP_CHANNELS, HomeSectionId.NOW_MOVIES,
-    HomeSectionId.RECENT_CHANNELS, HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES, HomeSectionId.TOP10,
+    HomeSectionId.RECENT_CHANNELS, HomeSectionId.LATEST_MOVIES, HomeSectionId.LATEST_SERIES, HomeSectionId.TOP10, HomeSectionId.TOP10_SERIES,
     HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6,
     HomeSectionId.RESUME, HomeSectionId.TRAKT_AVAILABLE, HomeSectionId.TRAKT_WATCHLIST, HomeSectionId.TRAKT_RECOMMENDED,
     HomeSectionId.TRAKT_TRENDING, HomeSectionId.TRAKT_POPULAR, HomeSectionId.CHANNELS,
@@ -209,7 +210,7 @@ fun formatCount(n: Int, locale: java.util.Locale): String = java.text.NumberForm
 const val TOP10_SIZE = 10
 
 /**
- * « Top 10 de hoje » : os filmes em alta no dia (TMDB, já achados na lista da pessoa), na ordem do ranking. Com menos de
+ * « Top 10 de hoje » : os filmes (ou séries) em alta no dia (TMDB, já achados na lista da pessoa), na ordem do ranking. Com menos de
  * [MIN_LOCAL_ROW], a fileira não aparece : os mais bem avaliados têm a deles e não mudam de um dia para o outro.
  */
 fun top10Of(today: List<PosterCardUi>): List<PosterCardUi> =
@@ -247,6 +248,7 @@ data class HomeRows(
     val channels: List<ChannelCardUi> = emptyList(),
     val shortcuts: List<ShortcutUi> = emptyList(),
     val top10: List<PosterCardUi> = emptyList(),
+    val top10Series: List<PosterCardUi> = emptyList(),
     val showingFavorites: Boolean = false,
     /** Há jogo ou programa de esporte no ar: posto pela tela, que é quem sabe. */
     val sport: Boolean = false,
@@ -278,6 +280,7 @@ private fun presentSections(rows: HomeRows): List<HomeSectionId> = buildList {
     if (rows.topChannels.size >= MIN_CHANNELS_ROW) add(HomeSectionId.TOP_CHANNELS)
     if (rows.nowMovies.size >= MIN_CHANNELS_ROW) add(HomeSectionId.NOW_MOVIES)
     if (rows.top10.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP10)
+    if (rows.top10Series.size >= MIN_LOCAL_ROW) add(HomeSectionId.TOP10_SERIES)
     if (rows.upNext.isNotEmpty()) add(HomeSectionId.TRAKT_UP_NEXT)
     if (rows.availableNow.isNotEmpty()) add(HomeSectionId.TRAKT_AVAILABLE)
     if (rows.newEpisodes.isNotEmpty()) add(HomeSectionId.NEW_EPISODES)

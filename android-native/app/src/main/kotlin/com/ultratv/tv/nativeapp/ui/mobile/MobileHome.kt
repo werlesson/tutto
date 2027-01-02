@@ -70,7 +70,8 @@ import com.ultratv.tv.nativeapp.i18n.DesignStrings
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.traktPopular
-import com.ultratv.tv.nativeapp.i18n.homeTop10
+import com.ultratv.tv.nativeapp.i18n.tuttoTop10Movies
+import com.ultratv.tv.nativeapp.i18n.tuttoTop10Series
 import com.ultratv.tv.nativeapp.i18n.traktListRow
 import com.ultratv.tv.nativeapp.i18n.traktUpNext
 import com.ultratv.tv.nativeapp.i18n.traktRecommended
@@ -221,7 +222,8 @@ fun MobileHomeScreen(
                     HomeSectionId.TOP_MOVIES -> TraktPosterRow(D.topRatedMovies, rows.topMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_MOVIES -> TraktPosterRow(D.latestMovies, rows.latestMovies, wide, openPoster, rowMenu(id))
                     HomeSectionId.LATEST_SERIES -> TraktPosterRow(D.latestSeries, rows.latestSeries, wide, openPoster, rowMenu(id))
-                    HomeSectionId.TOP10 -> TraktPosterRow(D.homeTop10, rows.top10, wide, openPoster, rowMenu(id))
+                    HomeSectionId.TOP10 -> TraktPosterRow(D.tuttoTop10Movies, rows.top10, wide, openPoster, rowMenu(id))
+                    HomeSectionId.TOP10_SERIES -> TraktPosterRow(D.tuttoTop10Series, rows.top10Series, wide, openPoster, rowMenu(id))
                     HomeSectionId.LIBRARY_1, HomeSectionId.LIBRARY_2, HomeSectionId.LIBRARY_3, HomeSectionId.LIBRARY_4, HomeSectionId.LIBRARY_5, HomeSectionId.LIBRARY_6 ->
                         rows.libraries.getOrNull(id.libraryIndex)?.let { l -> TraktPosterRow(D.catalogSortName(com.ultratv.tv.nativeapp.ui.catalog.CatalogFilter.Sort.RECENT) + " · " + l.name, l.cards, wide, openPoster, rowMenu(id)) }
                     HomeSectionId.RECENT_CHANNELS -> Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {

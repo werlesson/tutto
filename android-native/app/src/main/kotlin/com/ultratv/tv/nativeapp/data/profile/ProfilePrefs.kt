@@ -48,6 +48,8 @@ data class ProfilePrefs(
     val sportNoSpoiler: Boolean? = null,
     /** Tutto+: time que o perfil segue (codificação de MyTeam); null = nenhum. */
     val myTeam: String? = null,
+    /** Tutto+: esconder o placar só dos jogos de [myTeam]; null = desligado. */
+    val sportHideTeam: Boolean? = null,
 ) {
     /** Applique les surcharges du profil sur les préférences globales. [isKids] force le contrôle parental. */
     fun applyTo(base: UserPrefs, isKids: Boolean = false): UserPrefs = base.copy(
@@ -94,6 +96,7 @@ data class ProfilePrefs(
         const val SPORT_LEAGUES = "sport_leagues"
         const val SPORT_NO_SPOILER = "sport_no_spoiler"
         const val MY_TEAM = "my_team"
+        const val SPORT_HIDE_TEAM = "sport_hide_team"
 
         fun fromMap(m: Map<String, String>) = ProfilePrefs(
             theme = m[THEME]?.let { AppTheme.parse(it) },
@@ -120,6 +123,7 @@ data class ProfilePrefs(
             sportLeagues = m[SPORT_LEAGUES]?.takeIf { it.isNotEmpty() },
             sportNoSpoiler = m[SPORT_NO_SPOILER]?.toBooleanStrictOrNull(),
             myTeam = m[MY_TEAM]?.takeIf { it.isNotEmpty() },
+            sportHideTeam = m[SPORT_HIDE_TEAM]?.toBooleanStrictOrNull(),
         )
     }
 }

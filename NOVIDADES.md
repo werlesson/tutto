@@ -1,3 +1,12 @@
+## 1.10.0
+### Novidades
+- Painel do jogo por cima do vídeo: placar, estatísticas e lances sem sair da partida. Abra pelo botão Jogo na barra do player, que aparece quando o canal passa um jogo que o app reconhece. Esquerda e Direita mudam o painel de lado, Cima e Baixo rolam
+- Top 10 de hoje também de séries, no Início. As telas de Filmes e de Séries ganharam o próprio Top 10 no alto, com a posição em cada capa, e ele está no botão Listas
+- Esconder o placar só do seu time, em Esportes: os outros jogos continuam com placar
+- Ao entrar num jogo já começado, um aviso oferece ver do início: OK volta ao começo. Só nos canais que guardam a programação
+### Correções
+- Esportes reconhece os dois times quando o guia escreve "Time x Time"
+
 ## 1.9.0
 ### Novidades
 - Troca rápida no ao vivo: uma faixa no pé da tela com Recentes, Favoritos e Jogos agora, e o que está passando em cada canal. Se Cima e Baixo trocam de canal, abra com Esquerda; no modo padrão, abra com Baixo

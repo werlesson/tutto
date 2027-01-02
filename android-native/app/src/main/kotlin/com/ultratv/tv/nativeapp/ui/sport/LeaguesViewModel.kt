@@ -55,6 +55,8 @@ data class SheetState(
 data class LeaguesState(
     val prefs: LeaguePrefs = LeaguePrefs.DEFAULT,
     val noSpoiler: Boolean = false,
+    /** Time com o placar escondido; null = nenhum. */
+    val hideTeam: com.ultratv.tv.nativeapp.data.sport.MyTeam? = null,
     val selected: String? = null,
     val status: LeagueStatus = LeagueStatus.LOADING,
     val stale: Boolean = false,
@@ -66,6 +68,7 @@ data class LeaguesState(
     val liveAll: Map<String, List<LeagueMatch>> = emptyMap(),
 ) {
     val visible: List<League> get() = prefs.visible()
+    val hiding: com.ultratv.tv.nativeapp.data.sport.ScoreHiding get() = com.ultratv.tv.nativeapp.data.sport.ScoreHiding(noSpoiler, hideTeam)
 }
 
 /**
@@ -154,6 +157,7 @@ class LeaguesViewModel @Inject constructor(
         LeaguesState(p, ns, d.first, d.second.status, d.second.stale, d.second.matches, tb.second.takeIf { tb.first == d.first }, liveAll = la)
     }.combine(revealed) { s, r -> s.copy(revealed = r) }
         .combine(revealedTables) { s, r -> s.copy(revealedTables = r) }
+        .combine(profiles.currentScoreHiding) { s, h -> s.copy(hideTeam = h.team) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LeaguesState())
 
     private val _sheet = MutableStateFlow<SheetState?>(null)
@@ -168,6 +172,11 @@ class LeaguesViewModel @Inject constructor(
 
     fun setNoSpoiler(on: Boolean) {
         viewModelScope.launch { profiles.setSportNoSpoiler(on) }
+        if (on) { revealed.value = emptySet(); revealedTables.value = emptySet() }
+    }
+
+    fun setHideTeam(on: Boolean) {
+        viewModelScope.launch { profiles.setSportHideTeam(on) }
         if (on) { revealed.value = emptySet(); revealedTables.value = emptySet() }
     }
 

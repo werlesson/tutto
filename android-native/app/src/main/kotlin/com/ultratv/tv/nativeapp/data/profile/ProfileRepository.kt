@@ -88,6 +88,10 @@ class ProfileRepository(
     val currentSportLeagues: Flow<String?> = currentPrefs.map { it.sportLeagues }.distinctUntilChanged()
     val currentMyTeam: Flow<com.ultratv.tv.nativeapp.data.sport.MyTeam?> = currentPrefs.map { com.ultratv.tv.nativeapp.data.sport.MyTeam.decode(it.myTeam) }.distinctUntilChanged()
     val currentSportNoSpoiler: Flow<Boolean> = currentPrefs.map { it.sportNoSpoiler == true }.distinctUntilChanged()
+    /** Placares a esconder: todos, ou só os do time seguido. */
+    val currentScoreHiding: Flow<com.ultratv.tv.nativeapp.data.sport.ScoreHiding> = currentPrefs.map { p ->
+        com.ultratv.tv.nativeapp.data.sport.ScoreHiding(p.sportNoSpoiler == true, if (p.sportHideTeam == true) com.ultratv.tv.nativeapp.data.sport.MyTeam.decode(p.myTeam) else null)
+    }.distinctUntilChanged()
 
     val startupMode: Flow<StartupMode> = state.startupMode
 
@@ -230,6 +234,7 @@ class ProfileRepository(
         if (team == null) dao.removePref(currentIdNow, ProfilePrefs.MY_TEAM) else putPref(ProfilePrefs.MY_TEAM, team.encode())
     }
     suspend fun setSportNoSpoiler(on: Boolean) = putPref(ProfilePrefs.SPORT_NO_SPOILER, on.toString())
+    suspend fun setSportHideTeam(on: Boolean) = putPref(ProfilePrefs.SPORT_HIDE_TEAM, on.toString())
 
     suspend fun sourcesOf(profileId: Long): List<String>? =
         dao.observePrefs(profileId).first().firstOrNull { it.key == ProfilePrefs.SOURCES }?.value?.let(ProfileSourcesRules::decode)

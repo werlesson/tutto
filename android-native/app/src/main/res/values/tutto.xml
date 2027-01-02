@@ -372,4 +372,14 @@
     <string name="tutto_banner_hint_vertical">OK Channels · Hold OK Last channel · ◀ or Menu Quick switch · ▶ Buttons · ▲▼ Previous / next</string>
     <string name="tutto_zap_vertical_hint">Up and Down change channel. Left or Menu opens quick switch, and Right, the buttons.</string>
     <string name="tutto_quick_watching">Watching</string>
+    <string name="tutto_top10_movies">Top 10 today: movies</string>
+    <string name="tutto_top10_series">Top 10 today: series</string>
+    <string name="tutto_game">Match</string>
+    <string name="tutto_game_ended">Full time</string>
+    <string name="tutto_game_goal">Goal</string>
+    <string name="tutto_game_card">Card</string>
+    <string name="tutto_game_hint">◀ ▶ Switch sides · Back Close</string>
+    <string name="tutto_game_hint_hidden">OK Show score · ◀ ▶ Switch sides · Back Close</string>
+    <string name="tutto_hide_team">Hide score: %1$s</string>
+    <string name="tutto_start_offer">Watch from start · began %1$d min ago</string>
 </resources>

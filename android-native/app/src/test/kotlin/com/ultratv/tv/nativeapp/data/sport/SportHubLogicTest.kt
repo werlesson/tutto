@@ -110,6 +110,12 @@ class SportHubLogicTest {
     }
 
     @Test fun titre_suffixeApresLeSecondTiret_neFaitPasPartieDeLEquipe() {
+        fun br(t: String) = matchLineOf(t).let { Triple(it.competition, it.home, it.away) }
+        assertEquals(Triple(null, "Flamengo", "Vasco"), br("Flamengo x Vasco"))
+        assertEquals(Triple("Brasileirão", "Flamengo", "Palmeiras"), br("Brasileirão: Flamengo X Palmeiras"))
+        assertEquals(Triple("Futebol - Série B", "Ceará", "Fortaleza"), br("Futebol - Série B - Ceará x Fortaleza - 5ª rodada"))
+        assertEquals(Triple("Copa do Brasil", "Atlético - MG", "América - MG"), br("Copa do Brasil | Atlético - MG × América - MG"))
+        for (t in listOf("X Games de Verão", "ESPN X Games", "Malcolm X - Documentário", "Jornal do Esporte")) org.junit.Assert.assertNull(t, matchLineOf(t).away)
         val l = matchLineOf("Liechtenstein - Azerbaijan - U21")
         assertEquals("Liechtenstein", l.home); assertEquals("Azerbaijan", l.away)
         val p1 = SportMatching.parse("Liechtenstein - Azerbaijan - U21"); val p2 = SportMatching.parse("Liechtenstein - Azerbaijan")

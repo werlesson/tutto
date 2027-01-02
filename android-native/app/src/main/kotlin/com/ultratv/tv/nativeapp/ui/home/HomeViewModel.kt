@@ -365,6 +365,7 @@ class HomeViewModel @Inject constructor(
     val tmdbMovies = trendingRow { id, g -> trendingRepo.movies(id, TRENDING_SHOWN) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
     /** « Top 10 de hoje » : ranking do dia do TMDB, com as mesmas regras. */
     val moviesToday = trendingRow { id, g -> trendingRepo.moviesToday(id, TOP10_SIZE) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
+    val seriesToday = trendingRow { id, g -> trendingRepo.seriesToday(id, TOP10_SIZE) { g.allows("SERIES", id, it.categoryId, it.title) }.map { seriesItem(it) } }
     /** « Filmes / Séries mais bem avaliados » : ranking do TMDB (só títulos com muitos votos), na ordem dele, e não a nota do provedor. */
     val topMovies = trendingRow { id, g -> trendingRepo.moviesTop(id, TOP_SHOWN) { g.allows("MOVIE", id, it.categoryId, it.title) }.map { movieItem(it) } }
     val topSeries = trendingRow { id, g -> trendingRepo.seriesTop(id, TOP_SHOWN) { g.allows("SERIES", id, it.categoryId, it.title) }.map { seriesItem(it) } }
@@ -649,7 +650,7 @@ class HomeViewModel @Inject constructor(
         }.flowOn(kotlinx.coroutines.Dispatchers.IO)
 
     val rows: StateFlow<HomeRows> = combine(
-        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, onAir, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies, topChannels, nowMovies, moviesToday),
+        listOf(continueWatching, trakt, recentChannels, latestMovies, latestSeries, channels, showingFavorites, onAir, homeLayout, topMovies, topSeries, because, counts, newEpisodes, libraryShelves, tmdbSeries, tmdbMovies, topChannels, nowMovies, moviesToday, seriesToday),
     ) { a ->
         @Suppress("UNCHECKED_CAST") val resume = a[0] as List<WatchHistoryEntity>
         val t = a[1] as com.ultratv.tv.nativeapp.data.trakt.TraktRows
@@ -680,6 +681,7 @@ class HomeViewModel @Inject constructor(
             channels = System.currentTimeMillis().let { at -> chans.distinctBy { it.id }.map { c -> channelCardOf(c, now[c.id], at) } },
             shortcuts = shortcutsOf(homeCounts, chans.mapNotNull { it.logo }, movies.firstOrNull()?.poster, series.firstOrNull()?.poster),
             top10 = top10Of((a[19] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }),
+            top10Series = top10Of((a[20] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = true) }),
             showingFavorites = fav,
             layout = a[8] as HomeLayout,
             topMovies = (a[9] as List<com.ultratv.tv.nativeapp.ui.catalog.PosterItem>).map { catalogPosterOf(it, isShow = false) }.distinctKeys { it.key },
