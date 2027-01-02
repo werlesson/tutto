@@ -101,7 +101,7 @@ class CatalogRenderTest {
                             selectedKey = null, onTab = {}, filters = {},
                             hero = hero, featuredLabel = D.featured, watchLabel = D.watch, onWatch = {},
                             heroExtra = { Box(Modifier.size(30.dp).clip(CircleShape).background(Ux.Surface), contentAlignment = Alignment.Center) { DIcon(Icons.Heart, 12.dp, Ux.Text) } },
-                            chips = if (top10) withTop10(chips, data.getValue("action"), D.homeTop10) else chips, rankedRow = com.ultratv.tv.nativeapp.data.tmdb.TitleList.TODAY.id, labelOf = { it.name }, rowItems = { id -> data[id] ?: data.getValue("comedie") }, seeAllLabel = D.seeAll,
+                            chips = if (top10) withTop10(chips, data.getValue("action"), "Top 10 de hoje") else chips, rankedRow = com.ultratv.tv.nativeapp.data.tmdb.TitleList.TODAY.id, labelOf = { it.name }, rowItems = { id -> data[id] ?: data.getValue("comedie") }, seeAllLabel = D.seeAll,
                             onOpen = {}, onSeeAll = {}, firstPoster = focus, onFirstPosterFocus = {},
                             artOf = browse?.let { u -> { _ -> com.ultratv.tv.nativeapp.data.repo.CatalogRepository.FeaturedArt(u, "Duas irmãs herdam um hotel na serra e descobrem que os hóspedes nunca foram embora.") } },
                         )
