@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -117,7 +118,7 @@ class CatalogRenderTest {
             if (browse != null) {
                 rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }; rule.waitForIdle()
                 rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }; rule.waitForIdle()
-                rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }; rule.waitForIdle()
+                if (top10) assertTrue(rule.onAllNodesWithText("Top 10 de hoje").fetchSemanticsNodes().isNotEmpty()) else rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }; rule.waitForIdle()
                 rule.mainClock.advanceTimeBy(1_500); rule.waitForIdle()
                 assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasTestTag("catalog-browse")).fetchSemanticsNodes().isNotEmpty())
                 val f = rule.onNode(androidx.compose.ui.test.isFocused()).fetchSemanticsNode().boundsInRoot

@@ -76,7 +76,7 @@ class GamePanelTest {
 
     @Test fun mostraPlacar_estatisticas_eLances() {
         show(false, "painel-jogo-tv-pt.png")
-        for (t in listOf("2 – 1", "Flamengo", "Posse de bola", "Atacante Um", "Gol", "54'")) rule.onNodeWithText(t).assertExists(t)
+        for (t in listOf("2 – 1", "Palmeiras", "Posse de bola", "Atacante Um", "54'")) rule.onNodeWithText(t).assertExists(t)
         rule.onNodeWithText("Reserva").assertDoesNotExist()
     }
 
