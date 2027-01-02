@@ -55,8 +55,6 @@ data class SheetState(
 data class LeaguesState(
     val prefs: LeaguePrefs = LeaguePrefs.DEFAULT,
     val noSpoiler: Boolean = false,
-    /** Time com o placar escondido; null = nenhum. */
-    val hideTeam: com.ultratv.tv.nativeapp.data.sport.MyTeam? = null,
     val selected: String? = null,
     val status: LeagueStatus = LeagueStatus.LOADING,
     val stale: Boolean = false,
@@ -66,6 +64,8 @@ data class LeaguesState(
     val revealedTables: Set<String> = emptySet(),
     /** Matchs en direct de TOUTES les ligues visibles (cartes « En direct » du filtre « Tout »), par clé de ligue. */
     val liveAll: Map<String, List<LeagueMatch>> = emptyMap(),
+    /** Time com o placar escondido; null = nenhum. */
+    val hideTeam: com.ultratv.tv.nativeapp.data.sport.MyTeam? = null,
 ) {
     val visible: List<League> get() = prefs.visible()
     val hiding: com.ultratv.tv.nativeapp.data.sport.ScoreHiding get() = com.ultratv.tv.nativeapp.data.sport.ScoreHiding(noSpoiler, hideTeam)

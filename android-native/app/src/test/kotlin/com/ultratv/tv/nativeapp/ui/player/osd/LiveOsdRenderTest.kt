@@ -82,7 +82,7 @@ class LiveOsdRenderTest {
         val actions = OsdActions.build(
             OsdActionInputs(
                 playing = true, tsActive = false, isFavorite = true, aspect = AspectMode.FIT, replayLabel = X.fromStart, replayActive = false,
-                sleepActive = false, pipSupported = true,
+                sleepActive = false, pipSupported = true, gameLabel = if (lang == AppLang.PortugueseBr) "Jogo" else null,
             ),
             O.labels(D, X, S),
         )
