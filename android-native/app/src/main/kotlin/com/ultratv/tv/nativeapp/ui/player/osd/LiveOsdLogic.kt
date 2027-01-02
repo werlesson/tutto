@@ -63,6 +63,8 @@ object LiveOsdLogic {
         when (key) {
             OsdKey.LAST_CHANNEL -> return OsdDecision.RecallPrevious
             OsdKey.GUIDE -> return OsdDecision.OpenChannels
+            // Menu abre a troca rápida em qualquer modo de setas, e a faixa de episódios nas séries: uma tecla só para as duas.
+            OsdKey.MENU -> return OsdDecision.OpenQuick
             OsdKey.CHANNEL_UP -> return OsdDecision.Zap(forward = false, closeOsd = true)
             OsdKey.CHANNEL_DOWN -> return OsdDecision.Zap(forward = true, closeOsd = true)
             else -> Unit
@@ -80,7 +82,7 @@ object LiveOsdLogic {
                 if (tsActive && controlsHidden) OsdDecision.TimeshiftJump(if (key == OsdKey.LEFT) -TIMESHIFT_JUMP_SEC else TIMESHIFT_JUMP_SEC)
                 else if (!tsActive && key == OsdKey.LEFT) OsdDecision.OpenQuick
                 else OsdDecision.OpenOsd
-            OsdKey.MENU, OsdKey.INFO -> OsdDecision.OpenOsd
+            OsdKey.INFO -> OsdDecision.OpenOsd
             else -> OsdDecision.Consume
         }
         return when (key) {
@@ -89,7 +91,7 @@ object LiveOsdLogic {
             OsdKey.OK -> OsdDecision.OpenChannels
             // Baixo: troca rápida; Cima: botões.
             OsdKey.DOWN -> if (tsActive) OsdDecision.OpenOsd else OsdDecision.OpenQuick
-            OsdKey.UP, OsdKey.MENU, OsdKey.INFO -> OsdDecision.OpenOsd
+            OsdKey.UP, OsdKey.INFO -> OsdDecision.OpenOsd
             OsdKey.LEFT, OsdKey.RIGHT ->
                 if (tsActive && controlsHidden)
                     OsdDecision.TimeshiftJump(if (key == OsdKey.LEFT) -TIMESHIFT_JUMP_SEC else TIMESHIFT_JUMP_SEC)

@@ -2,6 +2,7 @@ package com.ultratv.tv.nativeapp.ui.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -137,64 +140,85 @@ internal fun QuickStripHost(vm: PlayerViewModel, onPick: (QuickTab, ChannelEntit
     }
 }
 
-/**
- * Faixa no pé da tela: abas em cima, um cartão por canal embaixo. O foco entra no primeiro canal; Cima vai às abas, e a aba em
- * foco já troca a lista. [cards] null = carregando.
- */
+/** Faixa do ao vivo: Recentes, Favoritos e Jogos agora. [cards] null = carregando. */
 @Composable
 internal fun QuickStrip(tab: QuickTab, cards: List<QuickCardUi>?, onTab: (QuickTab) -> Unit, onPick: (Int) -> Unit, onIdle: () -> Unit = {}) {
     val D = LocalDs.current
+    QuickFrame(
+        tabs = listOf(D.tuttoQuickRecent, D.catFavorites, D.tuttoQuickGames), chosen = tab.ordinal, keys = cards?.map { it.id }, cardHeight = CARD_H,
+        empty = when (tab) { QuickTab.RECENT -> D.tuttoQuickNoRecent; QuickTab.FAVORITES -> D.noFavorites; QuickTab.GAMES -> D.tuttoQuickNoGames },
+        onTab = { onTab(QuickTab.entries[it]) }, onIdle = onIdle,
+    ) { i, mod -> cards?.getOrNull(i)?.let { c -> QuickCard(c, mod) { onPick(i) } } }
+}
+
+/**
+ * Faixa no pé da tela, a mesma no ao vivo e nas séries: abas em cima, cartões embaixo. O foco entra no cartão [start]; Cima vai às
+ * abas, e a aba em foco já troca a lista. [keys] null = carregando. [title] aparece na ponta das abas.
+ */
+@Composable
+internal fun QuickFrame(
+    tabs: List<String>, chosen: Int, keys: List<Long>?, cardHeight: Int, empty: String, onTab: (Int) -> Unit, onIdle: () -> Unit,
+    start: Int = 0, title: String? = null, card: @Composable (Int, Modifier) -> Unit,
+) {
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val tabFocus = remember { QuickTab.entries.associateWith { FocusRequester() } }
+    val tabFocus = remember(tabs.size) { List(tabs.size) { FocusRequester() } }
     val cardFocus = remember { FocusRequester() }
     // Cartão que recebe o foco ao entrar na fileira: o último em que se esteve.
-    var at by remember(tab) { mutableIntStateOf(0) }
+    var at by remember(chosen, start) { mutableIntStateOf(start) }
     var entered by remember { mutableStateOf(false) }
-    var keys by remember { mutableIntStateOf(0) }
-    LaunchedEffect(keys) { delay(HIDE_MS); onIdle() }
+    var presses by remember { mutableIntStateOf(0) }
+    val filled = !keys.isNullOrEmpty()
+    LaunchedEffect(presses) { delay(HIDE_MS); onIdle() }
     suspend fun focusCards() {
         list.scrollToItem(at)
         // O cartão só existe depois de medido.
         repeat(20) { if (runCatching { cardFocus.requestFocus() }.getOrDefault(false)) return; delay(30) }
     }
-    LaunchedEffect(tab) { list.scrollToItem(0) }
-    LaunchedEffect(cards?.isNotEmpty()) { if (!entered && !cards.isNullOrEmpty()) { entered = true; focusCards() } }
+    LaunchedEffect(chosen, start, filled) {
+        if (!filled) return@LaunchedEffect
+        // Um cartão antes do ponto de entrada fica à vista: dá para ver o que veio antes.
+        list.scrollToItem((start - 1).coerceAtLeast(0))
+        if (!entered) { entered = true; repeat(20) { if (runCatching { cardFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(30) } }
+    }
 
     CompositionLocalProvider(LocalUxPalette provides DarkPalette) {
-        Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) keys++; false }, contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) presses++; false }, contentAlignment = Alignment.BottomStart) {
             Column(
                 Modifier.fillMaxWidth().background(Ux.VeilStrong).padding(top = 32.design, bottom = 44.design),
                 verticalArrangement = Arrangement.spacedBy(26.design),
             ) {
-                Row(
-                    Modifier.padding(horizontal = PAD.design).onPreviewKeyEvent { ev ->
-                        if (ev.key != Key.DirectionDown) false
-                        else { if (ev.type == KeyEventType.KeyDown && !cards.isNullOrEmpty()) scope.launch { focusCards() }; true }
-                    },
-                    horizontalArrangement = Arrangement.spacedBy(14.design),
-                ) {
-                    for (t in QuickTab.entries) TabPill(
-                        when (t) { QuickTab.RECENT -> D.tuttoQuickRecent; QuickTab.FAVORITES -> D.catFavorites; QuickTab.GAMES -> D.tuttoQuickGames },
-                        t == tab, Modifier.focusRequester(tabFocus.getValue(t)).onFocusChanged { if (it.isFocused && t != tab) { entered = true; onTab(t) } },
-                    ) { scope.launch { if (!cards.isNullOrEmpty()) focusCards() } }
-                }
-                if (cards != null && cards.isEmpty()) Box(Modifier.height(CARD_H.designT).padding(horizontal = PAD.design), contentAlignment = Alignment.CenterStart) {
-                    Text(
-                        when (tab) { QuickTab.RECENT -> D.tuttoQuickNoRecent; QuickTab.FAVORITES -> D.noFavorites; QuickTab.GAMES -> D.tuttoQuickNoGames },
-                        color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = PAD.design, vertical = 5.design).onPreviewKeyEvent { ev ->
+                            if (ev.key != Key.DirectionDown) false
+                            else { if (ev.type == KeyEventType.KeyDown && filled) scope.launch { focusCards() }; true }
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(14.design),
+                    ) {
+                        tabs.forEachIndexed { t, label ->
+                            // Só depois de uma tecla: o foco que a janela põe sozinha na primeira aba, ao abrir, não troca a lista.
+                            TabPill(label, t == chosen, Modifier.focusRequester(tabFocus[t]).onFocusChanged { if (it.isFocused && t != chosen && presses > 0) { entered = true; onTab(t) } }) {
+                                if (t != chosen) { entered = true; onTab(t) } else if (filled) scope.launch { focusCards() }
+                            }
+                        }
+                    }
+                    if (title != null) Text(
+                        title, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 620.design).padding(end = PAD.design),
                     )
+                }
+                if (keys != null && keys.isEmpty()) Box(Modifier.height(cardHeight.designT).padding(horizontal = PAD.design), contentAlignment = Alignment.CenterStart) {
+                    Text(empty, color = P.text2, fontFamily = Manrope, fontSize = Txt.BODY.spx)
                 } else LazyRow(
-                    Modifier.fillMaxWidth().height(CARD_H.designT).onPreviewKeyEvent { ev ->
+                    Modifier.fillMaxWidth().height(cardHeight.designT).onPreviewKeyEvent { ev ->
                         if (ev.key != Key.DirectionUp) false
-                        else { if (ev.type == KeyEventType.KeyDown) runCatching { tabFocus.getValue(tab).requestFocus() }; true }
+                        else { if (ev.type == KeyEventType.KeyDown) runCatching { tabFocus[chosen].requestFocus() }; true }
                     },
                     state = list, contentPadding = PaddingValues(horizontal = PAD.design), horizontalArrangement = Arrangement.spacedBy(22.design),
                 ) {
-                    itemsIndexed(cards.orEmpty(), key = { _, c -> c.id }) { i, c ->
-                        QuickCard(
-                            c, Modifier.then(if (i == at) Modifier.focusRequester(cardFocus) else Modifier).onFocusChanged { if (it.isFocused) at = i },
-                        ) { onPick(i) }
+                    itemsIndexed(keys.orEmpty(), key = { _, k -> k }) { i, _ ->
+                        card(i, Modifier.then(if (i == at) Modifier.focusRequester(cardFocus) else Modifier).onFocusChanged { if (it.isFocused) at = i })
                     }
                 }
             }

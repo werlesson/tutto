@@ -368,7 +368,8 @@
     <string name="tutto_quick_games">Games now</string>
     <string name="tutto_quick_no_recent">Channels you watch show up here.</string>
     <string name="tutto_quick_no_games">No game on right now, according to your playlist guide.</string>
-    <string name="tutto_banner_hint">OK Channels · Hold OK Last channel · ▼ Quick switch · ▲ Buttons · ◀ ▶ Previous / next</string>
-    <string name="tutto_banner_hint_vertical">OK Channels · Hold OK Last channel · ◀ Quick switch · ▶ Buttons · ▲▼ Previous / next</string>
-    <string name="tutto_zap_vertical_hint">Up and Down change channel. Left opens quick switch and Right, the buttons.</string>
+    <string name="tutto_banner_hint">OK Channels · Hold OK Last channel · ▼ or Menu Quick switch · ▲ Buttons · ◀ ▶ Previous / next</string>
+    <string name="tutto_banner_hint_vertical">OK Channels · Hold OK Last channel · ◀ or Menu Quick switch · ▶ Buttons · ▲▼ Previous / next</string>
+    <string name="tutto_zap_vertical_hint">Up and Down change channel. Left or Menu opens quick switch, and Right, the buttons.</string>
+    <string name="tutto_quick_watching">Watching</string>
 </resources>

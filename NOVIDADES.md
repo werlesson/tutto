@@ -1,6 +1,8 @@
 ## 1.9.0
 ### Novidades
 - Troca rápida no ao vivo: uma faixa no pé da tela com Recentes, Favoritos e Jogos agora, e o que está passando em cada canal. Se Cima e Baixo trocam de canal, abra com Esquerda; no modo padrão, abra com Baixo
+- Episódios sem sair do vídeo: com um episódio na tela, aperte Baixo para ver a temporada inteira, o que já foi visto e as outras temporadas. O foco começa no próximo
+- O botão Menu do controle abre a faixa nos dois casos: canais no ao vivo, episódios na série
 - Botões do player em três grupos: o que está passando, canais, e som e imagem
 
 ## 1.8.3

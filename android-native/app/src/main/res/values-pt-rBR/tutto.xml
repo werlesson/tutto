@@ -370,7 +370,8 @@
     <string name="tutto_quick_games">Jogos agora</string>
     <string name="tutto_quick_no_recent">Os canais que você assistir aparecem aqui.</string>
     <string name="tutto_quick_no_games">Nenhum jogo no ar agora, segundo o guia da sua lista.</string>
-    <string name="tutto_banner_hint">OK Canais · Segure OK Último canal · ▼ Troca rápida · ▲ Botões · ◀ ▶ Anterior / próximo</string>
-    <string name="tutto_banner_hint_vertical">OK Canais · Segure OK Último canal · ◀ Troca rápida · ▶ Botões · ▲▼ Anterior / próximo</string>
-    <string name="tutto_zap_vertical_hint">Cima e Baixo trocam de canal. Esquerda abre a troca rápida e Direita, os botões.</string>
+    <string name="tutto_banner_hint">OK Canais · Segure OK Último canal · ▼ ou Menu Troca rápida · ▲ Botões · ◀ ▶ Anterior / próximo</string>
+    <string name="tutto_banner_hint_vertical">OK Canais · Segure OK Último canal · ◀ ou Menu Troca rápida · ▶ Botões · ▲▼ Anterior / próximo</string>
+    <string name="tutto_zap_vertical_hint">Cima e Baixo trocam de canal. Esquerda ou Menu abre a troca rápida, e Direita, os botões.</string>
+    <string name="tutto_quick_watching">Assistindo</string>
 </resources>

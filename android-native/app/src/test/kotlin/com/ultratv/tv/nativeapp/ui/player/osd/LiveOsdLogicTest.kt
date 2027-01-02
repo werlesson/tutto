@@ -29,8 +29,10 @@ class LiveOsdLogicTest {
         }
     }
 
-    @Test fun ferme_MenuInfo_engagentLOsd() {
-        for (k in listOf(OsdKey.MENU, OsdKey.INFO)) assertEquals("$k", OsdDecision.OpenOsd, decide(k))
+    @Test fun infoAbreOsBotoes_menuAbreATrocaRapidaSempre() {
+        assertEquals(OsdDecision.OpenOsd, decide(OsdKey.INFO))
+        for (open in listOf(false, true)) for (v in listOf(false, true)) for (ts in listOf(false, true))
+            assertEquals(OsdDecision.OpenQuick, LiveOsdLogic.decide(OsdKey.MENU, osdOpen = open, controlsHidden = false, tsActive = ts, zapVertical = v))
     }
 
     @Test fun ferme_GaucheDroite_sansDiffere_chainePrecedenteEtSuivante() {
@@ -50,8 +52,6 @@ class LiveOsdLogicTest {
         // Bandeau visible (non masqué) : Gauche/Droite engagent l'OSD en différé.
         assertEquals(OsdDecision.OpenOsd, decide(OsdKey.LEFT, hidden = false, ts = true))
         assertEquals(OsdDecision.OpenOsd, decide(OsdKey.RIGHT, hidden = false, ts = true))
-        // Menu n'est jamais un saut.
-        assertEquals(OsdDecision.OpenOsd, decide(OsdKey.MENU, hidden = true, ts = true))
     }
 
     @Test fun ferme_autresTouches_absorbees() {
@@ -80,7 +80,7 @@ class LiveOsdLogicTest {
     // ── OSD ouvert : le focus de Compose circule entre les étages ──
 
     @Test fun ouvert_lesFlechesEtOK_sontLaisseesAuFocus() {
-        for (k in listOf(OsdKey.OK, OsdKey.UP, OsdKey.DOWN, OsdKey.LEFT, OsdKey.RIGHT, OsdKey.MENU, OsdKey.INFO, OsdKey.OTHER))
+        for (k in listOf(OsdKey.OK, OsdKey.UP, OsdKey.DOWN, OsdKey.LEFT, OsdKey.RIGHT, OsdKey.INFO, OsdKey.OTHER))
             assertEquals("$k", OsdDecision.Pass, decide(k, open = true))
     }
 

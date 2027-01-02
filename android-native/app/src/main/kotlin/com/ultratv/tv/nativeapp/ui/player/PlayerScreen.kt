@@ -214,6 +214,7 @@ class PlayerViewModel @Inject constructor(
     private val channelUsage: com.ultratv.tv.nativeapp.data.prefs.ChannelUsageStore,
     private val recentStore: com.ultratv.tv.nativeapp.data.prefs.RecentChannelsStore,
     private val sport: com.ultratv.tv.nativeapp.data.sport.SportRepository,
+    private val seriesDao: com.ultratv.tv.nativeapp.data.db.SeriesDao,
 ) : ViewModel() {
 
     /** Mais um minuto neste canal (« Seus canais mais vistos »). */
@@ -612,6 +613,21 @@ class PlayerViewModel @Inject constructor(
         val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return null
         val all = episodeDao.observeForSeries(cur.seriesId).first()
         val nx = com.ultratv.tv.nativeapp.data.repo.WatchRules.neighbor(all, cur.remoteId, forward = delta > 0) ?: return null
+        return goToEpisode(nx)
+    }
+
+    /** A série do episódio na tela, para a faixa de episódios; null fora de um episódio do catálogo. */
+    suspend fun quickSeries(): QuickSeries? {
+        val c = playback.current.value?.takeIf { it.kind == "EPISODE" } ?: return null
+        val cur = episodeDao.byRemoteId(c.providerId, c.remoteId) ?: return null
+        val show = c.parentRemoteId?.let { seriesDao.byRemoteId(c.providerId, it) }
+        val seen = c.parentRemoteId?.let { history.episodesOf(c.providerId, it).first() }.orEmpty().associateBy { it.remoteId }
+        return QuickSeries(c.title.substringBefore(" · "), c.remoteId, episodeDao.forSeries(cur.seriesId), seen, show?.backdrop ?: show?.poster)
+    }
+
+    /** Faz de [nx] o episódio em curso. */
+    fun goToEpisode(nx: com.ultratv.tv.nativeapp.data.db.EpisodeEntity): PlaybackContext.Item? {
+        val c = playback.current.value?.takeIf { it.kind == "EPISODE" } ?: return null
         val tag = "S${"%02d".format(java.util.Locale.ROOT, nx.season)}E${"%02d".format(java.util.Locale.ROOT, nx.episode)}"
         val series = c.title.substringBefore(" · ")
         val epTitle = com.ultratv.tv.nativeapp.ui.series.cleanEpisodeTitle(nx.title, series, series)
@@ -1288,6 +1304,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             touch()
         }
     }
+    /** Episódio escolhido na faixa: o ponto do atual fica guardado, como em anterior / próximo. */
+    fun playEpisode(ep: com.ultratv.tv.nativeapp.data.db.EpisodeEntity) {
+        session.engine?.let { e -> vm.recordProgress(e.positionMs, e.durationMs.coerceAtLeast(0)); vm.scrobbleStop(e.positionMs, e.durationMs.coerceAtLeast(0)) }
+        vm.goToEpisode(ep)?.let { currentUrl = it.streamUrl }
+        touch()
+    }
     // Suivant / précédent média : chaîne en direct, épisode en différé (règles : MediaKeyRouter). Deux chemins mènent ici (touche
     // reçue par la fenêtre, ou session média pour un casque Bluetooth) ; le même appui reçu par les deux n'agit qu'une fois.
     val skipDebounce = remember { SkipDebounce() }
@@ -1698,6 +1720,11 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                     }
                 }
                 // Film / épisode (jamais le direct ni le timeshift) : défilement accéléré de la position (SeekScrubLogic).
+                // Episódio: Menu abre a faixa de episódios, como no ao vivo; Baixo também, com a tela limpa (Cima mostra os botões).
+                if (item?.kind == "EPISODE" && panel == Panel.None && !sleepMenu && scrub == null && (ev.key == Key.Menu || (hidden && ev.key == Key.DirectionDown))) {
+                    if (ev.nativeKeyEvent.repeatCount == 0) { overlayVisible = false; quickOpen = true }
+                    return@onPreviewKeyEvent true
+                }
                 if (!isLive && !tsActive && panel == Panel.None && !drawerOpen) {
                     val scrubKey = when {
                         ev.key == Key.DirectionLeft -> if (rtlLayout) SeekScrubLogic.Key.FORWARD else SeekScrubLogic.Key.BACK
@@ -1949,8 +1976,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             vm = vm, onDismiss = { quickOpen = false },
             onPick = { tab, ch -> quickOpen = false; touch(); scope.launch { vm.zapToQuick(tab, ch)?.let { currentUrl = it } } },
         )
-        // Erro ou saída do ao vivo com a faixa aberta: ela fecha, e os botões do aviso recebem as teclas.
-        LaunchedEffect(isLive, state.phase == Phase.ERROR) { if (!isLive || state.phase == Phase.ERROR) quickOpen = false }
+        if (quickOpen && !isLive && !touch && state.phase != Phase.ERROR) QuickEpisodesHost(
+            vm = vm, position = { session.engine?.positionMs ?: 0L }, duration = { session.engine?.durationMs?.coerceAtLeast(0) ?: 0L },
+            onPick = { ep -> quickOpen = false; playEpisode(ep) }, onDismiss = { quickOpen = false },
+        )
+        // Erro, outro canal ou o episódio seguinte com a faixa aberta: ela fecha, porque o que mostra já não vale.
+        LaunchedEffect(currentUrl, state.phase == Phase.ERROR) { quickOpen = false }
         if (panel == Panel.Subtitles) {
             val eng = session.engine
             var subTracks by remember { mutableStateOf(eng?.subtitleTracks().orEmpty()) }
